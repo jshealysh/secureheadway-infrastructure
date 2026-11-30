@@ -383,3 +383,8 @@ User confirms SSH tunnel and AWX web access are working. Workstation SSH through
 ### AWX-011B.11 — Functional PASS; listener isolation finding
 
 2026-11-30. Workstation tunnel port 18080 listening on IPv4 0.0.0.0 and IPv6 ::, local TCP True, GET /api/v2/ping/ HTTP 200, version 24.6.1 matches baseline, ha false, control instance heartbeat reported, controlplane capacity 119, default capacity 0 with no registered instances. UUIDs omitted. Functional tunnel/API verification PASS; wildcard binding differs from intended loopback-only listener and may expose AWX HTTP to other LAN devices subject to firewall rules. Actual remote exposure not tested. Original script checked port presence but not bind address. Next B.11A inspect listener process and MobaXterm local bind configuration before changing anything. Backend health and persistence pending. Overall recovery partial PASS.
+
+
+### AWX-011B.11A — DEFERRED: Tunnel listener isolation
+
+User elected not to pursue additional tunnel changes at this time because the environment is private, development/testing only, and single-user. Functional B.11 PASS retained. Wildcard listener remains a documented potential exposure, not verified remote access; loopback-only binding improvement deferred and not marked PASS. No listener or firewall changes. Next B.12 backend health verification, then persistence and final acceptance.
