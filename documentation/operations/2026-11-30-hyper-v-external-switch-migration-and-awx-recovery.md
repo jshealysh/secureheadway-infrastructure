@@ -363,3 +363,8 @@ Check current AWX service IP before relying on the previously verified tunnel de
 - A 10 Gbps capable NIC negotiating 1 Gbps is not a failure by itself; actual speed depends on the peer, cable and negotiation.
 
 Continuation: AWX-011B.7. The reporting framework workstream remains blocked on verified AWX recovery. This document is an incident learning runbook, not the final AWX cumulative installation checkpoint.
+
+
+### 2026-11-30 — Functional connectivity update
+
+User confirms SSH tunnel and AWX web access are working. Workstation SSH through tunnel, MobaXterm tunnel operation and AWX UI accessibility: PASS (user-confirmed). Direct SSH test from host, explicit AWX API response, host default route/DNS, VM assignment comparison, backend health and persistence remain unverified. No B.7 execution output supplied. Next inspect host network configuration read-only before deciding whether repair is needed. Overall recovery remains partial PASS.
