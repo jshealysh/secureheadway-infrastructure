@@ -378,3 +378,8 @@ User confirms SSH tunnel and AWX web access are working. Workstation SSH through
 ### AWX-011B.8 — PASS: VM network assignment verification
 
 2026-11-30. Read-only PowerShell Get-VM | Get-VMNetworkAdapter, normalized VMName|Name|SwitchName and Compare-Object against B.5 baseline. Actual adapter count 15 (expected 15), Public Virtual Switch count 7 (expected 7), APP 4, DB 2, MGMT 2; configuration differences 0. All 15 assignments match the baseline table in the recovery runbook. AWX adapter Status {Ok}; other status fields blank. BEGIN/END markers and explicit PASS supplied. No changes made. Configuration preservation verified, not functional connectivity of powered-off VMs. Host SSH TCP already verified in B.7A and workstation tunnel/UI user-confirmed, so do not repeat those checks unnecessarily. Next explicit AWX API ping through workstation tunnel (B.11), followed by backend health and persistence verification. Overall recovery remains partial PASS.
+
+
+### AWX-011B.11 — Functional PASS; listener isolation finding
+
+2026-11-30. Workstation tunnel port 18080 listening on IPv4 0.0.0.0 and IPv6 ::, local TCP True, GET /api/v2/ping/ HTTP 200, version 24.6.1 matches baseline, ha false, control instance heartbeat reported, controlplane capacity 119, default capacity 0 with no registered instances. UUIDs omitted. Functional tunnel/API verification PASS; wildcard binding differs from intended loopback-only listener and may expose AWX HTTP to other LAN devices subject to firewall rules. Actual remote exposure not tested. Original script checked port presence but not bind address. Next B.11A inspect listener process and MobaXterm local bind configuration before changing anything. Backend health and persistence pending. Overall recovery partial PASS.
