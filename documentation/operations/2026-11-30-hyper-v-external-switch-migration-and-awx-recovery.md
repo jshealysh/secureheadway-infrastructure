@@ -368,3 +368,8 @@ Continuation: AWX-011B.7. The reporting framework workstream remains blocked on 
 ### 2026-11-30 — Functional connectivity update
 
 User confirms SSH tunnel and AWX web access are working. Workstation SSH through tunnel, MobaXterm tunnel operation and AWX UI accessibility: PASS (user-confirmed). Direct SSH test from host, explicit AWX API response, host default route/DNS, VM assignment comparison, backend health and persistence remain unverified. No B.7 execution output supplied. Next inspect host network configuration read-only before deciding whether repair is needed. Overall recovery remains partial PASS.
+
+
+### AWX-011B.7A — PASS: Read-only host network verification
+
+2026-11-30. Actual output: management vEthernet Public Virtual Switch, IPv4 172.16.0.11, default route 172.16.0.1 metric 0, DNS 8.8.8.8; gateway ICMP replies 3 and 5 ms; AWX 172.16.0.17 TCP 22 True; github.com A answer 140.82.112.3 TTL 60; GitHub TCP 443 True. Both TCP tests used source 172.16.0.11 and management interface index 55. PingSucceeded False for AWX and GitHub does not invalidate successful TCP tests. TCP 443 does not establish full TLS/HTTP success. PowerShell formatting emitted some results after END marker; future scripts should explicitly format output before END. B.7 execution itself remains unverified; no further gateway/DNS repair required. Route persistence, VM attachment comparison, explicit AWX API and backend health remain pending. Next AWX-011B.8 read-only VM assignment comparison. Overall recovery partial PASS.
