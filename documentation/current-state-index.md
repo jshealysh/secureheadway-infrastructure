@@ -577,3 +577,8 @@ Job ID 3 Details screenshot confirms Successful, launched by admin, started 2026
 ### AWX-011A–AWX-011B.7 — PARTIAL PASS: Hyper-V uplink migration and AWX recovery
 
 2026-11-30: SSH and tunnel failed after physical cable moved from Intel to Marvell. AWX VM running; external switch bound to disconnected Intel NIC. Baseline captured; user approved in-place rebind to Marvell. B.6 verified original switch identity, active uplink and host static IP 172.16.0.11/24 on management vEthernet; default route missing, DNS and VM assignment checks skipped after exception. B.7 gateway/DNS correction prepared but execution unverified. Next obtain B.7 output, verify assignments, workstation tunnel and AWX health. Detailed annotated learning runbook: [Hyper-V external switch migration and AWX recovery](operations/2026-11-30-hyper-v-external-switch-migration-and-awx-recovery.md). Reporting framework remains pending recovery.
+
+
+### 2026-11-30 — Functional connectivity update
+
+User confirms SSH tunnel and AWX web access are working. Workstation SSH through tunnel, MobaXterm tunnel operation and AWX UI accessibility: PASS (user-confirmed). Direct SSH test from host, explicit AWX API response, host default route/DNS, VM assignment comparison, backend health and persistence remain unverified. No B.7 execution output supplied. Next inspect host network configuration read-only before deciding whether repair is needed. Overall recovery remains partial PASS.
