@@ -1023,3 +1023,36 @@ finally {
     Write-Host "=== END AWX-011B.13A: Persistent Network Configuration Verification ==="
 }
 ```
+
+
+### AWX-011B.13A — PASS: Persistent network configuration inspection
+
+Actual output (normalized from supplied stdout):
+
+```text
+=== BEGIN AWX-011B.13A: Persistent Network Configuration Verification ===
+Target: Hyper-V Host (172.16.0.11)
+--- ActiveStore ---
+IPAddress  PrefixLength PrefixOrigin
+172.16.0.11 24 Manual
+DestinationPrefix NextHop RouteMetric
+0.0.0.0/0 172.16.0.1 0
+Expected static IP present: True
+Expected default route present: True
+--- PersistentStore ---
+IPAddress  PrefixLength PrefixOrigin
+172.16.0.11 24 Manual
+DestinationPrefix NextHop RouteMetric
+0.0.0.0/0 172.16.0.1 0
+Expected static IP present: True
+Expected default route present: True
+--- DHCP and DNS Configuration ---
+InterfaceAlias: vEthernet (Public Virtual Switch)
+Dhcp: Disabled
+ServerAddresses: {8.8.8.8}
+Failed checks: 0
+PERSISTENT NETWORK CONFIGURATION INSPECTION: PASS
+=== END AWX-011B.13A: Persistent Network Configuration Verification ===
+```
+
+Six scripted checks passed: IP and route in each store, current DHCP and DNS. Saved static IP and default route verified; current DNS verified, DNS persistence and actual post-reboot behavior not verified. No configuration changes. Recommend avoiding a dedicated host reboot and validating at next normal restart, subject to user approval. B.13B post-restart verification pending, not PASS or formally deferred yet. Functional recovery verified through B.12; final B.14 acceptance pending user decision on reboot. B.11A listener isolation remains user-deferred. Complete B.13A script is in runbook section 13, commit ee2d94efca3a5b9d49605d83536f6ba42c67b7da.
