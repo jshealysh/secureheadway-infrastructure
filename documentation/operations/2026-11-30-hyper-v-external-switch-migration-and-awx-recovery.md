@@ -321,7 +321,7 @@ finally {
 
 Limitations: this script is not a complete acceptance gate. It does not reject multiple default routes if one matches, explicitly assert the DNS list, check route persistence after reboot, verify HTTPS access, or compare VM assignments. ICMP may be blocked even when routing works. It tests explicit DNS server resolution, not the system resolver. These are future improvements, not observed failures.
 
-## 8. Remaining acceptance checks
+## 8. Historical acceptance checks at B.6 (see section 11 for current status)
 
 | Check | Status |
 |---|---|
@@ -388,3 +388,459 @@ User confirms SSH tunnel and AWX web access are working. Workstation SSH through
 ### AWX-011B.11A — DEFERRED: Tunnel listener isolation
 
 User elected not to pursue additional tunnel changes at this time because the environment is private, development/testing only, and single-user. Functional B.11 PASS retained. Wildcard listener remains a documented potential exposure, not verified remote access; loopback-only binding improvement deferred and not marked PASS. No listener or firewall changes. Next B.12 backend health verification, then persistence and final acceptance.
+
+
+## 10. Additional validation scripts — complete session commands
+
+The following scripts reproduce the commands supplied in the session, including comments and markers. B.7A, B.8 and B.11 were executed; B.11A was proposed and deferred. These are read-only checks, not automated exit-code gates.
+
+### 10.1 AWX-011B.7A — Host network verification
+
+Target: Hyper-V host 172.16.0.11, administrator PowerShell. Expected: host IP .11, gateway .1, metric 0, DNS 8.8.8.8, gateway replies, SSH TCP 22 and GitHub TCP 443 successful, DNS resolution successful.
+
+```powershell
+Write-Host "=== BEGIN AWX-011B.7A: Host Network Verification ==="
+Write-Host "Target: Hyper-V Host (172.16.0.11)"
+
+$Interface = "vEthernet (Public Virtual Switch)"
+
+# Display the current host IP address, subnet,
+# default gateway and DNS configuration.
+Write-Host "`n--- Current IP Configuration ---"
+
+Get-NetIPConfiguration -InterfaceAlias $Interface |
+    Format-List InterfaceAlias, IPv4Address,
+                IPv4DefaultGateway, DNSServer
+
+# Check whether a default route currently exists.
+# SilentlyContinue prevents a missing route from
+# interrupting the remaining diagnostic checks.
+Write-Host "`n--- Default Route ---"
+
+$Routes = Get-NetRoute `
+    -InterfaceAlias $Interface `
+    -DestinationPrefix "0.0.0.0/0" `
+    -ErrorAction SilentlyContinue
+
+if ($Routes) {
+    $Routes |
+        Format-Table InterfaceAlias, NextHop,
+                     RouteMetric -AutoSize
+}
+else {
+    Write-Host "DEFAULT ROUTE: MISSING" -ForegroundColor Red
+}
+
+# Display the configured IPv4 DNS servers.
+Write-Host "`n--- DNS Configuration ---"
+
+Get-DnsClientServerAddress `
+    -InterfaceAlias $Interface `
+    -AddressFamily IPv4 |
+    Format-List InterfaceAlias, ServerAddresses
+
+# Verify connectivity to the physical LAN gateway.
+Write-Host "`n--- Gateway Connectivity ---"
+
+Test-Connection -ComputerName 172.16.0.1 -Count 2
+
+# Verify that the host can reach the AWX SSH service.
+Write-Host "`n--- AWX SSH Connectivity ---"
+
+Test-NetConnection -ComputerName 172.16.0.17 -Port 22
+
+# Verify DNS resolution using the system resolver.
+Write-Host "`n--- DNS Resolution ---"
+
+Resolve-DnsName github.com -Type A -ErrorAction Continue
+
+# Verify external HTTPS TCP connectivity.
+Write-Host "`n--- External Connectivity ---"
+
+Test-NetConnection -ComputerName github.com -Port 443
+
+Write-Host "`n=== END AWX-011B.7A: Host Network Verification ==="
+```
+
+Actual evidence (selected fields, identifiers omitted):
+
+```text
+InterfaceAlias: vEthernet (Public Virtual Switch)
+IPv4Address: {172.16.0.11}
+NextHop: 172.16.0.1
+RouteMetric: 0
+ServerAddresses: {8.8.8.8}
+Gateway replies: 3 ms, 5 ms
+AWX RemoteAddress: 172.16.0.17
+PingSucceeded: False
+TcpTestSucceeded: True
+RemotePort: 22
+InterfaceIndex: 55
+SourceAddress: 172.16.0.11
+Name: github.com
+QueryType: A
+TTL: 60
+IP4Address: 140.82.112.3
+GitHub RemotePort: 443
+PingSucceeded: False
+TcpTestSucceeded: True
+NameResolutionSucceeded: True
+```
+
+Assessment: PASS. ICMP and TCP are distinct protocols; failed ping does not negate successful TCP. DNS and routing are verified functionally; TCP 443 alone does not prove TLS/HTTP. Some output appeared after END because of PowerShell formatting; B.8 uses Out-Host to flush formatted results. B.7 repair execution itself is not confirmed. No additional repair required.
+
+### 10.2 AWX-011B.8 — VM network assignment verification
+
+Target: Hyper-V host 172.16.0.11, administrator PowerShell. Expected 15 adapters, 7 public, 4 APP, 2 DB, 2 MGMT, zero differences. This compares desired state with observed state without starting VMs.
+
+```powershell
+Write-Host "=== BEGIN AWX-011B.8: VM Network Assignment Verification ==="
+Write-Host "Target: Hyper-V Host (172.16.0.11)"
+
+# Define the expected network adapter assignments
+# using the baseline captured before the migration.
+#
+# Each entry contains:
+#   VMName     - Name of the virtual machine
+#   Name       - Name of its virtual network adapter
+#   SwitchName - Virtual switch it must be connected to
+
+$Expected = @(
+    "k8s-control-01|Network Adapter|Public Virtual Switch"
+    "k8s-worker-01|Network Adapter|Public Virtual Switch"
+    "k8s-worker-02|Network Adapter|Public Virtual Switch"
+    "OPNsense|WAN|Public Virtual Switch"
+    "OPNsense|APP|vSwitch-APP"
+    "OPNsense|DB|vSwitch-DB"
+    "OPNsense|MGMT|vSwitch-MGMT"
+    "TimeScaleDB Host|Network Adapter|Public Virtual Switch"
+    "Ubuntu_Nginx|Network Adapter|vSwitch-APP"
+    "ubuntu-awx-01|Network Adapter|Public Virtual Switch"
+    "Ubuntu-Github-Runner|Network Adapter|vSwitch-MGMT"
+    "ubuntu-pki-01|Network Adapter|Public Virtual Switch"
+    "Ubuntu-TimescaleDB|Network Adapter|vSwitch-DB"
+    "Ubuntu-WebAPI|Network Adapter|vSwitch-APP"
+    "Ubuntu-Website|Network Adapter|vSwitch-APP"
+)
+
+# Retrieve all virtual machine network adapters.
+# This includes adapters belonging to powered-off VMs.
+$ActualAdapters = @(
+    Get-VM -ErrorAction Stop |
+        Get-VMNetworkAdapter -ErrorAction Stop
+)
+
+Write-Host "`n--- Current VM Network Assignments ---"
+
+# Out-Host forces the formatted results to be displayed
+# before continuing to the next section.
+$ActualAdapters |
+    Sort-Object VMName, Name |
+    Format-Table VMName, Name, SwitchName, Status -AutoSize |
+    Out-Host
+
+# Convert the actual configuration into the same
+# format used by our expected baseline.
+$Actual = @(
+    $ActualAdapters | ForEach-Object {
+        "$($_.VMName)|$($_.Name)|$($_.SwitchName)"
+    }
+)
+
+Write-Host "`n--- Baseline Comparison ---"
+
+# Compare-Object identifies differences between
+# the expected and actual configurations.
+#
+# <= means an expected assignment is missing.
+# => means an unexpected assignment exists.
+$Differences = @(
+    Compare-Object `
+        -ReferenceObject $Expected `
+        -DifferenceObject $Actual
+)
+
+# Count adapters attached to the external switch.
+$PublicSwitchCount = @(
+    $ActualAdapters |
+        Where-Object {
+            $_.SwitchName -eq "Public Virtual Switch"
+        }
+).Count
+
+Write-Host "Expected adapter count: $($Expected.Count)"
+Write-Host "Actual adapter count: $($Actual.Count)"
+Write-Host "Expected public switch adapters: 7"
+Write-Host "Actual public switch adapters: $PublicSwitchCount"
+Write-Host "Configuration differences: $($Differences.Count)"
+
+# Accept the configuration only when all assignments
+# match the baseline and the adapter counts are correct.
+if (
+    $Differences.Count -eq 0 -and
+    $Actual.Count -eq $Expected.Count -and
+    $PublicSwitchCount -eq 7
+) {
+    Write-Host "`nAll VM network assignments match the baseline."
+    Write-Host "VM NETWORK ASSIGNMENT VERIFICATION: PASS" `
+        -ForegroundColor Green
+}
+else {
+    Write-Host "`nUnexpected configuration differences detected."
+
+    $Differences |
+        Format-Table InputObject, SideIndicator -AutoSize |
+        Out-Host
+
+    Write-Host "VM NETWORK ASSIGNMENT VERIFICATION: FAIL" `
+        -ForegroundColor Red
+}
+
+Write-Host "`n=== END AWX-011B.8: VM Network Assignment Verification ==="
+```
+
+Actual output:
+
+```text
+Expected adapter count: 15
+Actual adapter count: 15
+Expected public switch adapters: 7
+Actual public switch adapters: 7
+Configuration differences: 0
+
+All VM network assignments match the baseline.
+VM NETWORK ASSIGNMENT VERIFICATION: PASS
+
+=== END AWX-011B.8: VM Network Assignment Verification ===
+```
+
+All 15 actual rows match the baseline table in section 5; AWX adapter status {Ok}, others blank. PASS for configuration, not functional connectivity of powered-off guests. B.9 and B.10 were not separately executed because B.7A established host SSH and user confirmed workstation tunnel access.
+
+### 10.3 AWX-011B.11 — SSH tunnel and AWX API verification
+
+Target: development workstation 172.16.0.14, PowerShell, MobaXterm tunnel running. Expected listener 18080, TCP True, HTTP 200, AWX 24.6.1. The API ping endpoint is unauthenticated; no password is needed.
+
+```powershell
+Write-Host "=== BEGIN AWX-011B.11: SSH Tunnel and AWX API Verification ==="
+Write-Host "Target: Windows Development Workstation (172.16.0.14)"
+
+# Define the local tunnel endpoint and AWX API URL.
+$LocalPort = 18080
+$ApiUrl = "http://127.0.0.1:18080/api/v2/ping/"
+
+try {
+    $ErrorActionPreference = "Stop"
+
+    # Verify that a local process is listening
+    # on the configured SSH tunnel port.
+    Write-Host "`n--- Local SSH Tunnel Listener ---"
+
+    $Listeners = @(
+        Get-NetTCPConnection `
+            -LocalPort $LocalPort `
+            -State Listen `
+            -ErrorAction SilentlyContinue
+    )
+
+    if ($Listeners.Count -eq 0) {
+        throw "No local SSH tunnel listener found."
+    }
+
+    $Listeners |
+        Format-Table LocalAddress, LocalPort,
+                     State, OwningProcess -AutoSize |
+        Out-Host
+
+    # Verify that the local TCP endpoint accepts
+    # connections before testing the application.
+    Write-Host "`n--- Local TCP Connectivity ---"
+
+    $TcpOK = Test-NetConnection `
+        -ComputerName 127.0.0.1 `
+        -Port $LocalPort `
+        -InformationLevel Quiet
+
+    Write-Host "Local TCP connectivity: $TcpOK"
+
+    if (-not $TcpOK) {
+        throw "Local TCP connectivity failed."
+    }
+
+    # Send an HTTP request through the SSH tunnel.
+    # The AWX ping endpoint does not require credentials.
+    Write-Host "`n--- AWX API HTTP Verification ---"
+
+    $Response = Invoke-WebRequest `
+        -Uri $ApiUrl `
+        -UseBasicParsing `
+        -TimeoutSec 15
+
+    Write-Host "HTTP status code: $($Response.StatusCode)"
+
+    if ($Response.StatusCode -ne 200) {
+        throw "Unexpected HTTP response."
+    }
+
+    # Convert the JSON response into a PowerShell
+    # object so we can inspect the application version.
+    Write-Host "`n--- AWX API Response ---"
+
+    $ApiData = $Response.Content | ConvertFrom-Json
+
+    $ApiData |
+        ConvertTo-Json -Depth 10 |
+        Out-Host
+
+    # Compare the reported AWX version against
+    # our previously verified installation baseline.
+    Write-Host "`n--- AWX Version Verification ---"
+
+    $ExpectedVersion = "24.6.1"
+
+    Write-Host "Expected version: $ExpectedVersion"
+    Write-Host "Actual version: $($ApiData.version)"
+
+    if ($ApiData.version -ne $ExpectedVersion) {
+        throw "Unexpected AWX application version."
+    }
+
+    Write-Host "`nSSH TUNNEL AND AWX API VERIFICATION: PASS" `
+        -ForegroundColor Green
+}
+catch {
+    Write-Host "`nSSH TUNNEL AND AWX API VERIFICATION: FAIL" `
+        -ForegroundColor Red
+
+    Write-Host $_.Exception.Message
+}
+finally {
+    Write-Host "`n=== END AWX-011B.11: SSH Tunnel and AWX API Verification ==="
+}
+```
+
+Actual output excerpts (installation and instance UUIDs omitted):
+
+```text
+LocalAddress LocalPort State  OwningProcess
+::               18080 Listen 113832
+0.0.0.0          18080 Listen 113832
+Local TCP connectivity: True
+HTTP status code: 200
+Expected version: 24.6.1
+Actual version: 24.6.1
+SSH TUNNEL AND AWX API VERIFICATION: PASS
+=== END AWX-011B.11: SSH Tunnel and AWX API Verification ===
+```
+
+API reported ha false, active web node awx-web-7cf548985-cxt77, control node awx-task-84486d8dcb-vk9bl, heartbeat 2026-11-30T23:54:22.988014Z, capacity 119, controlplane group capacity 119 and default group capacity 0 with no registered instances. Capacity is scheduling capacity, not running jobs; default group data alone does not establish an execution failure. Functional PASS. Wildcard listeners permit potential nonlocal access subject to firewall; remote access not tested. The original check did not enforce loopback-only binding.
+
+### 10.4 AWX-011B.11A — Listener isolation (DEFERRED, NOT EXECUTED)
+
+Target: development workstation 172.16.0.14, administrator PowerShell. Expected secure state: at least one listener, only 127.0.0.1 or ::1, zero non-loopback listeners. Based on B.11, failure would be expected if unchanged, but no B.11A output exists. User explicitly deferred this improvement.
+
+```powershell
+Write-Host "=== BEGIN AWX-011B.11A: SSH Tunnel Listener Isolation ==="
+Write-Host "Target: Windows Development Workstation (172.16.0.14)"
+
+$LocalPort = 18080
+
+# Retrieve all listening TCP endpoints associated
+# with our AWX SSH tunnel port.
+Write-Host "`n--- Tunnel Listener Addresses ---"
+
+$Listeners = @(
+    Get-NetTCPConnection `
+        -LocalPort $LocalPort `
+        -State Listen `
+        -ErrorAction SilentlyContinue
+)
+
+$Listeners |
+    Format-Table LocalAddress, LocalPort,
+                 State, OwningProcess -AutoSize |
+    Out-Host
+
+# Identify the process responsible for opening
+# the listening port.
+Write-Host "`n--- Listener Process Identification ---"
+
+$ProcessIds = @(
+    $Listeners |
+        Select-Object -ExpandProperty OwningProcess -Unique
+)
+
+foreach ($ProcessId in $ProcessIds) {
+
+    Get-Process -Id $ProcessId |
+        Format-List Id, ProcessName, Path |
+        Out-Host
+}
+
+# Define the permitted loopback addresses.
+# Connections to these addresses remain local
+# to the Windows development workstation.
+$AllowedAddresses = @(
+    "127.0.0.1"
+    "::1"
+)
+
+# Identify listeners that are not restricted
+# to the permitted loopback addresses.
+$UnexpectedListeners = @(
+    $Listeners |
+        Where-Object {
+            $_.LocalAddress -notin $AllowedAddresses
+        }
+)
+
+Write-Host "`n--- Listener Isolation Verification ---"
+
+Write-Host "Total listeners: $($Listeners.Count)"
+Write-Host "Non-loopback listeners: $($UnexpectedListeners.Count)"
+
+# Require at least one listener and ensure that
+# every listener is restricted to loopback.
+if ($Listeners.Count -eq 0) {
+
+    Write-Host "No active tunnel listener found."
+    Write-Host "TUNNEL ISOLATION: FAIL" -ForegroundColor Red
+
+}
+elseif ($UnexpectedListeners.Count -gt 0) {
+
+    $UnexpectedListeners |
+        Format-Table LocalAddress, LocalPort -AutoSize |
+        Out-Host
+
+    Write-Host "Tunnel is not restricted to loopback."
+    Write-Host "TUNNEL ISOLATION: FAIL" -ForegroundColor Red
+
+}
+else {
+
+    Write-Host "All listeners are restricted to loopback."
+    Write-Host "TUNNEL ISOLATION: PASS" -ForegroundColor Green
+
+}
+
+Write-Host "`n=== END AWX-011B.11A: SSH Tunnel Listener Isolation ==="
+```
+
+No changes made. This is a reference for future use, not a request to execute it now.
+
+## 11. Current acceptance status (supersedes historical section 8)
+
+| Check | Current result |
+|---|---|
+| Root cause, baseline, switch identity, uplink and host IP | PASS |
+| Default route, DNS, gateway and external TCP | PASS B.7A |
+| All VM assignments | PASS B.8 |
+| Host SSH TCP | PASS B.7A |
+| Workstation SSH tunnel and AWX UI | PASS user-confirmed |
+| Tunnel and AWX API | PASS B.11 |
+| Tunnel listener isolation | Deferred by user |
+| K3s, PostgreSQL and AWX backend health | Pending B.12 |
+| Route/DNS persistence | Pending B.13 |
+| Final recovery acceptance | Pending B.14 |
+
+Overall: PARTIAL PASS. Next B.12. No additional infrastructure changes authorized by this documentation correction.
