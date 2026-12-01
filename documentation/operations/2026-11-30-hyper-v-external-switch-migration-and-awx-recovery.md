@@ -1056,3 +1056,19 @@ PERSISTENT NETWORK CONFIGURATION INSPECTION: PASS
 ```
 
 Six scripted checks passed: IP and route in each store, current DHCP and DNS. Saved static IP and default route verified; current DNS verified, DNS persistence and actual post-reboot behavior not verified. No configuration changes. Recommend avoiding a dedicated host reboot and validating at next normal restart, subject to user approval. B.13B post-restart verification pending, not PASS or formally deferred yet. Functional recovery verified through B.12; final B.14 acceptance pending user decision on reboot. B.11A listener isolation remains user-deferred. Complete B.13A script is in runbook section 13, commit ee2d94efca3a5b9d49605d83536f6ba42c67b7da.
+
+
+## Current recovery acceptance summary — after AWX-011B.13A
+
+| Step | Result |
+|---|---|
+| B.7A host network and external TCP | PASS |
+| B.8 all 15 VM network assignments | PASS |
+| B.11 tunnel and AWX API | Functional PASS |
+| B.11A loopback isolation | User-deferred |
+| B.12 backend health | PASS, 19 checks, zero failures |
+| B.13A persistent IP and route inspection | PASS, six checks, zero failures |
+| B.13B actual post-restart verification | Pending; recommended at next normal host restart |
+| B.14 final acceptance | Pending |
+
+Functional recovery is verified. Static IP 172.16.0.11/24 and default route via 172.16.0.1 metric 0 match in ActiveStore and PersistentStore. Current DHCP disabled and DNS 8.8.8.8 verified. Actual restart behavior and DNS persistence remain unverified. No dedicated restart or further configuration changes authorized. Recommendation: validate at next normal restart; explicit approval of deferral remains outstanding. Complete scripts and evidence are retained in the recovery runbook sections 10, 12 and 13. This summary supersedes earlier status tables without changing historical evidence. Next decision: accept functional recovery with post-restart check deferred, then complete cumulative AWX installation documentation and automation framework design.
