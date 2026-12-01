@@ -936,3 +936,39 @@ else
 fi
 )
 ```
+
+### AWX-011B.12 — PASS: Actual backend verification evidence
+
+All 19 scripted checks passed, zero failures. Host ubuntu-awx-01, uptime 42 min, load 0.23/0.11/0.07; eth0 UP 172.16.0.17/24, default via 172.16.0.1 proto static; flannel.1 10.42.0.0/32, cni0 10.42.0.1/24. K3s active/enabled; node Ready.
+
+| Workload | Ready | Status | Historical restarts |
+|---|---|---|---|
+| Operator deployment/pod | 1/1 deployment, 2/2 containers | Running | 6 |
+| AWX web | 1/1 deployment, 3/3 containers | Running | 9 |
+| AWX task | 1/1 deployment, 4/4 containers | Running | 12 |
+| PostgreSQL 15 | 1/1 StatefulSet, 1/1 container | Running | 3 |
+| Migration 24.6.1 | 0/1 | Completed | 0 |
+
+All rollout checks passed. Operator and proxy pinned digests unchanged from installation baseline; AWX and EE 24.6.1, redis:7, PostgreSQL image quay.io/sclorg/postgresql-15-c9s:latest. Historical restart causes not established.
+
+Actual selected output:
+```text
+/var/lib/awx-postgresql /dev/sdb1 ext4 rw,relatime
+/dev/sdb1 40G 78M 37G 1% /var/lib/awx-postgresql
+K3s RequiresMountsFor: /var/lib/awx-postgresql
+awx-postgresql-pv 30Gi RWO Retain Bound awx/postgres-15-awx-postgres-15-0 awx-postgresql
+persistentvolume/awx-postgresql-pv condition met
+persistentvolumeclaim/postgres-15-awx-postgres-15-0 condition met
+health_check
+------------
+1
+(1 row)
+AWX Successful=True: condition met
+AWX Failure=False: condition met
+AWX service IP: 10.43.152.163
+AWX version: 24.6.1
+Failed checks: 0
+BACKEND HEALTH VERIFICATION: PASS
+=== END AWX-011B.12: Backend Health Verification ===
+```
+Evidence is selected/normalized, not verbatim full stdout. SQL local authentication succeeded; no credentials published. Disk utilization displayed, not threshold-gated. Inventory command success alone does not prove health, but rollout, SQL, condition and API checks separately passed. No changes required. Backend health PASS does not establish host route persistence after reboot or fresh AWX job execution. Next B.13 inspect Windows persistent network configuration read-only; actual reboot validation requires explicit approval. Overall recovery partial PASS; tunnel isolation deferred.
