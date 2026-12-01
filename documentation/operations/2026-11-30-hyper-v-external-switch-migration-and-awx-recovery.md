@@ -972,3 +972,54 @@ BACKEND HEALTH VERIFICATION: PASS
 === END AWX-011B.12: Backend Health Verification ===
 ```
 Evidence is selected/normalized, not verbatim full stdout. SQL local authentication succeeded; no credentials published. Disk utilization displayed, not threshold-gated. Inventory command success alone does not prove health, but rollout, SQL, condition and API checks separately passed. No changes required. Backend health PASS does not establish host route persistence after reboot or fresh AWX job execution. Next B.13 inspect Windows persistent network configuration read-only; actual reboot validation requires explicit approval. Overall recovery partial PASS; tunnel isolation deferred.
+
+
+## 13. AWX-011B.13A — Persistent network configuration inspection (awaiting execution)
+
+Read-only administrator PowerShell on Hyper-V host .11. Expected manual .11/24 and exactly one default route via .1 metric 0 in both stores; current DHCP disabled and DNS 8.8.8.8. DNS query checks current configuration only, not persistence. No reboot authorized. PASS is inspection only, not proof of post-reboot behavior. No automated exit-code gate.
+
+```powershell
+Write-Host "=== BEGIN AWX-011B.13A: Persistent Network Configuration Verification ==="
+Write-Host "Target: Hyper-V Host (172.16.0.11)"
+$Interface = "vEthernet (Public Virtual Switch)"
+$Failures = 0
+try {
+    # Compare current and saved static IP and default route.
+    foreach ($Store in @("ActiveStore", "PersistentStore")) {
+        Write-Host "--- $Store ---"
+        $Addresses = @(Get-NetIPAddress -InterfaceAlias $Interface -AddressFamily IPv4 -PolicyStore $Store -ErrorAction Stop)
+        $Routes = @(Get-NetRoute -InterfaceAlias $Interface -AddressFamily IPv4 -PolicyStore $Store -DestinationPrefix "0.0.0.0/0" -ErrorAction SilentlyContinue)
+        $Addresses | Format-Table IPAddress, PrefixLength, PrefixOrigin -AutoSize | Out-Host
+        $Routes | Format-Table DestinationPrefix, NextHop, RouteMetric -AutoSize | Out-Host
+        $IPOK = @($Addresses | Where-Object {
+            $_.IPAddress -eq "172.16.0.11" -and $_.PrefixLength -eq 24 -and $_.PrefixOrigin -eq "Manual"
+        }).Count -eq 1
+        $RouteOK = $Routes.Count -eq 1 -and $Routes[0].NextHop -eq "172.16.0.1" -and $Routes[0].RouteMetric -eq 0
+        Write-Host "Expected static IP present: $IPOK"
+        Write-Host "Expected default route present: $RouteOK"
+        if (-not $IPOK) { $Failures++ }
+        if (-not $RouteOK) { $Failures++ }
+    }
+    # Inspect current DHCP and DNS settings.
+    Write-Host "--- DHCP and DNS Configuration ---"
+    $IPInterface = Get-NetIPInterface -InterfaceAlias $Interface -AddressFamily IPv4 -ErrorAction Stop
+    $DNS = Get-DnsClientServerAddress -InterfaceAlias $Interface -AddressFamily IPv4 -ErrorAction Stop
+    $IPInterface | Format-List InterfaceAlias, Dhcp | Out-Host
+    $DNS | Format-List InterfaceAlias, ServerAddresses | Out-Host
+    if ($IPInterface.Dhcp -ne "Disabled") { $Failures++ }
+    if (@($DNS.ServerAddresses).Count -ne 1 -or $DNS.ServerAddresses[0] -ne "8.8.8.8") { $Failures++ }
+    Write-Host "Failed checks: $Failures"
+    if ($Failures -eq 0) {
+        Write-Host "PERSISTENT NETWORK CONFIGURATION INSPECTION: PASS" -ForegroundColor Green
+    } else {
+        Write-Host "PERSISTENT NETWORK CONFIGURATION INSPECTION: FAIL" -ForegroundColor Red
+    }
+}
+catch {
+    Write-Host $_.Exception.Message
+    Write-Host "PERSISTENT NETWORK CONFIGURATION INSPECTION: FAIL" -ForegroundColor Red
+}
+finally {
+    Write-Host "=== END AWX-011B.13A: Persistent Network Configuration Verification ==="
+}
+```
