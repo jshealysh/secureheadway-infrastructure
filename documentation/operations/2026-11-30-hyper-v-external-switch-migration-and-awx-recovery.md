@@ -1072,3 +1072,26 @@ Six scripted checks passed: IP and route in each store, current DHCP and DNS. Sa
 | B.14 final acceptance | Pending |
 
 Functional recovery is verified. Static IP 172.16.0.11/24 and default route via 172.16.0.1 metric 0 match in ActiveStore and PersistentStore. Current DHCP disabled and DNS 8.8.8.8 verified. Actual restart behavior and DNS persistence remain unverified. No dedicated restart or further configuration changes authorized. Recommendation: validate at next normal restart; explicit approval of deferral remains outstanding. Complete scripts and evidence are retained in the recovery runbook sections 10, 12 and 13. This summary supersedes earlier status tables without changing historical evidence. Next decision: accept functional recovery with post-restart check deferred, then complete cumulative AWX installation documentation and automation framework design.
+
+
+## AWX-011B.14 — Final recovery acceptance (2026-11-30)
+
+**Status: Functional recovery accepted — PASS with deferred restart verification.**
+
+User explicitly approved deferring AWX-011B.13B until the next normal Hyper-V host restart. No dedicated restart or additional configuration changes requested.
+
+| Acceptance item | Result |
+|---|---|
+| Existing external switch migration to Marvell adapter | Verified |
+| Host network connectivity | PASS (B.7A) |
+| All 15 VM adapter assignments preserved | PASS (B.8) |
+| Workstation tunnel and AWX API | Functional PASS (B.11) |
+| Tunnel listener isolation | User-deferred (B.11A) |
+| AWX backend health | PASS (B.12; 19 checks, zero failures) |
+| Saved static IP and default route | PASS (B.13A; six checks, zero failures including current DHCP/DNS) |
+| Actual host restart recovery and DNS persistence | Deferred by user (B.13B), not verified |
+| Functional recovery acceptance | PASS with deferred verification (B.14) |
+
+At next normal host restart, repeat read-only host network checks B.7A and B.13A, confirm VM switch assignments B.8, verify workstation tunnel/API B.11 and AWX backend B.12 after AWX VM startup. Record actual results under B.13B; do not infer PASS from saved settings alone. Fresh AWX job execution after this incident has not been tested. Exact B.7 repair execution remains unconfirmed. No new infrastructure changes performed during acceptance.
+
+**Continuation:** Close active network recovery workstream with deferred follow-up retained. Proposed next checkpoint AWX-012: cumulative AWX installation/configuration documentation, followed by review of the implementation approach and automated documentation, verification and reporting framework. Preserve historical records; this acceptance supersedes earlier pending status summaries.
