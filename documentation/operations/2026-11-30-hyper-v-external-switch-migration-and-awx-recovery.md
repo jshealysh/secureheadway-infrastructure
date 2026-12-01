@@ -844,3 +844,95 @@ No changes made. This is a reference for future use, not a request to execute it
 | Final recovery acceptance | Pending B.14 |
 
 Overall: PARTIAL PASS. Next B.12. No additional infrastructure changes authorized by this documentation correction.
+
+
+## 12. AWX-011B.12 — Backend health verification (proposed, awaiting execution)
+
+Target ubuntu-awx-01, SSH Bash. Read-only. Expected zero failed checks, K3s active/enabled, node Ready, deployments and PostgreSQL ready, dedicated mount and bound PV/PVC, SQL SELECT 1 successful, AWX conditions Successful=True and Failure=False, internal API version 24.6.1. SQL assumes local authentication for awx role; if denied, diagnose without exposing credentials. No actual evidence yet. Subshell preserves SSH session on exit. No restart or configuration changes.
+
+```bash
+(
+echo "=== BEGIN AWX-011B.12: Backend Health Verification ==="
+echo "Target: ubuntu-awx-01 (172.16.0.17)"
+set -o pipefail
+failures=0
+trap 'echo "=== END AWX-011B.12: Backend Health Verification ==="' EXIT
+
+# Record each independent check and retain failures.
+check() {
+    local label="$1"
+    shift
+    echo
+    echo "--- $label ---"
+    if "$@"; then
+        echo "CHECK: PASS"
+    else
+        echo "CHECK: FAIL"
+        failures=$((failures + 1))
+    fi
+}
+k() { sudo k3s kubectl "$@"; }
+
+# Confirm the target before performing any further checks.
+if [ "$(hostname -s)" != "ubuntu-awx-01" ]; then
+    echo "FAIL: Unexpected target hostname"
+    exit 1
+fi
+sudo -v || exit 1
+
+echo "--- Operating system and network ---"
+hostname
+uptime
+ip -br -4 address
+ip route
+
+check "Expected LAN address" bash -c     'ip -o -4 addr show | grep -F "172.16.0.17/24"'
+check "K3s active" systemctl is-active k3s
+check "K3s enabled" systemctl is-enabled k3s
+check "Kubernetes node Ready" k wait     --for=condition=Ready node/ubuntu-awx-01 --timeout=15s
+
+# Inspect actual workload state and verify availability.
+check "AWX workload inventory" k -n awx get deployments,statefulsets,pods,svc,pvc -o wide
+check "AWX Operator available" k -n awx rollout status     deployment/awx-operator-controller-manager --timeout=30s
+check "AWX web available" k -n awx rollout status     deployment/awx-web --timeout=30s
+check "AWX task available" k -n awx rollout status     deployment/awx-task --timeout=30s
+check "PostgreSQL ready" k -n awx rollout status     statefulset/awx-postgres-15 --timeout=30s
+
+# Require the dedicated data mount, not merely a directory.
+check "Dedicated PostgreSQL mount" findmnt --mountpoint /var/lib/awx-postgresql
+check "PostgreSQL disk capacity" df -h /var/lib/awx-postgresql
+check "K3s mount dependency" bash -c     'systemctl show k3s -p RequiresMountsFor --value | grep -F /var/lib/awx-postgresql'
+
+# Verify persistent volume and claim binding.
+check "Persistent volume details" k get pv awx-postgresql-pv
+check "Persistent volume Bound" k wait     --for=jsonpath='{.status.phase}'=Bound pv/awx-postgresql-pv --timeout=15s
+check "PostgreSQL claim Bound" k -n awx wait     --for=jsonpath='{.status.phase}'=Bound pvc/postgres-15-awx-postgres-15-0 --timeout=15s
+
+# Run a read-only SQL query inside PostgreSQL.
+check "PostgreSQL SQL connectivity" k -n awx exec awx-postgres-15-0 --     psql -U awx -d awx -v ON_ERROR_STOP=1 -c 'SELECT 1 AS health_check;'
+
+# Verify operator reconciliation conditions.
+check "AWX successful condition" k -n awx wait     --for=condition=Successful=True awx/awx --timeout=15s
+check "AWX failure condition false" k -n awx wait     --for=condition=Failure=False awx/awx --timeout=15s
+
+# Query the internal service without printing installation UUIDs.
+api_check() {
+    local service_ip
+    service_ip=$(k -n awx get svc awx-service -o jsonpath='{.spec.clusterIP}') || return 1
+    echo "AWX service IP: $service_ip"
+    curl -fsS --max-time 15 "http://$service_ip/api/v2/ping/" |
+        python3 -c 'import json,sys; d=json.load(sys.stdin); print("AWX version:",d.get("version")); sys.exit(0 if d.get("version")=="24.6.1" else 1)'
+}
+check "Internal AWX API" api_check
+
+echo
+echo "Failed checks: $failures"
+if [ "$failures" -eq 0 ]; then
+    echo "BACKEND HEALTH VERIFICATION: PASS"
+    exit 0
+else
+    echo "BACKEND HEALTH VERIFICATION: FAIL"
+    exit 1
+fi
+)
+```
