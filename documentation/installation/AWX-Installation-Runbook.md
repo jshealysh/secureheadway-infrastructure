@@ -810,3 +810,34 @@ status=PASS
 ```
 
 Acceptance requires both ISO structures and both embedded files per ISO to match current local source bytes. Formal schema validation and trusted installer provenance remain separate gaps.
+
+
+### B.13 Corrected independent verification execution evidence — 2026-12-02
+
+Target: Ubuntu WSL2 on Hyper-V host. User-executed B.12.1, actual supplied output:
+
+```text
+=== BEGIN AWX-012C.3.2.1B verification | Ubuntu WSL2 ===
+/usr/bin/isoinfo
+
+Checking: /mnt/e/SecureHeadway Tools and ISO Images/Linux/Kubernetes/Seed/seed-ubuntu-awx-01.iso
+Volume label: PASS
+Rock Ridge: PASS
+Joliet: PASS
+Exact root filenames: PASS
+meta-data source comparison: PASS
+user-data source comparison: PASS
+
+Checking: /mnt/e/SecureHeadway Tools and ISO Images/Linux/Kubernetes/Seed/awx-seed-validation.VI3O2eRG/seed-ubuntu-awx-01.iso
+Volume label: PASS
+Rock Ridge: PASS
+Joliet: PASS
+Exact root filenames: PASS
+meta-data source comparison: PASS
+user-data source comparison: PASS
+=== END AWX-012C.3.2.1B verification | Ubuntu WSL2 | PASS ===
+```
+
+**PASS — 12/12 explicit verification checks.** Both ISO structures accepted; SHA-256 comparisons of both embedded files against current local source passed. Generation procedure B.9.1 and corrected verification B.12.1 are runtime validated by user-supplied output. Original failures B.11/B.12 remain historical evidence. No ISO replacement or VM changes reported.
+
+Limitations: process exit code and hash values not separately supplied; binary equality of whole ISO images not tested or required. Newly generated ISO has not been boot-tested. Formal autoinstall schema validation and trusted installer provenance remain outstanding, as does recovery of the exact historical generation invocation. The reconstructed generation procedure is now demonstrated for current local source. Earlier defective Rock Ridge checks must be reconciled at consolidation. User acceptance of Appendix B remains pending; next planned section AWX-012C.3.3 after acceptance and explicit disposition of remaining gaps.
