@@ -746,3 +746,8 @@ Four revised checks passed; combined with eight previously passed checks, host n
 ### AWX-011B.13B.2 — Post-restart virtual switch verification PASS (2026-12-02)
 
 Actual observed switch: Public Virtual Switch, ID 7aeb3954-0acb-47d7-a564-c5a6b831f53b, External, Marvell AQtion 10Gbit Network Adapter, AllowManagementOS True. Expected switch identity and binding: True. All 15 adapter assignments match the script baseline (Public 7, APP 4, DB 2, MGMT 2); AWX adapter status {Ok}, other status fields blank. Expected adapters 15; actual adapters 15; assignment differences 0; failed checks 0; POST-RESTART VIRTUAL SWITCH: PASS. Evidence summarized from user stdout; both logical checks passed. No changes. Does not establish guest connectivity for all VMs. Next B.13B.3 workstation tunnel/API, then B.13B.4 backend health.
+
+
+### AWX-011B.13B.3 — Post-restart workstation tunnel PASS (2026-12-02)
+
+Actual normalized output: listeners :: and 0.0.0.0 on TCP 18080, same process; local tunnel TCP reachable True; AWX API HTTP status 200; AWX version 24.6.1; failed checks 0; POST-RESTART WORKSTATION TUNNEL: PASS. Four logical checks passed. Listener isolation remains user-deferred; remote accessibility not tested. No configuration changes. Three of four restart stages passed. Next B.13B.4 backend health.
