@@ -485,3 +485,78 @@ The installer boots from the primary DVD and uses the seed for unattended config
 #### B.7.6 Remaining source recovery before acceptance
 
 Recover the original meta-data and sanitized user-data from the local Seed/Source/ubuntu-awx-01 directory, and recover or independently review the complete ISO generation procedure. Do not expose password hashes or private keys. Record source validation and media verification separately. The exact historical command arguments, trusted installer checksum and complete original source remain outstanding. The user requested this expanded explanation on 2026-12-02; Appendix B acceptance remains pending.
+
+
+### B.8 Original NoCloud source recovery — 2026-12-02
+
+User supplied both original source file contents. Metadata matches B.2 exactly. The following is a sanitized transcription of user-data, preserving configuration structure and values except for the password hash and authorized public key, which are replaced with placeholders. It is a documentation template, not ready-to-use installation media. Supply approved identity values privately before any authorized rebuild.
+
+#### B.8.1 meta-data
+
+```yaml
+instance-id: secureheadway-ubuntu-awx-01
+local-hostname: ubuntu-awx-01
+```
+
+#### B.8.2 user-data (sanitized)
+
+```yaml
+#cloud-config
+autoinstall:
+  version: 1
+
+  identity:
+    hostname: ubuntu-awx-01
+    username: deploy
+    password: "REDACTED_PASSWORD_HASH"
+
+  ssh:
+    install-server: true
+    allow-pw: false
+    authorized-keys:
+      - "REPLACE_WITH_APPROVED_ED25519_PUBLIC_KEY"
+
+  network:
+    version: 2
+    ethernets:
+      awx-nic:
+        match:
+          macaddress: "00:15:5d:28:40:14"
+        set-name: eth0
+        dhcp4: false
+        dhcp6: false
+        addresses:
+          - 172.16.0.17/24
+        routes:
+          - to: default
+            via: 172.16.0.1
+        nameservers:
+          addresses:
+            - 1.1.1.1
+            - 8.8.8.8
+  storage:
+    layout:
+      name: direct
+      match:
+        size: smallest
+
+  packages:
+    - openssh-server
+    - curl
+    - ca-certificates
+    - python3
+
+  updates: security
+
+  shutdown: reboot
+```
+
+#### B.8.3 Source review and security
+
+Source content confirms the documented hostname, network, MAC, SSH configuration and smallest-disk selection. Newly confirmed details include direct storage layout, interface rename to eth0, both DHCP protocols disabled, SSH password authentication disabled, exact four-package list, security updates and reboot. Only the 80 GiB OS disk may be attached during autoinstall.
+
+The original source contained a password hash; it is not reproduced in GitHub. Recommend rotating the associated password wherever reused. Public key material is also parameterized for portability. No password or SSH configuration changes were executed.
+
+#### B.8.4 Updated gap status
+
+This recovery supersedes earlier statements that the original source contents were unavailable. Both source contents have now been supplied by the user and reviewed; sanitized transcription is documented above. No independent file-byte comparison, embedded ISO comparison or formal schema validation has been performed. Exact historical ISO generation invocation, trusted installer checksum and runtime verification remain outstanding. Appendix B acceptance remains pending.
