@@ -710,3 +710,8 @@ User explicitly approved deferring AWX-011B.13B until the next normal Hyper-V ho
 At next normal host restart, repeat read-only host network checks B.7A and B.13A, confirm VM switch assignments B.8, verify workstation tunnel/API B.11 and AWX backend B.12 after AWX VM startup. Record actual results under B.13B; do not infer PASS from saved settings alone. Fresh AWX job execution after this incident has not been tested. Exact B.7 repair execution remains unconfirmed. No new infrastructure changes performed during acceptance.
 
 **Continuation:** Close active network recovery workstream with deferred follow-up retained. Proposed next checkpoint AWX-012: cumulative AWX installation/configuration documentation, followed by review of the implementation approach and automated documentation, verification and reporting framework. Preserve historical records; this acceptance supersedes earlier pending status summaries.
+
+
+### AWX-011B.13B.1 — Post-restart result (2026-12-02)
+
+Script FAIL; assessment PARTIAL PASS. Boot time 2026-12-02 10:30:27 local. Actual normalized evidence: ActiveStore and PersistentStore both 172.16.0.11/24 Manual, default route 0.0.0.0/0 via 172.16.0.1 metric 256 (previously 0). DHCP Disabled; DNS 8.8.8.8; gateway True; AWX SSH True; GitHub DNS A records 1; GitHub TCP 443 True. Failed checks: 2; POST-RESTART HOST NETWORK: FAIL. Eight of ten logical checks passed. Both failures reflect metric mismatch, not missing gateway. Cause of metric change unknown; zero metric requirement not established. No changes recommended pending read-only investigation. User confirms AWX UI accessible. Next B.13B.1A; other restart checks pending.
