@@ -845,3 +845,123 @@ Limitations: process exit code and hash values not separately supplied; binary e
 ### B.14 User acceptance — 2026-12-02
 
 AWX-012C.3.2 accepted by user: “I accept looks good”. PASS within documentation and media verification scope. Original source recovered, sanitized configuration documented, reconstructed generation runtime validated, corrected independent verification 12/12 PASS, and evidence published. Formal autoinstall schema validation, trusted installer provenance and new seed boot testing deferred to automated clean-rebuild validation. Exact historical generation invocation remains unavailable; tested replacement documented. Reconcile superseded scripts at AWX-012C.3.11. No infrastructure changes. Next: AWX-012C.3.3 — Hyper-V provisioning and Ubuntu installation.
+
+
+## Appendix C — Hyper-V provisioning and Ubuntu installation (AWX-012C.3.3)
+
+### C.1 Scope and historical baseline
+
+Appendix B accepted 2026-12-02. Source: [Current State Index](../current-state-index.md), AWX-003A through AWX-003D, AWX-004B/C. Target Hyper-V host 172.16.0.11. Persistent management VM ubuntu-awx-01, Gen2, 4 vCPU, 12 GiB static RAM, Public Virtual Switch, MAC 00155D284014, 80 GiB OS VHDX, Secure Boot off. Ubuntu 24.04.5 LTS, deploy, eth0 172.16.0.17/24, gateway 172.16.0.1, DNS 1.1.1.1 and 8.8.8.8. No OPNsense. Only OS disk during installation; PostgreSQL disk added later.
+
+### C.2 Historical evidence
+
+| Step | Actual recorded evidence | Result |
+|---|---|---|
+| AWX-003A | VM Off, Gen2, 4 CPU, 12884901888 bytes static RAM, expected MAC/switch, single OS VHDX and two DVDs | PASS |
+| AWX-003B | Hardware/media checks passed; incorrect BootType DVD expectation | FAIL final assertion |
+| AWX-003B.1 | BootType Drive, DvdDrive SCSI 0:1 installer; seed at 0:2; VM Off | PASS |
+| AWX-003C | User reported successful installation and remote login from 172.16.0.14 | User-reported success |
+| AWX-003D | Ubuntu 24.04.5 LTS, kernel 6.8.0-151-generic, Hyper-V Gen2 UEFI, eth0 UP, expected IP/routes/DNS, SSH active, deploy | PASS |
+| AWX-003D storage | sda 80G, sda1 1G VFAT /boot/efi, sda2 78.9G ext4 /; root 78G, 6.8G used, 67G available, 10%; sr0 installer and sr1 366K seed | PASS |
+
+These are historical index summaries, not complete original stdout. Exact original scripts unavailable. Subsequent AWX-004B/C identified an automatic checkpoint and disabled future automatic checkpoints while preserving the existing chain. Do not delete AVHDX files manually.
+
+### C.3 Reconstructed provisioning procedure — future clean rebuild only
+
+Do not execute against the existing AWX environment. Require explicit rebuild authorization, successful Appendix A preflight, approved media from Appendix B, independently confirmed address/MAC availability and an empty destination. No automatic deletion, rollback or start. The proposed dynamic OS VHDX and disabling automatic checkpoints before first boot are reconstruction choices; the latter incorporates the later AWX-004C decision. VM configuration files use the host default VM path. Script is not runtime tested.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $status = 'FAIL'
+    Write-Host '=== BEGIN AWX-003A provisioning | Hyper-V host 172.16.0.11 ==='
+    try {
+        $name = 'ubuntu-awx-01'
+        $switch = 'Public Virtual Switch'
+        $mac = '00155D284014'
+        $dir = 'E:\VM Disks\Ubuntu-AWX-01'
+        $os = Join-Path $dir 'Ubuntu-AWX-01-OS.vhdx'
+        $media = 'E:\SecureHeadway Tools and ISO Images\Linux\Kubernetes'
+        $installer = Join-Path $media 'secureheadway-ubuntu-24.04.5-autoinstall.iso'
+        $seed = Join-Path $media 'Seed\seed-ubuntu-awx-01.iso'
+
+        # Reject unexpected host, existing VM, disk directory or MAC.
+        if (-not (Get-NetIPAddress -AddressFamily IPv4 -IPAddress '172.16.0.11' -ErrorAction SilentlyContinue)) {
+            throw 'Wrong host'
+        }
+        if (Get-VM -Name $name -ErrorAction SilentlyContinue) { throw 'VM already exists' }
+        if (Test-Path -LiteralPath $dir) { throw 'Disk directory already exists' }
+        if (Get-VMNetworkAdapter -All | Where-Object MacAddress -eq $mac) { throw 'MAC already assigned' }
+        if ((Get-VMSwitch -Name $switch).SwitchType -ne 'External') { throw 'Unexpected switch type' }
+        foreach ($file in @($installer,$seed)) {
+            if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { throw "Missing media: $file" }
+        }
+        if ((Read-Host 'Confirm approved clean rebuild by typing CREATE ubuntu-awx-01') -cne 'CREATE ubuntu-awx-01') {
+            throw 'Creation not authorized'
+        }
+
+        # Create only the OS disk and powered-off VM.
+        New-Item -ItemType Directory -Path $dir | Out-Null
+        New-VHD -Path $os -SizeBytes 80GB -Dynamic | Out-Null
+        New-VM -Name $name -Generation 2 -MemoryStartupBytes 12GB -VHDPath $os -SwitchName $switch | Out-Null
+        Set-VMProcessor -VMName $name -Count 4
+        Set-VMMemory -VMName $name -DynamicMemoryEnabled $false -StartupBytes 12GB
+        Set-VMNetworkAdapter -VMName $name -StaticMacAddress $mac
+        Set-VM -Name $name -AutomaticCheckpointsEnabled $false
+
+        # Attach installer and NoCloud seed; configure firmware.
+        Add-VMDvdDrive -VMName $name -ControllerNumber 0 -ControllerLocation 1 -Path $installer
+        Add-VMDvdDrive -VMName $name -ControllerNumber 0 -ControllerLocation 2 -Path $seed
+        $dvd = Get-VMDvdDrive -VMName $name | Where-Object ControllerLocation -eq 1
+        Set-VMFirmware -VMName $name -EnableSecureBoot Off -FirstBootDevice $dvd
+        Get-VM -Name $name | Select-Object Name,State,Generation
+        Get-VMHardDiskDrive -VMName $name
+        Get-VMDvdDrive -VMName $name
+        $status = 'PASS'
+    } finally {
+        Write-Host "=== END AWX-003A provisioning | Hyper-V host 172.16.0.11 | $status ==="
+    }
+}
+```
+
+Provisioning PASS means commands completed; independent preboot gate still mandatory. On failure preserve partial state for review; do not rerun blindly.
+
+### C.4 Independent preboot acceptance — future rebuild
+
+Verify VM Off, generation 2, processor count 4, static startup memory 12 GiB, one NIC with approved switch/MAC, exactly one VHDX of 80 GiB at SCSI 0:0, installer and seed at 0:1 and 0:2, Secure Boot Off, first boot device installer DVD (BootType Drive and actual device identity), automatic checkpoints disabled. Use Get-VM, Get-VMProcessor, Get-VMMemory, Get-VMNetworkAdapter, Get-VMHardDiskDrive, Get-VHD, Get-VMDvdDrive and Get-VMFirmware. Stop on mismatch. Full executable preboot verification script to be developed after current-state inspection. Obtain explicit first-boot approval separately. Start-VM only after acceptance; observe console installation and reboot. Do not attach PostgreSQL disk until guest acceptance. No first boot authorized now.
+
+### C.5 Current-state read-only inventory — AWX-012C.3.3.1
+
+Target: elevated PowerShell on Hyper-V host. This is inventory, not a fresh-install preboot check: existing AWX may be running and has two disks. Do not change VM state. Newly authored script pending execution.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $status = 'FAIL'
+    Write-Host '=== BEGIN AWX-012C.3.3.1 inventory | Hyper-V host 172.16.0.11 ==='
+    try {
+        $name = 'ubuntu-awx-01'
+        if (-not (Get-NetIPAddress -AddressFamily IPv4 -IPAddress '172.16.0.11' -ErrorAction SilentlyContinue)) {
+            throw 'Wrong host'
+        }
+        Get-VM -Name $name | Format-List Name,State,Generation,AutomaticCheckpointsEnabled,CheckpointType
+        Get-VMProcessor -VMName $name | Format-List Count
+        Get-VMMemory -VMName $name | Format-List DynamicMemoryEnabled,Startup
+        Get-VMNetworkAdapter -VMName $name | Format-List Name,SwitchName,MacAddress,DynamicMacAddressEnabled
+        foreach ($disk in Get-VMHardDiskDrive -VMName $name) {
+            $disk | Format-List ControllerType,ControllerNumber,ControllerLocation,Path
+            Get-VHD -Path $disk.Path | Format-List VhdType,Size,ParentPath
+        }
+        Get-VMDvdDrive -VMName $name | Format-List ControllerNumber,ControllerLocation,Path
+        $fw = Get-VMFirmware -VMName $name
+        $fw | Format-List SecureBoot
+        $fw.BootOrder | Format-List BootType,Device,Description
+        Get-VMSnapshot -VMName $name | Format-List Name,SnapshotType,CreationTime
+        $status = 'PASS'
+    } finally {
+        Write-Host "=== END AWX-012C.3.3.1 inventory | Hyper-V host 172.16.0.11 | $status ==="
+    }
+}
+```
+
+Inventory PASS means queries completed, not that every setting matches baseline. Review actual output before writing independent acceptance assertions. Guest verification script and evidence to follow. No live VM changes authorized. Exact historical commands, fresh provisioning runtime test and full preboot script remain outstanding.
