@@ -389,3 +389,99 @@ Exact source recovery and a reviewed generation procedure remain outstanding. No
 ### B.6 Status and continuation
 
 Historical corrected media structure PASS. Subsequent guest installation PASS recorded in AWX-003D. New read-only verification script untested; original full source and exact execution output missing. No infrastructure changes. User review pending. Next: AWX-012C.3.3 — Hyper-V provisioning and Ubuntu installation.
+
+
+### B.7 Detailed seed ISO creation explanation
+
+The AWX seed ISO was created separately from the Ubuntu installation ISO using genisoimage in Ubuntu WSL2 on the Windows Hyper-V host. The existing PKI cloud-init source served as the template for the AWX-specific source.
+
+#### B.7.1 Directory structure
+
+```text
+Kubernetes/
+├── secureheadway-ubuntu-24.04.5-autoinstall.iso
+└── Seed/
+    ├── seed-ubuntu-awx-01.iso
+    ├── seed-ubuntu-awx-01.iso.bak
+    └── Source/
+        ├── ubuntu-pki-01/
+        └── ubuntu-awx-01/
+            ├── meta-data
+            └── user-data
+```
+
+This is a selected historical directory view, not an exhaustive current inventory.
+
+#### B.7.2 Source file responsibilities
+
+The meta-data file supplies the NoCloud instance identity and hostname (exact recorded values in B.2). The user-data file supplies the unattended Ubuntu installation settings.
+
+| Setting | Recorded value or provenance |
+|---|---|
+| Hostname | ubuntu-awx-01 |
+| Username | deploy (template and subsequent guest login) |
+| Static IPv4 | 172.16.0.17/24 |
+| Gateway | 172.16.0.1 (approved and subsequently observed) |
+| DNS | 1.1.1.1, 8.8.8.8 (subsequent guest observation) |
+| MAC | 00:15:5d:28:40:14 |
+| SSH server | Enabled |
+| Authorized public key | Copied from existing PKI template |
+| Storage selection | Smallest disk |
+| Packages and security updates | Defined in template; exact list/settings not recovered |
+
+The complete original user-data is not available in the reviewed index. The table is not a substitute for the original YAML.
+
+#### B.7.3 Media generation workflow
+
+```mermaid
+flowchart TD
+    M["meta-data: instance identity"] --> G["Ubuntu WSL2: genisoimage"]
+    U["user-data: autoinstall settings"] --> G
+    G --> S["seed-ubuntu-awx-01.iso: cidata"]
+    S --> D["Hyper-V secondary DVD"]
+    I["Ubuntu installer ISO"] --> P["Hyper-V primary DVD"]
+    D --> A["Ubuntu autoinstall"]
+    P --> A
+    A --> O["80 GiB OS disk"]
+```
+
+Historical successful command options (not a complete invocation):
+
+```bash
+genisoimage -R -J -V cidata
+```
+
+| Option | Purpose |
+|---|---|
+| -R | Rock Ridge extensions, preserving Linux filenames |
+| -J | Joliet filename extensions |
+| -V cidata | NoCloud volume label |
+| -o | Output ISO path in a complete invocation; exact historical argument not recovered |
+
+#### B.7.4 Initial failure and successful correction
+
+| Check | Initial ISO | Corrected ISO |
+|---|---|---|
+| Size (bytes) | 360448 | 374784 |
+| Volume label | cidata | cidata |
+| Metadata filename | /META_DAT.;1 | /meta-data |
+| User-data filename | /USER_DAT.;1 | /user-data |
+| Rock Ridge | Absent | Version 1 |
+| Joliet | Absent | UCS level 3 |
+| Media acceptance | FAIL | PASS |
+
+The initial generation was recorded as PARTIAL PASS in AWX-002I; AWX-002J rejected the media after diagnosing the missing extensions. The original AWX seed was preserved as seed-ubuntu-awx-01.iso.bak. AWX-002K verified the corrected media. See B.3 for the historical evidence and B.4 for reconstructed verification.
+
+#### B.7.5 Hyper-V installation media attachment
+
+| Device | Historical attachment |
+|---|---|
+| SCSI 0:0 | 80 GiB OS VHDX |
+| SCSI 0:1 | Ubuntu installation ISO, first boot device |
+| SCSI 0:2 | AWX NoCloud seed ISO |
+
+The installer boots from the primary DVD and uses the seed for unattended configuration. AWX-003B.1 verified the DVD device and boot order; AWX-003D subsequently verified the installed guest. The 40 GiB PostgreSQL disk was not attached during installation.
+
+#### B.7.6 Remaining source recovery before acceptance
+
+Recover the original meta-data and sanitized user-data from the local Seed/Source/ubuntu-awx-01 directory, and recover or independently review the complete ISO generation procedure. Do not expose password hashes or private keys. Record source validation and media verification separately. The exact historical command arguments, trusted installer checksum and complete original source remain outstanding. The user requested this expanded explanation on 2026-12-02; Appendix B acceptance remains pending.
