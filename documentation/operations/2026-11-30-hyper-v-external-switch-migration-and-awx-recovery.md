@@ -1095,3 +1095,63 @@ User explicitly approved deferring AWX-011B.13B until the next normal Hyper-V ho
 At next normal host restart, repeat read-only host network checks B.7A and B.13A, confirm VM switch assignments B.8, verify workstation tunnel/API B.11 and AWX backend B.12 after AWX VM startup. Record actual results under B.13B; do not infer PASS from saved settings alone. Fresh AWX job execution after this incident has not been tested. Exact B.7 repair execution remains unconfirmed. No new infrastructure changes performed during acceptance.
 
 **Continuation:** Close active network recovery workstream with deferred follow-up retained. Proposed next checkpoint AWX-012: cumulative AWX installation/configuration documentation, followed by review of the implementation approach and automated documentation, verification and reporting framework. Preserve historical records; this acceptance supersedes earlier pending status summaries.
+
+
+## AWX-011B.13B.1 — Post-restart host network verification (2026-12-02)
+
+User confirms Hyper-V host restarted and AWX UI is up. Read-only script below combines B.7A and B.13A checks. Expected: boot time consistent with reported restart (review manually), ten logical checks pass, zero failures. TCP 443 does not prove HTTPS; DNS query uses system resolver. Script prints status, not a process exit-code gate. Pending execution.
+
+```powershell
+Write-Host "=== BEGIN AWX-011B.13B.1: Post-Restart Host Network Verification ==="
+Write-Host "Target: Hyper-V Host (172.16.0.11)"
+$Interface = "vEthernet (Public Virtual Switch)"
+$Failures = 0
+try {
+    # Record the Windows boot time.
+    Get-CimInstance Win32_OperatingSystem -ErrorAction Stop |
+        Select-Object CSName, LastBootUpTime | Format-List | Out-Host
+
+    # Verify active and saved static IP and default route.
+    foreach ($Store in @("ActiveStore", "PersistentStore")) {
+        Write-Host "--- $Store ---"
+        $Addresses = @(Get-NetIPAddress -InterfaceAlias $Interface -AddressFamily IPv4 -PolicyStore $Store -ErrorAction Stop)
+        $Routes = @(Get-NetRoute -InterfaceAlias $Interface -AddressFamily IPv4 -PolicyStore $Store -DestinationPrefix "0.0.0.0/0" -ErrorAction Stop)
+        $Addresses | Format-Table IPAddress, PrefixLength, PrefixOrigin | Out-Host
+        $Routes | Format-Table DestinationPrefix, NextHop, RouteMetric | Out-Host
+        if (@($Addresses | Where-Object { $_.IPAddress -eq "172.16.0.11" -and $_.PrefixLength -eq 24 -and $_.PrefixOrigin -eq "Manual" }).Count -ne 1) { $Failures++ }
+        if ($Routes.Count -ne 1 -or $Routes[0].NextHop -ne "172.16.0.1" -or $Routes[0].RouteMetric -ne 0) { $Failures++ }
+    }
+
+    # Verify DHCP and DNS after restart.
+    $IP = Get-NetIPInterface -InterfaceAlias $Interface -AddressFamily IPv4 -ErrorAction Stop
+    $DNS = Get-DnsClientServerAddress -InterfaceAlias $Interface -AddressFamily IPv4 -ErrorAction Stop
+    $IP | Format-List InterfaceAlias, Dhcp | Out-Host
+    $DNS | Format-List InterfaceAlias, ServerAddresses | Out-Host
+    if ($IP.Dhcp -ne "Disabled") { $Failures++ }
+    if (@($DNS.ServerAddresses).Count -ne 1 -or $DNS.ServerAddresses[0] -ne "8.8.8.8") { $Failures++ }
+
+    # Verify gateway, AWX SSH, DNS resolution and GitHub TCP.
+    $Gateway = Test-Connection 172.16.0.1 -Count 2 -Quiet
+    $SSH = Test-NetConnection 172.16.0.17 -Port 22 -InformationLevel Quiet
+    $Records = @(Resolve-DnsName github.com -Type A -ErrorAction Stop | Where-Object { $_.Type -eq "A" })
+    $GitHub = Test-NetConnection github.com -Port 443 -InformationLevel Quiet
+    Write-Host "Gateway reachable: $Gateway"
+    Write-Host "AWX SSH reachable: $SSH"
+    Write-Host "GitHub DNS A records: $($Records.Count)"
+    Write-Host "GitHub TCP 443 reachable: $GitHub"
+    if (-not $Gateway) { $Failures++ }
+    if (-not $SSH) { $Failures++ }
+    if ($Records.Count -eq 0) { $Failures++ }
+    if (-not $GitHub) { $Failures++ }
+    Write-Host "Failed checks: $Failures"
+    if ($Failures -eq 0) { Write-Host "POST-RESTART HOST NETWORK: PASS" -ForegroundColor Green }
+    else { Write-Host "POST-RESTART HOST NETWORK: FAIL" -ForegroundColor Red }
+}
+catch {
+    Write-Host $_.Exception.Message
+    Write-Host "POST-RESTART HOST NETWORK: FAIL" -ForegroundColor Red
+}
+finally {
+    Write-Host "=== END AWX-011B.13B.1: Post-Restart Host Network Verification ==="
+}
+```
