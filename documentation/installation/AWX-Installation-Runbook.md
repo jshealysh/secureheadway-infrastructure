@@ -684,3 +684,70 @@ Original ISO unchanged
 ```
 
 Generation PASS. New ISO size matches historical AWX-002K observation; this does not establish binary or embedded-content equality. Original checksum comparison passed according to script output; actual checksum values and process exit code were not separately supplied. No VM changes reported. Next: execute B.9.2 with validation_dir set to '/mnt/e/SecureHeadway Tools and ISO Images/Linux/Kubernetes/Seed/awx-seed-validation.VI3O2eRG'. Independent verification and acceptance remain pending.
+
+
+### B.11 Independent verification failure and diagnostic — 2026-12-02
+
+Actual user output from B.9.2:
+
+```text
+=== BEGIN AWX-012C.3.2.1 verification | Ubuntu WSL2 ===
+/usr/bin/isoinfo
+Checking: /mnt/e/SecureHeadway Tools and ISO Images/Linux/Kubernetes/Seed/seed-ubuntu-awx-01.iso
+=== END AWX-012C.3.2.1 verification | Ubuntu WSL2 | FAIL ===
+```
+
+Verification FAIL; generation PASS remains valid. Exact failing assertion unknown. Fail-fast script omitted individual diagnostic output before the filename gate. No evidence yet of damaged media. Do not regenerate or replace either ISO.
+
+#### B.11.1 Read-only diagnostic (AWX-012C.3.2.1A)
+
+Target: Ubuntu WSL2 on Hyper-V host. Newly authored diagnostic, not yet executed. Print metadata and filenames, and test each original assertion independently without displaying embedded source contents.
+
+```bash
+(
+set -u
+failed=0
+printf '=== BEGIN AWX-012C.3.2.1A diagnostic | Ubuntu WSL2 ===\n'
+root='/mnt/e/SecureHeadway Tools and ISO Images/Linux/Kubernetes/Seed'
+
+check() {
+    label=$1
+    shift
+    if "$@"; then
+        printf '%s: PASS\n' "$label"
+    else
+        printf '%s: FAIL\n' "$label"
+        failed=$((failed + 1))
+    fi
+}
+
+for iso in "$root/seed-ubuntu-awx-01.iso" "$root/awx-seed-validation.VI3O2eRG/seed-ubuntu-awx-01.iso"; do
+    printf '\nChecking: %s\n' "$iso"
+    if ! info=$(isoinfo -d -i "$iso"); then
+        printf 'Metadata read: FAIL\n'
+        failed=$((failed + 1))
+        continue
+    fi
+    printf '%s\n' "$info"
+    check 'Volume label assertion' grep -Eq '^Volume id: cidata[[:space:]]*$' <<< "$info"
+    check 'Rock Ridge assertion' grep -q 'Rock Ridge version' <<< "$info"
+    check 'Joliet assertion' grep -q 'Joliet with UCS level' <<< "$info"
+    if names=$(isoinfo -R -f -i "$iso" | LC_ALL=C sort); then
+        printf 'Root filenames:\n%s\n' "$names"
+        check 'Exact filename assertion' test "$names" = "$(printf '/meta-data\n/user-data')"
+    else
+        printf 'Filename read: FAIL\n'
+        failed=$((failed + 1))
+    fi
+done
+printf '\nFailed assertions: %s\n' "$failed"
+if [ "$failed" -eq 0 ]; then
+    printf '=== END AWX-012C.3.2.1A diagnostic | Ubuntu WSL2 | PASS ===\n'
+else
+    printf '=== END AWX-012C.3.2.1A diagnostic | Ubuntu WSL2 | FAIL ===\n'
+    exit 1
+fi
+)
+```
+
+Diagnostic output pending. A diagnostic PASS does not establish embedded source equality. No infrastructure or media changes authorized.
