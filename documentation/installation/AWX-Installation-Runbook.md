@@ -280,3 +280,112 @@ References: [Architecture](../architecture/AWX-Architecture.md), [Configuration 
 ### A.6 Publication issue register
 
 DOC-PUB-001 — 2026-12-02 — Original AWX-012C.3 full-document GitHub creation blocked by OpenAI tool safety check; exact triggering text unknown. Subsequent fetch returned HTTP 404. No infrastructure impact. The earlier local procedural draft is not accepted as a complete rebuild runbook. This independently scoped planning section is new documentation, not a replay of the blocked request.
+
+
+## Appendix B — Ubuntu autoinstall and NoCloud (AWX-012C.3.2)
+
+### B.1 Scope and media inventory
+
+Target: Windows Hyper-V host and Ubuntu WSL2. Documentation only. Appendix A accepted by user on 2026-12-02. Preserve all existing media and the running AWX environment.
+
+Media root: `E:\SecureHeadway Tools and ISO Images\Linux\Kubernetes`.
+
+| Asset | Relative path |
+|---|---|
+| Installer | secureheadway-ubuntu-24.04.5-autoinstall.iso |
+| AWX seed | Seed/seed-ubuntu-awx-01.iso |
+| AWX source | Seed/Source/ubuntu-awx-01 |
+| Source files | meta-data, user-data |
+| Historical template | Seed/Source/ubuntu-pki-01 |
+| Preserved initial seed | Seed/seed-ubuntu-awx-01.iso.bak |
+
+### B.2 Historical configuration and source limitations
+
+The index records the following observed metadata:
+
+```yaml
+instance-id: secureheadway-ubuntu-awx-01
+local-hostname: ubuntu-awx-01
+```
+
+The filtered user-data review confirmed hostname ubuntu-awx-01, SSH server enabled, MAC 00:15:5d:28:40:14, address 172.16.0.17/24 and smallest-disk selection. The approved gateway is 172.16.0.1; subsequent guest verification observed DNS 1.1.1.1 and 8.8.8.8. These guest observations are not proof of exact original YAML syntax. The template used deploy identity, an authorized public key, packages, security updates and reboot. Full original sanitized user-data, exact copy/replacement script, installer checksum and schema-validation output are unavailable in the reviewed index. Do not publish password hashes or private keys.
+
+**Mandatory disk gate:** only the 80 GiB OS disk may be attached during installation because the template selects the smallest disk. Attach the 40 GiB database disk only after OS installation and verification.
+
+### B.3 Historical evidence and corrections
+
+Source: [Current State Index](../current-state-index.md), AWX-002C through AWX-002K and AWX-003D, dated 2026-11-22.
+
+| Step | Recorded evidence | Result |
+|---|---|---|
+| 002C | Four existing seed ISOs and corresponding source pairs; no AWX seed | PASS inventory |
+| 002D/E | Smallest-disk hazard; installer exists; ISO tools not in Windows PATH | Review completed; hazard identified |
+| 002F | Ubuntu WSL2 present; no build scripts in inspected media tree | Discovery |
+| 002G | AWX source created from PKI template; filtered fields checked | PASS limited scope |
+| 002H | Nested-shell output inconclusive | Not accepted |
+| 002H.1/H.2 | WSL_COMMAND_SUCCESS, exit 0; four ISO tools found | PASS |
+| 002I | 360448 bytes; cidata; /META_DAT.;1 and /USER_DAT.;1 | PARTIAL PASS |
+| 002J | No Joliet or Rock Ridge; both filename listings incorrect | Diagnostic PASS; media rejected |
+| 002K | Original AWX ISO preserved as .bak; corrected 374784 bytes; cidata; exact root filenames; Joliet UCS level 3; Rock Ridge version 1 | PASS structure |
+| 003D | Ubuntu 24.04.5 LTS, correct hostname, network and OS disk | PASS guest verification |
+
+Historical sizes are observations, not required constants. The index records the correction command options as `genisoimage -R -J -V cidata`; complete original invocation is not available. Rock Ridge listing is the relevant exact-name check. Structural acceptance is not equivalent to source schema validation.
+
+### B.4 Reconstructed read-only media verification
+
+Target: existing Ubuntu WSL2 shell. This newly authored script has not been executed or runtime validated. It reads the existing media without displaying user-data or changing files.
+
+```bash
+(
+set -eu
+status=FAIL
+trap 'printf "=== END AWX-002 media verification | Ubuntu WSL2 | %s ===\n" "$status"' EXIT
+printf '=== BEGIN AWX-002 media verification | Ubuntu WSL2 ===\n'
+
+# Verify required paths and tooling.
+root='/mnt/e/SecureHeadway Tools and ISO Images/Linux/Kubernetes'
+seed="$root/Seed/seed-ubuntu-awx-01.iso"
+source="$root/Seed/Source/ubuntu-awx-01"
+for file in "$root/secureheadway-ubuntu-24.04.5-autoinstall.iso" "$seed" "$source/meta-data" "$source/user-data"; do
+    test -s "$file"
+    printf 'Present: %s\n' "$file"
+done
+for tool in genisoimage xorriso mkisofs cloud-localds isoinfo; do
+    command -v "$tool"
+done
+
+# Inspect ISO metadata and exact Rock Ridge filenames.
+info=$(isoinfo -d -i "$seed")
+printf '%s\n' "$info"
+printf '%s\n' "$info" | grep -Eq '^Volume id: cidata[[:space:]]*$'
+printf '%s\n' "$info" | grep -q 'Rock Ridge version'
+printf '%s\n' "$info" | grep -q 'Joliet with UCS level'
+names=$(isoinfo -R -f -i "$seed")
+printf '%s\n' "$names"
+printf '%s\n' "$names" | grep -Fxq '/meta-data'
+printf '%s\n' "$names" | grep -Fxq '/user-data'
+
+# Record media size and checksums for future provenance comparison.
+stat -c '%n %s bytes' "$seed"
+sha256sum "$root/secureheadway-ubuntu-24.04.5-autoinstall.iso" "$seed"
+status=PASS
+)
+```
+
+Checksums are newly collected observations, not verification against a trusted reference unless compared separately. This script does not establish equality of embedded and source contents, schema validity or successful installation. Its PASS is limited to the listed checks.
+
+### B.5 Rebuild procedure and independent gates
+
+1. Recover and review the exact sanitized original template locally; retain private identity material outside GitHub.
+2. Confirm the installer provenance and checksum against a trusted baseline.
+3. Validate the reviewed source against the applicable Ubuntu autoinstall schema and approved configuration.
+4. Prepare a unique AWX seed from reviewed source using the recorded Rock Ridge/Joliet options and cidata label. Preserve original media; do not overwrite existing reference assets.
+5. Independently verify ISO structure and compare embedded files against approved source locally without exposing sensitive content.
+6. Verify only the OS disk is attached, then obtain explicit first-boot approval.
+7. Record actual commands, sanitized output, exit status and PASS/FAIL; stop on failure.
+
+Exact source recovery and a reviewed generation procedure remain outstanding. No claim of executable rebuild completeness is made.
+
+### B.6 Status and continuation
+
+Historical corrected media structure PASS. Subsequent guest installation PASS recorded in AWX-003D. New read-only verification script untested; original full source and exact execution output missing. No infrastructure changes. User review pending. Next: AWX-012C.3.3 — Hyper-V provisioning and Ubuntu installation.
