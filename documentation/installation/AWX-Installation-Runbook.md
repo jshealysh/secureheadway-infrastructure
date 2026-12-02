@@ -1629,3 +1629,37 @@ Reconstructed procedure, not original script. Future clean rebuild only, after U
 ```
 
 Runtime untested; assumes direct dynamic OS VHDX from Appendix C, no concurrent VM changes, adequate free host storage verified by preflight. Independent host postcheck and guest empty-disk identification required before partitioning. Guest partition/format/mount procedures remain pending. Current operational VM must remain unchanged.
+
+
+### D.9.1 User acceptance — 2026-12-02
+
+User accepted the documented Hyper-V data disk provisioning procedure: "I accept looks good." Documentation acceptance only; runtime testing deferred to authorized clean rebuild.
+
+### D.10 Future rebuild — independent disk identification
+
+Before partitioning, independently verify the host attachment at SCSI 0:3, start the newly built VM under separate authorization, and correlate the guest device with the newly attached VHDX using before/after inventory and guest SCSI topology. Do not infer identity solely from capacity or /dev/sdb. Record a stable /dev/disk/by-path link where available. If correlation is ambiguous, stop.
+
+AWX-012C.3.4.4A current read-only topology inventory, target ubuntu-awx-01. This collects evidence to inform future guarded partitioning; it does not authorize any destructive operation.
+
+```bash
+(
+set -eu
+status=FAIL
+trap 'printf "=== END AWX-012C.3.4.4A topology inventory | ubuntu-awx-01 | %s ===\n" "$status"' EXIT
+printf '=== BEGIN AWX-012C.3.4.4A topology inventory | ubuntu-awx-01 ===\n'
+test "$(hostname -s)" = ubuntu-awx-01
+printf '\nDisk topology:\n'
+lsblk -bd -o NAME,TYPE,SIZE,HCTL,TRAN
+printf '\nPersistent device paths:\n'
+ls -l /dev/disk/by-path/
+printf '\nRoot device ancestry:\n'
+root_source=$(findmnt -n -o SOURCE --mountpoint /)
+lsblk -s -o NAME,TYPE,SIZE "$root_source"
+printf '\nPostgreSQL device ancestry:\n'
+pg_source=$(findmnt -n -o SOURCE --mountpoint /var/lib/awx-postgresql)
+lsblk -s -o NAME,TYPE,SIZE "$pg_source"
+status=PASS
+)
+```
+
+New script pending runtime validation. PASS indicates successful inventory collection only. Current disks are populated and must never be partitioned or formatted as part of this review. Future partitioning script remains pending topology evidence and explicit rebuild authorization.
