@@ -741,3 +741,8 @@ REVISED ROUTE ACCEPTANCE: PASS
 ```
 
 Four revised checks passed; combined with eight previously passed checks, host network accepted under revised criteria. Original B.13B.1 FAIL preserved. Metric 256 informational, cause of change unknown; no infrastructure change. Next B.13B.2 switch and adapter verification. B.13B.3 and B.13B.4 pending.
+
+
+### AWX-011B.13B.2 — Post-restart virtual switch verification PASS (2026-12-02)
+
+Actual observed switch: Public Virtual Switch, ID 7aeb3954-0acb-47d7-a564-c5a6b831f53b, External, Marvell AQtion 10Gbit Network Adapter, AllowManagementOS True. Expected switch identity and binding: True. All 15 adapter assignments match the script baseline (Public 7, APP 4, DB 2, MGMT 2); AWX adapter status {Ok}, other status fields blank. Expected adapters 15; actual adapters 15; assignment differences 0; failed checks 0; POST-RESTART VIRTUAL SWITCH: PASS. Evidence summarized from user stdout; both logical checks passed. No changes. Does not establish guest connectivity for all VMs. Next B.13B.3 workstation tunnel/API, then B.13B.4 backend health.
