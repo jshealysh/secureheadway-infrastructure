@@ -1139,3 +1139,111 @@ fi
 ```
 
 Twelve explicit checks expected. Ubuntu point release, RAM, DNS, kernel and storage inventory are informational or reviewed separately; the script asserts Ubuntu 24.04 series rather than a fixed point release. PostgreSQL mount acceptance belongs to Appendix D. No changes authorized. Full independent preboot script remains pending.
+
+
+### C.10 Ubuntu guest verification evidence — 2026-12-02
+
+User-executed AWX-012C.3.3.3 on ubuntu-awx-01 as deploy. Actual supplied assertion output:
+
+```text
+=== BEGIN AWX-012C.3.3.3 guest verification | ubuntu-awx-01 ===
+Hostname: PASS
+Ubuntu release: PASS
+Hyper-V virtualization: PASS
+UEFI boot: PASS
+Logical CPU count: PASS
+Login account: PASS
+IPv4 address: PASS
+MAC address: PASS
+Default gateway: PASS
+Root filesystem: PASS
+EFI filesystem: PASS
+SSH service: PASS
+```
+
+Selected actual informational output (transient Kubernetes pod identifiers and bind-mount paths omitted):
+
+| Observation | Actual |
+|---|---|
+| Kernel | 6.8.0-151-generic |
+| Memory total / used / free / shared / buff-cache / available | 11Gi / 3.1Gi / 7.4Gi / 21Mi / 1.5Gi / 8.6Gi |
+| Swap total / used / free | 0B / 0B / 0B |
+| sda | 80G disk |
+| sda1 | 1G vfat /boot/efi |
+| sda2 | 78.9G ext4 / and Kubernetes bind mounts |
+| sdb | 40G disk |
+| sdb1 | 40G ext4 /var/lib/awx-postgresql and Kubernetes local-volume/bind mounts |
+| sr0 | 1024M rom |
+| sr1 | 366K rom iso9660 |
+| Root df | /dev/sda2 78G 14G used 60G available 19% / |
+| DNS | Link 2 (eth0): 1.1.1.1 8.8.8.8 |
+
+```text
+Checks: 12; Failed: 0
+=== END AWX-012C.3.3.3 guest verification | ubuntu-awx-01 | PASS ===
+```
+
+PASS: 12/12 guest assertions; combined C.8 and C.10 24/24. C.9 runtime validated by user output. Informational inventory is not an additional automated acceptance gate. Process exit code not separately captured. PostgreSQL mount observed, dedicated acceptance deferred to Appendix D. No changes reported. Fresh provisioning and preboot validation remain outstanding.
+
+### C.11 Independent preboot verification — future authorized clean rebuild
+
+Target: elevated PowerShell on Hyper-V host 172.16.0.11. Run only after C.3 on a newly provisioned powered-off VM, before first boot. Read-only; do not execute against the existing operational VM as an acceptance test. This reconstructed script has not been runtime tested. It incorporates the historical BootType correction by comparing actual DVD device identity.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $status = 'FAIL'
+    Write-Host '=== BEGIN AWX-003B preboot verification | Hyper-V host 172.16.0.11 ==='
+    try {
+        $name = 'ubuntu-awx-01'
+        $media = 'E:\SecureHeadway Tools and ISO Images\Linux\Kubernetes'
+        $installer = Join-Path $media 'secureheadway-ubuntu-24.04.5-autoinstall.iso'
+        $seed = Join-Path $media 'Seed\seed-ubuntu-awx-01.iso'
+        $osPath = 'E:\VM Disks\Ubuntu-AWX-01\Ubuntu-AWX-01-OS.vhdx'
+        # Confirm host before querying the target.
+        if (-not (Get-NetIPAddress -AddressFamily IPv4 -IPAddress '172.16.0.11' -ErrorAction SilentlyContinue)) {
+            throw 'Wrong host'
+        }
+        $vm = Get-VM -Name $name
+        $cpu = Get-VMProcessor -VMName $name
+        $mem = Get-VMMemory -VMName $name
+        $nic = @(Get-VMNetworkAdapter -VMName $name)
+        $disk = @(Get-VMHardDiskDrive -VMName $name)
+        $dvd = @(Get-VMDvdDrive -VMName $name)
+        $fw = Get-VMFirmware -VMName $name
+        $primary = @($dvd | Where-Object { $_.ControllerNumber -eq 0 -and $_.ControllerLocation -eq 1 })
+        $secondary = @($dvd | Where-Object { $_.ControllerNumber -eq 0 -and $_.ControllerLocation -eq 2 })
+        $checks = [ordered]@{
+            'VM off' = ($vm.State -eq 'Off')
+            'Generation' = ($vm.Generation -eq 2)
+            'CPU' = ($cpu.Count -eq 4)
+            'Static memory' = (-not $mem.DynamicMemoryEnabled -and $mem.Startup -eq 12GB)
+            'NIC' = ($nic.Count -eq 1 -and $nic[0].SwitchName -eq 'Public Virtual Switch' -and $nic[0].MacAddress -eq '00155D284014' -and -not $nic[0].DynamicMacAddressEnabled)
+            'Automatic checkpoints disabled' = (-not $vm.AutomaticCheckpointsEnabled)
+            'Secure Boot off' = ($fw.SecureBoot -eq 'Off')
+            'Only OS disk attached' = ($disk.Count -eq 1 -and $disk[0].ControllerType -eq 'SCSI' -and $disk[0].ControllerNumber -eq 0 -and $disk[0].ControllerLocation -eq 0 -and $disk[0].Path -eq $osPath)
+            'Installer DVD' = ($dvd.Count -eq 2 -and $primary.Count -eq 1 -and $primary[0].Path -eq $installer -and (Test-Path -LiteralPath $installer -PathType Leaf))
+            'Seed DVD' = ($secondary.Count -eq 1 -and $secondary[0].Path -eq $seed -and (Test-Path -LiteralPath $seed -PathType Leaf))
+        }
+        $checks['OS VHDX properties'] = $false
+        if ($checks['Only OS disk attached']) {
+            $vhd = Get-VHD -Path $disk[0].Path
+            $checks['OS VHDX properties'] = ($vhd.Size -eq 80GB -and $vhd.VhdType -eq 'Dynamic' -and -not $vhd.ParentPath)
+        }
+        $first = @($fw.BootOrder)[0]
+        $checks['Installer first boot device'] = ($primary.Count -eq 1 -and $first.BootType -eq 'Drive' -and $null -ne $first.Device -and $null -ne $first.Device.Id -and $first.Device.Id -eq $primary[0].Id)
+        $failed = 0
+        foreach ($entry in $checks.GetEnumerator()) {
+            if ($entry.Value) { Write-Host "$($entry.Key): PASS" }
+            else { Write-Host "$($entry.Key): FAIL"; $failed++ }
+        }
+        Write-Host "Checks: $($checks.Count); Failed: $failed"
+        if ($failed -ne 0) { throw 'Preboot acceptance failed' }
+        $status = 'PASS'
+    } finally {
+        Write-Host "=== END AWX-003B preboot verification | Hyper-V host 172.16.0.11 | $status ==="
+    }
+}
+```
+
+Expected 12/12 PASS, plus host guard. Device Id comparison is a proposed assertion requiring fresh-rebuild runtime validation. Media content verification is a separate Appendix B prerequisite. No first boot authorized by this script; obtain explicit approval after preboot PASS. Appendix C user acceptance pending. Fresh provisioning, preboot script and fresh guest installation validation remain deferred candidates for the automated clean-rebuild milestone.
