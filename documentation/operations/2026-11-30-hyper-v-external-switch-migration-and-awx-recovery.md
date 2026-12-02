@@ -1444,3 +1444,61 @@ else
 fi
 )
 ```
+
+
+### AWX-011B.13B.4 — Post-restart AWX backend verification PASS (2026-12-02)
+
+User-supplied evidence, normalized (sudo prompt omitted):
+
+```text
+=== BEGIN AWX-011B.13B.4: Post-Restart AWX Backend Verification ===
+Target: ubuntu-awx-01 (172.16.0.17)
+Guest boot time: 2026-12-02 15:34:57 (guest timezone not established)
+eth0: 172.16.0.17/24
+PASS: Expected LAN IP
+PASS: K3s active
+PASS: K3s enabled
+node/ubuntu-awx-01 condition met
+PASS: Node Ready
+NAME READY STATUS RESTARTS AGE IP
+awx-migration-24.6.1-2nzfn 0/1 Completed 0 9d <none>
+awx-operator-controller-manager-5bc888784-tgrkz 2/2 Running 10 (17h ago) 9d 10.42.0.47
+awx-postgres-15-0 1/1 Running 5 (17h ago) 9d 10.42.0.46
+awx-task-84486d8dcb-vk9bl 4/4 Running 20 (3h12m ago) 9d 10.42.0.50
+awx-web-7cf548985-cxt77 3/3 Running 15 (3h12m ago) 9d 10.42.0.48
+PASS: Pod inventory
+PASS: Operator ready
+PASS: Web ready
+PASS: Task ready
+PASS: PostgreSQL ready
+PASS: Dedicated disk mounted
+/dev/sdb1 40G 79M 37G 1% /var/lib/awx-postgresql
+PASS: Disk capacity display
+/var/lib/awx-postgresql
+PASS: K3s mount dependency
+PASS: PV Bound
+PASS: PVC Bound
+PostgreSQL health_check: 1 (1 row)
+PASS: PostgreSQL query
+PASS: AWX Successful=True
+PASS: AWX Failure=False
+AWX service IP: 10.43.152.163
+AWX version: 24.6.1
+PASS: Internal AWX API
+Failed checks: 0
+POST-RESTART AWX BACKEND: PASS
+=== END AWX-011B.13B.4: Post-Restart AWX Backend Verification ===
+```
+
+All 18 scripted checks passed; ten long-running containers ready, migration Completed. Restart counts increased since November 30 (operator 6 to 10, postgres 3 to 5, task 12 to 20, web 9 to 15); causes not established. Guest boot time recorded without assuming timezone alignment with host. Disk capacity display is not a threshold gate. SQL and API health do not prove historical database fingerprint persistence or fresh Ansible execution. No infrastructure changes.
+
+## AWX-011B.13B — Final post-restart acceptance (2026-12-02)
+
+| Stage | Result |
+|---|---|
+| B.13B.1 host network | PASS under revised criteria; original metric mismatch FAIL retained, diagnostics B.13B.1A and revised test B.13B.1B PASS |
+| B.13B.2 switch and VM assignments | PASS; original switch ID, Marvell binding, 15/15 assignments |
+| B.13B.3 workstation tunnel/API | Functional PASS; four checks |
+| B.13B.4 backend | PASS; 18 checks |
+
+**Post-restart recovery verification: PASS under revised criteria.** Deferred B.13B item from B.14 is completed. Original B.14 historical acceptance remains intact. No additional configuration changes. Route metric 256 is informational; exact cause unknown. Current DNS after restart verified. B.11A listener isolation remains user-deferred; wildcard binds observed, remote access not tested. Fresh job execution after incident and historical database fingerprint comparison not performed; exact B.7 repair execution unconfirmed. Other VM functional connectivity not established by adapter inventory. Next: AWX-012A inventory existing AWX documentation and verification evidence; reconcile stale introductory current-state sections during AWX-012. No new destructive actions authorized.
