@@ -1054,3 +1054,88 @@ Target: elevated PowerShell, Hyper-V host 172.16.0.11. Read-only. Newly authored
 ```
 
 Twelve operational checks expected. Current direct disk paths and Ubuntu EFI entry are scoped to this baseline; legitimate future checkpoint or firmware changes require review rather than automatic repair. DVD/snapshot inventory informational. Full preboot and guest verification still pending.
+
+
+### C.8 Operational hardware verification evidence — 2026-12-02
+
+Actual user-supplied output from AWX-012C.3.3.2:
+
+```text
+=== BEGIN AWX-012C.3.3.2 verification | Hyper-V host 172.16.0.11 ===
+Host identity: PASS
+VM generation: PASS
+VM running: PASS
+Processor count: PASS
+Static memory: PASS
+Network adapter: PASS
+Automatic checkpoints disabled: PASS
+Secure Boot disabled: PASS
+Disk count and slots: PASS
+OS disk: PASS
+PostgreSQL disk: PASS
+Ubuntu first boot entry: PASS
+
+ControllerNumber ControllerLocation Path
+---------------- ------------------ ----
+               0                  1
+               0                  2 E:\SecureHeadway Tools and ISO Images\Linux\Kubernetes\Seed\seed-ubuntu-awx-01.iso
+
+
+Checks: 12; Failed: 0
+=== END AWX-012C.3.3.2 verification | Hyper-V host 172.16.0.11 | PASS ===
+```
+
+PASS: all twelve operational assertions passed. DVD and snapshot state informational. C.7 runtime validated by supplied output; process exit code not separately captured. No infrastructure changes reported. This does not validate fresh provisioning or preboot acceptance.
+
+### C.9 Current Ubuntu guest verification — AWX-012C.3.3.3
+
+Target: existing ubuntu-awx-01, SSH session as deploy. Read-only Bash script; newly authored, runtime test pending. Current guest verification, not a fresh-install test. Kernel and disk usage informational because they can change during operation.
+
+```bash
+(
+set -u
+set -o pipefail
+failed=0
+checks=0
+printf '=== BEGIN AWX-012C.3.3.3 guest verification | ubuntu-awx-01 ===\n'
+check() {
+    label=$1
+    shift
+    checks=$((checks + 1))
+    if "$@"; then
+        printf '%s: PASS\n' "$label"
+    else
+        printf '%s: FAIL\n' "$label"
+        failed=$((failed + 1))
+    fi
+}
+. /etc/os-release
+check 'Hostname' test "$(hostname -s)" = ubuntu-awx-01
+check 'Ubuntu release' test "$ID:$VERSION_ID" = ubuntu:24.04
+check 'Hyper-V virtualization' test "$(systemd-detect-virt)" = microsoft
+check 'UEFI boot' test -d /sys/firmware/efi
+check 'Logical CPU count' test "$(nproc --all)" = 4
+check 'Login account' test "$(id -un)" = deploy
+check 'IPv4 address' grep -Eq 'inet 172\.16\.0\.17/24([[:space:]]|$)' <<< "$(ip -4 -o addr show dev eth0)"
+check 'MAC address' test "$(cat /sys/class/net/eth0/address)" = 00:15:5d:28:40:14
+check 'Default gateway' grep -Eq '^default via 172\.16\.0\.1 dev eth0([[:space:]]|$)' <<< "$(ip -4 route show default)"
+check 'Root filesystem' test "$(findmnt -n -o FSTYPE /)" = ext4
+check 'EFI filesystem' test "$(findmnt -n -o FSTYPE /boot/efi)" = vfat
+check 'SSH service' systemctl is-active --quiet ssh.service
+printf '\nInformational guest inventory:\n'
+uname -r
+free -h
+lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINTS
+df -h /
+resolvectl dns eth0
+printf 'Checks: %s; Failed: %s\n' "$checks" "$failed"
+if [ "$failed" -eq 0 ]; then
+    printf '=== END AWX-012C.3.3.3 guest verification | ubuntu-awx-01 | PASS ===\n'
+else
+    printf '=== END AWX-012C.3.3.3 guest verification | ubuntu-awx-01 | FAIL ===\n'
+    exit 1
+fi
+)
+```
+
+Twelve explicit checks expected. Ubuntu point release, RAM, DNS, kernel and storage inventory are informational or reviewed separately; the script asserts Ubuntu 24.04 series rather than a fixed point release. PostgreSQL mount acceptance belongs to Appendix D. No changes authorized. Full independent preboot script remains pending.
