@@ -1560,3 +1560,72 @@ status=PASS
 ```
 
 Expected 15/15 PASS. Gate remains blocked until complete corrected output received. Reconcile superseded script at C.3.11.
+
+
+### D.8 Corrected verification evidence — 2026-12-02
+
+Actual user-supplied output:
+
+```text
+=== BEGIN AWX-012C.3.4.2B storage verification | ubuntu-awx-01 ===
+Disk type: PASS
+Disk capacity: PASS
+GPT partition table: PASS
+Partition parent: PASS
+Linux partition type: PASS
+Partition label: PASS
+Filesystem type: PASS
+Filesystem label: PASS
+Historical UUID: PASS
+Root disk separation: PASS
+Active mount source: PASS
+Active mount filesystem: PASS
+Active mount UUID: PASS
+Read-write mount: PASS
+Unique matching fstab entry: PASS
+Checks: 15; Failed: 0
+=== END AWX-012C.3.4.2B storage verification | ubuntu-awx-01 | PASS ===
+```
+
+Operational storage gate PASS (15/15). Original failure D.6 and diagnostic D.7 retained. No acceptance criteria relaxed; no infrastructure remediation. Process exit code not separately supplied. Lesson: test verification code, isolate function variables, and investigate failed assertions before remediation. Never infer authorization for destructive storage operations from a failed assertion.
+
+### D.9 Future rebuild — host-side data disk creation and attachment
+
+Reconstructed procedure, not original script. Future clean rebuild only, after Ubuntu installation acceptance and explicit authorization. Do not execute against the current AWX VM. Target Hyper-V host 172.16.0.11, elevated PowerShell. The following script refuses an existing data disk, unexpected OS disk, occupied slot, running VM, or enabled automatic checkpoints. No VM start or guest formatting. A failure after VHDX creation requires inspection; no automatic deletion or rollback.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $status = 'FAIL'
+    Write-Host '=== BEGIN AWX-012C.3.4.3 future disk creation | Hyper-V host 172.16.0.11 ==='
+    try {
+        $name = 'ubuntu-awx-01'
+        $os = 'E:\VM Disks\Ubuntu-AWX-01\Ubuntu-AWX-01-OS.vhdx'
+        $data = 'E:\VM Disks\Ubuntu-AWX-01\Ubuntu-AWX-01-PostgreSQL.vhdx'
+        if (-not (Get-NetIPAddress -AddressFamily IPv4 -IPAddress '172.16.0.11' -ErrorAction SilentlyContinue)) { throw 'Wrong host' }
+        $vm = Get-VM -Name $name
+        if ($vm.State -ne 'Off' -or $vm.Generation -ne 2 -or $vm.AutomaticCheckpointsEnabled) { throw 'Unexpected VM state or configuration' }
+        $disks = @(Get-VMHardDiskDrive -VMName $name)
+        if ($disks.Count -ne 1 -or $disks[0].Path -ne $os -or $disks[0].ControllerType -ne 'SCSI' -or $disks[0].ControllerNumber -ne 0 -or $disks[0].ControllerLocation -ne 0) { throw 'Unexpected OS attachment' }
+        $osVhd = Get-VHD -Path $os
+        if ($osVhd.Size -ne 80GB -or $osVhd.VhdType -ne 'Dynamic' -or $osVhd.ParentPath) { throw 'Unexpected OS VHDX' }
+        if (Test-Path -LiteralPath $data) { throw 'Data VHDX already exists' }
+        if (@(Get-VMDvdDrive -VMName $name | Where-Object { $_.ControllerNumber -eq 0 -and $_.ControllerLocation -eq 3 }).Count -ne 0) { throw 'SCSI slot occupied' }
+        if (@(Get-VMSnapshot -VMName $name).Count -ne 0) { throw 'Unexpected checkpoint' }
+        if ((Read-Host 'Type CREATE-AWX-DATA to authorize new VHDX creation') -cne 'CREATE-AWX-DATA') { throw 'Not authorized' }
+        New-VHD -Path $data -Dynamic -SizeBytes 40GB | Out-Null
+        Add-VMHardDiskDrive -VMName $name -ControllerType SCSI -ControllerNumber 0 -ControllerLocation 3 -Path $data
+        $vhd = Get-VHD -Path $data
+        $attached = @(Get-VMHardDiskDrive -VMName $name)
+        $match = @($attached | Where-Object { $_.Path -eq $data -and $_.ControllerType -eq 'SCSI' -and $_.ControllerNumber -eq 0 -and $_.ControllerLocation -eq 3 })
+        if ($vhd.Size -ne 40GB -or $vhd.VhdType -ne 'Dynamic' -or $vhd.ParentPath -or $attached.Count -ne 2 -or $match.Count -ne 1 -or (Get-VM -Name $name).State -ne 'Off') { throw 'Postcondition failed' }
+        $attached | Format-Table ControllerType,ControllerNumber,ControllerLocation,Path -AutoSize
+        $status = 'PASS'
+    }
+    finally {
+        Write-Host "=== END AWX-012C.3.4.3 future disk creation | Hyper-V host 172.16.0.11 | $status ==="
+    }
+}
+```
+
+Runtime untested; assumes direct dynamic OS VHDX from Appendix C, no concurrent VM changes, adequate free host storage verified by preflight. Independent host postcheck and guest empty-disk identification required before partitioning. Guest partition/format/mount procedures remain pending. Current operational VM must remain unchanged.
