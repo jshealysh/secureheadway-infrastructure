@@ -1416,3 +1416,64 @@ status=PASS
 ```
 
 Expected 15/15 PASS plus hostname guard. Exact fstab comparison rejects duplicate active entries for this target. No write, mount, unmount or reboot operations. Does not test database integrity or future clean-rebuild destructive operations. Guarded rebuild scripts remain pending.
+
+
+### D.6 Failed operational storage verification — 2026-12-02
+
+Actual user-supplied output:
+
+```text
+=== BEGIN AWX-012C.3.4.2 storage verification | ubuntu-awx-01 ===
+Disk type: PASS
+Disk capacity: PASS
+GPT partition table: PASS
+Partition parent: PASS
+Linux partition type: PASS
+Partition label: PASS
+Filesystem type: PASS
+Filesystem label: FAIL
+Historical UUID: PASS
+Root disk separation: PASS
+Active mount source: PASS
+Active mount filesystem: PASS
+Active mount UUID: PASS
+Read-write mount: PASS
+Unique matching fstab entry: PASS
+Checks: 15; Failed: 1
+=== END AWX-012C.3.4.2 storage verification | ubuntu-awx-01 | FAIL ===
+```
+
+Gate remains FAIL. Static review identifies a script defect: check() assigns label=$1 without local scope, overwriting the filesystem label variable. Immediately before the filesystem label assertion the preceding check sets label to 'Filesystem type'. Bash expands the assertion arguments before entering check(), so the wrong value is compared. D.4 reported the correct actual filesystem label. Confirm with read-only diagnostic before accepting corrected full verification. No storage changes authorized.
+
+### D.6.1 Read-only label and variable-scope diagnostic — AWX-012C.3.4.2A
+
+```bash
+(
+set -eu
+status=FAIL
+trap 'printf "=== END AWX-012C.3.4.2A diagnostic | ubuntu-awx-01 | %s ===\n" "$status"' EXIT
+printf '=== BEGIN AWX-012C.3.4.2A diagnostic | ubuntu-awx-01 ===\n'
+test "$(hostname -s)" = ubuntu-awx-01
+actual_label=$(sudo blkid -s LABEL -o value /dev/sdb1)
+printf 'Actual filesystem label: <%s>\n' "$actual_label"
+printf 'Independent lsblk label: <%s>\n' "$(lsblk -dn -o LABEL /dev/sdb1)"
+# Reproduce the variable collision without touching storage.
+label=$actual_label
+check_original() {
+    label=$1
+    shift
+    "$@"
+}
+printf 'Before original function: <%s>\n' "$label"
+check_original 'Filesystem type' test ext4 = ext4
+printf 'After original function: <%s>\n' "$label"
+test "$label" = 'Filesystem type'
+printf 'Variable collision reproduced: PASS\n'
+test "$actual_label" = AWX-PostgreSQL
+test "$(lsblk -dn -o LABEL /dev/sdb1)" = AWX-PostgreSQL
+printf 'Independent filesystem label checks: PASS\n'
+status=PASS
+)
+```
+
+Diagnostic pending runtime evidence. PASS does not supersede the failed 15-check gate; rerun the complete corrected verification afterward. Preserve D.5 and D.6 for audit and reconcile superseded script at C.3.11.
