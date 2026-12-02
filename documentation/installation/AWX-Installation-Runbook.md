@@ -560,3 +560,103 @@ The original source contained a password hash; it is not reproduced in GitHub. R
 #### B.8.4 Updated gap status
 
 This recovery supersedes earlier statements that the original source contents were unavailable. Both source contents have now been supplied by the user and reviewed; sanitized transcription is documented above. No independent file-byte comparison, embedded ISO comparison or formal schema validation has been performed. Exact historical ISO generation invocation, trusted installer checksum and runtime verification remain outstanding. Appendix B acceptance remains pending.
+
+
+### B.9 Seed ISO generation and independent comparison (AWX-012C.3.2.1)
+
+Target: Ubuntu WSL2 on Windows Hyper-V host. User confirmed development-only scope; password rotation is not a milestone gate. Public documentation remains sanitized.
+
+The following is a newly reconstructed procedure, not the recovered exact historical invocation. It creates a separate validation artifact, never replaces the existing ISO, and does not boot or modify any VM. Keep the validation artifact local because it contains the same configuration as the original seed.
+
+#### B.9.1 Generation
+
+Prerequisites: existing Ubuntu WSL2 distribution, genisoimage and isoinfo, readable original source pair, writable local seed directory. Run in Ubuntu WSL2, not PowerShell.
+
+```bash
+(
+set -eu
+umask 077
+status=FAIL
+trap 'printf "=== END AWX-012C.3.2.1 generation | Ubuntu WSL2 | %s ===\n" "$status"' EXIT
+printf '=== BEGIN AWX-012C.3.2.1 generation | Ubuntu WSL2 ===\n'
+
+root='/mnt/e/SecureHeadway Tools and ISO Images/Linux/Kubernetes/Seed'
+source="$root/Source/ubuntu-awx-01"
+original="$root/seed-ubuntu-awx-01.iso"
+
+# Require the existing source and original media.
+command -v genisoimage
+command -v isoinfo
+test -s "$source/meta-data"
+test -s "$source/user-data"
+test -s "$original"
+
+# Record original checksum without displaying source contents.
+before=$(sha256sum "$original")
+
+# Create a unique directory; never overwrite existing media.
+work=$(mktemp -d "$root/awx-seed-validation.XXXXXXXX")
+output="$work/seed-ubuntu-awx-01.iso"
+printf 'Validation directory: %s\n' "$work"
+
+# Include exactly the two NoCloud files at the ISO root.
+genisoimage -R -J -V cidata -o "$output" \
+    "$source/meta-data" "$source/user-data"
+
+test -s "$output"
+test "$(sha256sum "$original")" = "$before"
+stat -c '%n %s bytes' "$output"
+printf 'Original ISO unchanged\n'
+status=PASS
+)
+```
+
+Generation PASS requires successful command execution, a nonempty validation ISO and unchanged original ISO checksum. Structural and content acceptance are separate.
+
+#### B.9.2 Independent verification
+
+Run the following in Ubuntu WSL2. Replace the validation directory placeholder with the exact path printed by B.9.1. This compares the original and newly generated ISO against the current local source files without printing their contents. It does not require mounting either ISO.
+
+```bash
+(
+set -eu
+status=FAIL
+trap 'printf "=== END AWX-012C.3.2.1 verification | Ubuntu WSL2 | %s ===\n" "$status"' EXIT
+printf '=== BEGIN AWX-012C.3.2.1 verification | Ubuntu WSL2 ===\n'
+
+root='/mnt/e/SecureHeadway Tools and ISO Images/Linux/Kubernetes/Seed'
+source="$root/Source/ubuntu-awx-01"
+validation_dir='REPLACE_WITH_VALIDATION_DIRECTORY'
+command -v isoinfo
+test -d "$validation_dir"
+test -s "$source/meta-data"
+test -s "$source/user-data"
+
+for iso in "$root/seed-ubuntu-awx-01.iso" "$validation_dir/seed-ubuntu-awx-01.iso"; do
+    test -s "$iso"
+    printf 'Checking: %s\n' "$iso"
+    info=$(isoinfo -d -i "$iso")
+    printf '%s\n' "$info" | grep -Eq '^Volume id: cidata[[:space:]]*$'
+    printf '%s\n' "$info" | grep -q 'Rock Ridge version'
+    printf '%s\n' "$info" | grep -q 'Joliet with UCS level'
+    names=$(isoinfo -R -f -i "$iso" | LC_ALL=C sort)
+    test "$names" = "$(printf '/meta-data\n/user-data')"
+    printf 'Volume and root filenames: PASS\n'
+
+    # Compare extracted bytes via hashes; never display file contents.
+    for name in meta-data user-data; do
+        expected=$(sha256sum < "$source/$name")
+        actual=$(set -o pipefail; isoinfo -R -i "$iso" -x "/$name" | sha256sum)
+        test "$actual" = "$expected"
+        printf '%s source comparison: PASS\n' "$name"
+    done
+done
+status=PASS
+)
+```
+
+#### B.9.3 Acceptance and limitations
+
+Both scripts must report PASS with actual user execution evidence. ISO binary equality is not required because creation metadata can differ. Source comparison establishes equality with current local files, not historical provenance or formal autoinstall schema validity. Installer provenance/checksum baseline and schema validation remain separate gaps. Preserve the validation ISO locally pending review; do not commit it. No VM boot, disk attachment, password change or media replacement is authorized by this step.
+
+Scripts newly authored and not yet runtime tested. Actual output pending. Stop on failure and investigate before proceeding.
