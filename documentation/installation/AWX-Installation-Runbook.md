@@ -965,3 +965,92 @@ Target: elevated PowerShell on Hyper-V host. This is inventory, not a fresh-inst
 ```
 
 Inventory PASS means queries completed, not that every setting matches baseline. Review actual output before writing independent acceptance assertions. Guest verification script and evidence to follow. No live VM changes authorized. Exact historical commands, fresh provisioning runtime test and full preboot script remain outstanding.
+
+
+### C.6 Current Hyper-V inventory evidence — 2026-12-02
+
+User-executed C.5: BEGIN and END PASS markers supplied. Selected actual output below; verbose device identifiers omitted. Inventory query success is distinct from automated baseline assertions.
+
+| Field | Actual |
+|---|---|
+| Name / State / Generation | ubuntu-awx-01 / Running / 2 |
+| AutomaticCheckpointsEnabled / CheckpointType | False / Standard |
+| Processor Count | 4 |
+| DynamicMemoryEnabled / Startup | False / 12884901888 |
+| NIC / Switch / MAC / DynamicMacAddressEnabled | Network Adapter / Public Virtual Switch / 00155D284014 / False |
+| OS disk | SCSI 0:0, E:\VM Disks\Ubuntu-AWX-01\Ubuntu-AWX-01-OS.vhdx |
+| OS VhdType / Size / ParentPath | Dynamic / 85899345920 / empty |
+| PostgreSQL disk | SCSI 0:3, E:\VM Disks\Ubuntu-AWX-01\Ubuntu-AWX-01-PostgreSQL.vhdx |
+| PostgreSQL VhdType / Size / ParentPath | Dynamic / 42949672960 / empty |
+| DVD 0:1 | Empty path |
+| DVD 0:2 | E:\SecureHeadway Tools and ISO Images\Linux\Kubernetes\Seed\seed-ubuntu-awx-01.iso |
+| SecureBoot | Off |
+| Snapshots | No objects displayed |
+
+Actual boot order: File (Ubuntu); Drive (DVD 0:1); Network (Network Adapter); Drive (OS disk 0:0); Drive (DVD 0:2); Drive (PostgreSQL disk 0:3). END marker: `=== END AWX-012C.3.3.1 inventory | Hyper-V host 172.16.0.11 | PASS ===`.
+
+Reviewed hardware matches baseline. Current OS disk is dynamic, confirming the proposed disk type in C.3. Historical AVHDX no longer attached; no parent or checkpoint displayed. Consistent with checkpoint consolidation, but timing and mechanism unverified. Installer DVD empty and Ubuntu EFI entry first are operational-state differences, not preboot failures. Seed remains attached; no change requested. No infrastructure changes.
+
+### C.7 Current operational hardware verification — AWX-012C.3.3.2
+
+Target: elevated PowerShell, Hyper-V host 172.16.0.11. Read-only. Newly authored, runtime test pending. Current operational state only; not the future preboot gate.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $status = 'FAIL'
+    Write-Host '=== BEGIN AWX-012C.3.3.2 verification | Hyper-V host 172.16.0.11 ==='
+    try {
+        $name = 'ubuntu-awx-01'
+        $failed = 0
+        function Test-Check($label, [bool]$ok) {
+            if ($ok) { Write-Host "${label}: PASS" }
+            else { Write-Host "${label}: FAIL" }
+            return $ok
+        }
+        $vm = Get-VM -Name $name
+        $cpu = Get-VMProcessor -VMName $name
+        $mem = Get-VMMemory -VMName $name
+        $nic = @(Get-VMNetworkAdapter -VMName $name)
+        $disks = @(Get-VMHardDiskDrive -VMName $name)
+        $dvds = @(Get-VMDvdDrive -VMName $name)
+        $fw = Get-VMFirmware -VMName $name
+        $os = @($disks | Where-Object { $_.ControllerType -eq 'SCSI' -and $_.ControllerNumber -eq 0 -and $_.ControllerLocation -eq 0 })
+        $db = @($disks | Where-Object { $_.ControllerType -eq 'SCSI' -and $_.ControllerNumber -eq 0 -and $_.ControllerLocation -eq 3 })
+        $checks = [ordered]@{
+            'Host identity' = [bool](Get-NetIPAddress -AddressFamily IPv4 -IPAddress '172.16.0.11' -ErrorAction SilentlyContinue)
+            'VM generation' = ($vm.Generation -eq 2)
+            'VM running' = ($vm.State -eq 'Running')
+            'Processor count' = ($cpu.Count -eq 4)
+            'Static memory' = (-not $mem.DynamicMemoryEnabled -and $mem.Startup -eq 12GB)
+            'Network adapter' = ($nic.Count -eq 1 -and $nic[0].SwitchName -eq 'Public Virtual Switch' -and $nic[0].MacAddress -eq '00155D284014' -and -not $nic[0].DynamicMacAddressEnabled)
+            'Automatic checkpoints disabled' = (-not $vm.AutomaticCheckpointsEnabled)
+            'Secure Boot disabled' = ($fw.SecureBoot -eq 'Off')
+            'Disk count and slots' = ($disks.Count -eq 2 -and $os.Count -eq 1 -and $db.Count -eq 1)
+        }
+        if ($os.Count -eq 1 -and $db.Count -eq 1) {
+            $ov = Get-VHD -Path $os[0].Path
+            $dv = Get-VHD -Path $db[0].Path
+            $checks['OS disk'] = ($ov.Size -eq 80GB -and $ov.VhdType -eq 'Dynamic' -and -not $ov.ParentPath -and $os[0].Path -eq 'E:\VM Disks\Ubuntu-AWX-01\Ubuntu-AWX-01-OS.vhdx')
+            $checks['PostgreSQL disk'] = ($dv.Size -eq 40GB -and $dv.VhdType -eq 'Dynamic' -and -not $dv.ParentPath -and $db[0].Path -eq 'E:\VM Disks\Ubuntu-AWX-01\Ubuntu-AWX-01-PostgreSQL.vhdx')
+        } else {
+            $checks['OS disk'] = $false
+            $checks['PostgreSQL disk'] = $false
+        }
+        $checks['Ubuntu first boot entry'] = ($fw.BootOrder[0].BootType -eq 'File' -and $fw.BootOrder[0].Description -eq 'Ubuntu')
+        foreach ($entry in $checks.GetEnumerator()) {
+            if (-not (Test-Check $entry.Key $entry.Value)) { $failed++ }
+        }
+        # DVD and snapshot state are informational, not operational gates.
+        $dvds | Format-Table ControllerNumber,ControllerLocation,Path -AutoSize
+        Get-VMSnapshot -VMName $name | Format-Table Name,SnapshotType,CreationTime
+        Write-Host "Checks: $($checks.Count); Failed: $failed"
+        if ($failed -ne 0) { throw 'Operational hardware verification failed' }
+        $status = 'PASS'
+    } finally {
+        Write-Host "=== END AWX-012C.3.3.2 verification | Hyper-V host 172.16.0.11 | $status ==="
+    }
+}
+```
+
+Twelve operational checks expected. Current direct disk paths and Ubuntu EFI entry are scoped to this baseline; legitimate future checkpoint or firmware changes require review rather than automatic repair. DVD/snapshot inventory informational. Full preboot and guest verification still pending.
