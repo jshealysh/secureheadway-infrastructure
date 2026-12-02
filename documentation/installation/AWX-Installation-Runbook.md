@@ -1477,3 +1477,86 @@ status=PASS
 ```
 
 Diagnostic pending runtime evidence. PASS does not supersede the failed 15-check gate; rerun the complete corrected verification afterward. Preserve D.5 and D.6 for audit and reconcile superseded script at C.3.11.
+
+
+### D.7 Diagnostic evidence and corrected verification — 2026-12-02
+
+Actual user-supplied output:
+
+```text
+=== BEGIN AWX-012C.3.4.2A diagnostic | ubuntu-awx-01 ===
+Actual filesystem label: <AWX-PostgreSQL>
+Independent lsblk label: <AWX-PostgreSQL>
+Before original function: <AWX-PostgreSQL>
+After original function: <Filesystem type>
+Variable collision reproduced: PASS
+Independent filesystem label checks: PASS
+=== END AWX-012C.3.4.2A diagnostic | ubuntu-awx-01 | PASS ===
+```
+
+Root cause confirmed: Bash global variable collision in D.5. No storage defect indicated. Preserve failed gate and diagnostic. Corrected function uses local check_label and filesystem variable fs_label; all 15 criteria unchanged. No infrastructure changes.
+
+### D.7.1 Corrected operational verification — AWX-012C.3.4.2B
+
+Target ubuntu-awx-01, SSH as deploy. Read-only. Pending runtime validation; supersedes D.5 for execution.
+
+```bash
+(
+set -eu
+set -o pipefail
+status=FAIL
+trap 'printf "=== END AWX-012C.3.4.2B storage verification | ubuntu-awx-01 | %s ===\n" "$status"' EXIT
+printf '=== BEGIN AWX-012C.3.4.2B storage verification | ubuntu-awx-01 ===\n'
+checks=0
+failed=0
+check() {
+    local check_label="$1"
+    shift
+    checks=$((checks + 1))
+    if "$@"; then
+        printf '%s: PASS\n' "$check_label"
+    else
+        printf '%s: FAIL\n' "$check_label"
+        failed=$((failed + 1))
+    fi
+}
+# Collect independent device, filesystem and mount evidence.
+test "$(hostname -s)" = ubuntu-awx-01
+disk_size=$(lsblk -bdn -o SIZE /dev/sdb)
+disk_type=$(lsblk -dn -o TYPE /dev/sdb)
+table=$(lsblk -dn -o PTTYPE /dev/sdb)
+parent=$(lsblk -dn -o PKNAME /dev/sdb1)
+part_type=$(lsblk -dn -o PARTTYPE /dev/sdb1)
+uuid=$(sudo blkid -s UUID -o value /dev/sdb1)
+fs=$(sudo blkid -s TYPE -o value /dev/sdb1)
+fs_label=$(sudo blkid -s LABEL -o value /dev/sdb1)
+partlabel=$(sudo blkid -s PARTLABEL -o value /dev/sdb1)
+root=$(findmnt -n -o SOURCE --mountpoint /)
+source=$(findmnt -n -o SOURCE --mountpoint /var/lib/awx-postgresql)
+mountfs=$(findmnt -n -o FSTYPE --mountpoint /var/lib/awx-postgresql)
+mountuuid=$(findmnt -n -o UUID --mountpoint /var/lib/awx-postgresql)
+options=$(findmnt -n -o OPTIONS --mountpoint /var/lib/awx-postgresql)
+entry=$(awk '$1 !~ /^#/ && $2 == "/var/lib/awx-postgresql" {print $1,$2,$3,$4,$5,$6}' /etc/fstab)
+# Assert the approved operational baseline.
+check 'Disk type' test "$disk_type" = disk
+check 'Disk capacity' test "$disk_size" = 42949672960
+check 'GPT partition table' test "$table" = gpt
+check 'Partition parent' test "$parent" = sdb
+check 'Linux partition type' test "$part_type" = 0fc63daf-8483-4772-8e79-3d69d8477de4
+check 'Partition label' test "$partlabel" = AWX-PostgreSQL
+check 'Filesystem type' test "$fs" = ext4
+check 'Filesystem label' test "$fs_label" = AWX-PostgreSQL
+check 'Historical UUID' test "$uuid" = 532571bf-d66d-4b59-8d99-2bdaca4e3253
+check 'Root disk separation' test "$root" = /dev/sda2
+check 'Active mount source' test "$source" = /dev/sdb1
+check 'Active mount filesystem' test "$mountfs" = ext4
+check 'Active mount UUID' test "$mountuuid" = "$uuid"
+check 'Read-write mount' grep -Eq '(^|,)rw(,|$)' <<< "$options"
+check 'Unique matching fstab entry' test "$entry" = "UUID=$uuid /var/lib/awx-postgresql ext4 defaults 0 2"
+printf 'Checks: %s; Failed: %s\n' "$checks" "$failed"
+test "$failed" -eq 0
+status=PASS
+)
+```
+
+Expected 15/15 PASS. Gate remains blocked until complete corrected output received. Reconcile superseded script at C.3.11.
