@@ -1247,3 +1247,64 @@ Target: elevated PowerShell on Hyper-V host 172.16.0.11. Run only after C.3 on a
 ```
 
 Expected 12/12 PASS, plus host guard. Device Id comparison is a proposed assertion requiring fresh-rebuild runtime validation. Media content verification is a separate Appendix B prerequisite. No first boot authorized by this script; obtain explicit approval after preboot PASS. Appendix C user acceptance pending. Fresh provisioning, preboot script and fresh guest installation validation remain deferred candidates for the automated clean-rebuild milestone.
+
+
+### C.12 User acceptance — 2026-12-02
+
+User accepted Appendix C and authorized proceeding: "accept please proceed". PASS within documentation and current operational verification scope (24/24 assertions). Fresh provisioning, preboot script runtime validation and unattended installation deferred to authorized clean rebuild; exact historical scripts unavailable. No infrastructure changes.
+
+## Appendix D — PostgreSQL disk configuration (AWX-012C.3.4)
+
+### D.1 Scope and historical evidence
+
+Source: [Current State Index](../current-state-index.md), AWX-004A.2 through AWX-004E.4B. Historical summaries, not full original stdout.
+
+| Step | Recorded evidence | Result |
+|---|---|---|
+| AWX-004A.2 | Dynamic 40 GiB VHDX at E:\VM Disks\Ubuntu-AWX-01\Ubuntu-AWX-01-PostgreSQL.vhdx, SCSI 0:3, VM Off | PASS |
+| AWX-004B/C | OS differencing chain identified; automatic checkpoints disabled, existing checkpoint preserved | PASS |
+| AWX-004D.1 | Host start output unavailable; subsequent guest SSH confirms running | Evidence gap |
+| AWX-004D.2 | sda 80 GiB OS, sdb 42949672960 bytes empty, no partition table/signatures/mounts | PASS |
+| AWX-004E.1 | GPT partition sdb1 created using sgdisk | PASS |
+| AWX-004E.2 | ext4 label AWX-PostgreSQL, UUID 532571bf-d66d-4b59-8d99-2bdaca4e3253; blkid confirmed despite incomplete lsblk display | PASS |
+| AWX-004E.3 | fstab backup /etc/fstab.awx-20261123-012924.bak; UUID mount; findmnt verify 0 parse errors, 0 errors, 2 warnings (swap source and pending systemd reload); daemon-reload and mount succeeded | PASS |
+| AWX-004E.4B | Post-reboot sdb1 ext4 automatically mounted at /var/lib/awx-postgresql, same UUID, rw,relatime; 40G total, 24K used, 38G available | PASS |
+
+Current host verification C.8 confirms direct dynamic 40 GiB VHDX at SCSI 0:3. Current guest C.10 confirms mounted sdb1. No new disk creation, partitioning, formatting, mount changes or reboot authorized.
+
+### D.2 Historical commands and rebuild constraints
+
+Historical partition command: `sudo sgdisk --clear --new=1:0:0 --typecode=1:8300 --change-name=1:AWX-PostgreSQL /dev/sdb`.
+Historical format command: `sudo mkfs.ext4 -L AWX-PostgreSQL /dev/sdb1`.
+These are evidence, NOT commands to execute on the current VM. Future clean rebuild must independently identify the newly attached empty disk by host attachment, guest device identity, capacity, root ancestry exclusion, absence of partitions/signatures/mounts/holders, and explicit approval. Recheck before each destructive operation. Never reuse historical UUID for a new filesystem. Reconstructed gated creation, partition, format, mount and persistence scripts pending current inventory review.
+
+### D.3 Current storage inventory — AWX-012C.3.4.1
+
+Target ubuntu-awx-01, SSH as deploy, sudo for read-only filesystem identification. Newly authored script pending execution. Inventory PASS means queries completed, not full storage acceptance.
+
+```bash
+(
+set -eu
+set -o pipefail
+status=FAIL
+trap 'printf "=== END AWX-012C.3.4.1 storage inventory | ubuntu-awx-01 | %s ===\n" "$status"' EXIT
+printf '=== BEGIN AWX-012C.3.4.1 storage inventory | ubuntu-awx-01 ===\n'
+test "$(hostname -s)" = ubuntu-awx-01
+printf '\nBlock device inventory:\n'
+lsblk -b -o NAME,TYPE,SIZE,PKNAME,PTTYPE,PARTTYPE,FSTYPE,LABEL,UUID
+printf '\nRoot and PostgreSQL mounts:\n'
+findmnt --mountpoint / -o TARGET,SOURCE,FSTYPE,OPTIONS,UUID
+findmnt --mountpoint /var/lib/awx-postgresql -o TARGET,SOURCE,FSTYPE,OPTIONS,UUID
+printf '\nPostgreSQL filesystem signature:\n'
+sudo blkid /dev/sdb1
+printf '\nPersistent mount entry:\n'
+awk '$1 !~ /^#/ && $2 == "/var/lib/awx-postgresql" {print}' /etc/fstab
+printf '\nFilesystem capacity:\n'
+df -hT / /var/lib/awx-postgresql
+printf '\nCurrent boot:\n'
+uptime -s
+status=PASS
+)
+```
+
+No write operations. Current mount and fstab must be independently asserted in next step; historical reboot evidence is not a new reboot test. Do not run destructive historical commands.
