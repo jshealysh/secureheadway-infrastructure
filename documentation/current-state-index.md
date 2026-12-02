@@ -720,3 +720,24 @@ Script FAIL; assessment PARTIAL PASS. Boot time 2026-12-02 10:30:27 local. Actua
 ### AWX-011B.13B.1A — Diagnostic collection complete (2026-12-02)
 
 Observed one active IPv4 default route in current compartment: vEthernet (Public Virtual Switch), next hop 172.16.0.1, route metric 256, interface metric 25, effective 281, AutomaticMetric Enabled, Protocol NetMgmt. Find-NetRoute 8.8.8.8 returned source 172.16.0.11/24 Manual, interface index 16, Preferred, SkipAsSource False; selected route 0.0.0.0/0 via 172.16.0.1, Alive, ActiveStore. ROUTE METRIC DIAGNOSTICS: COLLECTED. Selected output normalized; instance identifier omitted. No competing default route observed. Metric change cause remains unknown; automatic interface metric does not establish cause of route metric change. No evidence of functional fault. Proposed revised criterion: record metric, require expected gateway in both stores, sole active default route and correct selected source/route. Preserve original B.13B.1 FAIL. Revised acceptance pending execution; no infrastructure changes. B.13B.1B supplements the eight passed checks from B.13B.1 rather than repeating them.
+
+
+### AWX-011B.13B.1B — Revised route acceptance PASS (2026-12-02)
+
+Actual normalized output:
+
+```text
+=== BEGIN AWX-011B.13B.1B: Revised Route Acceptance ===
+Target: Hyper-V Host (172.16.0.11)
+ActiveStore expected gateway: True
+vEthernet (Public Virtual Switch) 172.16.0.1 256
+PersistentStore expected gateway: True
+vEthernet (Public Virtual Switch) 172.16.0.1 256
+Expected sole default route: True
+Expected outbound source and route: True
+Failed checks: 0
+REVISED ROUTE ACCEPTANCE: PASS
+=== END AWX-011B.13B.1B: Revised Route Acceptance ===
+```
+
+Four revised checks passed; combined with eight previously passed checks, host network accepted under revised criteria. Original B.13B.1 FAIL preserved. Metric 256 informational, cause of change unknown; no infrastructure change. Next B.13B.2 switch and adapter verification. B.13B.3 and B.13B.4 pending.
