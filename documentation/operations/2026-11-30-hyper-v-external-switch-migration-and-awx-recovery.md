@@ -1325,3 +1325,48 @@ finally {
     Write-Host "=== END AWX-011B.13B.2: Post-Restart Virtual Switch Verification ==="
 }
 ```
+
+
+### AWX-011B.13B.2 — Post-restart virtual switch verification PASS (2026-12-02)
+
+Actual observed switch: Public Virtual Switch, ID 7aeb3954-0acb-47d7-a564-c5a6b831f53b, External, Marvell AQtion 10Gbit Network Adapter, AllowManagementOS True. Expected switch identity and binding: True. All 15 adapter assignments match the script baseline (Public 7, APP 4, DB 2, MGMT 2); AWX adapter status {Ok}, other status fields blank. Expected adapters 15; actual adapters 15; assignment differences 0; failed checks 0; POST-RESTART VIRTUAL SWITCH: PASS. Evidence summarized from user stdout; both logical checks passed. No changes. Does not establish guest connectivity for all VMs. Next B.13B.3 workstation tunnel/API, then B.13B.4 backend health.
+
+### AWX-011B.13B.3 — Workstation tunnel verification (pending)
+
+Four logical checks; read-only. Listener isolation remains user-deferred; record bind addresses without gating on them. API ping does not prove authenticated operations or fresh job execution. Console status only.
+
+```powershell
+Write-Host "=== BEGIN AWX-011B.13B.3: Post-Restart Workstation Tunnel Verification ==="
+Write-Host "Target: Windows Development Workstation (172.16.0.14)"
+try {
+    $Failures = 0
+    # Inspect the local tunnel listener without changing its binding.
+    $Listeners = @(Get-NetTCPConnection -LocalPort 18080 -State Listen -ErrorAction Stop)
+    $Listeners | Format-Table LocalAddress, LocalPort, State, OwningProcess | Out-Host
+    if ($Listeners.Count -eq 0) { $Failures++ }
+
+    # Verify local TCP connectivity through the tunnel.
+    $TCP = Test-NetConnection 127.0.0.1 -Port 18080 -InformationLevel Quiet
+    Write-Host "Local tunnel TCP reachable: $TCP"
+    if (-not $TCP) { $Failures++ }
+
+    # Verify the AWX API responds and reports the expected version.
+    $Response = Invoke-WebRequest -Uri "http://127.0.0.1:18080/api/v2/ping/" -UseBasicParsing -TimeoutSec 15 -ErrorAction Stop
+    $Ping = $Response.Content | ConvertFrom-Json -ErrorAction Stop
+    Write-Host "AWX API HTTP status: $($Response.StatusCode)"
+    Write-Host "AWX version: $($Ping.version)"
+    if ($Response.StatusCode -ne 200) { $Failures++ }
+    if ($Ping.version -ne "24.6.1") { $Failures++ }
+
+    Write-Host "Failed checks: $Failures"
+    if ($Failures -eq 0) { Write-Host "POST-RESTART WORKSTATION TUNNEL: PASS" -ForegroundColor Green }
+    else { Write-Host "POST-RESTART WORKSTATION TUNNEL: FAIL" -ForegroundColor Red }
+}
+catch {
+    Write-Host $_.Exception.Message
+    Write-Host "POST-RESTART WORKSTATION TUNNEL: FAIL" -ForegroundColor Red
+}
+finally {
+    Write-Host "=== END AWX-011B.13B.3: Post-Restart Workstation Tunnel Verification ==="
+}
+```
