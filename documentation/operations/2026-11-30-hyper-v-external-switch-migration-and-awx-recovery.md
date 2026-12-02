@@ -1370,3 +1370,77 @@ finally {
     Write-Host "=== END AWX-011B.13B.3: Post-Restart Workstation Tunnel Verification ==="
 }
 ```
+
+
+### AWX-011B.13B.3 — Post-restart workstation tunnel PASS (2026-12-02)
+
+Actual normalized output: listeners :: and 0.0.0.0 on TCP 18080, same process; local tunnel TCP reachable True; AWX API HTTP status 200; AWX version 24.6.1; failed checks 0; POST-RESTART WORKSTATION TUNNEL: PASS. Four logical checks passed. Listener isolation remains user-deferred; remote accessibility not tested. No configuration changes. Three of four restart stages passed. Next B.13B.4 backend health.
+
+### AWX-011B.13B.4 — Post-restart AWX backend verification (pending)
+
+Read-only, 18 logical checks. Guest boot time manually reviewed. Disk capacity and inventory command success are informational; separate workload and storage gates apply. SQL query and API ping do not prove data fingerprint persistence or fresh job execution. Subshell exit status 0/1; no infrastructure changes.
+
+```bash
+(
+echo "=== BEGIN AWX-011B.13B.4: Post-Restart AWX Backend Verification ==="
+echo "Target: ubuntu-awx-01 (172.16.0.17)"
+trap 'echo "=== END AWX-011B.13B.4: Post-Restart AWX Backend Verification ==="' EXIT
+failures=0
+check() {
+    local label="$1"
+    shift
+    if "$@"; then
+        echo "PASS: $label"
+    else
+        echo "FAIL: $label"
+        failures=$((failures + 1))
+    fi
+}
+sudo -v || exit 1
+k() { sudo k3s kubectl "$@"; }
+
+# Record guest boot time and verify LAN identity.
+uptime -s
+check "Expected LAN IP" bash -o pipefail -c 'ip -o -4 addr show dev eth0 | grep -F -- "172.16.0.17/24"'
+check "K3s active" systemctl is-active --quiet k3s
+check "K3s enabled" systemctl is-enabled --quiet k3s
+check "Node Ready" k wait --for=condition=Ready node/ubuntu-awx-01 --timeout=60s
+
+# Verify AWX workloads and display inventory.
+check "Pod inventory" k -n awx get pods -o wide
+check "Operator ready" k -n awx rollout status deployment/awx-operator-controller-manager --timeout=60s
+check "Web ready" k -n awx rollout status deployment/awx-web --timeout=60s
+check "Task ready" k -n awx rollout status deployment/awx-task --timeout=60s
+check "PostgreSQL ready" k -n awx rollout status statefulset/awx-postgres-15 --timeout=60s
+
+# Verify dedicated database storage and boot dependency.
+check "Dedicated disk mounted" bash -c 'test "$(findmnt -n -o SOURCE --mountpoint /var/lib/awx-postgresql)" = /dev/sdb1'
+check "Disk capacity display" df -h /var/lib/awx-postgresql
+check "K3s mount dependency" bash -o pipefail -c 'systemctl show k3s -p RequiresMountsFor --value | tr " " "\n" | grep -Fx /var/lib/awx-postgresql'
+check "PV Bound" k wait --for=jsonpath='{.status.phase}'=Bound pv/awx-postgresql-pv --timeout=30s
+check "PVC Bound" k -n awx wait --for=jsonpath='{.status.phase}'=Bound pvc/postgres-15-awx-postgres-15-0 --timeout=30s
+
+# Verify database query and AWX resource conditions.
+check "PostgreSQL query" k -n awx exec awx-postgres-15-0 -- psql -U awx -d awx -v ON_ERROR_STOP=1 -c 'SELECT 1 AS health_check;'
+check "AWX Successful=True" k -n awx wait --for=condition=Successful=True awx/awx --timeout=30s
+check "AWX Failure=False" k -n awx wait --for=condition=Failure=False awx/awx --timeout=30s
+
+# Discover the current service IP and verify API version.
+api_check() {
+    local ip response
+    ip=$(k -n awx get service awx-service -o jsonpath='{.spec.clusterIP}') || return 1
+    echo "AWX service IP: $ip"
+    response=$(curl -fsS --max-time 15 "http://$ip/api/v2/ping/") || return 1
+    python3 -c 'import json,sys; v=json.load(sys.stdin).get("version"); print("AWX version:",v); sys.exit(0 if v=="24.6.1" else 1)' <<< "$response"
+}
+check "Internal AWX API" api_check
+echo "Failed checks: $failures"
+if (( failures == 0 )); then
+    echo "POST-RESTART AWX BACKEND: PASS"
+    exit 0
+else
+    echo "POST-RESTART AWX BACKEND: FAIL"
+    exit 1
+fi
+)
+```
