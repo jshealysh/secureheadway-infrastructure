@@ -1308,3 +1308,111 @@ status=PASS
 ```
 
 No write operations. Current mount and fstab must be independently asserted in next step; historical reboot evidence is not a new reboot test. Do not run destructive historical commands.
+
+
+### D.4 Current storage inventory evidence — 2026-12-02
+
+Actual user-supplied inventory (sudo prompt omitted):
+
+```text
+=== BEGIN AWX-012C.3.4.1 storage inventory | ubuntu-awx-01 ===
+
+Block device inventory:
+NAME   TYPE        SIZE PKNAME PTTYPE PARTTYPE                             FSTYPE  LABEL          UUID
+sda    disk 85899345920        gpt
+├─sda1 part  1127219200 sda    gpt    c12a7328-f81f-11d2-ba4b-00a0c93ec93b vfat                   43C5-0123
+└─sda2 part 84770029568 sda    gpt    0fc63daf-8483-4772-8e79-3d69d8477de4 ext4                   56fd2f7b-4bbb-4df2-8f2a-dea532078e3c
+sdb    disk 42949672960        gpt
+└─sdb1 part 42948607488 sdb    gpt    0fc63daf-8483-4772-8e79-3d69d8477de4 ext4    AWX-PostgreSQL 532571bf-d66d-4b59-8d99-2bdaca4e3253
+sr0    rom   1073741312
+sr1    rom       374784                                                    iso9660 cidata         2026-11-22-20-13-48-00
+
+Root and PostgreSQL mounts:
+TARGET
+  SOURCE    FSTYPE OPTIONS     UUID
+/ /dev/sda2 ext4   rw,relatime 56fd2f7b-4bbb-4df2-8f2a-dea532078e3c
+TARGET                  SOURCE    FSTYPE OPTIONS     UUID
+/var/lib/awx-postgresql /dev/sdb1 ext4   rw,relatime 532571bf-d66d-4b59-8d99-2bdaca4e3253
+
+PostgreSQL filesystem signature:
+/dev/sdb1: LABEL="AWX-PostgreSQL" UUID="532571bf-d66d-4b59-8d99-2bdaca4e3253" BLOCK_SIZE="4096" TYPE="ext4" PARTLABEL="AWX-PostgreSQL" PARTUUID="e7faff63-b0e1-447f-8ae0-fe86eee93ebb"
+
+Persistent mount entry:
+UUID=532571bf-d66d-4b59-8d99-2bdaca4e3253 /var/lib/awx-postgresql ext4 defaults 0 2
+
+Filesystem capacity:
+Filesystem     Type  Size  Used Avail Use% Mounted on
+/dev/sda2      ext4   78G   14G   60G  19% /
+/dev/sdb1      ext4   40G   79M   37G   1% /var/lib/awx-postgresql
+
+Current boot:
+2026-12-02 15:34:57
+=== END AWX-012C.3.4.1 storage inventory | ubuntu-awx-01 | PASS ===
+```
+
+Inventory PASS, reviewed values match historical baseline. Current boot time and active mount support continued operation; not a new controlled reboot test. Process exit code not separately supplied. No changes reported.
+
+### D.5 Independent operational storage verification — AWX-012C.3.4.2
+
+Target ubuntu-awx-01, SSH as deploy. Read-only. Newly authored, pending runtime validation. Current baseline only; future rebuild must discover UUID and device identity rather than hardcode historical values.
+
+```bash
+(
+set -eu
+set -o pipefail
+status=FAIL
+trap 'printf "=== END AWX-012C.3.4.2 storage verification | ubuntu-awx-01 | %s ===\n" "$status"' EXIT
+printf '=== BEGIN AWX-012C.3.4.2 storage verification | ubuntu-awx-01 ===\n'
+checks=0
+failed=0
+check() {
+    label=$1
+    shift
+    checks=$((checks + 1))
+    if "$@"; then
+        printf '%s: PASS\n' "$label"
+    else
+        printf '%s: FAIL\n' "$label"
+        failed=$((failed + 1))
+    fi
+}
+# Collect independent device, filesystem and mount evidence.
+test "$(hostname -s)" = ubuntu-awx-01
+disk_size=$(lsblk -bdn -o SIZE /dev/sdb)
+disk_type=$(lsblk -dn -o TYPE /dev/sdb)
+table=$(lsblk -dn -o PTTYPE /dev/sdb)
+parent=$(lsblk -dn -o PKNAME /dev/sdb1)
+part_type=$(lsblk -dn -o PARTTYPE /dev/sdb1)
+uuid=$(sudo blkid -s UUID -o value /dev/sdb1)
+fs=$(sudo blkid -s TYPE -o value /dev/sdb1)
+label=$(sudo blkid -s LABEL -o value /dev/sdb1)
+partlabel=$(sudo blkid -s PARTLABEL -o value /dev/sdb1)
+root=$(findmnt -n -o SOURCE --mountpoint /)
+source=$(findmnt -n -o SOURCE --mountpoint /var/lib/awx-postgresql)
+mountfs=$(findmnt -n -o FSTYPE --mountpoint /var/lib/awx-postgresql)
+mountuuid=$(findmnt -n -o UUID --mountpoint /var/lib/awx-postgresql)
+options=$(findmnt -n -o OPTIONS --mountpoint /var/lib/awx-postgresql)
+entry=$(awk '$1 !~ /^#/ && $2 == "/var/lib/awx-postgresql" {print $1,$2,$3,$4,$5,$6}' /etc/fstab)
+# Assert the approved operational baseline.
+check 'Disk type' test "$disk_type" = disk
+check 'Disk capacity' test "$disk_size" = 42949672960
+check 'GPT partition table' test "$table" = gpt
+check 'Partition parent' test "$parent" = sdb
+check 'Linux partition type' test "$part_type" = 0fc63daf-8483-4772-8e79-3d69d8477de4
+check 'Partition label' test "$partlabel" = AWX-PostgreSQL
+check 'Filesystem type' test "$fs" = ext4
+check 'Filesystem label' test "$label" = AWX-PostgreSQL
+check 'Historical UUID' test "$uuid" = 532571bf-d66d-4b59-8d99-2bdaca4e3253
+check 'Root disk separation' test "$root" = /dev/sda2
+check 'Active mount source' test "$source" = /dev/sdb1
+check 'Active mount filesystem' test "$mountfs" = ext4
+check 'Active mount UUID' test "$mountuuid" = "$uuid"
+check 'Read-write mount' grep -Eq '(^|,)rw(,|$)' <<< "$options"
+check 'Unique matching fstab entry' test "$entry" = "UUID=$uuid /var/lib/awx-postgresql ext4 defaults 0 2"
+printf 'Checks: %s; Failed: %s\n' "$checks" "$failed"
+test "$failed" -eq 0
+status=PASS
+)
+```
+
+Expected 15/15 PASS plus hostname guard. Exact fstab comparison rejects duplicate active entries for this target. No write, mount, unmount or reboot operations. Does not test database integrity or future clean-rebuild destructive operations. Guarded rebuild scripts remain pending.
