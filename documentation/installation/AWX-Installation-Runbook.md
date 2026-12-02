@@ -751,3 +751,62 @@ fi
 ```
 
 Diagnostic output pending. A diagnostic PASS does not establish embedded source equality. No infrastructure or media changes authorized.
+
+### B.12 Diagnostic outcome and corrected verification — 2026-12-02
+
+User-executed B.11.1 returned FAIL with two failed assertions. Both ISO reports showed ISO 9660, System id LINUX, Volume id cidata, volume set size/sequence 1, logical block size 2048, volume size 183, `Joliet with UCS level 3 found`, `Rock Ridge signatures version 1 found`, and exact `/meta-data` and `/user-data` filenames. For each ISO the volume label, Joliet and exact filename assertions passed; Rock Ridge assertion failed. Final output: `Failed assertions: 2` and `=== END AWX-012C.3.2.1A diagnostic | Ubuntu WSL2 | FAIL ===`. This is selected actual evidence, not a full stdout transcript.
+
+Root cause: B.9.2 and B.11.1 searched for `Rock Ridge version`, but actual output includes `signatures`. B.4 contains the same defect. Historical failures preserved; structural evidence supports both media, embedded comparison still pending. No media repair needed. B.12.1 supersedes the defective Rock Ridge checks in B.4, B.9.2 and B.11.1 for these ISO files. Corrected script uses an anchored positive assertion, individual check output and pipefail. No infrastructure changes authorized.
+
+#### B.12.1 Corrected independent verification (AWX-012C.3.2.1B)
+
+Target: Ubuntu WSL2 on Hyper-V host. Read-only. Newly corrected script pending runtime execution.
+
+```bash
+(
+set -eu
+set -o pipefail
+status=FAIL
+trap 'printf "=== END AWX-012C.3.2.1B verification | Ubuntu WSL2 | %s ===\n" "$status"' EXIT
+printf '=== BEGIN AWX-012C.3.2.1B verification | Ubuntu WSL2 ===\n'
+root='/mnt/e/SecureHeadway Tools and ISO Images/Linux/Kubernetes/Seed'
+source="$root/Source/ubuntu-awx-01"
+validation_dir="$root/awx-seed-validation.VI3O2eRG"
+
+command -v isoinfo
+test -s "$source/meta-data"
+test -s "$source/user-data"
+
+check() {
+    label=$1
+    shift
+    if "$@"; then
+        printf '%s: PASS\n' "$label"
+    else
+        printf '%s: FAIL\n' "$label"
+        return 1
+    fi
+}
+
+for iso in "$root/seed-ubuntu-awx-01.iso" "$validation_dir/seed-ubuntu-awx-01.iso"; do
+    printf '\nChecking: %s\n' "$iso"
+    test -s "$iso"
+    info=$(LC_ALL=C isoinfo -d -i "$iso")
+    check 'Volume label' grep -Eq '^Volume id: cidata[[:space:]]*$' <<< "$info"
+    check 'Rock Ridge' grep -Eq '^Rock Ridge (signatures )?version [0-9]+ found[[:space:]]*$' <<< "$info"
+    check 'Joliet' grep -Eq '^Joliet with UCS level [0-9]+ found[[:space:]]*$' <<< "$info"
+    names=$(isoinfo -R -f -i "$iso" | LC_ALL=C sort)
+    check 'Exact root filenames' test "$names" = "$(printf '/meta-data\n/user-data')"
+
+    # Compare extracted bytes without displaying source contents.
+    for name in meta-data user-data; do
+        expected=$(sha256sum < "$source/$name")
+        actual=$(isoinfo -R -i "$iso" -x "/$name" | sha256sum)
+        check "$name source comparison" test "$actual" = "$expected"
+    done
+done
+status=PASS
+)
+```
+
+Acceptance requires both ISO structures and both embedded files per ISO to match current local source bytes. Formal schema validation and trusted installer provenance remain separate gaps.
