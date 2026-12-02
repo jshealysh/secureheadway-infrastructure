@@ -1,0 +1,182 @@
+# Secure Headway — AWX Architecture
+
+Baseline: 2026-12-02 | AWX-012C.1 | Draft for milestone review
+
+## 1. Purpose and boundaries
+
+AWX is a persistent management platform, separate from the disposable Ansible-managed Kubernetes target. All local workloads are development/test or production simulations, not live production. The reference cluster must be preserved. No destructive rebuild is authorized by this document. Each destructive target rebuild requires explicit approval.
+
+## 2. Physical and network architecture
+
+| Component | Recorded configuration | State |
+|---|---|---|
+| Development workstation | Windows 11, 172.16.0.14 | Existing |
+| Hyper-V host | 172.16.0.11/24 | Verified after restart |
+| LAN gateway | 172.16.0.1 | Verified |
+| Public Virtual Switch | External, Marvell AQtion 10Gbit Network Adapter, AllowManagementOS=True | Verified |
+| AWX VM | ubuntu-awx-01, 172.16.0.17/24, Gen2, 4 vCPU, 12 GB RAM | Installed |
+| Reference cluster | 172.16.0.40–42, selected VIP 172.16.0.200 | Existing; VIP live state not rechecked |
+| Ansible target | 172.16.0.50–52, selected VIP 172.16.0.201 | Planned |
+| PKI VM | ubuntu-pki-01, 172.16.0.16 | Separate workstream |
+
+AWX uses the main LAN directly; OPNsense is not in its communication path. Existing APP, DB and MGMT switches remain separate. The external switch was rebound from Intel to Marvell without changing its identity or the 15 VM adapter assignments. Post-restart host DNS was 8.8.8.8; the route metric was 256, accepted as informational under revised single-uplink criteria.
+
+```mermaid
+flowchart TD
+    WS["Development workstation .14"] --> LAN["Main LAN 172.16.0.0/24"]
+    LAN --> NIC["Marvell physical uplink"]
+    subgraph HV["Hyper-V host"]
+        NIC --> SW["Public Virtual Switch"]
+        SW --> HOST["Management OS .11"]
+        SW --> AWX["Persistent AWX VM .17"]
+        SW --> REF["Reference cluster .40-.42"]
+        SW -.-> TARGET["Planned target .50-.52"]
+        SW --> PKI["Separate PKI VM .16"]
+    end
+    AWX -. "Future authorized automation" .-> TARGET
+```
+
+Selected MetalLB VIPs must be excluded from DHCP allocations; L2 announcements use the announcing node's MAC, not a dedicated VIP MAC. Target addressing is a design decision, not proof of deployment.
+
+## 3. AWX internal architecture
+
+| Component | Recorded baseline |
+|---|---|
+| Ubuntu | 24.04.5 LTS; installation kernel 6.8.0-151-generic |
+| K3s | v1.37.2+k3s1; containerd 2.3.7-k3s1 |
+| K3s options | --disable traefik --disable servicelb --node-ip 172.16.0.17 --write-kubeconfig-mode 600 |
+| Namespace | awx |
+| AWX Operator | 2.19.1 |
+| AWX | 24.6.1; one replica |
+| PostgreSQL | 15; 15.19 observed during earlier verification |
+| Service | awx-service, ClusterIP 10.43.152.163:80 observed |
+| Execution environment | AWX EE (24.6.1); Ansible Core 2.15.12, Python 3.9.19 observed in smoke test |
+
+```mermaid
+flowchart TD
+    subgraph VM["ubuntu-awx-01"]
+        subgraph K["Single-node K3s"]
+            subgraph NS["Namespace awx"]
+                OP["AWX Operator"] --> CR["AWX custom resource reconciliation"]
+                CR --> WEB["AWX Web"]
+                CR --> TASK["AWX Task"]
+                CR --> PG["PostgreSQL StatefulSet"]
+                SVC["ClusterIP service"] --> WEB
+                WEB --> PG
+                TASK --> PG
+                TASK --> EE["Job execution environment"]
+            end
+        end
+        OS["80 GB OS disk"] --- K
+        PG --> DATA["40 GB dedicated database disk"]
+    end
+```
+
+The operator reconciles application resources; the HTTP service routes to the web workload, not directly to the task workload. K3s default local-path storage remains available, while AWX PostgreSQL uses dedicated static local storage. Installed versions describe historical observations, not vendor-certified compatibility or current security recommendations.
+
+## 4. Storage and startup dependencies
+
+| Property | Recorded baseline |
+|---|---|
+| OS disk | 80 GB; Ubuntu, K3s, images and logs |
+| PostgreSQL disk | 40 GB dynamic VHDX, SCSI 0:3 |
+| Guest device | /dev/sdb1 observed; do not assume on rebuild |
+| Mount | /var/lib/awx-postgresql, ext4, UUID-based fstab |
+| Local PV path | /var/lib/awx-postgresql/data |
+| StorageClass | awx-postgresql, kubernetes.io/no-provisioner, WaitForFirstConsumer |
+| PV | awx-postgresql-pv, 30Gi, RWO, Filesystem, Retain |
+| Node affinity | kubernetes.io/hostname=ubuntu-awx-01 |
+| PVC | awx/postgres-15-awx-postgres-15-0 |
+| Startup dependency | K3s RequiresMountsFor=/var/lib/awx-postgresql |
+
+```mermaid
+flowchart TD
+    PG["PostgreSQL pod"] --> PVC["PVC"]
+    PVC --> PV["Static local PV 30Gi"]
+    PV --> DIR["/var/lib/awx-postgresql/data"]
+    DIR --> M["Persistent ext4 mount"]
+    M --> DISK["Dedicated 40 GB VHDX"]
+    K["K3s systemd unit"] -->|RequiresMountsFor| M
+```
+
+The mount dependency orders K3s startup after required storage. The 30Gi PV capacity is declarative, not a filesystem quota. Retain is not backup. The single node and local disk are failure domains. Database storage is exclusively for AWX, not the application TimescaleDB. The autoinstall disk selection hazard requires installing Ubuntu before attaching the smaller database disk. Never format a device solely on the basis of its name. Preserve the historical OS checkpoint pending explicit authorization; current checkpoint chain has not been re-inspected.
+
+## 5. Administrative access
+
+```mermaid
+flowchart LR
+    B["Browser 127.0.0.1:18080"] --> L["Local tunnel listener"]
+    L -->|SSH TCP 22| H["ubuntu-awx-01"]
+    H --> S["ClusterIP 10.43.152.163:80"]
+    S --> W["AWX Web UI and API"]
+```
+
+SSH socket activation was intentionally retained. The intended OpenSSH forwarding binds to loopback; MobaXterm was observed listening on both 0.0.0.0 and ::. Listener isolation is user-deferred; actual remote accessibility was not tested. Do not publish credentials, private keys, tokens or administrator passwords. ClusterIP is not a directly exposed external service. The observed service IP may change on rebuild and must be rediscovered.
+
+## 6. GitHub and execution architecture
+
+Public repository: [secureheadway-infrastructure](https://github.com/jshealysh/secureheadway-infrastructure), main branch. Public source and sanitized evidence only. AWX organization: Secure Headway; inventory: Secure Headway Infrastructure; group: ubuntu_servers; project: Secure Headway Infrastructure Automation. The historical job template Secure Headway - AWX Smoke Test used the version-tagged AWX EE (24.6.1), localhost limit, and ansible/playbooks/awx-smoke-test.yml. Job 3 succeeded on November 23 with five tasks and zero changes/failures. No managed hosts were authorized by that test.
+
+```mermaid
+flowchart TD
+    G["GitHub main"] --> P["AWX project sync"]
+    P --> J["Job template"]
+    J --> E["Execution environment"]
+    E --> L["Verified historical localhost smoke test"]
+    E -.-> T["Future authorized managed targets"]
+    T -.-> V["Verification and evidence"]
+    V -.-> D["Markdown and Mermaid generation"]
+    D -.-> A["Documentation validation"]
+    A -.-> PUB["Sanitized publication and acceptance"]
+```
+
+Dashed workflow stages are planned, not implemented. Future gates must stop dependent work on failure, preserve failure evidence, validate documentation against observed state, and use least-privilege publication credentials. AWX job history alone does not implement these requirements. Avoid self-triggering publication loops. Persistent AWX is excluded from disposable target rebuilds.
+
+## 7. Architectural decision register
+
+Identifiers introduced for this document; not historical IDs.
+
+| ID | Decision and rationale | Status |
+|---|---|---|
+| ADR-AWX-001 | Dedicated persistent VM preserves management plane during target rebuilds | Implemented |
+| ADR-AWX-002 | Main LAN avoids OPNsense dependency | Implemented |
+| ADR-AWX-003 | Single-node K3s simplifies local management | Implemented; not HA |
+| ADR-AWX-004 | Operator reconciles AWX application resources | Implemented |
+| ADR-AWX-005 | Separate PostgreSQL disk isolates database storage | Implemented |
+| ADR-AWX-006 | Static local PV explicitly maps storage to the dedicated disk | Implemented |
+| ADR-AWX-007 | ClusterIP and SSH forwarding avoid direct external service exposure | Implemented; listener isolation deferred |
+| ADR-AWX-008 | Public GitHub stores automation and sanitized documentation | Implemented for source/manual documentation |
+| ADR-AWX-009 | Preserve reference cluster; separate disposable target | Approved design |
+| ADR-AWX-010 | Automated evidence, documentation and acceptance gates | Approved; pending |
+| ADR-AWX-011 | Explicit authorization for destructive rebuilds | Approved constraint |
+| ADR-AWX-012 | Document portability and cloud migration deltas | Approved constraint |
+
+## 8. Portability
+
+| Component | Kubernetes-portable aspects | EKS/GKE migration considerations |
+|---|---|---|
+| AWX Operator and CR | Declarative resources | Validate supported Kubernetes versions and operator dependencies |
+| Execution environments | OCI images and playbooks | Registry access, architecture, image lifecycle and credentials |
+| K3s | Kubernetes API usage | Replace distribution-specific installation and runtime settings |
+| Local PV | PVC interface | Choose supported CSI storage or external PostgreSQL; migrate and test data |
+| Hyper-V provisioning | None directly | Replace with cloud provisioning and IAM |
+| Main LAN and switches | Service/network intent | VPC networking, routing, security groups/firewall and private access |
+| SSH tunnel | Administrative access pattern | Evaluate private endpoints, bastion or approved access mechanisms |
+| GitHub | Versioned source | Least-privilege authentication and publication controls |
+
+These are design considerations, not tested cloud deployments. Local simulation is not live production.
+
+## 9. Verification and limitations
+
+December 2 post-restart recovery accepted under revised criteria: host networking, 15/15 VM adapter assignments, workstation API HTTP 200, and 18/18 backend checks. Ten long-running containers ready; migration job Completed; PostgreSQL SELECT 1 succeeded; PV/PVC Bound; dedicated mount present. Earlier controlled database fingerprint comparison passed. No fresh post-incident job or fingerprint comparison performed. Route metric change and additional container restart causes unknown. Other VM connectivity not established. Backup/restore, disaster recovery, HA, automated documentation gates and managed-host execution remain unverified or unimplemented. Historical smoke test inline output discrepancy remains open; downloaded stdout verified. No vendor compatibility certification inferred.
+
+## 10. Source provenance and review
+
+Sources retrieved from repository during AWX-012C.1:
+
+- [Current State Index](../current-state-index.md), blob a981bd352a2aa6da1a06fdb9bd5504f0f9137c3f: AWX-001–010 and subsequent recovery records.
+- [Implementation Approach](../SecureHeadway-Ansible-AWX-Implementation-Approach.md), blob 235eaa43f3cbd2ad191ac32826049b1602355b9e: architectural boundaries and future automation requirements.
+- [Recovery runbook](../operations/2026-11-30-hyper-v-external-switch-migration-and-awx-recovery.md), blob e8cd226a919a038f51c1452ae50dde775e65ed6d: final post-restart acceptance.
+- [Smoke test](../../ansible/playbooks/awx-smoke-test.yml): executable historical artifact.
+
+This document consolidates recorded evidence; it does not claim a new live infrastructure inspection. Mermaid diagrams are newly authored logical views. Full milestone validation and user review remain pending.
