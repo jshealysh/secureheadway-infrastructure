@@ -1199,3 +1199,52 @@ finally {
     Write-Host "=== END AWX-011B.13B.1A: Route Metric Investigation ==="
 }
 ```
+
+
+### AWX-011B.13B.1A — Diagnostic collection complete (2026-12-02)
+
+Observed one active IPv4 default route in current compartment: vEthernet (Public Virtual Switch), next hop 172.16.0.1, route metric 256, interface metric 25, effective 281, AutomaticMetric Enabled, Protocol NetMgmt. Find-NetRoute 8.8.8.8 returned source 172.16.0.11/24 Manual, interface index 16, Preferred, SkipAsSource False; selected route 0.0.0.0/0 via 172.16.0.1, Alive, ActiveStore. ROUTE METRIC DIAGNOSTICS: COLLECTED. Selected output normalized; instance identifier omitted. No competing default route observed. Metric change cause remains unknown; automatic interface metric does not establish cause of route metric change. No evidence of functional fault. Proposed revised criterion: record metric, require expected gateway in both stores, sole active default route and correct selected source/route. Preserve original B.13B.1 FAIL. Revised acceptance pending execution; no infrastructure changes. B.13B.1B supplements the eight passed checks from B.13B.1 rather than repeating them.
+
+### AWX-011B.13B.1B — Revised route acceptance (pending)
+
+Read-only, four logical checks; console status only, not a process exit-code gate. Single default route criterion applies to current single-uplink design.
+
+```powershell
+Write-Host "=== BEGIN AWX-011B.13B.1B: Revised Route Acceptance ==="
+Write-Host "Target: Hyper-V Host (172.16.0.11)"
+$Interface = "vEthernet (Public Virtual Switch)"
+try {
+    # Require the expected default gateway in both stores; record metric only.
+    $Failures = 0
+    foreach ($Store in @("ActiveStore", "PersistentStore")) {
+        $Routes = @(Get-NetRoute -InterfaceAlias $Interface -AddressFamily IPv4 -DestinationPrefix "0.0.0.0/0" -PolicyStore $Store -ErrorAction Stop)
+        $OK = $Routes.Count -eq 1 -and $Routes[0].NextHop -eq "172.16.0.1"
+        Write-Host "$Store expected gateway: $OK"
+        $Routes | Format-Table InterfaceAlias, NextHop, RouteMetric | Out-Host
+        if (-not $OK) { $Failures++ }
+    }
+    # Require a single active default route in the current routing compartment.
+    $All = @(Get-NetRoute -AddressFamily IPv4 -DestinationPrefix "0.0.0.0/0" -PolicyStore ActiveStore -ErrorAction Stop)
+    $OK = $All.Count -eq 1 -and $All[0].InterfaceAlias -eq $Interface -and $All[0].NextHop -eq "172.16.0.1"
+    Write-Host "Expected sole default route: $OK"
+    if (-not $OK) { $Failures++ }
+
+    # Verify selected source and route for an external destination.
+    $Selected = @(Find-NetRoute -RemoteIPAddress "8.8.8.8" -ErrorAction Stop)
+    $Source = @($Selected | Where-Object { $_.IPAddress -eq "172.16.0.11" -and $_.InterfaceAlias -eq $Interface })
+    $Route = @($Selected | Where-Object { $_.DestinationPrefix -eq "0.0.0.0/0" -and $_.NextHop -eq "172.16.0.1" -and $_.InterfaceAlias -eq $Interface })
+    $OK = $Source.Count -eq 1 -and $Route.Count -eq 1
+    Write-Host "Expected outbound source and route: $OK"
+    if (-not $OK) { $Failures++ }
+    Write-Host "Failed checks: $Failures"
+    if ($Failures -eq 0) { Write-Host "REVISED ROUTE ACCEPTANCE: PASS" -ForegroundColor Green }
+    else { Write-Host "REVISED ROUTE ACCEPTANCE: FAIL" -ForegroundColor Red }
+}
+catch {
+    Write-Host $_.Exception.Message
+    Write-Host "REVISED ROUTE ACCEPTANCE: FAIL" -ForegroundColor Red
+}
+finally {
+    Write-Host "=== END AWX-011B.13B.1B: Revised Route Acceptance ==="
+}
+```
