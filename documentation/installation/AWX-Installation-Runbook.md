@@ -1663,3 +1663,56 @@ status=PASS
 ```
 
 New script pending runtime validation. PASS indicates successful inventory collection only. Current disks are populated and must never be partitioned or formatted as part of this review. Future partitioning script remains pending topology evidence and explicit rebuild authorization.
+
+
+### D.11 Topology inventory evidence — 2026-12-02
+
+Actual user-supplied output:
+
+```text
+=== BEGIN AWX-012C.3.4.4A topology inventory | ubuntu-awx-01 ===
+
+Disk topology:
+NAME
+    TYPE        SIZE HCTL       TRAN
+sda disk 85899345920 0:0:0:0
+sdb disk 42949672960 0:0:0:3
+sr0 rom   1073741312 0:0:0:1
+sr1 rom       374784 0:0:0:2
+
+Persistent device paths:
+total 0
+lrwxrwxrwx 1 root root  9 Dec  2 15:34 acpi-MSFT1000:00-scsi-0:0:0:0 -> ../../sda
+lrwxrwxrwx 1 root root 10 Dec  2 15:34 acpi-MSFT1000:00-scsi-0:0:0:0-part1 -> ../../sda1
+lrwxrwxrwx 1 root root 10 Dec  2 15:34 acpi-MSFT1000:00-scsi-0:0:0:0-part2 -> ../../sda2
+lrwxrwxrwx 1 root root  9 Dec  2 15:34 acpi-MSFT1000:00-scsi-0:0:0:1 -> ../../sr0
+lrwxrwxrwx 1 root root  9 Dec  2 15:34 acpi-MSFT1000:00-scsi-0:0:0:2 -> ../../sr1
+lrwxrwxrwx 1 root root  9 Dec  2 15:34 acpi-MSFT1000:00-scsi-0:0:0:3 -> ../../sdb
+lrwxrwxrwx 1 root root 10 Dec  2 15:34 acpi-MSFT1000:00-scsi-0:0:0:3-part1 -> ../../sdb1
+
+Root device ancestry:
+NAME  TYPE  SIZE
+sda2  part 78.9G
+└─sda disk   80G
+
+PostgreSQL device ancestry:
+NAME  TYPE SIZE
+sdb1  part  40G
+└─sdb disk  40G
+=== END AWX-012C.3.4.4A topology inventory | ubuntu-awx-01 | PASS ===
+```
+
+Observed HCTL and by-path mappings correlate with host SCSI slots 0:0 through 0:3. These are current observations, not a guarantee across rebuilds. TRAN blank; no transport claim inferred. Process exit code not separately supplied.
+
+### D.12 Future rebuild partitioning procedure — review only
+
+Do not execute against current AWX. Require authorized clean rebuild, independently verified new host VHDX attachment, before/after guest inventory, exclusive maintenance window and no concurrent disk changes. Rediscover topology path; example below is the observed path, not a universal identifier. Fail closed if any ambiguity. Install required gdisk tooling separately if absent. Use the following staged procedure:
+
+1. Resolve the independently approved by-path link to a block device; verify whole disk, expected HCTL for the newly correlated attachment, exact 42949672960-byte capacity, and distinct identity from every root ancestor.
+2. Inspect lsblk tree, wipefs --no-act, sysfs holders, active mounts and swap; require no children, signatures, holders or active use. Require read-write disk. Reject unexpected results or failed inspection commands. Do not treat a failed probe as proof of emptiness.
+3. Record approved device identity and explicit partitioning authorization. Re-run all checks immediately before mutation; require unchanged device identity. Never use capacity alone or a guessed /dev/sdb.
+4. Historical operation, expressed using the verified device variable: sudo sgdisk --clear --new=1:0:0 --typecode=1:8300 --change-name=1:AWX-PostgreSQL "$verified_disk". This is an illustrative command, not a runnable guarded script. Never execute it on current storage.
+5. Wait for udev settlement; independently verify exactly one partition, GPT, Linux filesystem type GUID 0fc63daf-8483-4772-8e79-3d69d8477de4, partition label AWX-PostgreSQL, correct parent, no filesystem signature or mount. Stop on failure; no automatic wipe or retry.
+6. Separate formatting authorization and verification required. No formatting in this step.
+
+Executable guarded partitioning script pending; runtime validation deferred to clean rebuild. Current read-only inventory does not establish that a future disk is empty or safe to modify.
