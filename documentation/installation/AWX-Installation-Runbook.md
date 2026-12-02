@@ -1716,3 +1716,91 @@ Do not execute against current AWX. Require authorized clean rebuild, independen
 6. Separate formatting authorization and verification required. No formatting in this step.
 
 Executable guarded partitioning script pending; runtime validation deferred to clean rebuild. Current read-only inventory does not establish that a future disk is empty or safe to modify.
+
+
+### D.12.1 User approval — 2026-12-02
+
+User approved the sixteen proposed partitioning safety gates: "I approve". Approval is for design/documentation, not execution on existing storage.
+
+### D.13 Guarded GPT partitioning — AWX-012C.3.4.4B
+
+Future clean rebuild only. Root Bash on ubuntu-awx-01. Independent host attachment verification and before/after guest correlation are mandatory external gates; operator supplies verified path and HCTL. Exclusive maintenance window required. No automatic rollback. The script is reconstructed and untested; current populated disk must not be used for destructive testing. 
+
+```bash
+(
+set -euo pipefail
+status=FAIL
+trap 'printf "=== END AWX-012C.3.4.4B future partitioning | ubuntu-awx-01 | %s ===\n" "$status"' EXIT
+printf '=== BEGIN AWX-012C.3.4.4B future partitioning | ubuntu-awx-01 ===\n'
+# Future clean rebuild ONLY. Run as root in an exclusive maintenance window.
+test "$(id -u)" = 0
+test "$(hostname -s)" = ubuntu-awx-01
+for cmd in lsblk findmnt wipefs sgdisk udevadm readlink swapon blockdev stat; do
+    command -v "$cmd" >/dev/null
+done
+# Operator must independently correlate host attachment and guest inventory.
+read -r -p 'Enter independently verified data disk by-path link: ' approved_path
+read -r -p 'Enter independently verified HCTL: ' approved_hctl
+[[ "$approved_path" == /dev/disk/by-path/* ]]
+[[ "$approved_hctl" =~ ^[0-9]+:[0-9]+:[0-9]+:[0-9]+$ ]]
+test -L "$approved_path"
+disk=$(readlink -e -- "$approved_path")
+test -b "$disk"
+identity=$(stat -Lc '%t:%T' "$disk")
+guard() {
+    local tree root_source ancestors signatures mounts swaps holders node
+    test "$(readlink -e -- "$approved_path")" = "$disk" || return 1
+    test "$(stat -Lc '%t:%T' "$disk")" = "$identity" || return 1
+    test "$(lsblk -dn -o TYPE "$disk")" = disk || return 1
+    test "$(lsblk -dn -o HCTL "$disk")" = "$approved_hctl" || return 1
+    test "$(blockdev --getsize64 "$disk")" = 42949672960 || return 1
+    test "$(blockdev --getro "$disk")" = 0 || return 1
+    root_source=$(findmnt -n -o SOURCE --mountpoint /) || return 1
+    test -b "$root_source" || return 1
+    ancestors=$(lsblk -snrpo NAME "$root_source") || return 1
+    if grep -Fxq "$disk" <<< "$ancestors"; then return 1; fi
+    tree=$(lsblk -nrpo NAME "$disk") || return 1
+    test "$tree" = "$disk" || return 1
+    signatures=$(wipefs --no-act --noheadings --output TYPE "$disk") || return 1
+    test -z "$signatures" || return 1
+    mounts=$(lsblk -nr -o MOUNTPOINTS "$disk") || return 1
+    test -z "$mounts" || return 1
+    node=$(basename "$disk")
+    test -d "/sys/class/block/$node/holders" || return 1
+    holders=$(ls -A "/sys/class/block/$node/holders") || return 1
+    test -z "$holders" || return 1
+    swaps=$(swapon --noheadings --raw --output NAME) || return 1
+    while IFS= read -r swap; do
+        test -z "$swap" && continue
+        if test -b "$swap"; then
+            test "$(readlink -e "$swap")" != "$disk" || return 1
+        fi
+    done <<< "$swaps"
+    return 0
+}
+guard || { echo 'Initial safety checks: FAIL'; exit 1; }
+echo 'Initial safety checks: PASS'
+printf 'Approved target: %s -> %s (%s)\n' "$approved_path" "$disk" "$approved_hctl"
+read -r -p 'Type PARTITION-NEW-AWX-DATA to authorize: ' approval
+test "$approval" = PARTITION-NEW-AWX-DATA
+guard || { echo 'Repeated safety checks: FAIL'; exit 1; }
+echo 'Repeated safety checks: PASS'
+sgdisk --clear --new=1:0:0 --typecode=1:8300 --change-name=1:AWX-PostgreSQL "$disk"
+udevadm settle
+part=$(readlink -e -- "$approved_path-part1")
+test -b "$part"
+test "$(lsblk -nrpo NAME "$disk")" = "$(printf '%s\n%s' "$disk" "$part")"
+test "$(lsblk -dn -o PTTYPE "$disk")" = gpt
+test "$(lsblk -dn -o PKNAME "$part")" = "$(basename "$disk")"
+test "$(lsblk -dn -o PARTN "$part")" = 1
+test "$(lsblk -dn -o PARTTYPE "$part")" = 0fc63daf-8483-4772-8e79-3d69d8477de4
+test "$(lsblk -dn -o PARTLABEL "$part")" = AWX-PostgreSQL
+signatures=$(wipefs --no-act --noheadings --output TYPE "$part")
+test -z "$signatures"
+test -z "$(lsblk -nr -o MOUNTPOINTS "$part")"
+lsblk -o NAME,TYPE,SIZE,PTTYPE,PARTTYPE,PARTLABEL,FSTYPE,MOUNTPOINTS "$disk"
+status=PASS
+)
+```
+
+Postconditions verify one GPT partition, correct parent/type/label and absence of filesystem signatures or mounts. Formatting is a separate step. Limitations: host correlation is an external manual gate, not automatically proved by this script; topology and device identity checks do not eliminate concurrent mutation races. Requires compatible util-linux/gdisk and udev tools. Validate tool columns, negative cases and successful execution on disposable storage before acceptance as executable automation. No current infrastructure changes.
