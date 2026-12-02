@@ -1155,3 +1155,47 @@ finally {
     Write-Host "=== END AWX-011B.13B.1: Post-Restart Host Network Verification ==="
 }
 ```
+
+
+### AWX-011B.13B.1 — Post-restart result (2026-12-02)
+
+Script FAIL; assessment PARTIAL PASS. Boot time 2026-12-02 10:30:27 local. Actual normalized evidence: ActiveStore and PersistentStore both 172.16.0.11/24 Manual, default route 0.0.0.0/0 via 172.16.0.1 metric 256 (previously 0). DHCP Disabled; DNS 8.8.8.8; gateway True; AWX SSH True; GitHub DNS A records 1; GitHub TCP 443 True. Failed checks: 2; POST-RESTART HOST NETWORK: FAIL. Eight of ten logical checks passed. Both failures reflect metric mismatch, not missing gateway. Cause of metric change unknown; zero metric requirement not established. No changes recommended pending read-only investigation. User confirms AWX UI accessible. Next B.13B.1A; other restart checks pending.
+
+### AWX-011B.13B.1A — Read-only route metric investigation
+
+Collect all active IPv4 default routes, interface and effective metrics, automatic metric status and selected route to 8.8.8.8. Diagnostic collection is not acceptance. No configuration changes. Pending execution.
+
+```powershell
+Write-Host "=== BEGIN AWX-011B.13B.1A: Route Metric Investigation ==="
+Write-Host "Target: Hyper-V Host (172.16.0.11)"
+try {
+    # Inspect all active IPv4 default routes, including competing interfaces.
+    $Routes = @(Get-NetRoute -AddressFamily IPv4 -DestinationPrefix "0.0.0.0/0" -PolicyStore ActiveStore -ErrorAction Stop)
+    $Routes | ForEach-Object {
+        $Route = $_
+        $IP = Get-NetIPInterface -InterfaceIndex $Route.InterfaceIndex -AddressFamily IPv4 -ErrorAction Stop
+        [pscustomobject]@{
+            InterfaceAlias = $Route.InterfaceAlias
+            NextHop = $Route.NextHop
+            RouteMetric = $Route.RouteMetric
+            InterfaceMetric = $IP.InterfaceMetric
+            EffectiveMetric = [int]$Route.RouteMetric + [int]$IP.InterfaceMetric
+            AutomaticMetric = $IP.AutomaticMetric
+            Protocol = $Route.Protocol
+        }
+    } | Format-Table -AutoSize | Out-Host
+
+    # Inspect the selected route to an external IPv4 destination.
+    Find-NetRoute -RemoteIPAddress "8.8.8.8" -ErrorAction Stop |
+        Format-List | Out-Host
+
+    Write-Host "ROUTE METRIC DIAGNOSTICS: COLLECTED"
+}
+catch {
+    Write-Host $_.Exception.Message
+    Write-Host "ROUTE METRIC DIAGNOSTICS: FAILED"
+}
+finally {
+    Write-Host "=== END AWX-011B.13B.1A: Route Metric Investigation ==="
+}
+```
