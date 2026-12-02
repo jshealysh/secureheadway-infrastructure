@@ -1248,3 +1248,80 @@ finally {
     Write-Host "=== END AWX-011B.13B.1B: Revised Route Acceptance ==="
 }
 ```
+
+
+### AWX-011B.13B.1B — Revised route acceptance PASS (2026-12-02)
+
+Actual normalized output:
+
+```text
+=== BEGIN AWX-011B.13B.1B: Revised Route Acceptance ===
+Target: Hyper-V Host (172.16.0.11)
+ActiveStore expected gateway: True
+vEthernet (Public Virtual Switch) 172.16.0.1 256
+PersistentStore expected gateway: True
+vEthernet (Public Virtual Switch) 172.16.0.1 256
+Expected sole default route: True
+Expected outbound source and route: True
+Failed checks: 0
+REVISED ROUTE ACCEPTANCE: PASS
+=== END AWX-011B.13B.1B: Revised Route Acceptance ===
+```
+
+Four revised checks passed; combined with eight previously passed checks, host network accepted under revised criteria. Original B.13B.1 FAIL preserved. Metric 256 informational, cause of change unknown; no infrastructure change. Next B.13B.2 switch and adapter verification. B.13B.3 and B.13B.4 pending.
+
+### AWX-011B.13B.2 — Post-restart virtual switch verification (pending)
+
+Read-only comparison with pre-migration baseline. Two logical checks: switch identity/binding and adapter assignments. Exact baseline assumes no authorized new VMs since baseline; differences require review, not automatic repair. Console status only; powered-off VM connectivity not proven. Switch GUID is a non-secret identifier already used for migration verification.
+
+```powershell
+Write-Host "=== BEGIN AWX-011B.13B.2: Post-Restart Virtual Switch Verification ==="
+Write-Host "Target: Hyper-V Host (172.16.0.11)"
+try {
+    $Failures = 0
+    # Verify the existing external switch identity and physical binding.
+    $Switch = Get-VMSwitch -Name "Public Virtual Switch" -ErrorAction Stop
+    $Switch | Format-List Name, Id, SwitchType, NetAdapterInterfaceDescription, AllowManagementOS | Out-Host
+    $OK = $Switch.Id -eq [guid]"7aeb3954-0acb-47d7-a564-c5a6b831f53b" -and $Switch.SwitchType -eq "External" -and $Switch.NetAdapterInterfaceDescription -eq "Marvell AQtion 10Gbit Network Adapter" -and $Switch.AllowManagementOS
+    Write-Host "Expected switch identity and binding: $OK"
+    if (-not $OK) { $Failures++ }
+
+    # Compare all VM adapter assignments with the pre-migration baseline.
+    $Expected = @(
+        "k8s-control-01|Network Adapter|Public Virtual Switch"
+        "k8s-worker-01|Network Adapter|Public Virtual Switch"
+        "k8s-worker-02|Network Adapter|Public Virtual Switch"
+        "OPNsense|APP|vSwitch-APP"
+        "OPNsense|DB|vSwitch-DB"
+        "OPNsense|MGMT|vSwitch-MGMT"
+        "OPNsense|WAN|Public Virtual Switch"
+        "TimeScaleDB Host|Network Adapter|Public Virtual Switch"
+        "Ubuntu_Nginx|Network Adapter|vSwitch-APP"
+        "ubuntu-awx-01|Network Adapter|Public Virtual Switch"
+        "Ubuntu-Github-Runner|Network Adapter|vSwitch-MGMT"
+        "ubuntu-pki-01|Network Adapter|Public Virtual Switch"
+        "Ubuntu-TimescaleDB|Network Adapter|vSwitch-DB"
+        "Ubuntu-WebAPI|Network Adapter|vSwitch-APP"
+        "Ubuntu-Website|Network Adapter|vSwitch-APP"
+    )
+    $Adapters = @(Get-VM -ErrorAction Stop | Get-VMNetworkAdapter -ErrorAction Stop)
+    $Adapters | Format-Table VMName, Name, SwitchName, Status -AutoSize | Out-Host
+    $Actual = @($Adapters | ForEach-Object { "$($_.VMName)|$($_.Name)|$($_.SwitchName)" })
+    $Differences = @(Compare-Object -ReferenceObject $Expected -DifferenceObject $Actual)
+    Write-Host "Expected adapters: $($Expected.Count)"
+    Write-Host "Actual adapters: $($Actual.Count)"
+    Write-Host "Assignment differences: $($Differences.Count)"
+    $Differences | Format-Table -AutoSize | Out-Host
+    if ($Actual.Count -ne $Expected.Count -or $Differences.Count -ne 0) { $Failures++ }
+    Write-Host "Failed checks: $Failures"
+    if ($Failures -eq 0) { Write-Host "POST-RESTART VIRTUAL SWITCH: PASS" -ForegroundColor Green }
+    else { Write-Host "POST-RESTART VIRTUAL SWITCH: FAIL" -ForegroundColor Red }
+}
+catch {
+    Write-Host $_.Exception.Message
+    Write-Host "POST-RESTART VIRTUAL SWITCH: FAIL" -ForegroundColor Red
+}
+finally {
+    Write-Host "=== END AWX-011B.13B.2: Post-Restart Virtual Switch Verification ==="
+}
+```
