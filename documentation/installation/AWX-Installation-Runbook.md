@@ -660,3 +660,27 @@ status=PASS
 Both scripts must report PASS with actual user execution evidence. ISO binary equality is not required because creation metadata can differ. Source comparison establishes equality with current local files, not historical provenance or formal autoinstall schema validity. Installer provenance/checksum baseline and schema validation remain separate gaps. Preserve the validation ISO locally pending review; do not commit it. No VM boot, disk attachment, password change or media replacement is authorized by this step.
 
 Scripts newly authored and not yet runtime tested. Actual output pending. Stop on failure and investigate before proceeding.
+
+
+### B.10 Generation execution evidence — AWX-012C.3.2.1
+
+2026-12-02 — User-executed B.9.1 on Ubuntu WSL2, Hyper-V host. Actual supplied output:
+
+```text
+=== BEGIN AWX-012C.3.2.1 generation | Ubuntu WSL2 ===
+/usr/bin/genisoimage
+/usr/bin/isoinfo
+Validation directory: /mnt/e/SecureHeadway Tools and ISO Images/Linux/Kubernetes/Seed/awx-seed-validation.VI3O2eRG
+I: -input-charset not specified, using utf-8 (detected in locale settings)
+Total translation table size: 0
+Total rockridge attributes bytes: 331
+Total directory bytes: 0
+Path table size(bytes): 10
+Max brk space used 0
+183 extents written (0 MB)
+/mnt/e/SecureHeadway Tools and ISO Images/Linux/Kubernetes/Seed/awx-seed-validation.VI3O2eRG/seed-ubuntu-awx-01.iso 374784 bytes
+Original ISO unchanged
+=== END AWX-012C.3.2.1 generation | Ubuntu WSL2 | PASS ===
+```
+
+Generation PASS. New ISO size matches historical AWX-002K observation; this does not establish binary or embedded-content equality. Original checksum comparison passed according to script output; actual checksum values and process exit code were not separately supplied. No VM changes reported. Next: execute B.9.2 with validation_dir set to '/mnt/e/SecureHeadway Tools and ISO Images/Linux/Kubernetes/Seed/awx-seed-validation.VI3O2eRG'. Independent verification and acceptance remain pending.
