@@ -3352,3 +3352,46 @@ Await user review and explicit execution approval. Existing 28 open requirements
 ### F.4.1 User execution approval — 2026-12-03
 
 User accepted C.3.6.3 procedure, 17 required assertions and documented limitations; requested complete execution script with Bash syntax validation. Execution copy uses F.4 assertion logic with expanded comments/formatting and in-memory subshell wrapper: SCRIPT=$(cat <<'AWX_VERIFICATION_SCRIPT' ...), bash -n <<< "$SCRIPT" before bash -c "$SCRIPT", capture exit status, wrapper BEGIN/END. No temporary script file. Actual guest syntax/runtime results pending; Bash syntax does not validate embedded Python. Required failures block acceptance; identity/kubeconfig guards stop dependent queries, other failures accumulate. No remediation or changes authorized. Review sanitized output before publication.
+
+### F.4.2 Actual independent verification — 2026-12-03
+
+User-executed AWX-012C.3.6.3 at 2026-12-03T22:36:26Z on ubuntu-awx-01 (172.16.0.17). Actual evidence:
+```text
+=== BEGIN AWX-012C.3.6.3 EXECUTION WRAPPER ===
+PASS: Bash syntax validation
+=== BEGIN AWX-012C.3.6.3 ===
+Target: ubuntu-awx-01 (172.16.0.17)
+2026-12-03T22:36:26Z
+PASS: Target hostname and LAN address
+PASS: Ubuntu release
+PASS: LAN default route
+PASS: K3s version
+PASS: Binary matches accepted observed fingerprint
+PASS: Service active
+PASS: Service enabled
+FAIL: Running server approved flag indicators
+PASS: Dedicated ext4 UUID and read-write mount
+PASS: Effective RequiresMountsFor and exact dependency tokens
+PASS: Kubeconfig regular root-owned mode 600
+PASS: Local kubeconfig endpoint and auth guard
+PASS: Expected sole local node identity
+PASS: API readyz returns ok
+PASS: Node Ready, control-plane, version and runtime
+PASS: Required system deployments available
+PASS: Approved storage classes and sole default
+--- Informational observations ---
+Status: inactive
+K3s service environment file present: True
+Default config file present: False
+Effective environment/config precedence and CNI backend not established by these checks.
+Required PASS: 16; FAIL: 1; exit: 1
+OPERATIONAL CHECKS: FAIL / BLOCKED
+=== END AWX-012C.3.6.3 ===
+Verification script exit code: 1
+EXECUTION WRAPPER: FAIL
+=== END AWX-012C.3.6.3 EXECUTION WRAPPER ===
+```
+
+F-F07: actual UFW status inactive, despite active/enabled systemd service; consistent with historical inactive firewall. Informational discrepancy explained at observation level; no rule inspection or change, final disposition subject to user acceptance and C.3.6.9 reconciliation.
+
+F-F08 (new, OPEN): V08 failed. Raw stderr suppressed by approved verifier, so exact failing assertion/error unknown. Possible process-title rewriting, argument representation/parser issue, or actual configuration difference; none established. C.3.6.2 unit indicators all present; V09–17 passed. Do not infer configuration failure or waive V08. Proposed C.3.6.3.1 read-only diagnostic preparation after user approval: verify target identity, MainPID and process identity, report only allowlisted flag presence/count/match and process-title indicators (no raw argv), inspect unit option indicators and configuration-source presence, investigate safe allowlisted overrides and corroborate observable outcomes. No restart, edits, raw environment or credentials. Review evidence before proposing corrected assertion and full rerun; preserve failed execution. C.3.6.4 blocked until required verification accepted. No live changes reported; 28 existing requirements remain open. Eight Appendix F findings including F-F08; cumulative register update planned C.3.6.9.
