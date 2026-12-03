@@ -2102,3 +2102,30 @@ status=PASS
 ```
 
 Acceptance requires both collector runs PASS, different boot IDs, identical accepted identifiers and fstab entry/hash, and operator evidence of no manual mount intervention between reboot and postcheck. Review boot journal for mount unit if needed. Collector PASS alone does not prove reboot or automatic mounting. Separate reboot command requires explicit approval at execution time; not included in collector. Historical AWX-004E.4B reboot verification and later operational mount observations support existing installation, not runtime validation of this reconstructed procedure. No current infrastructure changes. Runtime testing, utility compatibility and automated cross-run comparison deferred to clean rebuild.
+
+
+### D.16.1 User acceptance — 2026-12-03
+
+User accepted reboot persistence verification for documentation; no reboot authorized or performed.
+
+### D.17 Consolidated storage review — AWX-012C.3.4.8
+
+| Area | Evidence / procedure | Status |
+|---|---|---|
+| Historical storage installation | D.1–D.2 | Documented |
+| Current inventory | D.3–D.4 | PASS |
+| Original independent assertions | D.5–D.6 | FAIL 14/15; retained |
+| Variable collision diagnosis | D.6.1–D.7 | PASS |
+| Corrected independent assertions | D.7.1–D.8 | PASS 15/15; supersedes D.5 |
+| Host VHDX creation | D.9–D.9.1 | Documentation accepted |
+| Guest topology | D.10–D.11 | Inventory PASS |
+| Partition safety requirements and script | D.12–D.13.1 | Documentation accepted |
+| ext4 creation | D.14–D.14.4 | Documentation accepted; unexpected invocation FAIL retained; diagnostic PASS |
+| Persistent mount | D.15–D.15.1 | Documentation accepted |
+| Reboot persistence | D.16–D.16.1 | Documentation accepted |
+
+Current storage baseline: dedicated dynamic 40 GiB VHDX at SCSI 0:3; guest observed /dev/sdb1, GPT Linux filesystem partition, label AWX-PostgreSQL, ext4, historical filesystem UUID 532571bf-d66d-4b59-8d99-2bdaca4e3253, mounted read-write at /var/lib/awx-postgresql with matching UUID fstab entry. OS disk separate. Historical reboot evidence and current observations are not a new controlled reboot test.
+
+Deferred clean-rebuild gates: independent host attachment postcheck and guest correlation; positive and negative destructive-operation tests on disposable storage; utility compatibility; explicit failure diagnostics; swap sequencing (D.14 rejects all active swap although historical swap disable occurred later); fstab candidate validation, metadata, aliases and failure handling; external evidence and pre/post reboot comparison with no manual mount intervention. D.13 partition acceptance must capture PARTUUID for D.14. K3s RequiresMountsFor dependency belongs to later milestone. No automatic remediation or rollback. Reconcile superseded scripts and historical pending statements at C.3.11. No claim of complete database integrity or fresh application health from storage-only evidence.
+
+Lessons: isolate Bash function variables; independently diagnose failed assertions; separate EXECUTE from REVIEW ONLY; preserve failure evidence; report named gates; dynamically discover identifiers; validate negative cases and document actual results. Current operational storage gate PASS, reconstructed rebuild procedures not runtime validated. Final Appendix D user acceptance pending; next after acceptance AWX-012C.3.5 Ubuntu and K3s prerequisites. No infrastructure changes or new reboot performed in this documentation phase.
