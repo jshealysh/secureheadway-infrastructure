@@ -2330,3 +2330,98 @@ test "$failed" = 0
 status=PASS
 )
 ```
+
+### E.5 Independent prerequisite verification evidence — 2026-12-03
+
+Actual user output:
+
+```text
+=== BEGIN AWX-012C.3.5.2 prerequisite verification | ubuntu-awx-01 ===
+Target hostname: PASS
+Execution user: PASS
+Ubuntu version: PASS
+Hyper-V virtualization: PASS
+Processor count: PASS
+No active swap: PASS
+No active fstab swap entries: PASS
+Original swap file preserved: PASS
+Overlay module: PASS
+Bridge netfilter module: PASS
+Persistent overlay: PASS
+Persistent bridge netfilter: PASS
+IPv4 forwarding: PASS
+Bridge netfilter forwarding: PASS
+Persistent IPv4 forwarding: PASS
+Persistent bridge netfilter: PASS
+IPv4 address: PASS
+Default gateway: PASS
+PostgreSQL mount UUID: PASS
+PostgreSQL filesystem: PASS
+PostgreSQL read-write: PASS
+Checks: 21; Failed: 0
+=== END AWX-012C.3.5.2 prerequisite verification | ubuntu-awx-01 | PASS ===
+```
+
+Operational prerequisite gate PASS within E.4 scope. No separate process exit code, new controlled reboot or exhaustive override audit. D-L01 local-variable pattern used successfully; future automation validation remains open.
+
+### E.6 Guarded swap configuration — AWX-012C.3.5.3
+
+REVIEW ONLY — future authorized clean rebuild, not current AWX. Historical AWX-005B disabled /swap.img, preserved file, backed up fstab and reloaded systemd. Proposed reconstructed procedure below deliberately rejects unexpected swap sources rather than disabling all swap indiscriminately. Execute only in exclusive maintenance before K3s installation; independently verify adequate available memory and approved swap inventory. No automatic rollback.
+
+```bash
+(
+set -euo pipefail
+status=FAIL
+trap 'printf "=== END AWX-012C.3.5.3 future swap configuration | ubuntu-awx-01 | %s ===\n" "$status"' EXIT
+printf '=== BEGIN AWX-012C.3.5.3 future swap configuration | ubuntu-awx-01 ===\n'
+require() {
+    local description="$1"
+    shift
+    if "$@"; then printf '%s: PASS\n' "$description"
+    else printf '%s: FAIL\n' "$description"; exit 1; fi
+}
+guard() {
+    require 'Root privilege' test "$(id -u)" = 0
+    require 'Hostname' test "$(hostname -s)" = ubuntu-awx-01
+    require 'K3s not installed' test ! -e /usr/local/bin/k3s
+    require 'Regular fstab' test -f /etc/fstab
+    require 'No fstab symlink' test ! -L /etc/fstab
+    require 'Swap file exists' test -f /swap.img
+    require 'No swap file symlink' test ! -L /swap.img
+    require 'Swap file owner and mode' test "$(stat -c '%u:%a' /swap.img)" = 0:600
+    local active entries
+    active=$(swapon --noheadings --raw --show=NAME)
+    require 'Only expected active swap' test "$active" = /swap.img
+    entries=$(awk '$1 !~ /^#/ && $3=="swap" {print $1}' /etc/fstab)
+    require 'Only expected persistent swap' test "$entries" = /swap.img
+    swapon --show
+    free -h
+}
+guard
+read -r -p 'After memory and maintenance review, type DISABLE-AWX-SWAP: ' approval
+require 'Explicit authorization' test "$approval" = DISABLE-AWX-SWAP
+guard
+backup=$(mktemp /etc/fstab.awx-swap.XXXXXXXX.bak)
+cp -a /etc/fstab "$backup"
+require 'Backup equality' cmp -s /etc/fstab "$backup"
+printf 'Backup: %s\n' "$backup"
+candidate=$(mktemp /etc/fstab.awx-swap.XXXXXXXX)
+cp -a /etc/fstab "$candidate"
+awk '$1=="/swap.img" && $3=="swap" {print "# AWX-005B disabled for K3s: " $0; next} {print}' "$backup" > "$candidate"
+entries=$(awk '$1 !~ /^#/ && $3=="swap" {print}' "$candidate")
+require 'Candidate has no active swap entry' test -z "$entries"
+findmnt --verify --verbose --tab-file "$candidate"
+require 'Original fstab unchanged' cmp -s /etc/fstab "$backup"
+swapoff /swap.img
+mv -T "$candidate" /etc/fstab
+systemctl daemon-reload
+active=$(swapon --noheadings --raw --show=NAME)
+require 'No active swap' test -z "$active"
+entries=$(awk '$1 !~ /^#/ && $3=="swap" {print}' /etc/fstab)
+require 'No persistent fstab swap' test -z "$entries"
+require 'Swap file preserved' test -f /swap.img
+status=PASS
+)
+```
+
+Reconstructed and runtime untested. Assumes historical single active /swap.img and matching fstab entry; already-disabled or alternative swap configurations require separate reviewed branch. Memory adequacy is external operator gate, not automatically established by free output. K3s binary check is not exhaustive proof of absent installation; independently verify no active workloads and no alternate installation. Audit systemd swap units and other activation sources before acceptance. Candidate validation may fail on unrelated fstab issues. Test metadata preservation, negative cases, partial failures and reboot persistence on disposable VM. No automatic remediation; preserve backup and stop. D-R05 remains open; no change to D.14 yet. Register updates planned at C.3.5.8; this procedure requires new validation entry. No current VM changes.
