@@ -1,0 +1,70 @@
+# DOC-FRAMEWORK-001 — Documentation Framework Design and Validation
+
+Established 2026-12-03 by user authorization to create the milestone.
+Status: PLANNED / OPEN. Creation is not acceptance of detailed design or authorization to execute infrastructure changes.
+
+## Purpose and transition boundary
+
+No verified infrastructure without verified documentation. Documentation is a first-class deliverable and mandatory acceptance gate. Complete AWX manual deployment documentation and readiness review first; then open a separate chat within the existing project for Documentation Framework Design. Complete this milestone before AWX-TRANSITION-001 and before starting the Ansible Automation Implementation chat. Each transition requires explicit user approval. AWX remains independently manually deployed and recoverable without Ansible.
+
+## Scope and deliverables
+
+| Step | Design or implementation deliverable | Status |
+|---|---|---|
+| DOC-001 | Requirements and governing principles | Pending |
+| DOC-002 | Repository structure, document taxonomy and ownership | Pending |
+| DOC-003 | Naming, versioning, immutable timestamped checkpoints | Pending |
+| DOC-004 | Machine-readable desired configuration and observed evidence schemas | Pending |
+| DOC-005 | Requirement/task/test/evidence/document traceability | Pending |
+| DOC-006 | Reusable Markdown templates | Pending |
+| DOC-007 | Mermaid templates and diagram validation | Pending |
+| DOC-008 | Generation mechanism and reproducibility | Pending |
+| DOC-009 | Independent semantic and structural documentation validation | Pending |
+| DOC-010 | Cumulative reporting, failure evidence and checkpoint management | Pending |
+| DOC-011 | GitHub publication, sanitization, secret scanning and least privilege | Pending |
+| DOC-012 | Non-destructive framework proof of concept | Pending |
+| DOC-013 | Positive and negative validation tests | Pending |
+| DOC-014 | Final framework documentation, verification and explicit acceptance | Pending |
+
+Proposed deliverables under documentation/framework/: Documentation-Standards.md, Evidence-Schema.md, Traceability-Standards.md, Validation-Standards.md, Publication-Standards.md. This document is the milestone charter and evolving design index, not a completed framework. Review existing repository before approving extensions: documentation/templates/{markdown,mermaid,reports}, documentation/generated, documentation/transition, schemas/{verification,configuration,documentation}, tools/{documentation,validation,sanitization}, tests/documentation, reports/{documentation-validation,traceability}. Avoid duplicate template authorities; preserve existing ansible/templates and historical records.
+
+## Governing requirements
+
+- Approved architecture, requirements and decisions are manually governed; generated outputs never silently overwrite them.
+- Collect actual state independently of configuration tasks; distinguish desired, observed, historical, unknown and failed states. Record target identity, step/run IDs, exact commands/tasks, timestamps, exit status, assertions, evidence references and source commit. Do not fabricate missing evidence.
+- Use versioned schemas and reusable templates (Jinja2 proposed, subject to design approval). Generate Markdown and Mermaid from structured evidence; validate semantics against independently observed state, not merely template input.
+- Preserve immutable timestamped checkpoints (YYYY-MM-DD_HH-mm-ss, explicit timezone and collision handling), cumulative rebuild history and partial failure evidence. No overwrite of historical evidence.
+- Trace requirements through tasks, independent tests, actual results, generated documentation and acceptance. Record portability and AWS EKS/GKE deltas.
+- Every step requires prerequisite gates, BEGIN/END markers, clear target, comments, PASS/FAIL/BLOCKED outcomes and explicit acceptance before dependent work. Failure must block acceptance and dependent steps; preserve sanitized failure reports without implying success.
+- Public GitHub receives sanitized evidence only. Keep raw sensitive evidence in approved restricted storage; scan before publication, use least privilege, verify committed content, avoid self-triggering loops. No credentials, tokens, private keys or unfiltered sensitive outputs.
+- No destructive proof of concept. Use synthetic fixtures or separately authorized read-only observations. Protect AWX, reference cluster, persistent PKI and external TimescaleDB. Target destructive rebuilds require separate explicit approval.
+
+## Proposed workflow
+
+```mermaid
+flowchart TD
+    R[Approved requirements and desired configuration] --> I[Authorized implementation]
+    I --> V[Independent observed-state verification]
+    V --> E[Structured evidence]
+    E --> G[Markdown and Mermaid generation]
+    G --> D[Semantic and structural validation]
+    V --> D
+    D -->|Pass| S[Sanitization and publication gate]
+    S -->|Pass| P[GitHub publication and exact retrieval verification]
+    P --> A[Explicit milestone acceptance]
+    V -->|Fail| F[Preserve restricted evidence and sanitized failure report]
+    D -->|Fail| F
+    S -->|Fail| F
+    P -->|Fail| F
+    F --> B[Block dependent work]
+```
+
+## Acceptance criteria
+
+All DOC-001–014 deliverables reviewed; schemas/templates/versioning approved; proof of concept demonstrates actual evidence collection or clearly labeled fixtures, generation, independent validation and safe publication; positive and negative tests demonstrate missing evidence, incorrect state, invalid schema, broken traceability, invalid diagram, secret detection and publication failure block acceptance. Verify immutable checkpoints, reproducibility, failure preservation and GitHub retrieval. Define actual test matrix and expected outcomes before execution. All mandatory tests must pass; unresolved issues recorded and explicitly reviewed, never silently waived. User explicitly accepts framework before AWX-TRANSITION-001. No target automation implementation before both AWX readiness and framework acceptance.
+
+## Continuation
+
+Current work remains AWX architecture review and Appendix F planning; next AWX-012C.3.6.1 only after explicit acceptance. DOC-001 begins after AWX workstream completion and user-approved chat transition. Final handover proposed at documentation/transition/AWX-to-Ansible-Implementation-Handover.md with exact repository baseline, accepted documents, open requirements and first approved implementation step. No infrastructure changes or runtime tests authorized by this charter.
+
+References: [Implementation Approach](../SecureHeadway-Ansible-AWX-Implementation-Approach.md), [Current State Index](../current-state-index.md), [Overall Architecture](../architecture/SecureHeadway-Infrastructure-Architecture.md), [Target Architecture](../architecture/Ansible-Target-Infrastructure-Architecture.md), [AWX Architecture](../architecture/AWX-Architecture.md).
