@@ -191,8 +191,12 @@ AWX is a persistent development management platform, not production. Apply [ARCH
 
 ## SW-VERSION-001–008 — governing design integration (2026-12-03)
 
-[Software Version and Release Lifecycle Design R01](Software-Version-Lifecycle-Design.md) — DRAFT, review required, not implemented. Manual AWX bootstrap, upgrades and recovery consume immutable approved pins independently of AWX/Ansible; existing observed baseline not rebuild approved.
+[Software Version and Release Lifecycle Design R01](Software-Version-Lifecycle-Design.md) — historical R01 draft, superseded for design authority by accepted R02. Manual AWX bootstrap, upgrades and recovery consume immutable approved pins independently of AWX/Ansible; existing observed baseline not rebuild approved.
 
 ## SW-VERSION-009–014 — automated validation design integration (2026-12-03)
 
-[Software Version and Release Lifecycle Design R02](Software-Version-Lifecycle-Design.md) — current review draft, not implemented; R01 historical at 7c0714d658f613964f4e0b40bb556306c1967b55. AWX orchestrates disposable validation workflows; temporary AWX has independent credentials and database; persistent AWX upgrade/recovery remains independent of controller availability.
+[Software Version and Release Lifecycle Design R02](Software-Version-Lifecycle-Design.md) — APPROVED DESIGN — IMPLEMENTATION PENDING; R01 historical at 7c0714d658f613964f4e0b40bb556306c1967b55. AWX orchestrates disposable validation workflows; temporary AWX has independent credentials and database; persistent AWX upgrade/recovery remains independent of controller availability.
+
+## SV-D01 — formal R02 acceptance (2026-12-03)
+
+SW-VERSION-001–014 formally accepted by user; governing design acceptance commit 87fc6964500ea4d18b8fcd8820e0807bc13df018. APPROVED DESIGN — IMPLEMENTATION PENDING. SV-D01 approval recorded; reconciliation completion tracked in cumulative checkpoint. SV-D02–14 pending; 14 lifecycle requirements unimplemented; 28 existing rebuild requirements OPEN; seven remaining Appendix F findings and two scoped closures unchanged. All prior safety gates and limitations retained. AWX-012C.3.6.4.1 research NOT AUTHORIZED; stop for review. No implementation, infrastructure changes, downloads, release promotion or transition authorized.
