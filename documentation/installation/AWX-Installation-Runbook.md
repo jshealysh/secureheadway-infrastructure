@@ -39,13 +39,13 @@ Every authoritative procedure includes stable ID, revision, status, target/accou
 | Step / revision | Status | Reference |
 |---|---|---|
 | AWX-012C.3.6.3 R01 | FAILED — DO NOT EXECUTE | F.4 original V08 failure |
-| AWX-012C.3.6.3 R02 | Planned replacement — BLOCKED | Full 17-assertion rerun required |
-| AWX-012C.3.6.3.1 R01 | FAILED — DO NOT EXECUTE | F.4.4–F.4.6 incorrect D03 equality |
-| AWX-012C.3.6.3.1 R02 | DIAGNOSTIC ONLY — pending validation | F.4.11 complete replacement; execution approval pending |
+| AWX-012C.3.6.3 R02 | PENDING VALIDATION — BLOCKED | F.4.15 complete replacement draft |
+| AWX-012C.3.6.3.1 R01 | SUPERSEDED — DO NOT EXECUTE | Replaced by [R02](#f411-awx-012c3631-r02--complete-replacement-diagnostic-preparation-c3633) |
+| AWX-012C.3.6.3.1 R02 | CURRENT — VERIFIED, DIAGNOSTIC ONLY | F.4.11; F.4.13 actual PASS; F.4.14 acceptance |
 | AWX-012C.3.6.3.2 R01 | DIAGNOSTIC ONLY — observed PASS | F.4.8–F.4.10 |
 | AWX-012C.3.6.3.3 | DIAGNOSTIC ONLY — proposed | Separate preparation approval required |
 
-F-F09 explanation awaits explicit acceptance; F-F08 remains blocking. Preserve original failures. Mark R01 superseded only when replacement is designated and accepted; until then failed revisions are prohibited. Correct and independently validate complete replacement diagnostic and original operational verification (all 17 assertions), update index and registers, verify published documents, obtain user acceptance before final finding closure or C.3.6.4. Trusted provenance remains separate.
+F-F08/F-F09 explanations accepted; final closure remains blocked pending operational R02 verification and acceptance. Preserve original failures. Mark R01 superseded only when replacement is designated and accepted; until then failed revisions are prohibited. Correct and independently validate complete replacement diagnostic and original operational verification (all 17 assertions), update index and registers, verify published documents, obtain user acceptance before final finding closure or C.3.6.4. Trusted provenance remains separate.
 
 ### 0.3 Mandatory correction lifecycle
 
@@ -3452,6 +3452,8 @@ User accepted failure review, documentation, F-F07 explanation and F-F08 finding
 
 ### F.4.4 Proposed C.3.6.3.1 read-only diagnostics
 
+**SUPERSEDED — DO NOT EXECUTE R01.** Accepted replacement F.4.11 R02; see F.4.14.
+
 **FAILED — DO NOT EXECUTE (R01).** Incorrect D03 equality guard; see section 0.2 and F.4.6/F.4.10.
 
 D01 target guard; D02 MainPID; D03 running executable inode and fingerprint; D04 argv shape/title indicator; D05 individual allowlisted flags and original assertion reproduction; D06 serialized unit indicators; D07 allowlisted running environment and configuration source indicators; D08 local API guard, node IP and named resource corroboration, kubeconfig metadata. No raw argv/environment or configuration values beyond approved comparisons. No service changes. Diagnostic completion is not V08 PASS. Unit serialization regex and title heuristic limited; absence of named resources does not prove disabled flags; override inspection not exhaustive. No Bash syntax or runtime testing yet; syntax wrapper required before execution. Review evidence before corrected assertion/full rerun. No execution authorized.
@@ -3731,6 +3733,8 @@ F-F09 proposed resolution: original D03 launcher/runtime equality guard inapprop
 
 ### F.4.11 AWX-012C.3.6.3.1 R02 — complete replacement diagnostic (preparation C.3.6.3.3)
 
+**CURRENT — VERIFIED, DIAGNOSTIC ONLY (existing VM); accepted 2026-12-03.** Historical preparation warning below retained as evidence. Separate authorization for future runs.
+
 **DIAGNOSTIC ONLY — PENDING VALIDATION — DO NOT EXECUTE WITHOUT APPROVAL.** User accepted DOC-RUNBOOK-001 implementation and F-F09 explanation; corrective implementation pending. Target ubuntu-awx-01 .17, deploy. Prerequisite existing active K3s and approved observed launcher fingerprint. Complete replacement below, no fragments required. D01–D08 retained; corrected D03 checks local launcher, runtime candidate, current link, root ownership/mode and stable process; D08 guards kubeconfig before local API reads; isolated Python and dual syntax validation. Expected collection exit 0, individual flag indicators may be false; not V08 acceptance. Failure blocks dependent work; return full sanitized output. No restart or changes authorized. Runtime layout specific to existing installation, unit regex heuristic, override coverage incomplete, resource absence not proof, local hash not provenance; concurrent change risk remains. Syntax/runtime not tested. Next review actual output and prepare complete C.3.6.3 R02; R01 remains prohibited until accepted supersession. 
 
 ```bash
@@ -3930,3 +3934,277 @@ User accepted complete C.3.6.3.1 R02 diagnostic prepared under C.3.6.3.3, correc
 User output 2026-12-03T22:59:01Z, ubuntu-awx-01 (172.16.0.17). Bash and Python syntax PASS; D01 target PASS; D02 MainPID 945; D03 launcher baseline, runtime candidate, current link and stable service identity PASS. D04 argv count 1; single server-title indicator False; argv0 expected executable False. D05 disable traefik and servicelb NOT DETECTED; node-ip and write-kubeconfig-mode ABSENT count=0; original disable, node-ip and kubeconfig-mode assertions all False. D06 unit indicators --disable traefik, --disable servicelb, --node-ip 172.16.0.17, --write-kubeconfig-mode 600 all MATCH. D07 K3S_NODE_IP and K3S_KUBECONFIG_MODE ABSENT; K3S_CONFIG_FILE, K3S_DISABLE, K3S_DATA_DIR presence False; default config exists False; default drop-in count 0; service env file exists True; explicit config flag present False. D08 kubeconfig root:root 0600 regular file MATCH; local API configuration guard PASS; expected local node and IP MATCH; Traefik named resources detected False; svclb named resources detected False; collection complete. Diagnostic collection complete (not V08 acceptance), diagnostic exit 0, wrapper exit 0 PASS, all markers received.
 
 R02 diagnostic execution PASS, awaiting explicit replacement acceptance and R01 supersession. F-F09 corrected guard verified on existing installation, final closure pending. F-F08 proposed explanation: original V08 relies on individually visible process argv flags, absent in observed single-argument representation. Exact process title/rewrite mechanism not established; no need for further title-only diagnostic. Systemd indicators and observed state corroborate approved configuration, not exhaustive effective precedence or historical launch proof. Service environment file exists; limited override inspection. Named resource absence not proof of disable flags. Proposed full C.3.6.3 R02 replacement retains all 17 required assertions, replaces V08 with explicit configured flag and operational corroboration checks plus bounded override review and corrected identity guard; fail closed on ambiguous/conflicting required evidence. Review exact script and criteria before execution; no silent waiver. No remediation or guest changes authorized. Existing operational evidence not clean rebuild validation; trusted provenance pending. F-F08/F-F09 final closure and C.3.6.4 blocked until replacement acceptance and full rerun. Nine findings, 28 existing open requirements.
+
+### F.4.14 Diagnostic revision acceptance — 2026-12-03
+
+User accepted R02 actual results, F-F08 explanation, F-F09 corrective diagnostic verification and limitations. R01 formally superseded; R02 current verified diagnostic only on existing VM. Final findings remain open pending operational replacement. No clean rebuild acceptance.
+
+### F.4.15 AWX-012C.3.6.3 R02 — complete operational replacement draft
+
+PENDING VALIDATION — DO NOT EXECUTE WITHOUT APPROVAL. Target ubuntu-awx-01 as deploy. All 17 original groups retained; V08 deferred until local node guard, 12 subchecks. Exact serialized unit argv and conservative no K3S_ running environment override policy may reject benign variations; review before execution. Existing baseline only; no provenance or historical startup proof. No PV/PVC/AWX checks, no reboot or changes. Bash and 11 embedded Python blocks validated by wrapper before execution; actual syntax/runtime pending. Required count 17, any failure blocks acceptance; return complete markers. Next independent execution and acceptance, then supersede operational R01. 
+
+```bash
+(
+echo '=== BEGIN AWX-012C.3.6.3 R02 EXECUTION WRAPPER ==='
+trap 'echo "=== END AWX-012C.3.6.3 R02 EXECUTION WRAPPER ==="' EXIT
+SCRIPT=$(cat <<'AWX_OP_R02'
+#!/usr/bin/env bash
+# Independent read-only verification of existing AWX K3s, not clean rebuild.
+# Run as deploy; sudo reads privileged metadata and local API only.
+set -u
+set -o pipefail
+export LC_ALL=C
+pass=0; fail=0
+finish() {
+    rc=$?
+    printf 'Required PASS: %s; FAIL: %s; exit: %s\n' "$pass" "$fail" "$rc"
+    if (( rc == 0 && fail == 0 && pass == 17 )); then echo 'OPERATIONAL CHECKS: PASS (limited scope)'; else echo 'OPERATIONAL CHECKS: FAIL / BLOCKED'; fi
+    echo "Required not completed: $((17-pass-fail))"
+    echo '=== END AWX-012C.3.6.3 R02 ==='
+}
+trap finish EXIT
+echo '=== BEGIN AWX-012C.3.6.3 R02 ==='
+echo 'Target: ubuntu-awx-01 (172.16.0.17)'
+date -u +%FT%TZ
+# Named checks suppress raw output; guard failures stop dependent queries.
+check() {
+    local name="$1"; shift
+    if timeout 30s "$@" >/dev/null 2>&1; then
+        echo "PASS: $name"; pass=$((pass+1)); return 0
+    else
+        echo "FAIL: $name"; fail=$((fail+1)); return 1
+    fi
+}
+check 'Target hostname and LAN address' bash -o pipefail -c '
+[[ "$(hostname -s)" == ubuntu-awx-01 ]] &&
+ip -4 -o addr show dev eth0 | awk "{print \$4}" | grep -Fxq 172.16.0.17/24
+' || exit 1
+sudo -v || { echo 'BLOCKED: sudo authentication'; exit 1; }
+# Compare current state to accepted existing-VM baseline, not future release choice.
+check 'Ubuntu release' bash -c '. /etc/os-release; [[ "$ID" == ubuntu && "$VERSION_ID" == 24.04 ]]'
+check 'LAN default route' bash -o pipefail -c 'ip -4 route show default | grep -Eq "^default via 172\.16\.0\.1 dev eth0( |$)"'
+check 'Binary matches accepted observed fingerprint' bash -o pipefail -c 'sudo -n sha256sum /usr/local/bin/k3s | grep -Eq "^265b3ee6a3198ef14033c63ef46cbb32370d83795199fb6d1b01f21575eddbda "' || exit 1
+check 'K3s version' bash -o pipefail -c '/usr/local/bin/k3s --version | grep -Eq "^k3s version v1\.37\.2\+k3s1 "'
+check 'Service active' systemctl is-active --quiet k3s.service
+check 'Service enabled' bash -c '[[ "$(systemctl is-enabled k3s.service)" == enabled ]]'
+# V08 deferred until local kubeconfig and node guards pass.
+# Verify mount identity independently of the dependency declaration.
+check 'Dedicated ext4 UUID and read-write mount' python3 -I -c '
+import subprocess,json
+d=json.loads(subprocess.check_output(["findmnt","--json","--mountpoint","/var/lib/awx-postgresql","-o","TARGET,SOURCE,FSTYPE,UUID,OPTIONS"]))
+m=d["filesystems"]; assert len(m)==1
+x=m[0]; assert x["target"]=="/var/lib/awx-postgresql" and x["fstype"]=="ext4"
+assert x["uuid"]=="532571bf-d66d-4b59-8d99-2bdaca4e3253" and "rw" in x["options"].split(",")
+root=subprocess.check_output(["findmnt","-n","-o","UUID","--mountpoint","/"],text=True).strip()
+assert root and root!=x["uuid"]
+'
+check 'Effective RequiresMountsFor and exact dependency tokens' python3 -I -c '
+import subprocess
+def prop(p): return subprocess.check_output(["systemctl","show","k3s.service","-p",p,"--value"],text=True).strip()
+u=subprocess.check_output(["systemd-escape","--path","--suffix=mount","/var/lib/awx-postgresql"],text=True).strip()
+assert "/var/lib/awx-postgresql" in prop("RequiresMountsFor").split()
+for p in ["Requires","After"]:
+    tokens=[t.strip(chr(34)).replace(chr(92)*2,chr(92)) for t in prop(p).split()]
+    assert u in tokens
+assert subprocess.check_output(["systemctl","is-active",u],text=True).strip()=="active"
+'
+check 'Kubeconfig regular root-owned mode 600' sudo -n python3 -I -c '
+import os,stat
+s=os.lstat("/etc/rancher/k3s/k3s.yaml")
+assert stat.S_ISREG(s.st_mode) and s.st_uid==0 and s.st_gid==0 and stat.S_IMODE(s.st_mode)==0o600
+' || exit 1
+# Local API guard: never emit kubeconfig, never use ambient context or proxy.
+check 'Local kubeconfig endpoint and auth guard' sudo -n env -i PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin HOME=/root LC_ALL=C python3 -I -c '
+import subprocess,json
+d=json.loads(subprocess.check_output(["/usr/local/bin/k3s","kubectl","--kubeconfig=/etc/rancher/k3s/k3s.yaml","config","view","--minify","-o","json"]))
+assert len(d["clusters"])==len(d["users"])==1
+c=d["clusters"][0]["cluster"]; u=d["users"][0]["user"]
+assert c["server"]=="https://127.0.0.1:6443" and not c.get("proxy-url") and not c.get("insecure-skip-tls-verify")
+assert not u.get("exec") and not u.get("auth-provider")
+' || exit 1
+k=(sudo -n env -i PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin HOME=/root LC_ALL=C /usr/local/bin/k3s kubectl --kubeconfig=/etc/rancher/k3s/k3s.yaml --server=https://127.0.0.1:6443 --request-timeout=15s)
+# JSON assertions run in Python; only named results are emitted.
+api_check() {
+    local label="$1" code="$2"; shift 2
+    if timeout 25s "${k[@]}" "$@" 2>/dev/null | python3 -I -c "$code" >/dev/null 2>&1; then
+        echo "PASS: $label"; pass=$((pass+1)); return 0
+    else
+        echo "FAIL: $label"; fail=$((fail+1)); return 1
+    fi
+}
+api_check 'Expected sole local node identity' '
+import json,sys
+n=json.load(sys.stdin)["items"]; assert len(n)==1
+x=n[0]; assert x["metadata"]["name"]=="ubuntu-awx-01"
+assert any(a["type"]=="InternalIP" and a["address"]=="172.16.0.17" for a in x["status"]["addresses"])
+' get nodes -o json || exit 1
+# V08: complete configured startup and runtime corroboration, bounded and sanitized.
+if timeout 150s sudo -n python3 -I - <<'V08PY'
+import os, pathlib, subprocess, re, hashlib, sys, stat, json
+stage='D02'
+launcher='/usr/local/bin/k3s'
+root='/var/lib/rancher/k3s/data'
+expected='265b3ee6a3198ef14033c63ef46cbb32370d83795199fb6d1b01f21575eddbda'
+def prop(p):
+    return subprocess.check_output(["systemctl","show","k3s.service","-p",p,"--value"],text=True,stderr=subprocess.DEVNULL,timeout=10).strip()
+# Read regular root-owned executable; reject writable group/other.
+def meta(s):
+    return (s.st_dev,s.st_ino,s.st_size,s.st_mtime_ns,s.st_ctime_ns,s.st_uid,s.st_gid,s.st_mode)
+def inspect(p):
+    with os.fdopen(os.open(p,os.O_RDONLY|os.O_NONBLOCK),"rb") as f:
+        s=os.fstat(f.fileno())
+        if not stat.S_ISREG(s.st_mode) or s.st_uid!=0 or s.st_gid!=0 or s.st_mode&0o022:
+            raise RuntimeError()
+        h=hashlib.sha256()
+        for b in iter(lambda:f.read(1024*1024),b""): h.update(b)
+        if meta(s)!=meta(os.fstat(f.fileno())): raise RuntimeError()
+        return meta(s),h.hexdigest()
+def starttime(base):
+    return (base/"stat").read_text().rsplit(")",1)[1].split()[19]
+def guard():
+    if int(prop("MainPID"))!=pid or prop("ActiveState")!="active" or starttime(base)!=start:
+        raise RuntimeError()
+    if os.readlink(base/"exe")!=runtime or os.path.realpath(root+"/current")!=str(pathlib.Path(runtime).parent.parent):
+        raise RuntimeError()
+    if meta(os.stat(base/"exe"))!=rm or meta(os.stat(runtime))!=cm or meta(os.stat(launcher))!=lm:
+        raise RuntimeError()
+def require(ok,label):
+    if not ok:
+        print("V08 FAIL:",label)
+        raise RuntimeError()
+try:
+    pid=int(prop("MainPID"))
+    if pid<=0: raise RuntimeError()
+    base=pathlib.Path("/proc")/str(pid)
+    print("D02 MainPID:",pid)
+    stage="D03"
+    start=starttime(base)
+    runtime=os.readlink(base/"exe")
+    if not re.fullmatch(re.escape(root)+r"/[0-9a-f]{64}/bin/k3s",runtime):
+        raise RuntimeError()
+    if os.path.realpath(runtime)!=runtime or os.path.realpath(launcher)!=launcher:
+        raise RuntimeError()
+    if not os.path.islink(root+"/current"): raise RuntimeError()
+    lm,lh=inspect(launcher)
+    rm,rh=inspect(base/"exe")
+    cm,ch=inspect(runtime)
+    if lh!=expected or rm!=cm or rh!=ch: raise RuntimeError()
+    if not re.search(r"(?:^|[ {;])path=/usr/local/bin/k3s(?:\s|;|$)",prop("ExecStart")):
+        raise RuntimeError()
+    guard()
+    print("D03 PASS: launcher baseline, runtime candidate, current link and stable service identity")
+    print("V08.01 PASS: executable identity")
+    unit=prop("ExecStart")
+    # Require the exact approved serialized argv, not merely substrings.
+    m=re.fullmatch(r"\{\s*path=/usr/local/bin/k3s\s*;\s*argv\[\]=([^;]+);[^{}]*\}",unit)
+    require(m is not None,"unit serialization")
+    args=m.group(1).split()
+    require(args==["/usr/local/bin/k3s","server","--disable","traefik","--disable","servicelb","--node-ip","172.16.0.17","--write-kubeconfig-mode","600"],"approved exact argv")
+    for i in range(2,7): print("V08.%02d PASS: approved unit configuration"%i)
+    # Conservative allowlist: no K3S_ overrides except known non-config values.
+    env=dict(x.split(b"=",1) for x in (base/"environ").read_bytes().split(b"\0") if b"=" in x)
+    require(not any(k.startswith(b"K3S_") for k in env),"unexpected K3S environment key")
+    require(not os.path.lexists("/etc/rancher/k3s/config.yaml"),"default config")
+    require(not list(pathlib.Path("/etc/rancher/k3s/config.yaml.d").glob("*.yaml")),"config drop-ins")
+    require(not prop("NeedDaemonReload")!="no","unit reload pending")
+    print("V08.07 PASS: bounded running environment/config review")
+    cfg="/etc/rancher/k3s/k3s.yaml"
+    ks=os.lstat(cfg)
+    if not stat.S_ISREG(ks.st_mode) or ks.st_uid!=0 or ks.st_gid!=0 or stat.S_IMODE(ks.st_mode)!=0o600:
+        raise RuntimeError()
+    if os.path.realpath(cfg)!=cfg: raise RuntimeError()
+    print("V08.09 PASS: kubeconfig metadata")
+    # Minimal environment avoids proxy and ambient Kubernetes overrides.
+    cleanenv={"PATH":"/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin","HOME":"/root","LC_ALL":"C"}
+    cmd=[launcher,"kubectl","--kubeconfig="+cfg]
+    def query(args,api=False):
+        guard()
+        if meta(os.lstat(cfg))!=meta(ks): raise RuntimeError()
+        flags=["--server=https://127.0.0.1:6443","--request-timeout=15s"] if api else []
+        return json.loads(subprocess.check_output(cmd+flags+args,env=cleanenv,stderr=subprocess.DEVNULL,timeout=25))
+    d=query(["config","view","--minify","-o","json"])
+    if len(d["clusters"])!=1 or len(d["users"])!=1: raise RuntimeError()
+    c=d["clusters"][0]["cluster"]; u=d["users"][0]["user"]
+    if c["server"]!="https://127.0.0.1:6443" or c.get("proxy-url") or c.get("insecure-skip-tls-verify") or u.get("exec") or u.get("auth-provider"):
+        raise RuntimeError()
+    print("D08 local API configuration guard: PASS")
+    n=query(["get","nodes","-o","json"],True)["items"]
+    if len(n)!=1 or n[0]["metadata"]["name"]!="ubuntu-awx-01" or not any(a["type"]=="InternalIP" and a["address"]=="172.16.0.17" for a in n[0]["status"]["addresses"]):
+        raise RuntimeError()
+    print("V08.08 PASS: local node IP")
+    names=[x["metadata"]["name"] for x in query(["-n","kube-system","get","deployments,daemonsets,services","-o","json"],True)["items"]]
+    require(not any(x=="traefik" or x.startswith("traefik-") for x in names),"Traefik named resources")
+    print("V08.10 PASS")
+    require(not any(x.startswith("svclb-") for x in names),"ServiceLB named resources")
+    print("V08.11 PASS")
+    guard()
+    if meta(os.lstat(cfg))!=meta(ks): raise RuntimeError()
+    print("V08.12 PASS: final identity consistency")
+except Exception as e:
+    print("V08 collection failed:",type(e).__name__)
+    sys.exit(1)
+V08PY
+then echo 'PASS: V08 configured startup and operational corroboration'; pass=$((pass+1)); else echo 'FAIL: V08 configured startup and operational corroboration'; fail=$((fail+1)); exit 1; fi
+api_check 'API readyz returns ok' 'import sys; assert sys.stdin.read().strip()=="ok"' get --raw=/readyz
+api_check 'Node Ready, control-plane, version and runtime' '
+import json,sys
+n=json.load(sys.stdin); s=n["status"]
+assert "node-role.kubernetes.io/control-plane" in n["metadata"]["labels"]
+assert any(c["type"]=="Ready" and c["status"]=="True" for c in s["conditions"])
+assert s["nodeInfo"]["kubeletVersion"]=="v1.37.2+k3s1"
+assert s["nodeInfo"]["containerRuntimeVersion"]=="containerd://2.3.7-k3s1"
+' get node ubuntu-awx-01 -o json
+api_check 'Required system deployments available' '
+import json,sys
+d={x["metadata"]["name"]:x for x in json.load(sys.stdin)["items"]}
+for name in ["coredns","local-path-provisioner","metrics-server"]:
+    x=d[name]; s=x["status"]; r=x["spec"].get("replicas",1)
+    assert r>=1 and s.get("observedGeneration",0)>=x["metadata"]["generation"]
+    assert s.get("readyReplicas",0)==r and s.get("availableReplicas",0)==r
+' -n kube-system get deployments -o json
+api_check 'Approved storage classes and sole default' '
+import json,sys
+d={x["metadata"]["name"]:x for x in json.load(sys.stdin)["items"]}
+def default(x):
+    a=x["metadata"].get("annotations",{})
+    return any(a.get(k)=="true" for k in ["storageclass.kubernetes.io/is-default-class","storageclass.beta.kubernetes.io/is-default-class"])
+assert [n for n,x in d.items() if default(x)]==["local-path"]
+for n,p,r in [("local-path","rancher.io/local-path","Delete"),("awx-postgresql","kubernetes.io/no-provisioner","Retain")]:
+    x=d[n]; assert x["provisioner"]==p and x["reclaimPolicy"]==r
+    assert x["volumeBindingMode"]=="WaitForFirstConsumer" and not x.get("allowVolumeExpansion",False)
+' get storageclass -o json
+# Optional observations: no raw firewall rules or environment contents.
+echo '--- Informational observations ---'
+if command -v ufw >/dev/null; then
+    if status=$(timeout 15s sudo -n ufw status verbose 2>/dev/null); then
+        printf '%s\n' "$status" | awk '/^Status: (active|inactive)$/ {print; found=1} END {if(!found) print "UFW status: unrecognized"}'
+    else echo 'UFW status: unavailable (informational)'; fi
+else echo 'UFW absent (informational)'; fi
+sudo -n python3 -I -c '
+import os
+print("K3s service environment file present:",os.path.exists("/etc/systemd/system/k3s.service.env"))
+print("Default config file present:",os.path.exists("/etc/rancher/k3s/config.yaml"))
+' 2>/dev/null || echo 'Configuration source indicators unavailable'
+echo 'Effective environment/config precedence and CNI backend not established by these checks.'
+(( fail == 0 && pass == 17 ))
+AWX_OP_R02
+)
+if ! bash -n <<< "$SCRIPT"; then echo 'Bash syntax FAIL'; exit 1; fi
+echo 'Bash syntax PASS'
+if ! python3 -I -c '
+import sys,re
+s=sys.stdin.read()
+blocks=re.findall(r"python3 -I -c \x27(.*?)\x27",s,re.S)
+blocks+=re.findall(r"api_check \x27[^\x27]*\x27 \x27(.*?)\x27",s,re.S)
+blocks+=re.findall(r"<<\x27V08PY\x27\n(.*?)\nV08PY",s,re.S)
+if len(blocks)!=11: print("Unexpected Python block count:",len(blocks)); sys.exit(1)
+for i,b in enumerate(blocks): compile(b,"<embedded %d>"%i,"exec")
+print("Python syntax PASS:",len(blocks),"blocks")
+' <<< "$SCRIPT"; then echo 'Python syntax FAIL'; exit 1; fi
+bash -c "$SCRIPT"
+rc=$?
+echo "Operational script exit code: $rc"
+if (( rc == 0 )); then echo 'EXECUTION WRAPPER: PASS'; else echo 'EXECUTION WRAPPER: FAIL'; fi
+exit "$rc"
+)
+```
