@@ -111,3 +111,12 @@ Apply [development configuration policy](../documentation/architecture/SecureHea
 ## ARCH-ENV-001 applicability review requirement — 2026-12-03
 
 Apply [development configuration policy](../documentation/architecture/SecureHeadway-Infrastructure-Architecture.md#arch-env-001--development-environment-and-configuration-flexibility-2026-12-03). Review all 28 OPEN requirements individually for REQUIRED, OPTIONAL, PRODUCTION-SPECIFIC or NOT APPLICABLE classification, with rationale, dependencies, revised acceptance criteria if needed and explicit user approval. Preserve historical evidence and pending tests until review; no automatic closure or PASS for skipped tests. Functional correctness, protected infrastructure, destructive-operation safety, secret protection, independent verification and documentation remain mandatory. Review before affected execution/acceptance; no test executed or requirement reclassified in this policy update.
+
+## Appendix F scoped finding reconciliation — 2026-12-03
+
+| Finding | Disposition | Evidence | Remaining gate |
+|---|---|---|---|
+| F-F08 | CLOSED — verification-design defect only | Runbook F.4.2, F.4.13, F.4.16–17; 17/17 and V08 12/12 PASS, user accepted | Clean rebuild, effective precedence and CNI verification remain open |
+| F-F09 | CLOSED — verification-design defect only | Runbook F.4.6, F.4.10, F.4.13–17; corrected diagnostic and operational guard PASS, user accepted | Trusted provenance and clean rebuild remain open |
+
+[Authoritative runbook](../documentation/installation/AWX-Installation-Runbook.md). Nine cumulative F findings, two closed within scope, seven remaining for disposition. Existing 28 OPEN rebuild requirements unchanged; no test waived or newly passed. D-R11 and all pending negative/reboot tests retained. F-F04 provenance policy draft F.5 requires approval and evidence; not a closure.
