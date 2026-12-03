@@ -46,3 +46,13 @@ Seven new lessons; 24 cumulative. All implementation and verification gates rema
 ## Architecture reconciliation — 2026-12-03
 
 ARCH-L01: Avoid conflating AWX management-platform deployment with Ansible-managed infrastructure. AWX must be independently manually deployable and recoverable; script-based verification is still mandatory. Ansible manages four target VMs, but only the three Kubernetes nodes are routine disposable rebuild targets; PKI persists. Kubernetes controllers own pod lifecycle. Corrected architecture documents establish this boundary. Prior 24 lessons retained; 25 cumulative including this architectural lesson. Independent manual rebuild/recovery validation remains open.
+
+## Appendix F correction lifecycle lessons — 2026-12-03
+
+| ID | Lesson | Corrective evidence | Remaining scope |
+|---|---|---|---|
+| F-L01 | Running argv is not necessarily the original startup argument list; distinguish configured settings from observed runtime | F-F08 closed, operational R02 V08 12/12 PASS | Historical launch proof and exhaustive precedence not established |
+| F-L02 | K3s distribution launcher and extracted runtime need not share inode or digest; verify each identity and relationship independently | F-F09 closed, diagnostic and operational R02 PASS | Trusted release provenance remains open |
+| F-L03 | Preserve failed revisions, publish complete replacements, validate both languages, independently rerun full acceptance suite and explicitly supersede | DOC-RUNBOOK-001, F.4.14–17 | Master rebuild index migration and automated framework validation pending |
+
+Prior 25 lessons retained; 28 cumulative including these three. [Runbook evidence](installation/AWX-Installation-Runbook.md). No clean rebuild acceptance implied.
