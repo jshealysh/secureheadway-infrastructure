@@ -56,3 +56,7 @@ Development defaults: no additional host firewall or restrictive SSH changes unl
 ## SW-VERSION-001–008 — governing design integration (2026-12-03)
 
 [Software Version and Release Lifecycle Design R01](Software-Version-Lifecycle-Design.md) — DRAFT, review required, not implemented. Cross-project lifecycle design applies to local and future cloud baselines; ARCH-ENV-001 applicability and protected infrastructure remain unchanged.
+
+## SW-VERSION-009–014 — automated validation design integration (2026-12-03)
+
+[Software Version and Release Lifecycle Design R02](Software-Version-Lifecycle-Design.md) — current review draft, not implemented; R01 historical at 7c0714d658f613964f4e0b40bb556306c1967b55. Disposable validation environments are a separate protected-boundary profile; Hyper-V provider adapter, isolated networking, capacity gates and explicit cleanup; no existing environment mutation.
