@@ -123,7 +123,7 @@ Apply [development configuration policy](../documentation/architecture/SecureHea
 
 ## SW-VERSION-001–008 — governing design integration (2026-12-03)
 
-[Software Version and Release Lifecycle Design R01](../documentation/architecture/Software-Version-Lifecycle-Design.md) — DRAFT, review required, not implemented. Version-specific evidence and baseline identity required in future tests; existing 28 OPEN requirements unchanged, no new test pass or waiver.
+[Software Version and Release Lifecycle Design R01](../documentation/architecture/Software-Version-Lifecycle-Design.md) — historical R01 draft, superseded for design authority by accepted R02. Version-specific evidence and baseline identity required in future tests; existing 28 OPEN requirements unchanged, no new test pass or waiver.
 
 ## SW-VERSION-001–008 — governing design integration (2026-12-03)
 
@@ -131,8 +131,12 @@ Apply [development configuration policy](../documentation/architecture/SecureHea
 
 ## SW-VERSION-009–014 — automated validation design integration (2026-12-03)
 
-[Software Version and Release Lifecycle Design R02](../documentation/architecture/Software-Version-Lifecycle-Design.md) — current review draft, not implemented; R01 historical at 7c0714d658f613964f4e0b40bb556306c1967b55. 14 lifecycle requirements separately pending; existing 28 OPEN unchanged. Future validation tests include protected resource denial, isolation, capacity, baseline/candidate, recovery and cleanup; no test passed by design publication.
+[Software Version and Release Lifecycle Design R02](../documentation/architecture/Software-Version-Lifecycle-Design.md) — APPROVED DESIGN — IMPLEMENTATION PENDING; R01 historical at 7c0714d658f613964f4e0b40bb556306c1967b55. 14 lifecycle requirements separately pending; existing 28 OPEN unchanged. Future validation tests include protected resource denial, isolation, capacity, baseline/candidate, recovery and cleanup; no test passed by design publication.
 
 ## SW-VERSION-009–014 — automated validation design integration (2026-12-03)
 
 [Software Version and Release Lifecycle Design R02](../documentation/architecture/Software-Version-Lifecycle-Design.md) — current review draft, not implemented. 14 lifecycle requirements separately pending; existing 28 OPEN unchanged. Future tests include protected resource denial, isolation, capacity, baseline/candidate, recovery and cleanup; no test passed by publication.
+
+## SV-D01 — formal R02 acceptance (2026-12-03)
+
+SW-VERSION-001–014 formally accepted by user; governing design acceptance commit 87fc6964500ea4d18b8fcd8820e0807bc13df018. APPROVED DESIGN — IMPLEMENTATION PENDING. SV-D01 approval recorded; reconciliation completion tracked in cumulative checkpoint. SV-D02–14 pending; 14 lifecycle requirements unimplemented; 28 existing rebuild requirements OPEN; seven remaining Appendix F findings and two scoped closures unchanged. All prior safety gates and limitations retained. AWX-012C.3.6.4.1 research NOT AUTHORIZED; stop for review. No implementation, infrastructure changes, downloads, release promotion or transition authorized. Earlier planning and draft status statements are historical, not current authorization.
