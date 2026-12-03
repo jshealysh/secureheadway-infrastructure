@@ -1893,3 +1893,38 @@ status=PASS
 ```
 
 Reconstructed, runtime untested. Host correlation and prior partition acceptance are external gates. Repeated checks cannot eliminate concurrent changes. Validate positive and negative cases on disposable storage, including tool compatibility and swap sequencing. UUID is discovered from actual filesystem, not historical UUID. Separate persistent mount procedure pending.
+
+
+### D.14.1 Unexpected execution — 2026-12-03
+
+User supplied actual output from the future-only script:
+
+```text
+=== BEGIN AWX-012C.3.4.5 future ext4 creation | ubuntu-awx-01 ===
+=== END AWX-012C.3.4.5 future ext4 creation | ubuntu-awx-01 | FAIL ===
+```
+
+Early termination observed. Root privilege check is the leading hypothesis, not confirmed. No successful formatting reported; actual storage state requires independent read-only confirmation. Do not rerun with elevated privileges. Documentation acceptance pending. Future scripts must distinguish review-only code from commands requested for immediate execution and report individual early gate failures explicitly.
+
+### D.14.2 Read-only diagnostic — AWX-012C.3.4.5A
+
+Run as normal deploy user on ubuntu-awx-01. No sudo, formatting, mount changes or reboot.
+
+```bash
+(
+set -eu
+status=FAIL
+trap 'printf "=== END AWX-012C.3.4.5A read-only diagnostic | ubuntu-awx-01 | %s ===\n" "$status"' EXIT
+printf '=== BEGIN AWX-012C.3.4.5A read-only diagnostic | ubuntu-awx-01 ===\n'
+id
+hostname -s
+test "$(hostname -s)" = ubuntu-awx-01
+lsblk -o NAME,SIZE,FSTYPE,LABEL,UUID,MOUNTPOINTS /dev/sdb
+findmnt --mountpoint /var/lib/awx-postgresql -o TARGET,SOURCE,FSTYPE,OPTIONS,UUID
+test "$(findmnt -n -o UUID --mountpoint /var/lib/awx-postgresql)" = 532571bf-d66d-4b59-8d99-2bdaca4e3253
+test "$(findmnt -n -o FSTYPE --mountpoint /var/lib/awx-postgresql)" = ext4
+status=PASS
+)
+```
+
+PASS confirms scoped mount identity and filesystem type, not full database integrity or historical execution identity. Await actual output.
