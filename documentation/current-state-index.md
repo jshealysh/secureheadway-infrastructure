@@ -873,3 +873,7 @@ User accepted eight diagnostic groups and limitations, requested complete script
 ## AWX-012C.3.6.3.1 actual diagnostics — 2026-12-03
 
 User execution 22:41:04 UTC, ubuntu-awx-01 .17: Bash syntax and target PASS, MainPID 945, running executable same inode False and accepted fingerprint match False; D03 guard stopped, D04–D08 not executed, exit 1. Runbook F.4.6 commit f463810474befc7e0a790842e5726748ca06ad6f exact retrieval PASS. F-F09 OPEN: launcher/runtime equality assumption may be invalid; extracted runtime plausible but unverified. F-F08 unresolved. Proposed C.3.6.3.2 read-only executable identity diagnostic preparation pending user approval. No unknown executable execution or infrastructure changes authorized. Nine Appendix F findings, 28 existing requirements OPEN, C.3.6.4 BLOCKED.
+
+## AWX-012C.3.6.3.2 preparation — 2026-12-03
+
+User accepted C.3.6.3.1 failure review, documentation and F-F09. Runbook F.4.7/F.4.8 published commit 948b2e7b63dfe93c27a4ffe5d4d43f068a06fd1f exact retrieval PASS. Proposed E01–E08 read-only executable identity diagnostics: target, PID/start, path/deleted marker, launcher/runtime metadata and hashes, candidate/current link and service consistency. No unknown binary execution, raw argv/env or API queries. Expected default layout hypothesis; local hashes not provenance. Syntax/runtime pending; execution approval pending. F-F08/F-F09 blocking, nine findings, 28 open requirements, C.3.6.4 blocked. No guest commands or changes.
