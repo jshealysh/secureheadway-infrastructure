@@ -28,3 +28,17 @@ Update at every milestone. Link implementation commits, test evidence and valida
 ### D-L09 update — 2026-12-03
 
 E.7.2 approved design preserves historical sequence; runtime validation D-R05 remains open.
+
+## Appendix E cumulative update — AWX-012C.3.5.8 — 2026-12-03
+
+Seven new lessons; 24 cumulative. All implementation and verification gates remain open. These are proposed automation controls, not implemented automation.
+
+| ID | Source | Problem or observation | Cause / corrective evidence | Future implementation requirement | Validation references | Implementation | Verification |
+|---|---|---|---|---|---|---|---|
+| E-L01 | E.3–E.5 | Operational state is not clean-rebuild evidence | 21/21 current assertions passed; no controlled rebuild | Separate operational and rebuild gates; capture process exit status | E-R01 | OPEN | Pending |
+| E-L02 | E.6 | Swap changes can fail or partially apply | Reconstructed procedure; memory adequacy and workload absence require independent checks | Narrow allowlist, verified backup, external gates and no automatic rollback | E-R02 | OPEN | Pending |
+| E-L03 | E.6.1 | Missing explanatory code comments | User identified omission; comment-only correction recorded | Require explanatory comments and review executable equivalence | E-R03 | OPEN | Pending |
+| E-L04 | E.7 | Storage and swap sequencing conflict | Approved narrow OS-backed swap exception; D.13 consistency pending | Correlate ancestry, repeat guards, reject unresolved mappings | D-R05 | OPEN | Pending |
+| E-L05 | E.8 | Named module file is not effective boot proof | Overrides and boot service evidence outstanding | Validate runtime, metadata, effective configuration and reboot | E-R05/E-R04 | OPEN | Pending |
+| E-L06 | E.9 | Sysctl changes may partially apply or affect networking | Reconstructed procedure untested | Verify effective values, overrides and connectivity; preserve failure evidence | E-R06 | OPEN | Pending |
+| E-L07 | E.10 | Collector PASS alone is not reboot acceptance | Cross-boot comparison and external evidence pending | Automate comparison; require changed boot ID, unchanged identities and no intervention | E-R04/D-R08 | OPEN | Pending |
