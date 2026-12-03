@@ -1804,3 +1804,92 @@ status=PASS
 ```
 
 Postconditions verify one GPT partition, correct parent/type/label and absence of filesystem signatures or mounts. Formatting is a separate step. Limitations: host correlation is an external manual gate, not automatically proved by this script; topology and device identity checks do not eliminate concurrent mutation races. Requires compatible util-linux/gdisk and udev tools. Validate tool columns, negative cases and successful execution on disposable storage before acceptance as executable automation. No current infrastructure changes.
+
+
+### D.13.1 User acceptance — 2026-12-03
+
+User accepted guarded GPT partitioning for documentation. Runtime validation remains deferred.
+
+### D.14 Guarded ext4 creation — AWX-012C.3.4.5
+
+Future authorized clean rebuild only. Root Bash, exclusive maintenance window, required utilities available. Independently record partition PARTUUID from accepted GPT inventory (lsblk -o NAME,PARTUUID), along with approved disk path and HCTL. Never execute against current AWX. Conservative additional gate: no active swap of any kind; if swap is active stop and review sequencing rather than silently disable it. This is stricter than the historical order (swap disabled later). No forced formatting, mount, fstab edit or automatic rollback.
+
+```bash
+(
+set -euo pipefail
+status=FAIL
+trap 'printf "=== END AWX-012C.3.4.5 future ext4 creation | ubuntu-awx-01 | %s ===\n" "$status"' EXIT
+printf '=== BEGIN AWX-012C.3.4.5 future ext4 creation | ubuntu-awx-01 ===\n'
+# Future clean rebuild only; require independent partition acceptance.
+test "$(id -u)" = 0
+test "$(hostname -s)" = ubuntu-awx-01
+read -r -p 'Approved data disk by-path link: ' approved_path
+read -r -p 'Approved disk HCTL: ' approved_hctl
+read -r -p 'Accepted partition PARTUUID: ' approved_partuuid
+[[ "$approved_path" == /dev/disk/by-path/* ]]
+test -L "$approved_path"
+disk=$(readlink -e "$approved_path")
+part=$(readlink -e "$approved_path-part1")
+test -b "$disk"
+test -b "$part"
+disk_id=$(stat -Lc '%t:%T' "$disk")
+part_id=$(stat -Lc '%t:%T' "$part")
+guard() {
+    local root_source ancestors tree signatures mounts swaps holders node
+    test "$(readlink -e "$approved_path")" = "$disk" || return 1
+    test "$(readlink -e "$approved_path-part1")" = "$part" || return 1
+    test "$(stat -Lc '%t:%T' "$disk")" = "$disk_id" || return 1
+    test "$(stat -Lc '%t:%T' "$part")" = "$part_id" || return 1
+    test "$(lsblk -dn -o TYPE "$disk")" = disk || return 1
+    test "$(lsblk -dn -o HCTL "$disk")" = "$approved_hctl" || return 1
+    test "$(blockdev --getsize64 "$disk")" = 42949672960 || return 1
+    test "$(lsblk -dn -o PTTYPE "$disk")" = gpt || return 1
+    tree=$(lsblk -nrpo NAME "$disk") || return 1
+    test "$tree" = "$(printf '%s\n%s' "$disk" "$part")" || return 1
+    test "$(lsblk -dn -o TYPE "$part")" = part || return 1
+    test "$(lsblk -dn -o PKNAME "$part")" = "$(basename "$disk")" || return 1
+    test "$(lsblk -dn -o PARTN "$part")" = 1 || return 1
+    test "$(lsblk -dn -o PARTTYPE "$part")" = 0fc63daf-8483-4772-8e79-3d69d8477de4 || return 1
+    test "$(lsblk -dn -o PARTLABEL "$part")" = AWX-PostgreSQL || return 1
+    test -n "$approved_partuuid" || return 1
+    test "$(lsblk -dn -o PARTUUID "$part")" = "$approved_partuuid" || return 1
+    root_source=$(findmnt -n -o SOURCE --mountpoint /) || return 1
+    test -b "$root_source" || return 1
+    ancestors=$(lsblk -snrpo NAME "$root_source") || return 1
+    if grep -Fxq "$disk" <<< "$ancestors"; then return 1; fi
+    signatures=$(wipefs --no-act --noheadings --output TYPE "$part") || return 1
+    test -z "$signatures" || return 1
+    mounts=$(lsblk -nr -o MOUNTPOINTS "$disk") || return 1
+    test -z "$mounts" || return 1
+    for node in "$disk" "$part"; do
+        test "$(blockdev --getro "$node")" = 0 || return 1
+        holders=$(ls -A "/sys/class/block/$(basename "$node")/holders") || return 1
+        test -z "$holders" || return 1
+    done
+    swaps=$(swapon --noheadings --raw --output NAME) || return 1
+    # Conservative: require no active swap of any kind during formatting.
+    test -z "$swaps" || return 1
+    return 0
+}
+guard || { echo 'Initial safety checks: FAIL'; exit 1; }
+echo 'Initial safety checks: PASS'
+printf 'Approved partition: %s (%s)\n' "$part" "$approved_partuuid"
+read -r -p 'Type FORMAT-NEW-AWX-DATA to authorize: ' approval
+test "$approval" = FORMAT-NEW-AWX-DATA
+guard || { echo 'Repeated safety checks: FAIL'; exit 1; }
+echo 'Repeated safety checks: PASS'
+mkfs.ext4 -L AWX-PostgreSQL "$part"
+udevadm settle
+test "$(blkid -p -s TYPE -o value "$part")" = ext4
+test "$(blkid -p -s LABEL -o value "$part")" = AWX-PostgreSQL
+uuid=$(blkid -p -s UUID -o value "$part")
+test -n "$uuid"
+test "$(lsblk -dn -o PARTUUID "$part")" = "$approved_partuuid"
+mounts=$(lsblk -nr -o MOUNTPOINTS "$disk")
+test -z "$mounts"
+printf 'Discovered filesystem UUID: %s\n' "$uuid"
+status=PASS
+)
+```
+
+Reconstructed, runtime untested. Host correlation and prior partition acceptance are external gates. Repeated checks cannot eliminate concurrent changes. Validate positive and negative cases on disposable storage, including tool compatibility and swap sequencing. UUID is discovered from actual filesystem, not historical UUID. Separate persistent mount procedure pending.
