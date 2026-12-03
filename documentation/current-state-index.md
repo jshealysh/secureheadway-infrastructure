@@ -869,3 +869,7 @@ User accepted C.3.6.3 failure review, documentation, F-F07 explanation and F-F08
 ## AWX-012C.3.6.3.1 execution authorization — 2026-12-03
 
 User accepted eight diagnostic groups and limitations, requested complete script with Bash syntax validation. Runbook F.4.5 records approval and in-memory wrapper. Await actual user-executed output; no guest execution by assistant, no changes or requirement closures. F-F08 and C.3.6.4 remain blocked pending diagnosis, corrected verification and acceptance.
+
+## AWX-012C.3.6.3.1 actual diagnostics — 2026-12-03
+
+User execution 22:41:04 UTC, ubuntu-awx-01 .17: Bash syntax and target PASS, MainPID 945, running executable same inode False and accepted fingerprint match False; D03 guard stopped, D04–D08 not executed, exit 1. Runbook F.4.6 commit f463810474befc7e0a790842e5726748ca06ad6f exact retrieval PASS. F-F09 OPEN: launcher/runtime equality assumption may be invalid; extracted runtime plausible but unverified. F-F08 unresolved. Proposed C.3.6.3.2 read-only executable identity diagnostic preparation pending user approval. No unknown executable execution or infrastructure changes authorized. Nine Appendix F findings, 28 existing requirements OPEN, C.3.6.4 BLOCKED.
