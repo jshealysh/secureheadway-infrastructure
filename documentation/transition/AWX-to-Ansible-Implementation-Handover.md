@@ -111,3 +111,7 @@ No live infrastructure inspection, tests, configuration changes, new chats or tr
 ## 11. User document approval — 2026-12-03
 
 User stated “I approve the documents” following creation of this handover and updates to the Implementation Approach and Current State Index. Draft handover and proposed transition structure approved for continued planning. This is document approval, not final transition acceptance or evidence that T01–T11 have passed. Final readiness, framework implementation, baseline and explicit transition authorization remain pending. Separate architecture acceptance is not inferred from the general statement.
+
+## SW-VERSION-001–008 — governing design integration (2026-12-03)
+
+[Software Version and Release Lifecycle Design R01](../architecture/Software-Version-Lifecycle-Design.md) — DRAFT, review required, not implemented. Final handover must identify accepted design, exact baseline revisions, pending gates and artifact availability; transition blocked.
