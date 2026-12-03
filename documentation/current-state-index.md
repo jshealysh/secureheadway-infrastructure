@@ -19,6 +19,8 @@ ChatGPT will provide both the timestamped checkpoint document and its correspond
 
 ## Current Execution State
 
+> Historical planning snapshot below. For current AWX continuation, use the latest dated checkpoint at the end of this document and the [master rebuild execution index](installation/AWX-Installation-Runbook.md#0-master-rebuild-execution-index--doc-runbook-001). Rebuild execution remains blocked.
+
 | Field                           | Value                         |
 | ------------------------------- | ----------------------------- |
 | Project                         | Secure Headway Infrastructure |
@@ -885,3 +887,7 @@ User accepted eight executable diagnostic groups and limitations, requested full
 ## AWX-012C.3.6.3.2 actual executable diagnostics — 2026-12-03
 
 User execution 22:44:35 UTC on ubuntu-awx-01 .17: Bash/Python syntax PASS (384 Python lines), E01–E08 collection complete, exit 0 wrapper PASS. MainPID 945 stable; launcher accepted hash matches; running executable expected hashed data directory, not deleted, same inode and SHA256 as runtime candidate, current symlink matches, active service and unit launcher indicator True. Runbook F.4.10 commit 5ce9e829c0ce3111c5ff00fc4f5d61ee3fa3b0b2 exact retrieval PASS. F-F09 proposed explanation: inappropriate launcher/runtime equality guard, local consistency established, trusted provenance/extraction lineage not proven; awaiting acceptance. F-F08 OPEN/BLOCKING, D04–D08 unexecuted. Proposed C.3.6.3.3 preparation after approval: fresh corrected identity guard and resume sanitized diagnostics with dual syntax validation. Nine findings, 28 existing open requirements, no changes reported; C.3.6.4 blocked.
+
+## DOC-RUNBOOK-001 approval and implementation checkpoint — 2026-12-03
+
+User approved master execution index, revision management, separation of diagnostics/history and mandatory correction lifecycle. Published standard in [AWX runbook](installation/AWX-Installation-Runbook.md#0-master-rebuild-execution-index--doc-runbook-001) commit bc2b4f5bd428ffb93d22241c0b6237addb49e874, [Implementation Approach](SecureHeadway-Ansible-AWX-Implementation-Approach.md) c4621d3a5ca8c7277e2dbdc844cb3fd8550c3b39, [Documentation Framework](framework/Documentation-Framework-Design.md) 8145efbbc65216fbd5e6a53f0543ad5c6a57f998; each exact published content comparison PASS. Initial master index is provisional, all 11 composite rows BLOCKED, no authoritative rebuild revision accepted; expand and validate dependency order and direct links, separate complete Part A/B/C procedures before final acceptance. Original C.3.6.3 R01 and C.3.6.3.1 R01 explicitly FAILED — DO NOT EXECUTE, C.3.6.3.2 R01 DIAGNOSTIC ONLY, replacements R02 pending. F-F09 explanation awaits explicit acceptance; F-F08 unresolved; C.3.6.3.3 preparation requires approval. Correct full procedures, validate, independently rerun all 17 operational assertions, accept, supersede and update registers/index before final closure or C.3.6.4. Nine Appendix F findings, 28 existing open requirements retained. Framework tests and full runbook migration pending. No infrastructure changes or execution authorized. This checkpoint supersedes stale introductory execution state for this workstream.
