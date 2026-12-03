@@ -2883,3 +2883,28 @@ User accepted C.3.5.8 cumulative registers, test matrix, lessons and outstanding
 ### E.12 Final Appendix E review — AWX-012C.3.5.9 — 2026-12-03
 
 Documentation review only. Eight preceding steps documented; E.5 historical operational PASS 21/21 retained. Seven Bash blocks inspected for comments and BEGIN/END markers (7/7); comment completeness not established, especially E.2/E.4; E-R03 remains OPEN. Central registers verified by retrieval: 28 requirements, 24 lessons, 48 pending Appendix E tests; D-R05 ten tests also pending. No syntax/runtime tests performed. D.13 guard only checks direct block swap identity and does not reject unexpected file-backed or unresolved swap; reconcile with E.7.2 narrow allowlist before any destructive rebuild, under D-R03/D-R05. E-R01 current operational collector assumes already-disabled swap and configured modules/sysctl; split fresh preflight from postconfiguration verification before automation to avoid dependency inversion with E-R02. D-R07/D-R08 and E-R04 coordinate shared reboot evidence; no circular execution gate intended. Current State Index introductory state remains stale; reconcile at C.3.11 or earlier approved update. Register initial scope wording is historical; cumulative additions extend through E. All open items retained. Documentation review complete with findings; recommend documentation-only acceptance, not executable rebuild acceptance. Next proposed C.3.6 K3s installation documentation, subject to user acceptance. No infrastructure changes.
+
+### E.12.1 Final user acceptance — 2026-12-03
+
+User accepted AWX-012C.3.5.9 and Appendix E within documentation-only scope, including both review findings and all outstanding requirements. 28 open requirements, 24 lessons, 48 Appendix E tests and ten D-R05 tests retained. Authorized Appendix F planning only. No infrastructure changes.
+
+## Appendix F — K3s installation and configuration
+
+### F.1 Proposed plan — AWX-012C.3.6 — 2026-12-03
+
+Awaiting user acceptance of plan. Sources: [Current State Index](../current-state-index.md) AWX-006A–D, E/F, R and AWX-011B.13B.4; [Configuration Baseline](../configuration/AWX-Configuration-Baseline.md) section 5. Historical baseline: single-node ubuntu-awx-01, 172.16.0.17, K3s v1.37.2+k3s1, containerd 2.3.7-k3s1, server flags --disable traefik --disable servicelb --node-ip 172.16.0.17 --write-kubeconfig-mode 600. Historical installer reported checksum verification; exact installer bytes and independent provenance not established. AWX-006B version retrieval falsely passed; corrected B.1 validated redirect tag. AWX-006C service active but node absent; D subsequently Ready without remediation. Preserve both failures/partial results. Historical drop-in /etc/systemd/system/k3s.service.d/10-require-awx-postgresql-mount.conf contains [Unit] and RequiresMountsFor=/var/lib/awx-postgresql. This does not independently verify filesystem identity or continuous mount health.
+
+| Step | Proposed scope | Classification |
+|---|---|---|
+| C.3.6.1 | Historical evidence and configuration reconciliation | Documentation |
+| C.3.6.2 | Current K3s inventory, sanitized local-only collection | Read-only, separate approval |
+| C.3.6.3 | Independent operational verification, explicit local API target | Read-only, separate approval |
+| C.3.6.4 | Pinned version, installer and binary provenance policy | Review only |
+| C.3.6.5 | Fresh preflight and guarded installation, no automatic start before storage gate | Review only |
+| C.3.6.6 | Systemd mount dependency, verified filesystem identity and startup procedure | Review only |
+| C.3.6.7 | Bounded API/node/system workload readiness and network verification | Review only |
+| C.3.6.8 | Restart persistence and missing/wrong storage negative tests on disposable VM | Review only |
+| C.3.6.9 | Cumulative registers, including D-R11 and prior failures | Documentation |
+| C.3.6.10 | Final review and acceptance | Documentation |
+
+No current K3s reinstall, restart, upgrade, firewall change, storage detach or mutation authorized. Protect existing AWX and reference/target clusters. Do not publish tokens, kubeconfig, private keys, unfiltered service environment or logs. Use explicit local kubeconfig/API and verified target identity. Historical version is not a recommendation to deploy without compatibility and security review. Separate service-active from node/API readiness. Preserve default local-path; detailed PV/SC and AWX deployment are outside this proposed section. Carry E-F01/E-F02 and all open gates forward; reconcile Current State Index at C.3.11 or earlier approved update. All future scripts require comments, BEGIN/END markers, named gates and failure evidence. No new live verification or runtime tests performed. Next C.3.6.1 only after plan acceptance.
