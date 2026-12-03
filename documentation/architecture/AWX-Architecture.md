@@ -188,3 +188,7 @@ This document consolidates recorded evidence; it does not claim a new live infra
 ## Development configuration policy — ARCH-ENV-001
 
 AWX is a persistent development management platform, not production. Apply [ARCH-ENV-001](SecureHeadway-Infrastructure-Architecture.md#arch-env-001--development-environment-and-configuration-flexibility-2026-12-03). Favor convenient administration and diagnostics; no additional host firewall, restrictive SSH, production HA or compliance controls by default. Protect credentials, persistent database and independent manual recovery. Existing controls and evidence remain unchanged; review open hardening and recovery requirements for development necessity before changing acceptance criteria.
+
+## SW-VERSION-001–008 — governing design integration (2026-12-03)
+
+[Software Version and Release Lifecycle Design R01](Software-Version-Lifecycle-Design.md) — DRAFT, review required, not implemented. Manual AWX bootstrap, upgrades and recovery consume immutable approved pins independently of AWX/Ansible; existing observed baseline not rebuild approved.
