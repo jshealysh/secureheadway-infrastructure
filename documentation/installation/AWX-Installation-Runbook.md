@@ -3521,3 +3521,7 @@ if ! timeout 10s sudo -n stat -Lc '%u:%g %a' /etc/rancher/k3s/k3s.yaml; then exi
 echo 'D08 preceding metadata: kubeconfig numeric owner:group mode'
 echo 'DIAGNOSTIC COLLECTION COMPLETE (not V08 acceptance)'
 ```
+
+### F.4.5 User diagnostic execution approval — 2026-12-03
+
+User accepted C.3.6.3.1 eight diagnostic groups and limitations; requested complete execution script with Bash syntax validation. Execution copy retains F.4.4 diagnostic logic with expanded formatting/comments and section labels, in-memory subshell wrapper SCRIPT=$(cat <<'AWX_DIAGNOSTIC_SCRIPT' ...), bash -n <<< "$SCRIPT" before bash -c "$SCRIPT", exit capture and wrapper BEGIN/END. Actual guest syntax/runtime pending; Bash syntax does not validate embedded Python. Diagnostic completion not V08 acceptance. No changes authorized. F-F08 remains blocking.
