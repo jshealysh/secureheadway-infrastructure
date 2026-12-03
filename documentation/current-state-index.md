@@ -877,3 +877,7 @@ User execution 22:41:04 UTC, ubuntu-awx-01 .17: Bash syntax and target PASS, Mai
 ## AWX-012C.3.6.3.2 preparation — 2026-12-03
 
 User accepted C.3.6.3.1 failure review, documentation and F-F09. Runbook F.4.7/F.4.8 published commit 948b2e7b63dfe93c27a4ffe5d4d43f068a06fd1f exact retrieval PASS. Proposed E01–E08 read-only executable identity diagnostics: target, PID/start, path/deleted marker, launcher/runtime metadata and hashes, candidate/current link and service consistency. No unknown binary execution, raw argv/env or API queries. Expected default layout hypothesis; local hashes not provenance. Syntax/runtime pending; execution approval pending. F-F08/F-F09 blocking, nine findings, 28 open requirements, C.3.6.4 blocked. No guest commands or changes.
+
+## AWX-012C.3.6.3.2 execution authorization — 2026-12-03
+
+User accepted eight executable diagnostic groups and limitations, requested full script with Bash and embedded Python syntax validation. Runbook F.4.9 records approval and wrapper: bash -n, exact single heredoc extraction, Python compile without execution, then validated script execution. Await actual guest output; no guest execution by assistant, no changes or requirement closures. F-F08/F-F09 and C.3.6.4 remain blocked.
