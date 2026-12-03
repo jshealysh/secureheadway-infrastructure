@@ -1,0 +1,48 @@
+# Secure Headway — Infrastructure Architecture
+
+Decision baseline: 2026-12-03. User authorized architecture reconciliation. Design, not live deployment evidence.
+
+## Management boundaries
+
+ARCH-AWX-001: Deploy ubuntu-awx-01 independently using an administrator-executed, version-controlled manual runbook. PowerShell, Bash, autoinstall and Kubernetes manifests are permitted; neither Ansible nor an existing AWX instance is required. Recovery must also work independently. AWX orchestrates Ansible only after management platform acceptance.
+
+| Domain | Identity | Lifecycle |
+|---|---|---|
+| Hyper-V host | 172.16.0.11 | Protected; authorized provisioning operations only |
+| Development workstation | 172.16.0.14 | Administrator access |
+| AWX | ubuntu-awx-01, 172.16.0.17 | Persistent, manually deployed |
+| Target control | ubuntu-k8s-control-01, 172.16.0.50 | Ansible-managed, disposable with explicit approval |
+| Target worker 1 | ubuntu-k8s-worker-01, 172.16.0.51 | Same |
+| Target worker 2 | ubuntu-k8s-worker-02, 172.16.0.52 | Same |
+| PKI | ubuntu-pki-01, 172.16.0.16 | Persistent, Ansible-managed; protected from routine destructive rebuild |
+| Reference cluster | k8s-control-01, k8s-worker-01, k8s-worker-02; .40–.42 | Protected, read-only comparison |
+| Application TimescaleDB | 172.16.0.12 | External, protected |
+
+All addresses are recorded design/baseline values, not newly verified. Main LAN 172.16.0.0/24, gateway .1, Public Virtual Switch. No OPNsense dependency for AWX or target. Existing OPNsense staging networks are separate. Both Kubernetes clusters are development/test only, including production simulation namespace secureheadway-production.
+
+```mermaid
+flowchart TD
+    ADMIN[Administrator] -->|Manual runbook| AWX[Persistent AWX]
+    G[GitHub source] --> AWX
+    AWX -->|Ansible| HV[Hyper-V provisioning]
+    HV --> K[Three target Kubernetes VMs]
+    HV --> P[Persistent PKI VM]
+    AWX -->|Configure and verify| K
+    AWX -->|Non-destructive management| P
+    K --> W[Kubernetes-managed workloads]
+    W --> DB[Protected external TimescaleDB]
+    P -->|Trust and certificates| K
+    REF[Protected reference cluster] -. Read-only comparison .-> AWX
+```
+
+## Authority and verification
+
+- [AWX Architecture](AWX-Architecture.md): management platform internals.
+- [Ansible Target Infrastructure Architecture](Ansible-Target-Infrastructure-Architecture.md): target inventory, components and design.
+- [Implementation Approach](../SecureHeadway-Ansible-AWX-Implementation-Approach.md): sequencing, execution and cumulative acceptance.
+- [AWX Installation Runbook](../installation/AWX-Installation-Runbook.md): independent manual deployment.
+- [Current State Index](../current-state-index.md): execution status.
+
+Each destructive Kubernetes rebuild requires separate authorization and verified identity. PKI key lifecycle, backup and restoration must be approved before changes; offline root operations remain manual. Do not expose secrets in public GitHub. Verification and documentation are required at every step. No infrastructure changes or new runtime tests in this reconciliation.
+
+VIP records currently reference .200 and target .201; earlier address-change context requires explicit reconciliation before deployment. No VIP changed here. Cloud portability: Kubernetes resource intent generally portable; Hyper-V, LAN addressing, MetalLB L2, local storage and PKI integration require EKS/GKE-specific design. No cloud deployment verified.
