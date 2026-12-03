@@ -2476,3 +2476,158 @@ Proposed acceptance cases:
 | Device identity changes between checks | FAIL |
 
 Use a narrow allowlist for this baseline: no swap or exactly /swap.img with verified root mount and block ancestry; reject all other active swap sources rather than attempting generic storage-stack inference. Verify source and mount identity, reject symlinks, check command success, repeat immediately before formatting, and retain every other D.14 guard. Host correlation and exclusive maintenance remain mandatory. A swap-specific PASS is not authorization to format. No automatic swapoff or remediation in formatting step. Proposed implementation must include explanatory comments, named diagnostics and disposable positive/negative tests. After approval, publish a superseding guarded script, retain historical version, update D-R05 and related validation references; keep runtime requirement open until actual tests pass. No infrastructure changes.
+
+### E.7.1 Approved sequencing decision — 2026-12-03
+
+User authorized proceeding with the narrow OS swap allowlist. D-R05 remains OPEN until runtime tests pass.
+
+### E.7.2 Superseding guarded ext4 procedure — AWX-012C.3.5.4
+
+REVIEW ONLY; future authorized disposable clean rebuild. Supersedes D.14 for future use; historical script retained. Independently verify host attachment, accepted partition identity and exclusive maintenance before execution. No automatic rollback; stop and preserve evidence on failure. All original guards retained except all-swap rejection, replaced by narrow root-backed swap checks. Unsupported storage layouts fail closed. Named swap diagnostics added; other original guards retain aggregate diagnostics. No runtime or syntax test claimed.
+
+```bash
+(
+# Fail on errors, undefined variables and failed pipelines.
+set -euo pipefail
+# Default to failure until postconditions pass.
+status=FAIL
+# Emit END marker even on early termination.
+trap 'printf "=== END AWX-012C.3.5.4 future ext4 creation | ubuntu-awx-01 | %s ===\n" "$status"' EXIT
+printf '=== BEGIN AWX-012C.3.5.4 future ext4 creation | ubuntu-awx-01 ===\n'
+# Future clean rebuild only; require independent partition acceptance.
+test "$(id -u)" = 0
+test "$(hostname -s)" = ubuntu-awx-01
+# Collect independently accepted identifiers; never infer approval.
+read -r -p 'Approved data disk by-path link: ' approved_path
+read -r -p 'Approved disk HCTL: ' approved_hctl
+read -r -p 'Accepted partition PARTUUID: ' approved_partuuid
+[[ "$approved_path" == /dev/disk/by-path/* ]]
+test -L "$approved_path"
+# Resolve persistent links and capture device identity.
+disk=$(readlink -e "$approved_path")
+part=$(readlink -e "$approved_path-part1")
+test -b "$disk"
+test -b "$part"
+disk_id=$(stat -Lc '%t:%T' "$disk")
+part_id=$(stat -Lc '%t:%T' "$part")
+# Named swap-specific assertions fail closed on unexpected storage.
+swap_check() {
+    local description="$1"
+    shift
+    if "$@"; then printf '%s: PASS\n' "$description"
+    else printf '%s: FAIL\n' "$description"; return 1; fi
+}
+# Allow only no swap or the expected regular file on the root mount.
+swap_guard() {
+    local root_source="$1" active swap_mount swap_source root_id swap_id ancestry parent
+    active=$(swapon --noheadings --raw --output NAME) || {
+        echo 'Swap inventory: FAIL'; return 1;
+    }
+    if [[ -z "$active" ]]; then
+        echo 'No active swap: PASS'
+        return 0
+    fi
+    swap_check 'Only expected swap source' test "$active" = /swap.img || return 1
+    swap_check 'Regular swap file' test -f /swap.img || return 1
+    swap_check 'No swap symlink' test ! -L /swap.img || return 1
+    # Require the same mount and device identity as the root filesystem.
+    swap_mount=$(findmnt -n -o TARGET --target /swap.img) || return 1
+    swap_check 'Swap on root mount' test "$swap_mount" = / || return 1
+    swap_source=$(findmnt -n -o SOURCE --target /swap.img) || return 1
+    swap_check 'Swap backing block device' test -b "$swap_source" || return 1
+    root_id=$(stat -Lc '%t:%T' "$root_source") || return 1
+    swap_id=$(stat -Lc '%t:%T' "$swap_source") || return 1
+    swap_check 'Root and swap device identity' test "$root_id" = "$swap_id" || return 1
+    # Support only the known direct partition-on-disk root topology.
+    swap_check 'Root is direct partition' test "$(lsblk -dn -o TYPE "$root_source")" = part || return 1
+    parent=$(lsblk -dn -o PKNAME "$root_source") || return 1
+    swap_check 'Root parent exists' test -b "/dev/$parent" || return 1
+    swap_check 'Root parent is disk' test "$(lsblk -dn -o TYPE "/dev/$parent")" = disk || return 1
+    ancestry=$(lsblk -snrpo NAME "$root_source") || return 1
+    swap_check 'Unambiguous root ancestry' test "$ancestry" = "$(printf '%s\n%s' "$(readlink -e "$root_source")" "/dev/$parent")" || return 1
+    swap_check 'Swap parent excludes target' test "$(stat -Lc '%t:%T' "/dev/$parent")" != "$disk_id" || return 1
+    echo 'OS-backed swap: PASS'
+}
+# Repeat all original device, partition and usage guards before formatting.
+guard() {
+    local root_source ancestors tree signatures mounts swaps holders node
+# Recheck device links and identity.
+    test "$(readlink -e "$approved_path")" = "$disk" || return 1
+# Recheck device links and identity.
+    test "$(readlink -e "$approved_path-part1")" = "$part" || return 1
+    test "$(stat -Lc '%t:%T' "$disk")" = "$disk_id" || return 1
+    test "$(stat -Lc '%t:%T' "$part")" = "$part_id" || return 1
+# Verify disk topology, size and partition metadata.
+    test "$(lsblk -dn -o TYPE "$disk")" = disk || return 1
+    test "$(lsblk -dn -o HCTL "$disk")" = "$approved_hctl" || return 1
+    test "$(blockdev --getsize64 "$disk")" = 42949672960 || return 1
+    test "$(lsblk -dn -o PTTYPE "$disk")" = gpt || return 1
+    tree=$(lsblk -nrpo NAME "$disk") || return 1
+    test "$tree" = "$(printf '%s\n%s' "$disk" "$part")" || return 1
+    test "$(lsblk -dn -o TYPE "$part")" = part || return 1
+    test "$(lsblk -dn -o PKNAME "$part")" = "$(basename "$disk")" || return 1
+    test "$(lsblk -dn -o PARTN "$part")" = 1 || return 1
+    test "$(lsblk -dn -o PARTTYPE "$part")" = 0fc63daf-8483-4772-8e79-3d69d8477de4 || return 1
+    test "$(lsblk -dn -o PARTLABEL "$part")" = AWX-PostgreSQL || return 1
+    test -n "$approved_partuuid" || return 1
+    test "$(lsblk -dn -o PARTUUID "$part")" = "$approved_partuuid" || return 1
+# Exclude the root filesystem ancestry.
+    root_source=$(findmnt -n -o SOURCE --mountpoint /) || return 1
+    test -b "$root_source" || return 1
+    ancestors=$(lsblk -snrpo NAME "$root_source") || return 1
+    if grep -Fxq "$disk" <<< "$ancestors"; then return 1; fi
+# Reject existing signatures, mounts, read-only devices and holders.
+    signatures=$(wipefs --no-act --noheadings --output TYPE "$part") || return 1
+    test -z "$signatures" || return 1
+    mounts=$(lsblk -nr -o MOUNTPOINTS "$disk") || return 1
+    test -z "$mounts" || return 1
+    for node in "$disk" "$part"; do
+        test "$(blockdev --getro "$node")" = 0 || return 1
+        holders=$(ls -A "/sys/class/block/$(basename "$node")/holders") || return 1
+        test -z "$holders" || return 1
+    done
+    # Verify swap independently; never disable swap during formatting.
+    swap_guard "$root_source" || return 1
+    return 0
+}
+# Run initial safety checks before authorization.
+guard || { echo 'Initial safety checks: FAIL'; exit 1; }
+echo 'Initial safety checks: PASS'
+printf 'Approved partition: %s (%s)\n' "$part" "$approved_partuuid"
+# Require explicit formatting authorization.
+read -r -p 'Type FORMAT-NEW-AWX-DATA to authorize: ' approval
+test "$approval" = FORMAT-NEW-AWX-DATA
+# Repeat guards immediately before the write.
+guard || { echo 'Repeated safety checks: FAIL'; exit 1; }
+echo 'Repeated safety checks: PASS'
+# Create the filesystem only on the approved blank partition.
+mkfs.ext4 -L AWX-PostgreSQL "$part"
+# Wait for device metadata and independently verify the result.
+udevadm settle
+test "$(blkid -p -s TYPE -o value "$part")" = ext4
+test "$(blkid -p -s LABEL -o value "$part")" = AWX-PostgreSQL
+uuid=$(blkid -p -s UUID -o value "$part")
+test -n "$uuid"
+test "$(lsblk -dn -o PARTUUID "$part")" = "$approved_partuuid"
+mounts=$(lsblk -nr -o MOUNTPOINTS "$disk")
+test -z "$mounts"
+printf 'Discovered filesystem UUID: %s\n' "$uuid"
+# Mark success only after all postconditions pass.
+status=PASS
+)
+```
+
+| Test | Scenario | Expected swap gate |
+|---|---|---|
+| D-R05-T01 | No active swap | PASS |
+| D-R05-T02 | Verified OS-backed /swap.img | PASS |
+| D-R05-T03 | Target swap partition | FAIL |
+| D-R05-T04 | Target swap file | FAIL |
+| D-R05-T05 | Multiple sources | FAIL |
+| D-R05-T06 | Unexpected filename | FAIL |
+| D-R05-T07 | Symlink or missing file | FAIL |
+| D-R05-T08 | Unresolved ancestry | FAIL |
+| D-R05-T09 | Inventory failure | FAIL |
+| D-R05-T10 | Device identity changes | FAIL |
+
+All tests pending. Test 10 applies to repeated overall device guards. Swap gate PASS alone never authorizes formatting. No current VM changes. Race between final check and write remains; exclusive maintenance required. D.13 partition guard also requires review for consistent swap policy before clean rebuild.
