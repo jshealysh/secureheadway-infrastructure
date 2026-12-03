@@ -2631,3 +2631,82 @@ status=PASS
 | D-R05-T10 | Device identity changes | FAIL |
 
 All tests pending. Test 10 applies to repeated overall device guards. Swap gate PASS alone never authorizes formatting. No current VM changes. Race between final check and write remains; exclusive maintenance required. D.13 partition guard also requires review for consistent swap policy before clean rebuild.
+
+### E.7.3 User acceptance — 2026-12-03
+
+User accepted E.7.2 and associated register updates. D-R05 remains OPEN; D.13 consistency review and runtime tests pending.
+
+### E.8 Persistent kernel module configuration — AWX-012C.3.5.5
+
+REVIEW ONLY — future authorized clean rebuild, not current AWX. E.3 and E.5 establish current runtime and named persistent file evidence. Historical AWX-005C loaded overlay and br_netfilter and configured /etc/modules-load.d/99-awx-k3s.conf. The following reconstructed procedure is not historical stdout. Require exclusive maintenance, independently confirmed pre-K3s state and accepted swap disable. Refuse existing destination rather than overwrite it; an existing file requires separate review. No firewall changes, sysctl changes, reboot or module unloading.
+
+```bash
+(
+# Stop on errors and always emit a final step marker.
+set -euo pipefail
+status=FAIL
+trap 'printf "=== END AWX-012C.3.5.5 future kernel modules | ubuntu-awx-01 | %s ===\n" "$status"' EXIT
+printf '=== BEGIN AWX-012C.3.5.5 future kernel modules | ubuntu-awx-01 ===\n'
+
+# Named assertions stop on the first failed prerequisite or postcondition.
+require() {
+    local description="$1"
+    shift
+    if "$@"; then printf '%s: PASS\n' "$description"
+    else printf '%s: FAIL\n' "$description"; exit 1; fi
+}
+
+# Scope changes to the expected new Ubuntu VM and one configuration file.
+target=/etc/modules-load.d/99-awx-k3s.conf
+guard() {
+    local active_swap
+    require 'Root privilege' test "$(id -u)" = 0
+    require 'Target hostname' test "$(hostname -s)" = ubuntu-awx-01
+    require 'Ubuntu release' grep -Fxq 'VERSION_ID="24.04"' /etc/os-release
+    require 'K3s binary absent' test ! -e /usr/local/bin/k3s
+    active_swap=$(swapon --noheadings --raw --output NAME)
+    require 'No active swap' test -z "$active_swap"
+    require 'Configuration directory exists' test -d /etc/modules-load.d
+    require 'Configuration directory not symlink' test ! -L /etc/modules-load.d
+    require 'Destination absent' test ! -e "$target"
+    require 'Destination not symlink' test ! -L "$target"
+    # Dry-run module resolution; actual loading is verified separately.
+    require 'Overlay module resolvable' modprobe --dry-run overlay
+    require 'Bridge module resolvable' modprobe --dry-run br_netfilter
+}
+
+# Require explicit approval and repeat prerequisites before changing state.
+guard
+read -r -p 'Type CONFIGURE-AWX-MODULES to authorize: ' approval
+require 'Explicit authorization' test "$approval" = CONFIGURE-AWX-MODULES
+guard
+
+# Load modules now; do not unload on failure because dependencies may exist.
+require 'Load overlay' modprobe overlay
+require 'Load br_netfilter' modprobe br_netfilter
+require 'Overlay runtime present' test -d /sys/module/overlay
+require 'Bridge runtime present' test -d /sys/module/br_netfilter
+
+# Stage the exact persistent configuration with root ownership and mode 0644.
+# No original file exists to back up. Preserve the candidate on failure.
+candidate=$(mktemp /etc/modules-load.d/.awx-k3s.XXXXXXXX)
+printf '%s\n' overlay br_netfilter > "$candidate"
+chown root:root "$candidate"
+chmod 0644 "$candidate"
+require 'Candidate content' cmp -s "$candidate" <(printf '%s\n' overlay br_netfilter)
+# Publish without overwriting an existing destination, even if it appeared late.
+require 'Publish new configuration' ln -T "$candidate" "$target"
+rm -- "$candidate"
+
+# Independently verify persistent content, ownership and runtime state.
+require 'Persistent regular file' test -f "$target"
+require 'Persistent file not symlink' test ! -L "$target"
+require 'Persistent content' cmp -s "$target" <(printf '%s\n' overlay br_netfilter)
+require 'Persistent ownership and mode' test "$(stat -c '%u:%g:%a' "$target")" = 0:0:644
+require 'Overlay still present' test -d /sys/module/overlay
+require 'Bridge still present' test -d /sys/module/br_netfilter
+status=PASS
+)
+```
+
+Expected: all assertions PASS; actual runtime untested. No syntax test claimed. Binary absence alone does not establish no workloads; external pre-K3s check mandatory. Audit effective modules-load configuration, modprobe overrides/blacklists and boot service results during rebuild; named file verification alone does not prove reboot persistence. On failure stop dependent steps, preserve evidence and any candidate, inspect partially loaded modules or published file; no automatic rollback. Proposed E-R05: positive clean configuration, reject existing file/symlink, wrong host, active swap, missing module, publication failure; verify reboot in E.10 (planned). Register at C.3.5.8. No current VM changes.
