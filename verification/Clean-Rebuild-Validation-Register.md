@@ -29,3 +29,7 @@ Initialized 2026-12-03. Scope: AWX installation Appendices A–D; cumulative pro
 
 ## Maintenance policy
 At every milestone, add new requirements, update existing IDs without deleting history, link evidence and verify publication. Block dependent rebuild tasks on failed gates. Documentation acceptance does not close runtime items. Reconcile at C.3.11 and final milestone acceptance.
+
+### D-R05 update — 2026-12-03
+
+Approved design E.7.2; D-R05-T01–T10 pending; review D.13 consistency before rebuild.
