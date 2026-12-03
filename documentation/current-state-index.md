@@ -881,3 +881,7 @@ User accepted C.3.6.3.1 failure review, documentation and F-F09. Runbook F.4.7/F
 ## AWX-012C.3.6.3.2 execution authorization — 2026-12-03
 
 User accepted eight executable diagnostic groups and limitations, requested full script with Bash and embedded Python syntax validation. Runbook F.4.9 records approval and wrapper: bash -n, exact single heredoc extraction, Python compile without execution, then validated script execution. Await actual guest output; no guest execution by assistant, no changes or requirement closures. F-F08/F-F09 and C.3.6.4 remain blocked.
+
+## AWX-012C.3.6.3.2 actual executable diagnostics — 2026-12-03
+
+User execution 22:44:35 UTC on ubuntu-awx-01 .17: Bash/Python syntax PASS (384 Python lines), E01–E08 collection complete, exit 0 wrapper PASS. MainPID 945 stable; launcher accepted hash matches; running executable expected hashed data directory, not deleted, same inode and SHA256 as runtime candidate, current symlink matches, active service and unit launcher indicator True. Runbook F.4.10 commit 5ce9e829c0ce3111c5ff00fc4f5d61ee3fa3b0b2 exact retrieval PASS. F-F09 proposed explanation: inappropriate launcher/runtime equality guard, local consistency established, trusted provenance/extraction lineage not proven; awaiting acceptance. F-F08 OPEN/BLOCKING, D04–D08 unexecuted. Proposed C.3.6.3.3 preparation after approval: fresh corrected identity guard and resume sanitized diagnostics with dual syntax validation. Nine findings, 28 existing open requirements, no changes reported; C.3.6.4 blocked.
