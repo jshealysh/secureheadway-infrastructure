@@ -115,3 +115,7 @@ User stated “I approve the documents” following creation of this handover an
 ## SW-VERSION-001–008 — governing design integration (2026-12-03)
 
 [Software Version and Release Lifecycle Design R01](../architecture/Software-Version-Lifecycle-Design.md) — DRAFT, review required, not implemented. Final handover must identify accepted design, exact baseline revisions, pending gates and artifact availability; transition blocked.
+
+## SW-VERSION-009–014 — automated validation design integration (2026-12-03)
+
+[Software Version and Release Lifecycle Design R02](../architecture/Software-Version-Lifecycle-Design.md) — current review draft, not implemented. Handover must carry R02 and outstanding validation environment dependencies; transition remains blocked.
