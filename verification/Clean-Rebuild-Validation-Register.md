@@ -99,3 +99,7 @@ D-R05 remains OPEN: E.7.2 accepted design, D-R05-T01–T10 pending; D.13 consist
 | E-R06-T08 | Conflicting effective configuration override | FAIL | PENDING |
 | E-R06-T09 | Network connectivity regression | FAIL | PENDING |
 | E-R06-T10 | Reboot persistence failure | FAIL | PENDING |
+
+## Architecture scope reconciliation — 2026-12-03
+
+ARCH-AWX-001: All AWX installation/recovery requirements and test matrices apply to administrator-initiated manual deployment with script-based verification, not Ansible orchestration. Existing references to automated AWX verification mean automated assertions/comparisons within manually initiated procedures. Separate target Ansible rebuild validation applies only to the three authorized Kubernetes target VMs; persistent PKI is managed but excluded from routine destructive rebuild. AWX, reference cluster and external TimescaleDB protected. No requirement closed or test executed; 28 OPEN, 48 Appendix E pending tests and ten D-R05 pending tests retained. See [overall architecture](../documentation/architecture/SecureHeadway-Infrastructure-Architecture.md).
