@@ -865,3 +865,7 @@ User-executed 22:36:26 UTC on ubuntu-awx-01 .17. Bash syntax PASS, 16/17 require
 ## AWX-012C.3.6.3.1 preparation — 2026-12-03
 
 User accepted C.3.6.3 failure review, documentation, F-F07 explanation and F-F08 finding. Runbook F.4.3/F.4.4 published commit 801ecc5111ef513c8e042659918338ffa1cf14a1, exact retrieval PASS. Proposed read-only D01–D08 diagnostics inspect target, running executable, argv shape, individual flags, original assertion outcomes, systemd indicators, allowlisted override indicators and local Kubernetes corroboration. No raw argv/env/config publication. Diagnostic completion not V08 acceptance; title heuristic, serialized unit parsing and override coverage limited. Syntax/runtime tests pending. Await explicit execution approval. F-F08 OPEN/BLOCKING, C.3.6.4 blocked, 28 existing requirements open; no live commands or changes.
+
+## AWX-012C.3.6.3.1 execution authorization — 2026-12-03
+
+User accepted eight diagnostic groups and limitations, requested complete script with Bash syntax validation. Runbook F.4.5 records approval and in-memory wrapper. Await actual user-executed output; no guest execution by assistant, no changes or requirement closures. F-F08 and C.3.6.4 remain blocked pending diagnosis, corrected verification and acceptance.
