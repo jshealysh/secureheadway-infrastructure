@@ -3920,3 +3920,7 @@ if (( rc == 0 )); then echo 'EXECUTION WRAPPER: PASS'; else echo 'EXECUTION WRAP
 exit "$rc"
 )
 ```
+
+### F.4.12 R02 execution authorization — 2026-12-03
+
+User accepted complete C.3.6.3.1 R02 diagnostic prepared under C.3.6.3.3, corrected D03, D04–D08, DOC-RUNBOOK-001 and limitations; requested published script for execution. Retrieved F.4.11 185-line script and supplied unchanged with dual syntax validation. Authorized read-only diagnostic on ubuntu-awx-01 as deploy only. Actual syntax/runtime and output pending; R01 prohibited, R02 diagnostic only pending validation, no final supersession or finding closure. F-F08 blocking; F-F09 explanation accepted, correction pending. No guest commands executed by assistant.
