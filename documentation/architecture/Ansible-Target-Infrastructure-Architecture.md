@@ -94,3 +94,7 @@ Apply [ARCH-ENV-001](SecureHeadway-Infrastructure-Architecture.md#arch-env-001--
 ## SW-VERSION-001–008 — governing design integration (2026-12-03)
 
 [Software Version and Release Lifecycle Design R01](Software-Version-Lifecycle-Design.md) — DRAFT, review required, not implemented. Target baseline independent of AWX; parameterized roles, explicit change authorization, dependency-aware validation and cloud portability.
+
+## SW-VERSION-009–014 — automated validation design integration (2026-12-03)
+
+[Software Version and Release Lifecycle Design R02](Software-Version-Lifecycle-Design.md) — current review draft, not implemented; R01 historical at 7c0714d658f613964f4e0b40bb556306c1967b55. Recreate immutable target baselines in run-owned temporary VMs; clean/upgrade/recovery modes, isolated test dependencies, reusable regression suites and protected existing target.
