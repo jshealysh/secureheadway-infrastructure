@@ -730,3 +730,7 @@ Mandatory for manual AWX and future Ansible implementation. Maintain a dependenc
 ## SW-VERSION-001–008 — governing design integration (2026-12-03)
 
 [Software Version and Release Lifecycle Design R01](architecture/Software-Version-Lifecycle-Design.md) — DRAFT, review required, not implemented. Integrate immutable baseline inputs, drift blocking, separate upgrade workflow, independent verification and CI/CD promotion; no implementation authorized.
+
+## SW-VERSION-009–014 — automated validation design integration (2026-12-03)
+
+[Software Version and Release Lifecycle Design R02](architecture/Software-Version-Lifecycle-Design.md) — current review draft, not implemented; R01 historical at 7c0714d658f613964f4e0b40bb556306c1967b55. Implement SW-VERSION-009–014 via approved profiles, Hyper-V adapter, autoinstall, private generated inventories, AWX workflow gates, independent tests, scoped cleanup and comparison reports; safety fixtures before real provisioning.
