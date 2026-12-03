@@ -2370,58 +2370,88 @@ REVIEW ONLY — future authorized clean rebuild, not current AWX. Historical AWX
 
 ```bash
 (
+# Stop on command failure, undefined variables or failed pipeline components.
 set -euo pipefail
+# Default to failure until all postconditions have passed.
 status=FAIL
+# Always emit the final step marker, including on early termination.
 trap 'printf "=== END AWX-012C.3.5.3 future swap configuration | ubuntu-awx-01 | %s ===\n" "$status"' EXIT
 printf '=== BEGIN AWX-012C.3.5.3 future swap configuration | ubuntu-awx-01 ===\n'
+# Named assertion helper: stop immediately when a safety condition fails.
 require() {
     local description="$1"
     shift
     if "$@"; then printf '%s: PASS\n' "$description"
     else printf '%s: FAIL\n' "$description"; exit 1; fi
 }
+# Verify the approved clean-rebuild target and expected swap configuration.
 guard() {
+    # Require administrative privileges and the correct target VM.
     require 'Root privilege' test "$(id -u)" = 0
     require 'Hostname' test "$(hostname -s)" = ubuntu-awx-01
     require 'K3s not installed' test ! -e /usr/local/bin/k3s
+    # Reject unexpected fstab file types before any configuration changes.
     require 'Regular fstab' test -f /etc/fstab
     require 'No fstab symlink' test ! -L /etc/fstab
+    # Confirm the expected swap file is a regular, root-owned protected file.
     require 'Swap file exists' test -f /swap.img
     require 'No swap file symlink' test ! -L /swap.img
     require 'Swap file owner and mode' test "$(stat -c '%u:%a' /swap.img)" = 0:600
+    # Reject unexpected active or persistent swap sources; do not disable them.
     local active entries
     active=$(swapon --noheadings --raw --show=NAME)
     require 'Only expected active swap' test "$active" = /swap.img
     entries=$(awk '$1 !~ /^#/ && $3=="swap" {print $1}' /etc/fstab)
     require 'Only expected persistent swap' test "$entries" = /swap.img
+    # Display swap usage and memory for independent operator review.
     swapon --show
     free -h
 }
+# Run initial safety checks before requesting authorization.
 guard
+# Require explicit approval after memory adequacy and maintenance review.
 read -r -p 'After memory and maintenance review, type DISABLE-AWX-SWAP: ' approval
 require 'Explicit authorization' test "$approval" = DISABLE-AWX-SWAP
+# Repeat safety checks immediately after authorization.
 guard
+# Preserve the original fstab in a unique backup and verify its contents.
 backup=$(mktemp /etc/fstab.awx-swap.XXXXXXXX.bak)
 cp -a /etc/fstab "$backup"
 require 'Backup equality' cmp -s /etc/fstab "$backup"
 printf 'Backup: %s\n' "$backup"
+# Build a candidate using the original file metadata; leave the live file intact.
 candidate=$(mktemp /etc/fstab.awx-swap.XXXXXXXX)
 cp -a /etc/fstab "$candidate"
+# Comment only the approved swap entry; preserve all other lines.
 awk '$1=="/swap.img" && $3=="swap" {print "# AWX-005B disabled for K3s: " $0; next} {print}' "$backup" > "$candidate"
+# Independently inspect active swap entries.
 entries=$(awk '$1 !~ /^#/ && $3=="swap" {print}' "$candidate")
 require 'Candidate has no active swap entry' test -z "$entries"
+# Validate the candidate before modifying runtime or persistent configuration.
 findmnt --verify --verbose --tab-file "$candidate"
+# Detect intervening changes to fstab before proceeding.
 require 'Original fstab unchanged' cmp -s /etc/fstab "$backup"
+# Disable only the approved swap file; never delete the file.
 swapoff /swap.img
+# Replace fstab with the validated candidate after swapoff succeeds.
 mv -T "$candidate" /etc/fstab
+# Reload systemd so generated units reflect the updated fstab.
 systemctl daemon-reload
+# Independently verify runtime swap state.
 active=$(swapon --noheadings --raw --show=NAME)
 require 'No active swap' test -z "$active"
+# Independently inspect active swap entries.
 entries=$(awk '$1 !~ /^#/ && $3=="swap" {print}' /etc/fstab)
 require 'No persistent fstab swap' test -z "$entries"
+# Confirm the original file remains available for reviewed recovery.
 require 'Swap file preserved' test -f /swap.img
+# Mark success only after all required postconditions pass.
 status=PASS
 )
 ```
 
 Reconstructed and runtime untested. Assumes historical single active /swap.img and matching fstab entry; already-disabled or alternative swap configurations require separate reviewed branch. Memory adequacy is external operator gate, not automatically established by free output. K3s binary check is not exhaustive proof of absent installation; independently verify no active workloads and no alternate installation. Audit systemd swap units and other activation sources before acceptance. Candidate validation may fail on unrelated fstab issues. Test metadata preservation, negative cases, partial failures and reboot persistence on disposable VM. No automatic remediation; preserve backup and stop. D-R05 remains open; no change to D.14 yet. Register updates planned at C.3.5.8; this procedure requires new validation entry. No current VM changes.
+
+### E.6.1 Code documentation correction — 2026-12-03
+
+User identified missing explanatory comments in E.6. Added comments without changing executable lines; comparison excluding comment lines matched exactly. Original revision retained in Git history. Future scripts require explanatory comments for purpose, prerequisites, safety gates, changes, verification and failure handling. Review only; runtime validation and user acceptance remain pending. On failure stop, retain backup/candidate as applicable and investigate; no automatic rollback.
