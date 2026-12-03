@@ -4243,3 +4243,7 @@ Proposed sequence: approve compatibility/pins and trust policy; prepare workstat
 ## SW-VERSION-001–008 — governing design integration (2026-12-03)
 
 [Software Version and Release Lifecycle Design R01](../architecture/Software-Version-Lifecycle-Design.md) — DRAFT, review required, not implemented. F.5 integration: K3s first implementation, P01–P08 retained; C.3.6.4.1 research awaits design acceptance and authorization. Existing R02 unchanged; F-F04 open.
+
+## SW-VERSION-009–014 — automated validation design integration (2026-12-03)
+
+[Software Version and Release Lifecycle Design R02](../architecture/Software-Version-Lifecycle-Design.md) — current review draft, not implemented; R01 historical at 7c0714d658f613964f4e0b40bb556306c1967b55. K3s remains first provenance implementation F.5; temporary AWX validation later under SW-VERSION-009–014; no change to accepted operational R02 or authorization for guest execution.
