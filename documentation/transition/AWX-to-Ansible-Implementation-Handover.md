@@ -114,8 +114,12 @@ User stated “I approve the documents” following creation of this handover an
 
 ## SW-VERSION-001–008 — governing design integration (2026-12-03)
 
-[Software Version and Release Lifecycle Design R01](../architecture/Software-Version-Lifecycle-Design.md) — DRAFT, review required, not implemented. Final handover must identify accepted design, exact baseline revisions, pending gates and artifact availability; transition blocked.
+[Software Version and Release Lifecycle Design R01](../architecture/Software-Version-Lifecycle-Design.md) — historical R01 draft, superseded for design authority by accepted R02. Final handover must identify accepted design, exact baseline revisions, pending gates and artifact availability; transition blocked.
 
 ## SW-VERSION-009–014 — automated validation design integration (2026-12-03)
 
-[Software Version and Release Lifecycle Design R02](../architecture/Software-Version-Lifecycle-Design.md) — current review draft, not implemented. Handover must carry R02 and outstanding validation environment dependencies; transition remains blocked.
+[Software Version and Release Lifecycle Design R02](../architecture/Software-Version-Lifecycle-Design.md) — APPROVED DESIGN — IMPLEMENTATION PENDING. Handover must carry R02 and outstanding validation environment dependencies; transition remains blocked.
+
+## SV-D01 — formal R02 acceptance (2026-12-03)
+
+SW-VERSION-001–014 formally accepted by user; governing design acceptance commit 87fc6964500ea4d18b8fcd8820e0807bc13df018. APPROVED DESIGN — IMPLEMENTATION PENDING. SV-D01 approval recorded; reconciliation completion tracked in cumulative checkpoint. SV-D02–14 pending; 14 lifecycle requirements unimplemented; 28 existing rebuild requirements OPEN; seven remaining Appendix F findings and two scoped closures unchanged. All prior safety gates and limitations retained. AWX-012C.3.6.4.1 research NOT AUTHORIZED; stop for review. No implementation, infrastructure changes, downloads, release promotion or transition authorized. Earlier planning and draft status statements are historical, not current authorization.
