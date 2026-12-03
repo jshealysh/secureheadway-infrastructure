@@ -42,3 +42,7 @@ Seven new lessons; 24 cumulative. All implementation and verification gates rema
 | E-L05 | E.8 | Named module file is not effective boot proof | Overrides and boot service evidence outstanding | Validate runtime, metadata, effective configuration and reboot | E-R05/E-R04 | OPEN | Pending |
 | E-L06 | E.9 | Sysctl changes may partially apply or affect networking | Reconstructed procedure untested | Verify effective values, overrides and connectivity; preserve failure evidence | E-R06 | OPEN | Pending |
 | E-L07 | E.10 | Collector PASS alone is not reboot acceptance | Cross-boot comparison and external evidence pending | Automate comparison; require changed boot ID, unchanged identities and no intervention | E-R04/D-R08 | OPEN | Pending |
+
+## Architecture reconciliation — 2026-12-03
+
+ARCH-L01: Avoid conflating AWX management-platform deployment with Ansible-managed infrastructure. AWX must be independently manually deployable and recoverable; script-based verification is still mandatory. Ansible manages four target VMs, but only the three Kubernetes nodes are routine disposable rebuild targets; PKI persists. Kubernetes controllers own pod lifecycle. Corrected architecture documents establish this boundary. Prior 24 lessons retained; 25 cumulative including this architectural lesson. Independent manual rebuild/recovery validation remains open.
