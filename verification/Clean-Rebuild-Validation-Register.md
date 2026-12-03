@@ -120,3 +120,7 @@ Apply [development configuration policy](../documentation/architecture/SecureHea
 | F-F09 | CLOSED — verification-design defect only | Runbook F.4.6, F.4.10, F.4.13–17; corrected diagnostic and operational guard PASS, user accepted | Trusted provenance and clean rebuild remain open |
 
 [Authoritative runbook](../documentation/installation/AWX-Installation-Runbook.md). Nine cumulative F findings, two closed within scope, seven remaining for disposition. Existing 28 OPEN rebuild requirements unchanged; no test waived or newly passed. D-R11 and all pending negative/reboot tests retained. F-F04 provenance policy draft F.5 requires approval and evidence; not a closure.
+
+## SW-VERSION-001–008 — governing design integration (2026-12-03)
+
+[Software Version and Release Lifecycle Design R01](../documentation/architecture/Software-Version-Lifecycle-Design.md) — DRAFT, review required, not implemented. Version-specific evidence and baseline identity required in future tests; existing 28 OPEN requirements unchanged, no new test pass or waiver.
