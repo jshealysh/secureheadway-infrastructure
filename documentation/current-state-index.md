@@ -841,3 +841,7 @@ User authorized documentation-only reconciliation applying ARCH-ENV-001. Runbook
 ## AWX-012C.3.6.2 preparation — 2026-12-03
 
 User accepted C.3.6.1, six findings, Appendix F applicability classifications and outstanding requirements; authorized preparation only. Runbook F.2.4 and F.3 published commit dfd0765c6cdf7929f1da3ba2957d5e8a4ff839dc, exact retrieval PASS. Proposed read-only collector targets ubuntu-awx-01 .17 with local API/node guards and sanitized output. Collection success is not operational acceptance. Script not syntax/runtime tested; option, CNI and firewall indicators are limited. Await explicit execution approval; no VM commands or changes performed. 28 open requirements retained; C.3.6.3 follows actual inventory acceptance.
+
+## AWX-012C.3.6.2 execution authorization — 2026-12-03
+
+User accepted read-only inventory procedure and limitations, requested full script with syntax check. Runbook F.3.1 records approval and in-memory wrapper. Await actual user-executed output and exit code; no live execution by assistant, no infrastructure changes, no requirement closures. C.3.6.3 blocked pending inventory review and acceptance.
