@@ -3554,3 +3554,111 @@ EXECUTION WRAPPER: FAIL
 ```
 
 D04–D08 not executed. F-F09 new OPEN diagnostic identity assumption: installed launcher and running executable differ in inode and digest. K3s embedded runtime extraction is a plausible explanation, not established on this VM; replacement/deleted executable or unexpected process also possible. D03 guard correctly stopped, but equality requirement may be inappropriate. F-F08 remains unresolved; no waiver. Proposed C.3.6.3.2 preparation after user approval: guarded read-only executable path classification, deleted marker, file metadata and digest comparison against extracted runtime candidate, data-directory/current-link relationship, service start identity and stable PID; no raw argv/env, no execution of unknown binary, no restart or changes. Runtime path alone does not prove provenance. Review before resuming D04–D08 or revising V08. Nine Appendix F findings, 28 existing open requirements, C.3.6.4 blocked. No infrastructure changes reported.
+
+### F.4.7 User acceptance — 2026-12-03
+
+User accepted C.3.6.3.1 failure review, documentation and F-F09; authorized C.3.6.3.2 preparation only.
+
+### F.4.8 Proposed C.3.6.3.2 executable identity diagnostics
+
+E01–E08 read-only target, PID/start identity, executable path classification, deleted marker, launcher/runtime metadata and fingerprints, extracted candidate comparison, current symlink relationship, service metadata and consistency checks. Expected default layout is a hypothesis: 64 lowercase hex directory under /var/lib/rancher/k3s/data; unexpected paths withheld and not executed. Candidate comparison skipped when path unexpected/deleted/redirected. No API queries or raw argv/env. Hashes establish local consistency, not trusted provenance or extraction lineage. Collection completion not acceptance. Bash and Python syntax and runtime pending; wrapper required before execution. File reads may update access times and sudo may log. No configuration changes authorized. F-F08/F-F09 remain blocking.
+
+```bash
+#!/usr/bin/env bash
+# Read-only executable identity investigation; never execute candidate binaries.
+set -u
+set -o pipefail
+export LC_ALL=C
+trap 'rc=$?; echo "Diagnostic exit: $rc"; echo "=== END AWX-012C.3.6.3.2 ==="' EXIT
+echo '=== BEGIN AWX-012C.3.6.3.2 ==='
+echo 'Target: ubuntu-awx-01 (172.16.0.17)'
+date -u +%FT%TZ
+if [[ "$(hostname -s)" != ubuntu-awx-01 ]] ||
+   ! ip -4 -o addr show dev eth0 | awk '{print $4}' | grep -Fxq 172.16.0.17/24; then
+    echo 'E01 FAIL: target identity'; exit 1
+fi
+echo 'E01 PASS: target identity'
+sudo -v || exit 1
+timeout 90s sudo -n python3 -I - <<'PY'
+import os, re, stat, hashlib, subprocess, sys
+from pathlib import Path
+launcher="/usr/local/bin/k3s"
+root="/var/lib/rancher/k3s/data"
+expected="265b3ee6a3198ef14033c63ef46cbb32370d83795199fb6d1b01f21575eddbda"
+stage="E02"
+def prop(name):
+    return subprocess.check_output(["systemctl","show","k3s.service","-p",name,"--value"],text=True,stderr=subprocess.DEVNULL,timeout=10).strip()
+def snapshot(pid):
+    # /proc stat field 22 is process start time; split after final comm delimiter.
+    return Path("/proc/%d/stat"%pid).read_text().rsplit(")",1)[1].split()[19]
+def identity(s):
+    return (s.st_dev,s.st_ino,s.st_size,s.st_mtime_ns,s.st_ctime_ns)
+def inspect(label,path):
+    # Open read-only, reject nonregular files; compare metadata before/after hash.
+    fd=os.open(path,os.O_RDONLY|os.O_NONBLOCK)
+    with os.fdopen(fd,"rb") as f:
+        s=os.fstat(f.fileno())
+        if not stat.S_ISREG(s.st_mode): raise RuntimeError()
+        h=hashlib.sha256()
+        for b in iter(lambda:f.read(1024*1024),b""): h.update(b)
+        if identity(s)!=identity(os.fstat(f.fileno())): raise RuntimeError()
+    print(label,"device",s.st_dev,"inode",s.st_ino,"size",s.st_size,"uid",s.st_uid,"gid",s.st_gid,"mode",oct(stat.S_IMODE(s.st_mode)),"mtime_ns",s.st_mtime_ns)
+    print(label,"SHA256",h.hexdigest())
+    return s,h.hexdigest()
+try:
+    pid=int(prop("MainPID"))
+    if pid<=0 or prop("ActiveState")!="active": raise RuntimeError()
+    start=snapshot(pid)
+    exe="/proc/%d/exe"%pid
+    print("E02 MainPID:",pid)
+    stage="E03"
+    path=os.readlink(exe)
+    deleted=path.endswith(" (deleted)")
+    clean=path[:-10] if deleted else path
+    pattern=re.escape(root)+r"/([0-9a-f]{64})/bin/k3s"
+    match=re.fullmatch(pattern,clean)
+    # Only known paths are published; unknown paths are withheld.
+    print("E03 path:",clean if clean==launcher or match else "UNEXPECTED PATH (withheld)")
+    print("E04 deleted marker:",deleted)
+    stage="E05"
+    ls,lh=inspect("E05 launcher",launcher)
+    rs,rh=inspect("E05 running",exe)
+    print("E05 launcher accepted hash match:",lh==expected)
+    print("E05 launcher/running inode match:",(ls.st_dev,ls.st_ino)==(rs.st_dev,rs.st_ino))
+    print("E05 launcher/running hash match:",lh==rh)
+    stage="E06"
+    if match and not deleted:
+        # Only inspect the exact allowlisted candidate; reject redirected paths.
+        if os.path.realpath(clean)!=clean:
+            print("E06 candidate redirected; comparison withheld")
+        elif not os.path.isfile(clean):
+            print("E06 candidate missing")
+        else:
+            cs,ch=inspect("E06 candidate",clean)
+            print("E06 candidate/running inode match:",(cs.st_dev,cs.st_ino)==(rs.st_dev,rs.st_ino))
+            print("E06 candidate/running hash match:",ch==rh)
+    else:
+        print("E06 candidate comparison not applicable to observed path")
+    stage="E07"
+    current=root+"/current"
+    print("E07 current is symlink:",os.path.islink(current))
+    resolved=os.path.realpath(current)
+    safe=bool(re.fullmatch(re.escape(root)+r"/[0-9a-f]{64}",resolved))
+    print("E07 current resolved path:",resolved if safe else "UNEXPECTED OR ABSENT (withheld)")
+    print("E07 current target directory exists:",safe and os.path.isdir(resolved))
+    print("E07 current points to running runtime directory:",bool(match and safe and resolved==os.path.dirname(os.path.dirname(clean))))
+    stage="E08"
+    unit=prop("ExecStart")
+    print("E08 unit launcher path indicator:",bool(re.search(r"(?:^|[ {;])path=/usr/local/bin/k3s(?:\s|;|$)",unit)))
+    print("E08 active service:",prop("ActiveState")=="active")
+    if int(prop("MainPID"))!=pid or snapshot(pid)!=start or os.readlink(exe)!=path or identity(os.stat(exe))!=identity(rs) or identity(os.stat(launcher))!=identity(ls):
+        raise RuntimeError()
+    print("E08 PID/start time and executable metadata stable: True")
+except Exception as e:
+    print(stage,"collection incomplete:",type(e).__name__)
+    sys.exit(1)
+PY
+rc=$?
+if (( rc != 0 )); then echo 'DIAGNOSTIC COLLECTION INCOMPLETE'; exit 1; fi
+echo 'DIAGNOSTIC COLLECTION COMPLETE (not F-F09 or V08 acceptance)'
+```
