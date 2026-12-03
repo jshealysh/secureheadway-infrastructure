@@ -33,3 +33,69 @@ At every milestone, add new requirements, update existing IDs without deleting h
 ### D-R05 update — 2026-12-03
 
 Approved design E.7.2; D-R05-T01–T10 pending; review D.13 consistency before rebuild.
+
+## Appendix E cumulative update — AWX-012C.3.5.8 — 2026-12-03
+
+Documentation review scope only. E.10 user accepted; E.11/register acceptance pending. Existing 22 requirements retained; six added (28 OPEN). E.5 operational 21/21 PASS is not rebuild validation. All 48 proposed tests below remain PENDING. Syntax/runtime tests, automated evidence comparison, effective override and privileged boot journal review remain outstanding. E-R05/E-R06 configuration gates precede E-R04; their final persistence closure depends on E-R04 evidence, not a circular execution prerequisite.
+
+| ID | Source | Requirement | Acceptance criteria | Dependencies | Status | Evidence |
+|---|---|---|---|---|---|---|
+| E-R01 | E.2–E.5 | Automated prerequisite inventory and independent verification | Positive and negative tests; capture exit status and actual evidence | C-R03/D-R06 | OPEN | Pending |
+| E-R02 | E.6 | Guarded swap configuration | Approved swap only; memory/workload authorization; backup, metadata, failure and persistence checks | D-R05/E-R01 | OPEN | Pending |
+| E-R03 | E.6.1 | Code documentation completeness | Review purpose, target, prerequisites, authorization, changes, verification and failure handling; comment-only equivalence | All scripts | OPEN | Pending |
+| E-R04 | E.10 | Reboot persistence | Both collectors, changed boot ID, unchanged hashes and storage identity, connectivity, effective overrides, boot journal and no intervention; automated comparison | D-R07/D-R08/E-R02/E-R05/E-R06 | OPEN | Pending |
+| E-R05 | E.8 | Persistent kernel modules | Guarded load and publication; effective configuration and reboot verification | E-R02 | OPEN | Pending |
+| E-R06 | E.9 | Persistent sysctl | Guarded application, metadata, effective overrides, network and reboot verification | E-R05 | OPEN | Pending |
+
+D-R05 remains OPEN: E.7.2 accepted design, D-R05-T01–T10 pending; D.13 consistency review required. D-R04 future procedure superseded by E.7.2; preserve D.14 history. E-R02 external memory/workload gates are not automated yet. No changes authorized to operational AWX.
+
+| Test ID | Scenario | Expected | Actual |
+|---|---|---|---|
+| E-R01-T01 | Correct target and execution identity | PASS | PENDING |
+| E-R01-T02 | Incorrect target or execution identity | FAIL | PENDING |
+| E-R01-T03 | Missing runtime prerequisite | FAIL | PENDING |
+| E-R01-T04 | Missing persistent configuration | FAIL | PENDING |
+| E-R01-T05 | Incorrect network or storage identity | FAIL | PENDING |
+| E-R01-T06 | Inventory command failure | FAIL | PENDING |
+| E-R02-T01 | Approved single OS swap file | PASS | PENDING |
+| E-R02-T02 | Unexpected or multiple swap sources | FAIL | PENDING |
+| E-R02-T03 | Invalid swap file type or permissions | FAIL | PENDING |
+| E-R02-T04 | Insufficient available memory | BLOCK | PENDING |
+| E-R02-T05 | Missing authorization or unsafe workload state | BLOCK | PENDING |
+| E-R02-T06 | Backup or candidate validation failure | FAIL | PENDING |
+| E-R02-T07 | Intervening fstab modification | FAIL | PENDING |
+| E-R02-T08 | Swapoff or configuration publication failure | FAIL | PENDING |
+| E-R02-T09 | Unexpected persistent swap activation | FAIL | PENDING |
+| E-R02-T10 | Preserved swap file, backup and correct metadata | PASS | PENDING |
+| E-R03-T01 | Purpose and target documented | PASS | PENDING |
+| E-R03-T02 | Prerequisites and authorization documented | PASS | PENDING |
+| E-R03-T03 | Safety gates and configuration changes explained | PASS | PENDING |
+| E-R03-T04 | Verification and failure handling explained | PASS | PENDING |
+| E-R03-T05 | Comment-only correction preserves executable lines | PASS | PENDING |
+| E-R04-T01 | Both collectors pass before and after reboot | PASS | PENDING |
+| E-R04-T02 | Boot ID unchanged | FAIL | PENDING |
+| E-R04-T03 | Collector boot IDs disagree within phase | FAIL | PENDING |
+| E-R04-T04 | Persistent configuration hashes change | FAIL | PENDING |
+| E-R04-T05 | Storage identity changes or mount missing | FAIL | PENDING |
+| E-R04-T06 | Swap becomes active | FAIL | PENDING |
+| E-R04-T07 | Required module missing | FAIL | PENDING |
+| E-R04-T08 | Incorrect effective sysctl values | FAIL | PENDING |
+| E-R04-T09 | Connectivity or startup service failure | FAIL | PENDING |
+| E-R04-T10 | Manual intervention or incomplete reboot evidence | FAIL | PENDING |
+| E-R05-T01 | Clean configuration and runtime verification | PASS | PENDING |
+| E-R05-T02 | Existing destination file or symlink | FAIL | PENDING |
+| E-R05-T03 | Incorrect target or active swap | FAIL | PENDING |
+| E-R05-T04 | Required module unavailable | FAIL | PENDING |
+| E-R05-T05 | Module loading or publication failure | FAIL | PENDING |
+| E-R05-T06 | Incorrect persistent content or metadata | FAIL | PENDING |
+| E-R05-T07 | Effective override or reboot persistence failure | FAIL | PENDING |
+| E-R06-T01 | Clean configuration and runtime verification | PASS | PENDING |
+| E-R06-T02 | Incorrect target or active swap | FAIL | PENDING |
+| E-R06-T03 | Required module or configuration missing | FAIL | PENDING |
+| E-R06-T04 | Existing destination file or symlink | FAIL | PENDING |
+| E-R06-T05 | Configuration publication failure | FAIL | PENDING |
+| E-R06-T06 | Sysctl application or partial application failure | FAIL | PENDING |
+| E-R06-T07 | Incorrect runtime values or file metadata | FAIL | PENDING |
+| E-R06-T08 | Conflicting effective configuration override | FAIL | PENDING |
+| E-R06-T09 | Network connectivity regression | FAIL | PENDING |
+| E-R06-T10 | Reboot persistence failure | FAIL | PENDING |
