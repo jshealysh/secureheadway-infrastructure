@@ -845,3 +845,7 @@ User accepted C.3.6.1, six findings, Appendix F applicability classifications an
 ## AWX-012C.3.6.2 execution authorization — 2026-12-03
 
 User accepted read-only inventory procedure and limitations, requested full script with syntax check. Runbook F.3.1 records approval and in-memory wrapper. Await actual user-executed output and exit code; no live execution by assistant, no infrastructure changes, no requirement closures. C.3.6.3 blocked pending inventory review and acceptance.
+
+## AWX-012C.3.6.2 actual inventory — 2026-12-03
+
+User-executed 22:30:59 UTC on ubuntu-awx-01 .17: Bash syntax PASS, local API/node guards PASS, 18/18 collection groups PASS, zero failures, exit 0. Normalized evidence and review in runbook F.3.2 commit 6890e7f60090eed0b1e44a629e8aa1d9e835a096, exact retrieval PASS. Historical K3s version, network, mount UUID, dependency indicators, storage classes match; kubeconfig root:root 600, API ok, node Ready, three system workloads Ready. F-F07 UFW service active/enabled versus historical inactive observation; effective rules unknown, informational under ARCH-ENV-001, no change authorized. Binary hash observed not provenance verified; environment file present, CNI indicators not definitive. No clean rebuild, fresh reboot or AWX app/PV/PVC checks in this step. Inventory PASS with observation, user acceptance pending. 28 open requirements retained; next C.3.6.3 prepare independent verification only after acceptance.
