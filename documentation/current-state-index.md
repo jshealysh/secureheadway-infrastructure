@@ -919,3 +919,7 @@ User explicitly accepted operational R02 17/17, V08 12/12, documentation and lim
 ## SW-VERSION-001–008 — governing design integration (2026-12-03)
 
 [Software Version and Release Lifecycle Design R01](architecture/Software-Version-Lifecycle-Design.md) — DRAFT, review required, not implemented. User approved design preparation; R01 commit 7c0714d658f613964f4e0b40bb556306c1967b55 exact refetch PASS. SW-VERSION-001–008 draft, SV-D01–08 pending; K3s first implementation; no pins, registry, scripts, monitoring or infrastructure changes. 28 open rebuild requirements, seven remaining F findings, two scoped closures unchanged. Next explicit design acceptance and C.3.6.4.1 research authorization.
+
+## SW-VERSION-009–014 — automated validation design integration (2026-12-03)
+
+[Software Version and Release Lifecycle Design R02](architecture/Software-Version-Lifecycle-Design.md) — current review draft, not implemented. User approved expansion preparation. R02 commit 5390c553da5ed09cfb6a3380fc6c3fa311952a8c exact refetch PASS, 14 requirements; R01 historical. SV-D01–14 pending. Existing 28 OPEN rebuild requirements and seven remaining F findings unchanged; two scoped closures retained. K3s first provenance implementation; next explicit R02 design acceptance and C.3.6.4.1 research authorization. No VM changes, scripts, workflows, pins or resource allocations.
