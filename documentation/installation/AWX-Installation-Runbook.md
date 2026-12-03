@@ -3662,3 +3662,7 @@ rc=$?
 if (( rc != 0 )); then echo 'DIAGNOSTIC COLLECTION INCOMPLETE'; exit 1; fi
 echo 'DIAGNOSTIC COLLECTION COMPLETE (not F-F09 or V08 acceptance)'
 ```
+
+### F.4.9 User executable diagnostic execution approval — 2026-12-03
+
+User accepted C.3.6.3.2 eight diagnostic groups and limitations; requested full script with Bash and embedded Python syntax validation. Execution copy retains F.4.8 logic with expanded comments/formatting and in-memory subshell wrapper. Wrapper uses bash -n, then python3 -I -c to extract exactly one heredoc beginning with timeout 90s sudo -n python3 -I - <<'PY' and ending at PY, reject empty/ambiguous source, compile(source, filename, 'exec') without execution or bytecode output, and only then bash -c "$SCRIPT". EXIT trap prints wrapper END; exit status propagated. Guest syntax/runtime pending; compilation not semantic/runtime proof. No guest commands by assistant or configuration changes authorized. F-F08/F-F09 remain blocking.
