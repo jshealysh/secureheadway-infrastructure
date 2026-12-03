@@ -124,3 +124,7 @@ Apply [development configuration policy](../documentation/architecture/SecureHea
 ## SW-VERSION-001–008 — governing design integration (2026-12-03)
 
 [Software Version and Release Lifecycle Design R01](../documentation/architecture/Software-Version-Lifecycle-Design.md) — DRAFT, review required, not implemented. Version-specific evidence and baseline identity required in future tests; existing 28 OPEN requirements unchanged, no new test pass or waiver.
+
+## SW-VERSION-001–008 — governing design integration (2026-12-03)
+
+[Software Version and Release Lifecycle Design R01](../documentation/architecture/Software-Version-Lifecycle-Design.md) — DRAFT, review required, not implemented. Version-specific evidence and baseline identity required in future tests; 28 OPEN unchanged.
