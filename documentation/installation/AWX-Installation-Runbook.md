@@ -2211,3 +2211,122 @@ uptime -s
 status=PASS
 )
 ```
+
+### E.3 Current prerequisite inventory evidence — 2026-12-03
+
+User-supplied output:
+
+```text
+=== BEGIN AWX-012C.3.5.1 prerequisite inventory | ubuntu-awx-01 ===
+Target hostname: PASS
+deploy
+ubuntu-awx-01
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+VERSION_ID="24.04"
+6.8.0-151-generic
+microsoft
+4
+               total        used        free      shared  buff/cache   available
+Mem:            11Gi       3.0Gi       7.7Gi        19Mi       1.2Gi       8.6Gi
+Swap:             0B          0B          0B
+
+Active swap:
+
+Swap-related fstab lines:
+12: # AWX-005B disabled for K3s: /swap.img      none    swap    sw      0       0
+
+Original swap file:
+-rw------- 1 root root 4.0G Nov 23 01:18 /swap.img
+
+Kernel module state:
+overlay: present
+br_netfilter: present
+
+Persistent module configuration:
+overlay
+br_netfilter
+
+Runtime sysctl values:
+net.ipv4.ip_forward = 1
+net.bridge.bridge-nf-call-iptables = 1
+
+Persistent sysctl configuration:
+net.ipv4.ip_forward = 1
+net.bridge.bridge-nf-call-iptables = 1
+
+Network configuration:
+eth0             UP             172.16.0.17/24 fe80::215:5dff:fe28:4014/64
+default via 172.16.0.1 dev eth0 proto static
+
+PostgreSQL mount:
+TARGET                  SOURCE    FSTYPE OPTIONS     UUID
+/var/lib/awx-postgresql /dev/sdb1 ext4   rw,relatime 532571bf-d66d-4b59-8d99-2bdaca4e3253
+Filesystem     Type  Size  Used Avail Use% Mounted on
+/dev/sda2      ext4   78G   14G   60G  19% /
+/dev/sdb1      ext4   40G   79M   37G   1% /var/lib/awx-postgresql
+
+Boot time:
+2026-12-03 13:21:57
+=== END AWX-012C.3.5.1 prerequisite inventory | ubuntu-awx-01 | PASS ===
+```
+
+Inventory PASS; observed values consistent with baseline. Boot timezone and separate process exit code not supplied. No new controlled reboot or changes. Independent assertions follow.
+
+### E.4 Independent operational prerequisite verification — AWX-012C.3.5.2
+
+EXECUTE on ubuntu-awx-01 as deploy. Read-only; no sudo or reboot. Expected 21/21 PASS. Newly authored, runtime untested. Persistent assertions check named files, not every possible override or systemd swap unit. Current runtime values separately asserted. Historical UUID scoped to existing VM. No changes to registers yet; D-R05 remains open.
+
+```bash
+(
+set -euo pipefail
+status=FAIL
+trap 'printf "=== END AWX-012C.3.5.2 prerequisite verification | ubuntu-awx-01 | %s ===\n" "$status"' EXIT
+printf '=== BEGIN AWX-012C.3.5.2 prerequisite verification | ubuntu-awx-01 ===\n'
+checks=0
+failed=0
+check() {
+    local description="$1"
+    shift
+    checks=$((checks+1))
+    if "$@"; then printf '%s: PASS\n' "$description"
+    else printf '%s: FAIL\n' "$description"; failed=$((failed+1)); fi
+}
+if [[ "$(hostname -s)" != ubuntu-awx-01 ]]; then
+    echo 'Target hostname: FAIL'
+    exit 1
+fi
+check 'Target hostname' test "$(hostname -s)" = ubuntu-awx-01
+check 'Execution user' test "$(id -un)" = deploy
+check 'Ubuntu version' grep -Fxq 'VERSION_ID="24.04"' /etc/os-release
+check 'Hyper-V virtualization' test "$(systemd-detect-virt)" = microsoft
+check 'Processor count' test "$(nproc --all)" = 4
+# Inspect swap independently of free output.
+active_swap=$(swapon --noheadings --show=NAME)
+check 'No active swap' test -z "$active_swap"
+swap_entries=$(awk '$1 !~ /^#/ && $3=="swap" {print}' /etc/fstab)
+check 'No active fstab swap entries' test -z "$swap_entries"
+check 'Original swap file preserved' test -f /swap.img
+# Check loaded modules and persistent configuration separately.
+check 'Overlay module' test -d /sys/module/overlay
+check 'Bridge netfilter module' test -d /sys/module/br_netfilter
+check 'Persistent overlay' grep -Eq '^[[:space:]]*overlay[[:space:]]*$' /etc/modules-load.d/99-awx-k3s.conf
+check 'Persistent bridge netfilter' grep -Eq '^[[:space:]]*br_netfilter[[:space:]]*$' /etc/modules-load.d/99-awx-k3s.conf
+check 'IPv4 forwarding' test "$(sysctl -n net.ipv4.ip_forward)" = 1
+check 'Bridge netfilter forwarding' test "$(sysctl -n net.bridge.bridge-nf-call-iptables)" = 1
+check 'Persistent IPv4 forwarding' grep -Eq '^[[:space:]]*net\.ipv4\.ip_forward[[:space:]]*=[[:space:]]*1[[:space:]]*$' /etc/sysctl.d/99-awx-k3s.conf
+check 'Persistent bridge netfilter' grep -Eq '^[[:space:]]*net\.bridge\.bridge-nf-call-iptables[[:space:]]*=[[:space:]]*1[[:space:]]*$' /etc/sysctl.d/99-awx-k3s.conf
+# Verify network and dedicated storage.
+addresses=$(ip -4 -o addr show dev eth0)
+check 'IPv4 address' grep -Eq ' inet 172\.16\.0\.17/24 ' <<< "$addresses"
+routes=$(ip -4 route show default)
+check 'Default gateway' grep -Eq '^default via 172\.16\.0\.1 dev eth0( |$)' <<< "$routes"
+target=/var/lib/awx-postgresql
+check 'PostgreSQL mount UUID' test "$(findmnt -n -o UUID --mountpoint "$target")" = 532571bf-d66d-4b59-8d99-2bdaca4e3253
+check 'PostgreSQL filesystem' test "$(findmnt -n -o FSTYPE --mountpoint "$target")" = ext4
+options=$(findmnt -n -o OPTIONS --mountpoint "$target")
+check 'PostgreSQL read-write' grep -Eq '(^|,)rw(,|$)' <<< "$options"
+printf 'Checks: %s; Failed: %s\n' "$checks" "$failed"
+test "$failed" = 0
+status=PASS
+)
+```
