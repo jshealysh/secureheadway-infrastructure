@@ -1,0 +1,109 @@
+# AWX-to-Ansible Implementation Handover
+
+## AWX-TRANSITION-001 — Controlled transition record
+
+Created 2026-12-03 at user request. Status: DRAFT / NOT ACCEPTED / TRANSITION BLOCKED. This is a living preparation document, not authorization to start Ansible implementation. Finalize and explicitly accept only after AWX readiness and DOC-FRAMEWORK-001 acceptance.
+
+## 1. Environment and governing decisions
+
+ARCH-ENV-001: all local infrastructure is development/testing and production simulation only; no live production workloads. Favor simplicity, diagnostic access, experimentation and configurable controls. Production hardening, HA and compliance are not mandatory unless required for an approved development objective. Preserve credential protection, safe destructive-operation gates, independent verification and documentation. No verified infrastructure without verified documentation.
+
+ARCH-AWX-001: AWX is independently manually deployed and recoverable without Ansible or an existing AWX instance. Administrator-initiated PowerShell/Bash scripts may assist deployment and verification. AWX is not an Ansible provisioning or destructive rebuild target.
+
+## 2. Current preparation state
+
+| Item | Status at creation |
+|---|---|
+| Appendix E | Accepted documentation; outstanding tests retained |
+| Corrected Appendix F plan | Accepted, F.1.3 |
+| Next AWX step | AWX-012C.3.6.1 historical evidence reconciliation; documentation only |
+| Architecture document review | Pending explicit acceptance |
+| ARCH-ENV-001 | Approved and recorded |
+| AWX final readiness and recovery acceptance | Pending |
+| DOC-FRAMEWORK-001 | Planned/open; 0/14 steps completed |
+| Clean rebuild validation | 28 open requirements; individual development applicability review pending |
+| AWX-TRANSITION-001 | Draft; not accepted |
+| Target Ansible implementation | Not started |
+
+These are recorded statuses, not new live observations. Consult Current State Index for subsequent changes.
+
+## 3. Infrastructure baseline to reconcile at transition
+
+| Component | Recorded identity | Boundary |
+|---|---|---|
+| Hyper-V host | 172.16.0.11 | Protected host |
+| Development workstation | 172.16.0.14 | Administration |
+| AWX | ubuntu-awx-01, 172.16.0.17 | Persistent, manual deployment |
+| Target control plane | ubuntu-k8s-control-01, 172.16.0.50 | Ansible managed; authorized disposable target |
+| Target worker 1 | ubuntu-k8s-worker-01, 172.16.0.51 | Same |
+| Target worker 2 | ubuntu-k8s-worker-02, 172.16.0.52 | Same |
+| PKI | ubuntu-pki-01, 172.16.0.16 | Persistent Ansible-managed; offline root separate |
+| Reference cluster | 172.16.0.40–42 | Protected reference |
+| External TimescaleDB | 172.16.0.12 | Protected external database |
+
+Main LAN 172.16.0.0/24; no OPNsense involvement in AWX/target. Reconcile actual inventory, MACs, VIP assignments (.200/.201 documented, earlier .199 change unresolved), storage, versions, network and PKI details before affected work. Kubernetes owns pod lifecycle; Ansible provisions/configures/verifies target infrastructure. Planned components include Calico, Longhorn, MetalLB, Envoy Gateway, Grafana, Prometheus, Loki, Alloy, CI/CD and application workloads. Database remains external.
+
+Recorded AWX baseline: Ubuntu 24.04.5 LTS, single-node K3s v1.37.2+k3s1, AWX Operator 2.19.1, AWX 24.6.1, PostgreSQL 15, 4 vCPU/12 GB RAM, 80 GB OS disk and 40 GB dedicated PostgreSQL disk, mount /var/lib/awx-postgresql, static retained PV. Historical values only; verify final configuration and compatibility before transition. No credentials or private keys in this document.
+
+## 4. Transition acceptance gates
+
+All gates pending final review unless explicitly recorded otherwise. No automatic transition.
+
+| Gate | Required evidence | Status |
+|---|---|---|
+| T01 | Overall, AWX and target architecture explicitly accepted | Pending |
+| T02 | Implementation Approach reconciled and accepted | Pending |
+| T03 | Independent manual AWX installation runbook completed and accepted | Pending |
+| T04 | AWX operational readiness verified against development requirements | Pending |
+| T05 | AWX recovery procedures reviewed; applicable recovery tests accepted | Pending |
+| T06 | All outstanding requirements individually classified, resolved or explicitly deferred with rationale; mandatory gates pass | Pending |
+| T07 | DOC-FRAMEWORK-001 DOC-001–014 completed, non-destructive proof of concept and positive/negative tests accepted | Pending |
+| T08 | GitHub documentation/evidence synchronized, sanitized and independently verified | Pending |
+| T09 | Current State Index reconciled; final immutable timestamped checkpoint and exact repository baseline recorded | Pending |
+| T10 | Final handover reviewed; first target implementation step identified | Pending |
+| T11 | Explicit user authorization of AWX-TRANSITION-001 and new chat | Pending |
+
+## 5. Controlled chat sequence
+
+1. Current AWX manual deployment and documentation chat: complete AWX workstream and obtain explicit approval to transition.
+2. Secure Headway — Documentation Framework Design: complete DOC-FRAMEWORK-001, including schemas, templates, traceability, independent semantic validation, sanitized publication and failure-blocking proof of concept.
+3. Secure Headway — Ansible Automation Implementation: start only after T01–T11 accepted. Keep all chats in existing Staging and Production Setup and CI/CD automation project. Return to AWX workstream for management-platform issues; synchronize decisions through GitHub.
+
+## 6. Implementation standards carried forward
+
+One controlled step at a time; present plan and obtain approval before execution. Exact target, commands, comprehensive comments, BEGIN/END markers, PASS/FAIL/BLOCKED assertions, actual outputs and failure evidence. Stop dependent work on failed prerequisites. Incremental clean rebuilds (step 1, then 1+2, etc.) only on explicitly authorized targets. Preserve timestamped immutable cumulative checkpoints and verified Markdown/Mermaid documentation. Distinguish desired from independently observed state; classify requirements REQUIRED, OPTIONAL, PRODUCTION-SPECIFIC or NOT APPLICABLE with rationale and approval. Do not treat skipped tests as PASS. Public GitHub receives sanitized evidence only. Document Hyper-V-specific versus portable configuration and EKS/GKE deltas. Do not impose production controls merely for completeness.
+
+## 7. Authoritative documents
+
+- [Current State Index](../current-state-index.md)
+- [Implementation Approach](../SecureHeadway-Ansible-AWX-Implementation-Approach.md)
+- [Overall Infrastructure Architecture](../architecture/SecureHeadway-Infrastructure-Architecture.md)
+- [AWX Architecture](../architecture/AWX-Architecture.md)
+- [Ansible Target Infrastructure Architecture](../architecture/Ansible-Target-Infrastructure-Architecture.md)
+- [AWX Installation Runbook](../installation/AWX-Installation-Runbook.md)
+- [AWX Configuration Baseline](../configuration/AWX-Configuration-Baseline.md)
+- [Documentation Framework Design](../framework/Documentation-Framework-Design.md)
+- [Clean Rebuild Validation Register](../../verification/Clean-Rebuild-Validation-Register.md)
+- [Lessons Learned](../Lessons-Learned.md)
+
+Creation-time state index commit: 683a4c9ccde39ab7034a33b9820ab2f8b50363b7. This is not the final transition baseline. At finalization record exact accepted source commit(s), document versions, evidence references, unresolved issues, timestamp/timezone and immutable checkpoint. Record final handover publication commit separately to avoid self-referential commit identity.
+
+## 8. Finalization fields
+
+- AWX final verified configuration and evidence: PENDING
+- Approved architecture and framework versions: PENDING
+- Outstanding requirements/dispositions and restrictions: PENDING
+- Final repository baseline and checkpoint: PENDING
+- First target implementation step: PENDING (not yet approved)
+- Transition authorization/date: PENDING
+- New chat initialization prompt: DRAFT below
+
+## 9. Draft new-chat initialization prompt
+
+Do not use this prompt to initiate implementation until AWX-TRANSITION-001 is explicitly accepted.
+
+> Begin Secure Headway Ansible Automation Implementation only after verifying accepted AWX-TRANSITION-001 in https://github.com/jshealysh/secureheadway-infrastructure. Retrieve this handover and all authoritative documents listed in section 7. Verify exact accepted baseline, current state, outstanding requirements, approved development profile and documentation framework. AWX is independently manually deployed; protect AWX, persistent PKI, reference cluster and external database. Only authorized target Kubernetes VMs may be routinely rebuilt. Present the first approved implementation step and prerequisites for review; do not execute or modify infrastructure without explicit authorization. Stop if acceptance, evidence or baseline is missing or inconsistent.
+
+## 10. Creation limitations
+
+No live infrastructure inspection, tests, configuration changes, new chats or transition acceptance performed. This draft carries recorded historical configuration and unresolved issues; final readiness and framework acceptance remain outstanding. Appendix F acceptance does not imply architecture acceptance. No existing validation requirement closed or waived.
