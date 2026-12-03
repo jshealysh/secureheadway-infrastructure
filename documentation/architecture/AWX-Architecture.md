@@ -184,3 +184,7 @@ Sources retrieved from repository during AWX-012C.1:
 - [Smoke test](../../ansible/playbooks/awx-smoke-test.yml): executable historical artifact.
 
 This document consolidates recorded evidence; it does not claim a new live infrastructure inspection. Mermaid diagrams are newly authored logical views. Full milestone validation and user review remain pending.
+
+## Development configuration policy — ARCH-ENV-001
+
+AWX is a persistent development management platform, not production. Apply [ARCH-ENV-001](SecureHeadway-Infrastructure-Architecture.md#arch-env-001--development-environment-and-configuration-flexibility-2026-12-03). Favor convenient administration and diagnostics; no additional host firewall, restrictive SSH, production HA or compliance controls by default. Protect credentials, persistent database and independent manual recovery. Existing controls and evidence remain unchanged; review open hardening and recovery requirements for development necessity before changing acceptance criteria.
