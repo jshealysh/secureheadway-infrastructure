@@ -2710,3 +2710,84 @@ status=PASS
 ```
 
 Expected: all assertions PASS; actual runtime untested. No syntax test claimed. Binary absence alone does not establish no workloads; external pre-K3s check mandatory. Audit effective modules-load configuration, modprobe overrides/blacklists and boot service results during rebuild; named file verification alone does not prove reboot persistence. On failure stop dependent steps, preserve evidence and any candidate, inspect partially loaded modules or published file; no automatic rollback. Proposed E-R05: positive clean configuration, reject existing file/symlink, wrong host, active swap, missing module, publication failure; verify reboot in E.10 (planned). Register at C.3.5.8. No current VM changes.
+
+### E.8.1 User acceptance — 2026-12-03
+
+User accepted E.8 and explanation of staged configuration creation. Runtime tests pending.
+
+### E.9 Persistent sysctl configuration — AWX-012C.3.5.6
+
+REVIEW ONLY — future authorized clean rebuild. Historical AWX-005C configured the two parameters below; E.3/E.5 independently verify current runtime and persistent values. Reconstructed procedure, not historical command transcript. Require exclusive maintenance, accepted module configuration and independently confirmed pre-K3s state. Refuse existing destination; review effective sysctl configuration for conflicting assignments before authorization. No firewall changes or reboot.
+
+```bash
+(
+# Stop on failure and always report the step outcome.
+set -euo pipefail
+status=FAIL
+trap 'printf "=== END AWX-012C.3.5.6 future sysctl configuration | ubuntu-awx-01 | %s ===\n" "$status"' EXIT
+printf '=== BEGIN AWX-012C.3.5.6 future sysctl configuration | ubuntu-awx-01 ===\n'
+
+# Named assertions terminate the procedure on a failed condition.
+require() {
+    local description="$1"
+    shift
+    if "$@"; then printf '%s: PASS\n' "$description"
+    else printf '%s: FAIL\n' "$description"; exit 1; fi
+}
+# Define exact desired content and destination.
+target=/etc/sysctl.d/99-awx-k3s.conf
+desired() {
+    printf '%s\n' 'net.ipv4.ip_forward = 1' 'net.bridge.bridge-nf-call-iptables = 1'
+}
+# Verify the target and dependencies before changing kernel settings.
+guard() {
+    local active_swap
+    require 'Root privilege' test "$(id -u)" = 0
+    require 'Target hostname' test "$(hostname -s)" = ubuntu-awx-01
+    require 'Ubuntu release' grep -Fxq 'VERSION_ID="24.04"' /etc/os-release
+    require 'K3s binary absent' test ! -e /usr/local/bin/k3s
+    active_swap=$(swapon --noheadings --raw --output NAME)
+    require 'No active swap' test -z "$active_swap"
+    require 'Overlay loaded' test -d /sys/module/overlay
+    require 'Bridge netfilter loaded' test -d /sys/module/br_netfilter
+    require 'Accepted persistent modules' cmp -s /etc/modules-load.d/99-awx-k3s.conf <(printf '%s\n' overlay br_netfilter)
+    require 'Configuration directory exists' test -d /etc/sysctl.d
+    require 'Configuration directory not symlink' test ! -L /etc/sysctl.d
+    require 'Destination absent' test ! -e "$target"
+    require 'Destination not symlink' test ! -L "$target"
+    # Record current values for evidence and reviewed recovery.
+    sysctl net.ipv4.ip_forward net.bridge.bridge-nf-call-iptables
+}
+guard
+# Operator must review conflicting assignments and workload absence first.
+read -r -p 'After prerequisite and override review, type CONFIGURE-AWX-SYSCTL: ' approval
+require 'Explicit authorization' test "$approval" = CONFIGURE-AWX-SYSCTL
+guard
+
+# Stage and validate exact content with approved ownership and permissions.
+candidate=$(mktemp /etc/sysctl.d/.awx-k3s.XXXXXXXX)
+desired > "$candidate"
+chown root:root "$candidate"
+chmod 0644 "$candidate"
+require 'Candidate content' cmp -s "$candidate" <(desired)
+# Publish without overwriting any existing destination.
+require 'Publish new configuration' ln -T "$candidate" "$target"
+rm -- "$candidate"
+
+# Apply only this configuration, not all system sysctl files.
+require 'Apply AWX parameters' sysctl -p "$target"
+# Verify runtime values independently of the persistent file.
+forward=$(sysctl -n net.ipv4.ip_forward)
+bridge=$(sysctl -n net.bridge.bridge-nf-call-iptables)
+require 'IPv4 forwarding enabled' test "$forward" = 1
+require 'Bridge iptables enabled' test "$bridge" = 1
+require 'Persistent regular file' test -f "$target"
+require 'Persistent file not symlink' test ! -L "$target"
+require 'Persistent content' cmp -s "$target" <(desired)
+require 'Persistent ownership and mode' test "$(stat -c '%u:%g:%a' "$target")" = 0:0:644
+# Mark success only after runtime and persistent checks pass.
+status=PASS
+)
+```
+
+Expected PASS; syntax and runtime untested. Changing IPv4 forwarding can reset other IPv4 configuration defaults; review network baseline and verify network connectivity after application. Effective boot precedence and conflicting assignments require independent review, including systemd-sysctl and any other startup mechanisms. Binary absence is not exhaustive workload detection. If publication or application fails, stop dependent steps, preserve evidence and inspect persistent file and both runtime values; partial application is possible. No automatic rollback or reboot. Proposed E-R06 tests: clean positive, wrong host, active swap, missing module or persistent module configuration, existing file/symlink, publication failure, sysctl application failure, incorrect runtime or file metadata, conflicting override and reboot persistence. Register at C.3.5.8. No current VM changes.
