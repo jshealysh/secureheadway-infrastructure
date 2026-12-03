@@ -821,3 +821,7 @@ User authorized creation of [Documentation Framework Design and Validation](fram
 ## ARCH-ENV-001 approved — 2026-12-03
 
 User authorized development-first flexibility policy. [Overall architecture](architecture/SecureHeadway-Infrastructure-Architecture.md#arch-env-001--development-environment-and-configuration-flexibility-2026-12-03) governs: local development/test only, no mandatory production hardening absent approved test objective, simple configurable controls and diagnostic access. AWX and target architecture, Implementation Approach, DOC-FRAMEWORK-001, AWX runbook and validation register updated to carry policy. Review 28 OPEN requirements individually for applicability before affected execution; no closure or waiver. Preserve safety, credentials, persistent infrastructure, verification and documentation gates. No live changes. Current architecture review and corrected Appendix F acceptance remain pending; next C.3.6.1 after authorization. DOC-FRAMEWORK-001 remains PLANNED, 0/14 completed; transition gates unchanged.
+
+## Appendix F planning acceptance — 2026-12-03
+
+User accepted corrected Appendix F plan (“Appendix F is acceptable”). Runbook F.1.3 records acceptance. Next AWX-012C.3.6.1 historical evidence and configuration reconciliation, documentation only. Architecture review acceptance not inferred; no live execution authorized. ARCH-ENV-001 applies; 28 open requirements retained pending individual applicability review. DOC-FRAMEWORK-001 remains planned; transition gates unchanged.
