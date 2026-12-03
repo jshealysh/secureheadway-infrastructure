@@ -853,3 +853,7 @@ User-executed 22:30:59 UTC on ubuntu-awx-01 .17: Bash syntax PASS, local API/nod
 ## AWX-012C.3.6.3 preparation — 2026-12-03
 
 User accepted C.3.6.2 actual results, documentation, F-F07 informational under ARCH-ENV-001 and outstanding requirements. Authorized preparation only. Runbook F.3.3/F.4 published commit d2c5a9ce6171dd72979974da1a51bb35ae39fd3d, exact retrieval PASS. Proposed independent read-only verifier has 17 required checks, local identity guards, current baseline version/hash, mount/dependency, kubeconfig, API/node/deployment and storage class assertions. UFW status informational, rules withheld. Effective configuration precedence/CNI, trusted provenance, functional DNS/metrics, restart and negative tests remain unverified. Bash syntax/runtime not tested. Await explicit execution approval; no live commands or changes. 28 OPEN requirements retained.
+
+## AWX-012C.3.6.3 execution authorization — 2026-12-03
+
+User accepted 17 required assertions and limitations, requested complete script with Bash syntax validation. Runbook F.4.1 records approval and in-memory wrapper. Await user-executed output; no guest execution by assistant, no changes or requirement closures. C.3.6.4 blocked pending actual results review and acceptance.
