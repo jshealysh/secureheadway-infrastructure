@@ -4239,3 +4239,7 @@ Classification REQUIRED for repeatable manual AWX deployment under ARCH-AWX-001 
 | P08 | Independent verifier checks manifest against approved inputs and staged bytes; negative fixtures for HTML, wrong architecture, duplicate/missing checksum, digest mismatch, unapproved redirect, missing approval, changed installer and missing provenance evidence. Any failure blocks installation. |
 
 Proposed sequence: approve compatibility/pins and trust policy; prepare workstation-only acquisition/verification procedure with syntax validation; review and authorize execution separately; record actual results; only then prepare guarded installation C.3.6.5. No current version selection, external source verification, artifact acquisition or tests performed in this draft. No script yet: exact approved pins and trust inputs required before a complete executable revision can be prepared. Historical installer bytes cannot be retroactively proven by a fresh download. No change to current AWX, PKI, reference or target VMs. Next: user review of policy and authorization of source/compatibility research, not installation.
+
+## SW-VERSION-001–008 — governing design integration (2026-12-03)
+
+[Software Version and Release Lifecycle Design R01](../architecture/Software-Version-Lifecycle-Design.md) — DRAFT, review required, not implemented. F.5 integration: K3s first implementation, P01–P08 retained; C.3.6.4.1 research awaits design acceptance and authorization. Existing R02 unchanged; F-F04 open.
