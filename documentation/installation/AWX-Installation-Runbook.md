@@ -3134,3 +3134,62 @@ Expected: BEGIN/END, target guard, collection status per group, zero failures fo
 ### F.3.1 User execution approval — 2026-12-03
 
 User accepted proposed C.3.6.2 read-only inventory and limitations and requested complete execution script with syntax check. Execution copy retains F.3 collector logic, with expanded formatting/comments and an in-memory subshell wrapper: SCRIPT=$(cat <<'AWX_INVENTORY_SCRIPT' ...), bash -n <<< "$SCRIPT" before bash -c "$SCRIPT", capture exit status, wrapper BEGIN/END and nonzero failure return. No temporary file required; interactive sudo retains terminal stdin. Syntax check on guest pending; Bash syntax check does not validate embedded Python or runtime behavior. No actual execution evidence yet. Review output for sensitive information before sharing. No modifications authorized.
+
+### F.3.2 Actual inventory and review — AWX-012C.3.6.2 — 2026-12-03
+
+User-executed evidence at 2026-12-03T22:30:59Z, target ubuntu-awx-01 (172.16.0.17), deploy. Normalized evidence below (sudo prompt omitted; ephemeral veth MACs omitted, no credentials). Bash syntax PASS, local API configuration guard PASS, local node identity PASS, all 18 collection groups PASS, failures 0, inventory exit 0, wrapper PASS. Collection success only, independent operational acceptance pending.
+
+```text
+=== BEGIN AWX-012C.3.6.2 EXECUTION WRAPPER ===
+PASS: Bash syntax validation
+=== BEGIN AWX-012C.3.6.2 ===
+Target: ubuntu-awx-01 (172.16.0.17)
+2026-12-03T22:30:59Z
+OS: Ubuntu 24.04.5 LTS; 6.8.0-151-generic
+LAN: eth0 172.16.0.17/24; default via 172.16.0.1 dev eth0 proto static
+K3s: v1.37.2+k3s1 (f6973cb8); go1.26.10
+SHA256: 265b3ee6a3198ef14033c63ef46cbb32370d83795199fb6d1b01f21575eddbda  /usr/local/bin/k3s
+RequiresMountsFor=/var/lib/awx-postgresql
+ActiveState=active
+SubState=running
+FragmentPath=/etc/systemd/system/k3s.service
+DropInPaths=/etc/systemd/system/k3s.service.d/10-require-awx-postgresql-mount.conf
+UnitFileState=enabled
+--disable traefik present
+--disable servicelb present
+--node-ip 172.16.0.17 present
+--write-kubeconfig-mode 600 present
+/etc/rancher/k3s/config.yaml absent
+/etc/systemd/system/k3s.service.env exists
+Default config drop-in count: 0
+/var/lib/awx-postgresql /dev/sdb1 ext4 532571bf-d66d-4b59-8d99-2bdaca4e3253 rw,relatime
+/dev/sdb1 40G 79M 37G 1% /var/lib/awx-postgresql
+Requires contains mount unit
+After contains mount unit
+Kubeconfig: root:root 600 regular file
+Local API configuration guard: PASS
+Local node identity: PASS
+API readiness: ok
+Node: ubuntu-awx-01 Ready control-plane 10d v1.37.2+k3s1 172.16.0.17 <none> Ubuntu 24.04.5 LTS 6.8.0-151-generic (amd64) containerd://2.3.7-k3s1
+Pod CIDR: ["10.42.0.0/24"]
+coredns-577d995dff-mkhkc 1/1 Running 6 (9h ago) 10d
+helm-install-gateway-api-crd-prrvv 0/1 Completed 0 10d
+local-path-provisioner-56c6584955-bcx2s 1/1 Running 6 (9h ago) 10d
+metrics-server-778c4649b4-5n5bm 1/1 Running 6 (9h ago) 10d
+awx-postgresql kubernetes.io/no-provisioner Retain WaitForFirstConsumer false 10d
+local-path (default) rancher.io/local-path Delete WaitForFirstConsumer false 10d
+Interfaces: lo UNKNOWN; eth0 UP MAC 00:15:5d:28:40:14; flannel.1 UNKNOWN; cni0 UP; seven veth interfaces UP
+UFW service: ActiveState=active; UnitFileState=enabled
+Collection failures: 0
+INVENTORY COLLECTION: PASS (not operational acceptance)
+=== END AWX-012C.3.6.2 ===
+Inventory script exit code: 0
+EXECUTION WRAPPER: PASS
+=== END AWX-012C.3.6.2 EXECUTION WRAPPER ===
+```
+
+Review: historical version/build/runtime, network identity, service, approved flag indicators, mount UUID, dependency indicators and StorageClasses agree. Kubeconfig actual mode 600 root:root. Binary fingerprint observed, not trusted release comparison. flannel.1/cni0 suggest Flannel; exact CNI/backend not proven. Environment file exists; contents not collected; effective options not fully proven. Three system workloads ready, completed job expected; restart causes unknown. Capacity informational, no quota/threshold proof. PV/PVC, AWX app and SQL not queried in this inventory. No fresh reboot or clean rebuild.
+
+F-F07 (new observation): UFW systemd service active/enabled differs from historical inactive UFW record (006A); service state alone does not establish actual firewall enforcement or when/why changed. Under accepted ARCH-ENV-001 informational, not failure, no automatic disable/enable. Propose read-only effective UFW status review in C.3.6.3 with sanitized output and separate approval; no rule changes. Preserve historical evidence and reconcile cumulative register at C.3.6.9. Existing six findings and 28 OPEN requirements retained.
+
+Inventory review PASS with observation; user acceptance pending. Next C.3.6.3 prepare independent verification for review only after acceptance. No configuration changes or remediation reported. Bash syntax and one operational inventory execution now demonstrated; embedded Python exercised on this path, negative paths and clean rebuild not tested.
