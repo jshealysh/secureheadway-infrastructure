@@ -81,7 +81,7 @@ flowchart TB
     WS["Windows workstation<br/>172.16.0.14<br/>Controlled Git synchronization"]
     HV["Hyper-V host<br/>172.16.0.11"]
     AWX["Persistent AWX controller<br/>ubuntu-awx-01 · 172.16.0.17<br/>Dedicated K3s; outside both clusters"]
-    PKI["Shared PKI / DNS reference<br/>ubuntu-pki-01 · 172.16.0.16"]
+    PKI["Persistent Ansible-managed PKI / DNS<br/>ubuntu-pki-01 · 172.16.0.16"]
     DB["External reference TimescaleDB<br/>172.16.0.12"]
 
     subgraph REF["EXISTING MANUALLY BUILT KUBERNETES REFERENCE — PRESERVE / DO NOT DESTROY"]
@@ -96,9 +96,9 @@ flowchart TB
     end
 
     subgraph TARGET["NEW DISPOSABLE ANSIBLE KUBERNETES TARGET — REBUILD ONLY THIS CLUSTER"]
-      TCP["ansible-k8s-control-01<br/>172.16.0.50"]
-      TW1["ansible-k8s-worker-01<br/>172.16.0.51"]
-      TW2["ansible-k8s-worker-02<br/>172.16.0.52"]
+      TCP["ubuntu-k8s-control-01<br/>172.16.0.50"]
+      TW1["ubuntu-k8s-worker-01<br/>172.16.0.51"]
+      TW2["ubuntu-k8s-worker-02<br/>172.16.0.52"]
       TGW["MetalLB + Envoy Gateway<br/>Target VIP 172.16.0.201"]
       TNS["secureheadway-production<br/>Target simulation namespace"]
       TCP --- TW1
@@ -119,13 +119,13 @@ flowchart TB
     HV -->|"Create / destroy target VMs only"| TARGET
 ```
 
-**Topology rule:** Both Kubernetes clusters operate concurrently for comparison during Ansible implementation. Only the new target cluster is disposable; the manually built reference cluster must never be destroyed by the rebuild workflow. All three target VM IP/MAC reservations are confirmed. The target MetalLB VIP is **approved as `172.16.0.201`** (user-selected; DHCP exclusion and live configuration still require verification). Target connections to shared PKI/DB are subject to explicit non-destructive test design and verification, not implied by the diagram.
+**Topology rule:** Both Kubernetes clusters operate concurrently for comparison during Ansible implementation. Only the new target Kubernetes cluster is disposable; the manually built reference cluster must never be destroyed by the rebuild workflow. All three target VM IP/MAC reservations are confirmed. The target MetalLB VIP is **approved as `172.16.0.201`** (user-selected; DHCP exclusion and live configuration still require verification). Target connections to shared PKI/DB are subject to explicit non-destructive test design and verification, not implied by the diagram.
 
 **Connectivity assumptions:** This is a logical topology, not a verified firewall/routing specification. GitHub synchronization uses an approved controlled path; do not assume direct GitHub access from AWX or managed VMs.
 
 ### 2.3 Controller bootstrap and management boundary
 
-AWX cannot be responsible for creating its own initial hosting environment from nothing. Use a small, version-controlled **bootstrap layer** (for example, PowerShell on the Windows workstation/Hyper-V host plus Ansible where feasible) to provision the persistent management target. Once AWX is running, import the remaining automation as AWX Projects, Inventories, Credentials, Job Templates, and Workflow Templates. The bootstrap layer must itself be documented, tested, and independently repeatable.
+ARCH-AWX-001: Deploy and recover AWX independently through a version-controlled administrator-executed manual runbook (PowerShell, Bash, autoinstall and Kubernetes manifests); no Ansible or existing AWX dependency. Once AWX is accepted, configure Projects, Inventories, Credentials, Job Templates and Workflow Templates for target automation.
 
 AWX must not run on the Kubernetes cluster that the workflow destroys. Do not delete the management VM, Git working copy, artifact store, or controller credentials during disposable-target cleanup.
 
@@ -144,7 +144,7 @@ secureheadway-infrastructure/
 │   │       ├── group_vars/
 │   │       └── host_vars/
 │   ├── playbooks/
-│   │   ├── bootstrap-management.yml
+│   │   ├── README.md  # AWX manual runbook is outside Ansible
 │   │   ├── rebuild-through-step.yml
 │   │   ├── deploy-environment.yml
 │   │   ├── verify-environment.yml
@@ -645,17 +645,17 @@ The public `secureheadway-infrastructure` Git repository is the **version-contro
 
 | Role | Reference VM / IP | Proposed new target VM / IP |
 |---|---|---|
-| Control plane | `k8s-control-01` / `172.16.0.40` | `ansible-k8s-control-01` / `172.16.0.50` |
-| Worker 1 | `k8s-worker-01` / `172.16.0.41` | `ansible-k8s-worker-01` / `172.16.0.51` |
-| Worker 2 | `k8s-worker-02` / `172.16.0.42` | `ansible-k8s-worker-02` / `172.16.0.52` |
+| Control plane | `k8s-control-01` / `172.16.0.40` | `ubuntu-k8s-control-01` / `172.16.0.50` |
+| Worker 1 | `k8s-worker-01` / `172.16.0.41` | `ubuntu-k8s-worker-01` / `172.16.0.51` |
+| Worker 2 | `k8s-worker-02` / `172.16.0.42` | `ubuntu-k8s-worker-02` / `172.16.0.52` |
 
 **Reservation confirmed by user, 2026-11-22.** The three target IP/MAC pairs below are reserved. The Hyper-V host's configured dynamic MAC pool was verified as `00-15-5D-00-0B-00` through `00-15-5D-00-0B-FF`, which does not overlap these static MACs. Physical VM deployment, assigned adapter identities, and connectivity remain unverified.
 
 | Target VM hostname | Reserved IP | Reserved static MAC |
 |---|---|---|
-| `ansible-k8s-control-01` | `172.16.0.50` | `00-15-5D-28-40-15` |
-| `ansible-k8s-worker-01` | `172.16.0.51` | `00-15-5D-28-40-16` |
-| `ansible-k8s-worker-02` | `172.16.0.52` | `00-15-5D-28-40-17` |
+| `ubuntu-k8s-control-01` | `172.16.0.50` | `00-15-5D-28-40-15` |
+| `ubuntu-k8s-worker-01` | `172.16.0.51` | `00-15-5D-28-40-16` |
+| `ubuntu-k8s-worker-02` | `172.16.0.52` | `00-15-5D-28-40-17` |
 
 ### Isolation and acceptance requirements
 
@@ -702,3 +702,7 @@ User confirmed Netgear RAX50v2 DHCP server at `172.16.0.1` was changed and saved
 ### AWX-002 CPU and RAM approval — 2026-11-22
 
 **USER-APPROVED DESIGN / NOT PROVISIONED:** Persistent `ubuntu-awx-01` uses **4 vCPUs and 12 GiB static RAM**, in addition to the previously approved 80 GB OS/K3s/AWX disk and separate 40 GB PostgreSQL disk. Planned Generation 2 Ubuntu Server 24.04 LTS VM, `Public Virtual Switch`, `172.16.0.17/24`, static MAC `00-15-5D-28-40-14`. Before creation, run read-only Hyper-V resource, identity, MAC, switch and disk-path checks. Actual provisioning, storage placement, guest IP configuration and functional verification remain pending.
+
+## Architecture reconciliation — 2026-12-03
+
+User approved independent manual AWX deployment and four managed VMs: ubuntu-k8s-control-01, ubuntu-k8s-worker-01, ubuntu-k8s-worker-02, ubuntu-pki-01. PKI is persistent, managed non-destructively; offline root and shared trust protected. Existing references to shared PKI describe dependency relationships, not exclusion from managed inventory. Only the three Kubernetes target VMs may be routinely rebuilt with explicit authorization. Kubernetes manages pods; Ansible installs/configures/verifies. Step 00 is manual AWX deployment and acceptance, not an Ansible playbook. Existing numbered target roadmap retained; PKI provisioning/configuration sequencing requires detailed review before execution. [Overall architecture](architecture/SecureHeadway-Infrastructure-Architecture.md) and [target architecture](architecture/Ansible-Target-Infrastructure-Architecture.md) govern topology. Historical target names superseded; recorded IP/MAC assignments retained pending verification. VIP .200/.201 records retained pending explicit reconciliation. No infrastructure changes.
