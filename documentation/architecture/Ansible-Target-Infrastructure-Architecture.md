@@ -90,3 +90,7 @@ See [overall architecture](SecureHeadway-Infrastructure-Architecture.md), [AWX a
 ## Development configuration policy — ARCH-ENV-001
 
 Apply [ARCH-ENV-001](SecureHeadway-Infrastructure-Architecture.md#arch-env-001--development-environment-and-configuration-flexibility-2026-12-03). TARGET-005 is reinforced: development-only, production simulation. Prefer simple shared roles with configurable development security and operational settings; restrictive RBAC/NetworkPolicies, HA and production hardening only for approved test objectives. No production profile implementation required now. Preserve four-VM scope, protected persistent PKI, reference cluster and database, explicit destructive rebuild authorization and independent verification. Document portability without imposing cloud production controls locally.
+
+## SW-VERSION-001–008 — governing design integration (2026-12-03)
+
+[Software Version and Release Lifecycle Design R01](Software-Version-Lifecycle-Design.md) — DRAFT, review required, not implemented. Target baseline independent of AWX; parameterized roles, explicit change authorization, dependency-aware validation and cloud portability.
