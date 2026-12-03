@@ -2133,3 +2133,7 @@ Lessons: isolate Bash function variables; independently diagnose failed assertio
 ### D.18 Central cumulative registers — 2026-12-03
 
 User authorized creation of [Clean-Rebuild Validation Register](../../verification/Clean-Rebuild-Validation-Register.md) and [Lessons Learned](../Lessons-Learned.md). Initial scope Appendices A–D. Maintain stable IDs, actual evidence, status and cross-references at each milestone; verify publication before acceptance. D-R01–D-R10 preserved from review; D-R11 explicitly tracks later K3s mount dependency. Documentation approval does not close runtime validation. Final Appendix D acceptance remains pending.
+
+### D.19 Final Appendix D acceptance — 2026-12-03
+
+User accepted Appendix D and both cumulative registers. Operational storage verification PASS 15/15; documentation accepted, not clean-rebuild runtime validation. Registers contain 22 open requirements and 17 lessons at acceptance. Preserve all deferred gates and historical failures. AWX-012C.3.4 closed within documentation scope. Next AWX-012C.3.5 Ubuntu and K3s prerequisites. No infrastructure changes authorized.
