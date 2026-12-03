@@ -1,0 +1,88 @@
+# Secure Headway — Ansible Target Infrastructure Architecture
+
+2026-12-03 | Approved scope reconciliation; detailed implementation design and runtime verification pending.
+
+## 1. Scope and inventory
+
+AWX is independently manually deployed; it manages the following four VMs. Only the three Kubernetes VMs are routine disposable rebuild targets. PKI is persistent and protected. Reference cluster, AWX, application TimescaleDB and offline root CA are outside destructive scope.
+
+| Hostname | Planned IP | Recorded MAC | Role |
+|---|---|---|---|
+| ubuntu-k8s-control-01 | 172.16.0.50 | 00-15-5D-28-40-15 | Control plane |
+| ubuntu-k8s-worker-01 | 172.16.0.51 | 00-15-5D-28-40-16 | Worker |
+| ubuntu-k8s-worker-02 | 172.16.0.52 | 00-15-5D-28-40-17 | Worker |
+| ubuntu-pki-01 | 172.16.0.16 | Pending inventory | Persistent issuing CA / DNS scope subject to validation |
+
+Names supersede planned ansible-k8s-* names; addresses and MACs carried forward, not reverified. VM CPU, memory, disks, OS media and resource thresholds require approved sizing. Main LAN /24, gateway .1, Public Virtual Switch; no OPNsense. Verify reservations and conflicts before provisioning. Recorded VIP reference .200 / target .201 pending reconciliation; do not change or assume availability. MetalLB L2 uses node MAC, not dedicated VIP MAC. Pod/service CIDRs, DNS names and certificate SANs require design approval.
+
+## 2. Kubernetes architecture
+
+```mermaid
+flowchart TD
+    HV[Hyper-V] --> C[ubuntu-k8s-control-01]
+    HV --> W1[ubuntu-k8s-worker-01]
+    HV --> W2[ubuntu-k8s-worker-02]
+    HV --> PKI[ubuntu-pki-01 outside Kubernetes]
+    C --> K[Kubernetes API and scheduling]
+    W1 --> K
+    W2 --> K
+    K --> NET[Calico / MetalLB / Envoy Gateway]
+    K --> ST[Longhorn]
+    K --> OBS[Prometheus / Grafana / Loki / Alloy]
+    K --> APP[WebAPI / Website]
+    PKI -->|Certificates and trust| NET
+    APP --> DB[External TimescaleDB .12]
+```
+
+Logical relationships, not actual pod placement. Control plane includes API server, scheduler, controller manager and etcd; kubelet and container runtime are node services. Kubernetes controllers reconcile pods. Ansible installs/configures/verifies resources; Kubernetes schedules, restarts and replaces pods. Exact charts, versions, namespaces, replicas and scheduling constraints require review.
+
+| Component | Typical resource | Design and acceptance |
+|---|---|---|
+| Calico | DaemonSet / Deployment | CNI and network policies; positive/negative traffic tests |
+| Longhorn | DaemonSet / Deployment | CSI storage, replica health, PVC and persistence tests |
+| MetalLB | DaemonSet / Deployment | L2 VIP assignment/advertisement; conflict and reachability checks |
+| Envoy Gateway | Deployment and Gateway API resources | Listener, TLS, routing and allowed/denied requests |
+| Prometheus / Alertmanager | StatefulSet or Deployment via operator | Scrape targets, alert delivery, retention and persistence |
+| Grafana | Deployment | One instance; provision dashboards and Prometheus/Loki datasources |
+| Loki | StatefulSet / Deployment | Log ingestion, queries and retention |
+| Grafana Alloy | DaemonSet | Node/application log collection and delivery |
+| node-exporter | DaemonSet | Node metrics |
+| kube-state-metrics / Prometheus Operator | Deployment | Object metrics and monitoring reconciliation |
+| WebAPI / Website | Deployment | Health, rollout, rollback and application connectivity |
+
+Resource types illustrative, not pinned manifests. Use production simulation namespace secureheadway-production for application workloads, never live production. System namespaces and policies to be approved. Observability uses pinned kube-prometheus-stack subject to validation; Longhorn-backed persistence where required. Sizing and retention remain proposals in Implementation Approach, not approved capacities.
+
+## 3. PKI and external database
+
+PKI remains outside Kubernetes, persistent and Ansible-managed. Offline root CA separate; issuing intermediate and CRL on PKI VM. Smallstep CA/DNS integration, trust distribution, renewal, backup and restore need approved design. Never regenerate or erase CA keys during cluster rebuild. Shared reference trust must not be disrupted. TimescaleDB .12 is external; verify authorized application connectivity and least privilege, no destructive database tests or schema changes without approval.
+
+## 4. CI/CD and execution
+
+GitHub version-controlled playbooks, manifests and application pipelines. AWX manages infrastructure provisioning and verification; CI/CD builds, identifies and deploys application artifacts to explicit target context; Kubernetes reconciles rollout. Verify pipeline, artifact identity, health and rollback. No reference cluster deployment. Credentials and kubeconfigs isolated, no secrets in public repository.
+
+## 5. Incremental rebuild and acceptance
+
+Use existing Implementation Approach numbered roadmap, not a new execution sequence. Each iteration rebuilds only explicitly authorized disposable Kubernetes targets and verifies cumulative steps; persistent AWX and PKI are prerequisite checks, not deletion targets. Stop dependent tasks on failure; preserve actual output, timestamped checkpoints, Markdown/Mermaid documentation and sanitized publication evidence. Documentation must match observed state. PKI changes require separate non-destructive authorization and recovery planning.
+
+## 6. Portability and risks
+
+| Area | Portable | EKS/GKE delta |
+|---|---|---|
+| Kubernetes workloads | API resources, probes, policies intent | Managed control plane and supported CNI |
+| Storage | PVC interface | Cloud CSI and migration; Longhorn suitability review |
+| Gateway | Gateway API intent | Cloud load balancers, controller and DNS integration |
+| Observability | Metrics/logs/dashboard concepts | IAM, storage, managed service options |
+| PKI | Trust and certificate intent | Managed/private CA integration and key custody |
+| Hyper-V/LAN | No direct portability | Cloud VM/VPC/IAM provisioning |
+
+Open: VM sizing, exact pinned versions, CIDRs, VIP reconciliation, PKI inventory/key lifecycle, DNS/SANs, backup/restore, application instrumentation, CI/CD credentials and implementation verification. Single control plane is not HA. No deployment or live tests claimed.
+
+## 7. Decision register
+
+- TARGET-001: Four named managed VMs; three Kubernetes nodes plus persistent PKI.
+- TARGET-002: Only Kubernetes target cluster routinely disposable, with explicit authorization.
+- TARGET-003: Kubernetes owns pod lifecycle; Ansible owns infrastructure desired configuration and verification.
+- TARGET-004: Preserve reference cluster and external database.
+- TARGET-005: Local environments development/test only; document cloud deltas.
+
+See [overall architecture](SecureHeadway-Infrastructure-Architecture.md), [AWX architecture](AWX-Architecture.md) and [Implementation Approach](../SecureHeadway-Ansible-AWX-Implementation-Approach.md).
