@@ -24,3 +24,7 @@ Initialized 2026-12-03. Cumulative project register, initial scope AWX installat
 
 ## Maintenance policy
 Update at every milestone. Link implementation commits, test evidence and validation IDs; close only after verified implementation. Preserve original incident and corrective evidence. Distinguish observed causes from hypotheses.
+
+### D-L09 update — 2026-12-03
+
+E.7.2 approved design preserves historical sequence; runtime validation D-R05 remains open.
