@@ -927,3 +927,22 @@ User explicitly accepted operational R02 17/17, V08 12/12, documentation and lim
 ## SV-D01 — formal R02 acceptance (2026-12-03)
 
 SW-VERSION-001–014 formally accepted by user; governing design acceptance commit 87fc6964500ea4d18b8fcd8820e0807bc13df018. APPROVED DESIGN — IMPLEMENTATION PENDING. SV-D01 approval recorded; reconciliation completion tracked in cumulative checkpoint. SV-D02–14 pending; 14 lifecycle requirements unimplemented; 28 existing rebuild requirements OPEN; seven remaining Appendix F findings and two scoped closures unchanged. All prior safety gates and limitations retained. AWX-012C.3.6.4.1 research NOT AUTHORIZED; stop for review. No implementation, infrastructure changes, downloads, release promotion or transition authorized. Earlier planning and draft status statements are historical, not current authorization.
+
+## SV-D01 cumulative acceptance checkpoint — 2026-12-03
+
+SV-D01 COMPLETE — PASS (design acceptance and documentation scope only). R02 APPROVED DESIGN — IMPLEMENTATION PENDING. User accepted all 14 requirements, decisions, milestones and limitations; SV-D02–14 pending; 14 lifecycle requirements unimplemented; 28 existing rebuild requirements OPEN; seven remaining Appendix F findings, two scoped closures unchanged. Ten documents reconciled and independently retrieved with final exact comparison PASS; targeted acceptance consistency 10/10 PASS (status, counts, remaining milestones, research authorization and stale lifecycle link labels). Not full semantic validation of all historical content. Initial register comparison failed; main matched committed content, duplicate historical draft labels corrected, final exact comparison PASS. Design heading normalized for consistency check and requirements table blank line corrected. Historical draft commits retained.
+
+| Document | Verified reconciliation commit |
+|---|---|
+| Lifecycle design | 15950100aaaae555489530fac25076e550468595 |
+| Overall architecture | 9bb84b29c883e75c5affd3ec165dc9db9399e556 |
+| AWX architecture | 74653674bd7dc09e338b093a7c65cfd7d91b1003 |
+| Target architecture | 88bcaaadf9425e1f84bdecd80860e85b93469406 |
+| Implementation approach | bb90cf7854ef1ce09535e26ee8101d7e68145684 |
+| Documentation framework | 63eb34f75af332c091aa339e3002d7b9943c568d |
+| AWX runbook | 9df156299a5654fe1d873735e180a6183f78528c |
+| Validation register | 406b25b8da3ea84ed6bdc7379c42fb6acb2697d8 |
+| Handover | 22aa93ffb0739925478a5b77976b04ec789477da |
+| Index before checkpoint | 5c133d3afcc05aab5b1f97d1290d0036729de6de |
+
+Next: STOP for user review. AWX-012C.3.6.4.1 research NOT AUTHORIZED until separate explicit approval. No research, downloads, execution, infrastructure modifications, promotion or transition performed. Checkpoint publication must itself pass exact retrieval before reporting completion.
