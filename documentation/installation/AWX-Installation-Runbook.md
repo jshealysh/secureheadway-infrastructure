@@ -3248,6 +3248,8 @@ User accepted C.3.6.2 actual results, documentation, F-F07 informational classif
 
 ### F.4 Proposed independent operational verification — AWX-012C.3.6.3
 
+**FAILED — DO NOT EXECUTE (R01).** V08 failed; full replacement R02 pending. See section 0.2 and F.4.2.
+
 Read-only on ubuntu-awx-01 as deploy. 17 named required checks on complete path; target, kubeconfig and local node guards stop dependent queries. Existing version/runtime/hash comparisons are current baseline checks, not trusted provenance or future pin approval. Running argv indicators are stronger than unit text but do not resolve environment/config precedence; process argv may be rewritten, causing false negative. Exact dependency token normalization proposed; runtime not tested. Deployment availability checks do not independently prove DNS/metrics functionality. UFW status only (rules withheld), informational. No PV/PVC or AWX application checks, no fresh restart or negative storage tests. No changes authorized. Script requires Bash syntax check before execution; embedded Python and runtime not tested. Any failed required check blocks acceptance, review before remediation. No full effective configuration or CNI verification claimed.
 
 ```bash
