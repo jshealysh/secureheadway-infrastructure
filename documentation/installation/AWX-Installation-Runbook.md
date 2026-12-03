@@ -3193,3 +3193,158 @@ Review: historical version/build/runtime, network identity, service, approved fl
 F-F07 (new observation): UFW systemd service active/enabled differs from historical inactive UFW record (006A); service state alone does not establish actual firewall enforcement or when/why changed. Under accepted ARCH-ENV-001 informational, not failure, no automatic disable/enable. Propose read-only effective UFW status review in C.3.6.3 with sanitized output and separate approval; no rule changes. Preserve historical evidence and reconcile cumulative register at C.3.6.9. Existing six findings and 28 OPEN requirements retained.
 
 Inventory review PASS with observation; user acceptance pending. Next C.3.6.3 prepare independent verification for review only after acceptance. No configuration changes or remediation reported. Bash syntax and one operational inventory execution now demonstrated; embedded Python exercised on this path, negative paths and clean rebuild not tested.
+
+### F.3.3 User acceptance — 2026-12-03
+
+User accepted C.3.6.2 actual results, documentation, F-F07 informational classification and all outstanding requirements; authorized C.3.6.3 preparation only.
+
+### F.4 Proposed independent operational verification — AWX-012C.3.6.3
+
+Read-only on ubuntu-awx-01 as deploy. 17 named required checks on complete path; target, kubeconfig and local node guards stop dependent queries. Existing version/runtime/hash comparisons are current baseline checks, not trusted provenance or future pin approval. Running argv indicators are stronger than unit text but do not resolve environment/config precedence; process argv may be rewritten, causing false negative. Exact dependency token normalization proposed; runtime not tested. Deployment availability checks do not independently prove DNS/metrics functionality. UFW status only (rules withheld), informational. No PV/PVC or AWX application checks, no fresh restart or negative storage tests. No changes authorized. Script requires Bash syntax check before execution; embedded Python and runtime not tested. Any failed required check blocks acceptance, review before remediation. No full effective configuration or CNI verification claimed.
+
+```bash
+#!/usr/bin/env bash
+# Independent read-only verification of existing AWX K3s, not clean rebuild.
+# Run as deploy; sudo reads privileged metadata and local API only.
+set -u
+set -o pipefail
+export LC_ALL=C
+pass=0; fail=0
+finish() {
+    rc=$?
+    printf 'Required PASS: %s; FAIL: %s; exit: %s\n' "$pass" "$fail" "$rc"
+    if (( rc == 0 && fail == 0 )); then echo 'OPERATIONAL CHECKS: PASS (limited scope)'; else echo 'OPERATIONAL CHECKS: FAIL / BLOCKED'; fi
+    echo '=== END AWX-012C.3.6.3 ==='
+}
+trap finish EXIT
+echo '=== BEGIN AWX-012C.3.6.3 ==='
+echo 'Target: ubuntu-awx-01 (172.16.0.17)'
+date -u +%FT%TZ
+# Named checks suppress raw output; guard failures stop dependent queries.
+check() {
+    local name="$1"; shift
+    if timeout 30s "$@" >/dev/null 2>&1; then
+        echo "PASS: $name"; pass=$((pass+1)); return 0
+    else
+        echo "FAIL: $name"; fail=$((fail+1)); return 1
+    fi
+}
+check 'Target hostname and LAN address' bash -o pipefail -c '
+[[ "$(hostname -s)" == ubuntu-awx-01 ]] &&
+ip -4 -o addr show dev eth0 | awk "{print \$4}" | grep -Fxq 172.16.0.17/24
+' || exit 1
+sudo -v || { echo 'BLOCKED: sudo authentication'; exit 1; }
+# Compare current state to accepted existing-VM baseline, not future release choice.
+check 'Ubuntu release' bash -c '. /etc/os-release; [[ "$ID" == ubuntu && "$VERSION_ID" == 24.04 ]]'
+check 'LAN default route' bash -o pipefail -c 'ip -4 route show default | grep -Eq "^default via 172\.16\.0\.1 dev eth0( |$)"'
+check 'K3s version' bash -o pipefail -c '/usr/local/bin/k3s --version | grep -Eq "^k3s version v1\.37\.2\+k3s1 "'
+check 'Binary matches accepted observed fingerprint' bash -o pipefail -c 'sudo -n sha256sum /usr/local/bin/k3s | grep -Eq "^265b3ee6a3198ef14033c63ef46cbb32370d83795199fb6d1b01f21575eddbda "'
+check 'Service active' systemctl is-active --quiet k3s.service
+check 'Service enabled' bash -c '[[ "$(systemctl is-enabled k3s.service)" == enabled ]]'
+# Inspect running process argv without emitting it. Flags must be present and unambiguous.
+check 'Running server approved flag indicators' sudo -n python3 -c '
+import subprocess, pathlib
+pid=int(subprocess.check_output(["systemctl","show","k3s.service","-p","MainPID","--value"]))
+assert pid>0
+a=pathlib.Path("/proc/%d/cmdline"%pid).read_bytes().decode().rstrip("\0").split("\0")
+def values(flag):
+    return [x.split("=",1)[1] if x.startswith(flag+"=") else a[i+1] for i,x in enumerate(a) if x==flag or x.startswith(flag+"=")]
+assert set(values("--disable")) >= {"traefik","servicelb"}
+assert values("--node-ip")==["172.16.0.17"]
+assert values("--write-kubeconfig-mode")==["600"]
+'
+# Verify mount identity independently of the dependency declaration.
+check 'Dedicated ext4 UUID and read-write mount' python3 -c '
+import subprocess,json
+d=json.loads(subprocess.check_output(["findmnt","--json","--mountpoint","/var/lib/awx-postgresql","-o","TARGET,SOURCE,FSTYPE,UUID,OPTIONS"]))
+m=d["filesystems"]; assert len(m)==1
+x=m[0]; assert x["target"]=="/var/lib/awx-postgresql" and x["fstype"]=="ext4"
+assert x["uuid"]=="532571bf-d66d-4b59-8d99-2bdaca4e3253" and "rw" in x["options"].split(",")
+root=subprocess.check_output(["findmnt","-n","-o","UUID","--mountpoint","/"],text=True).strip()
+assert root and root!=x["uuid"]
+'
+check 'Effective RequiresMountsFor and exact dependency tokens' python3 -c '
+import subprocess
+def prop(p): return subprocess.check_output(["systemctl","show","k3s.service","-p",p,"--value"],text=True).strip()
+u=subprocess.check_output(["systemd-escape","--path","--suffix=mount","/var/lib/awx-postgresql"],text=True).strip()
+assert "/var/lib/awx-postgresql" in prop("RequiresMountsFor").split()
+for p in ["Requires","After"]:
+    tokens=[t.strip(chr(34)).replace(chr(92)*2,chr(92)) for t in prop(p).split()]
+    assert u in tokens
+assert subprocess.check_output(["systemctl","is-active",u],text=True).strip()=="active"
+'
+check 'Kubeconfig regular root-owned mode 600' sudo -n python3 -c '
+import os,stat
+s=os.lstat("/etc/rancher/k3s/k3s.yaml")
+assert stat.S_ISREG(s.st_mode) and s.st_uid==0 and s.st_gid==0 and stat.S_IMODE(s.st_mode)==0o600
+' || exit 1
+# Local API guard: never emit kubeconfig, never use ambient context or proxy.
+check 'Local kubeconfig endpoint and auth guard' sudo -n python3 -c '
+import subprocess,json
+d=json.loads(subprocess.check_output(["/usr/local/bin/k3s","kubectl","--kubeconfig=/etc/rancher/k3s/k3s.yaml","config","view","--minify","-o","json"]))
+assert len(d["clusters"])==len(d["users"])==1
+c=d["clusters"][0]["cluster"]; u=d["users"][0]["user"]
+assert c["server"]=="https://127.0.0.1:6443" and not c.get("proxy-url") and not c.get("insecure-skip-tls-verify")
+assert not u.get("exec") and not u.get("auth-provider")
+' || exit 1
+k=(sudo -n env -u HTTP_PROXY -u HTTPS_PROXY -u ALL_PROXY -u http_proxy -u https_proxy -u all_proxy /usr/local/bin/k3s kubectl --kubeconfig=/etc/rancher/k3s/k3s.yaml --server=https://127.0.0.1:6443 --request-timeout=15s)
+# JSON assertions run in Python; only named results are emitted.
+api_check() {
+    local label="$1" code="$2"; shift 2
+    if timeout 25s "${k[@]}" "$@" 2>/dev/null | python3 -c "$code" >/dev/null 2>&1; then
+        echo "PASS: $label"; pass=$((pass+1)); return 0
+    else
+        echo "FAIL: $label"; fail=$((fail+1)); return 1
+    fi
+}
+api_check 'Expected sole local node identity' '
+import json,sys
+n=json.load(sys.stdin)["items"]; assert len(n)==1
+x=n[0]; assert x["metadata"]["name"]=="ubuntu-awx-01"
+assert any(a["type"]=="InternalIP" and a["address"]=="172.16.0.17" for a in x["status"]["addresses"])
+' get nodes -o json || exit 1
+api_check 'API readyz returns ok' 'import sys; assert sys.stdin.read().strip()=="ok"' get --raw=/readyz
+api_check 'Node Ready, control-plane, version and runtime' '
+import json,sys
+n=json.load(sys.stdin); s=n["status"]
+assert "node-role.kubernetes.io/control-plane" in n["metadata"]["labels"]
+assert any(c["type"]=="Ready" and c["status"]=="True" for c in s["conditions"])
+assert s["nodeInfo"]["kubeletVersion"]=="v1.37.2+k3s1"
+assert s["nodeInfo"]["containerRuntimeVersion"]=="containerd://2.3.7-k3s1"
+' get node ubuntu-awx-01 -o json
+api_check 'Required system deployments available' '
+import json,sys
+d={x["metadata"]["name"]:x for x in json.load(sys.stdin)["items"]}
+for name in ["coredns","local-path-provisioner","metrics-server"]:
+    x=d[name]; s=x["status"]; r=x["spec"].get("replicas",1)
+    assert r>=1 and s.get("observedGeneration",0)>=x["metadata"]["generation"]
+    assert s.get("readyReplicas",0)==r and s.get("availableReplicas",0)==r
+' -n kube-system get deployments -o json
+api_check 'Approved storage classes and sole default' '
+import json,sys
+d={x["metadata"]["name"]:x for x in json.load(sys.stdin)["items"]}
+def default(x):
+    a=x["metadata"].get("annotations",{})
+    return any(a.get(k)=="true" for k in ["storageclass.kubernetes.io/is-default-class","storageclass.beta.kubernetes.io/is-default-class"])
+assert [n for n,x in d.items() if default(x)]==["local-path"]
+for n,p,r in [("local-path","rancher.io/local-path","Delete"),("awx-postgresql","kubernetes.io/no-provisioner","Retain")]:
+    x=d[n]; assert x["provisioner"]==p and x["reclaimPolicy"]==r
+    assert x["volumeBindingMode"]=="WaitForFirstConsumer" and not x.get("allowVolumeExpansion",False)
+' get storageclass -o json
+# Optional observations: no raw firewall rules or environment contents.
+echo '--- Informational observations ---'
+if command -v ufw >/dev/null; then
+    if status=$(timeout 15s sudo -n ufw status verbose 2>/dev/null); then
+        printf '%s\n' "$status" | awk '/^Status: (active|inactive)$/ {print; found=1} END {if(!found) print "UFW status: unrecognized"}'
+    else echo 'UFW status: unavailable (informational)'; fi
+else echo 'UFW absent (informational)'; fi
+sudo -n python3 -c '
+import os
+print("K3s service environment file present:",os.path.exists("/etc/systemd/system/k3s.service.env"))
+print("Default config file present:",os.path.exists("/etc/rancher/k3s/config.yaml"))
+' 2>/dev/null || echo 'Configuration source indicators unavailable'
+echo 'Effective environment/config precedence and CNI backend not established by these checks.'
+(( fail == 0 ))
+```
+
+Await user review and explicit execution approval. Existing 28 open requirements retained.
