@@ -2455,3 +2455,24 @@ Reconstructed and runtime untested. Assumes historical single active /swap.img a
 ### E.6.1 Code documentation correction — 2026-12-03
 
 User identified missing explanatory comments in E.6. Added comments without changing executable lines; comparison excluding comment lines matched exactly. Original revision retained in Git history. Future scripts require explanatory comments for purpose, prerequisites, safety gates, changes, verification and failure handling. Review only; runtime validation and user acceptance remain pending. On failure stop, retain backup/candidate as applicable and investigate; no automatic rollback.
+
+### E.6.2 User acceptance — 2026-12-03
+
+User accepted E.6 guarded swap configuration and E.6.1 comment correction. Runtime validation deferred; no current VM changes.
+
+### E.7 Swap sequencing decision proposal — AWX-012C.3.5.4
+
+REVIEW ONLY. D-R05 remains OPEN. D.14 currently rejects every active swap source, whereas historical AWX-004 filesystem creation preceded AWX-005B swap disable. Proposed resolution: retain historical order, allow only independently identified OS-backed swap, and fail closed for target-backed or unresolved swap. Do not alter D.14 until user approves the design.
+
+Proposed acceptance cases:
+
+| Case | Expected gate |
+|---|---|
+| No active swap | PASS swap-specific gate |
+| Only /swap.img, regular file on independently verified OS root filesystem, backing ancestry excludes target | PASS swap-specific gate |
+| Swap partition on target disk | FAIL |
+| Swap file on target-backed filesystem | FAIL |
+| Unexpected swap source, deleted file, ambiguous ancestry, unsupported mapping or failed inventory | FAIL |
+| Device identity changes between checks | FAIL |
+
+Use a narrow allowlist for this baseline: no swap or exactly /swap.img with verified root mount and block ancestry; reject all other active swap sources rather than attempting generic storage-stack inference. Verify source and mount identity, reject symlinks, check command success, repeat immediately before formatting, and retain every other D.14 guard. Host correlation and exclusive maintenance remain mandatory. A swap-specific PASS is not authorization to format. No automatic swapoff or remediation in formatting step. Proposed implementation must include explanatory comments, named diagnostics and disposable positive/negative tests. After approval, publish a superseding guarded script, retain historical version, update D-R05 and related validation references; keep runtime requirement open until actual tests pass. No infrastructure changes.
