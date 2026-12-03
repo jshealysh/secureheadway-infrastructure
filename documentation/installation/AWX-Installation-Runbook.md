@@ -2916,3 +2916,7 @@ ARCH-AWX-001: This entire AWX installation runbook is a repeatable manual admini
 ### F.1.2 Development applicability policy — 2026-12-03
 
 Apply approved [ARCH-ENV-001](../architecture/SecureHeadway-Infrastructure-Architecture.md#arch-env-001--development-environment-and-configuration-flexibility-2026-12-03) across this manual runbook. Favor simple, repeatable deployment and diagnostic access; no additional host firewall, restrictive SSH, production HA or compliance by default. Review existing and future requirements for development necessity, distinguishing functional prerequisites, safety and data protection from optional production hardening. Retain existing scripts and evidence; any change to a gate or procedure requires explicit review and acceptance before execution. No current controls removed, no requirement waived. Appendix F remains pending acceptance; next C.3.6.1 only after authorization.
+
+### F.1.3 User acceptance of corrected Appendix F plan — 2026-12-03
+
+User stated: “Appendix F is acceptable”. Corrected F.1 plan, F.1.1 manual AWX scope and F.1.2 development applicability policy accepted for planning purposes. Next step AWX-012C.3.6.1 historical evidence and configuration reconciliation (documentation only). No live execution, reinstall, restart, configuration change or destructive test authorized. Separate architecture review acceptance is not inferred. Existing open requirements and applicability review retained; separate approval required for subsequent read-only or modifying procedures.
