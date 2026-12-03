@@ -3130,3 +3130,7 @@ fi
 ```
 
 Expected: BEGIN/END, target guard, collection status per group, zero failures for complete collection. Nonzero exit on failed identity/API guard or incomplete collection; no automatic remediation. C.3.6.3 independent verification follows acceptance of actual inventory. All 28 existing requirements retained.
+
+### F.3.1 User execution approval — 2026-12-03
+
+User accepted proposed C.3.6.2 read-only inventory and limitations and requested complete execution script with syntax check. Execution copy retains F.3 collector logic, with expanded formatting/comments and an in-memory subshell wrapper: SCRIPT=$(cat <<'AWX_INVENTORY_SCRIPT' ...), bash -n <<< "$SCRIPT" before bash -c "$SCRIPT", capture exit status, wrapper BEGIN/END and nonzero failure return. No temporary file required; interactive sudo retains terminal stdin. Syntax check on guest pending; Bash syntax check does not validate embedded Python or runtime behavior. No actual execution evidence yet. Review output for sensitive information before sharing. No modifications authorized.
