@@ -3395,3 +3395,129 @@ EXECUTION WRAPPER: FAIL
 F-F07: actual UFW status inactive, despite active/enabled systemd service; consistent with historical inactive firewall. Informational discrepancy explained at observation level; no rule inspection or change, final disposition subject to user acceptance and C.3.6.9 reconciliation.
 
 F-F08 (new, OPEN): V08 failed. Raw stderr suppressed by approved verifier, so exact failing assertion/error unknown. Possible process-title rewriting, argument representation/parser issue, or actual configuration difference; none established. C.3.6.2 unit indicators all present; V09–17 passed. Do not infer configuration failure or waive V08. Proposed C.3.6.3.1 read-only diagnostic preparation after user approval: verify target identity, MainPID and process identity, report only allowlisted flag presence/count/match and process-title indicators (no raw argv), inspect unit option indicators and configuration-source presence, investigate safe allowlisted overrides and corroborate observable outcomes. No restart, edits, raw environment or credentials. Review evidence before proposing corrected assertion and full rerun; preserve failed execution. C.3.6.4 blocked until required verification accepted. No live changes reported; 28 existing requirements remain open. Eight Appendix F findings including F-F08; cumulative register update planned C.3.6.9.
+
+### F.4.3 User acceptance of failure review — 2026-12-03
+
+User accepted failure review, documentation, F-F07 explanation and F-F08 finding; authorized diagnostic preparation only. F-F07 explained, cumulative disposition pending. F-F08 remains blocking.
+
+### F.4.4 Proposed C.3.6.3.1 read-only diagnostics
+
+D01 target guard; D02 MainPID; D03 running executable inode and fingerprint; D04 argv shape/title indicator; D05 individual allowlisted flags and original assertion reproduction; D06 serialized unit indicators; D07 allowlisted running environment and configuration source indicators; D08 local API guard, node IP and named resource corroboration, kubeconfig metadata. No raw argv/environment or configuration values beyond approved comparisons. No service changes. Diagnostic completion is not V08 PASS. Unit serialization regex and title heuristic limited; absence of named resources does not prove disabled flags; override inspection not exhaustive. No Bash syntax or runtime testing yet; syntax wrapper required before execution. Review evidence before corrected assertion/full rerun. No execution authorized.
+
+```bash
+#!/usr/bin/env bash
+# Read-only F-F08 diagnostics. Run as deploy; no raw argv/env/config output.
+set -u
+set -o pipefail
+export LC_ALL=C
+trap 'rc=$?; echo "Diagnostic exit: $rc"; echo "=== END AWX-012C.3.6.3.1 ==="' EXIT
+echo '=== BEGIN AWX-012C.3.6.3.1 ==='
+echo 'Target: ubuntu-awx-01 (172.16.0.17)'
+date -u +%FT%TZ
+# Guard before privileged reads.
+if [[ "$(hostname -s)" != ubuntu-awx-01 ]] ||
+   ! ip -4 -o addr show dev eth0 | awk '{print $4}' | grep -Fxq 172.16.0.17/24; then
+    echo 'D01 FAIL: target identity'; exit 1
+fi
+echo 'D01 PASS: target identity'
+sudo -v || exit 1
+# Read local process and unit metadata only; report fixed labels and counts.
+# Exceptions are reduced to class names, never raw exception messages.
+timeout 40s sudo -n python3 - <<'PY'
+import os, pathlib, subprocess, re, hashlib, sys
+def prop(p):
+    return subprocess.check_output(["systemctl","show","k3s.service","-p",p,"--value"],text=True,stderr=subprocess.DEVNULL).strip()
+def digest(p):
+    h=hashlib.sha256()
+    with open(p,"rb") as f:
+        for b in iter(lambda:f.read(1024*1024),b""): h.update(b)
+    return h.hexdigest()
+def values(a,flag):
+    out=[]
+    for i,x in enumerate(a):
+        if x==flag: out.append(a[i+1] if i+1<len(a) else None)
+        elif x.startswith(flag+"="): out.append(x.split("=",1)[1])
+    return out
+def report(label,a):
+    print(label)
+    ds=values(a,"--disable")
+    flat=[v for x in ds if x is not None for v in x.split(",")]
+    for expected in ("traefik","servicelb"):
+        print(" disable "+expected+":", "MATCH" if expected in flat else "NOT DETECTED")
+    for flag,expected in [("--node-ip","172.16.0.17"),("--write-kubeconfig-mode","600")]:
+        v=values(a,flag)
+        print(" "+flag+":", "MATCH" if v==[expected] else "ABSENT" if not v else "OTHER OR MULTIPLE", "count="+str(len(v)))
+try:
+    pid=int(prop("MainPID"))
+    if pid<=0: raise RuntimeError()
+    base=pathlib.Path("/proc")/str(pid)
+    print("D02 MainPID:",pid)
+    same=os.path.samefile(base/"exe","/usr/local/bin/k3s")
+    print("D03 executable same inode:",same)
+    print("D03 running executable fingerprint matches accepted:",digest(base/"exe")=="265b3ee6a3198ef14033c63ef46cbb32370d83795199fb6d1b01f21575eddbda")
+    if not same: raise RuntimeError()
+    raw=(base/"cmdline").read_bytes()
+    argv=[x.decode(errors="replace") for x in raw.rstrip(b"\0").split(b"\0")] if raw else []
+    print("D04 argv count:",len(argv))
+    print("D04 single server-title indicator:",len(argv)==1 and argv[0].strip()=="k3s server")
+    print("D04 argv0 expected executable:",bool(argv) and argv[0]=="/usr/local/bin/k3s")
+    report("D05 running argv indicators",argv)
+    # Reproduce original V08 logic without exposing values.
+    d=values(argv,"--disable")
+    print("D05 original disable assertion:",set(d)>={"traefik","servicelb"})
+    print("D05 original node-ip assertion:",values(argv,"--node-ip")==["172.16.0.17"])
+    print("D05 original kubeconfig-mode assertion:",values(argv,"--write-kubeconfig-mode")==["600"])
+    # systemctl ExecStart is serialized metadata, not a shell command.
+    # Match only known flag/value pairs; do not execute or print it.
+    unit=prop("ExecStart")
+    print("D06 unit indicators")
+    for flag,value in [("--disable","traefik"),("--disable","servicelb"),("--node-ip","172.16.0.17"),("--write-kubeconfig-mode","600")]:
+        found=bool(re.search(r"(?:^|\s)"+re.escape(flag)+r"(?:=|\s+)"+re.escape(value)+r"(?=\s|;|$)",unit))
+        print(" "+flag+" "+value+":", "MATCH" if found else "NOT DETECTED")
+    # Running environment: only fixed allowlisted keys and match/presence.
+    # Never emit unknown keys or values, including credentials.
+    env={}
+    for entry in (base/"environ").read_bytes().split(b"\0"):
+        key,sep,value=entry.partition(b"=")
+        if sep: env[key]=value
+    for key,expected in [(b"K3S_NODE_IP",b"172.16.0.17"),(b"K3S_KUBECONFIG_MODE",b"600")]:
+        print("D07 "+key.decode()+":","ABSENT" if key not in env else "MATCH" if env[key]==expected else "OTHER")
+    for key in (b"K3S_CONFIG_FILE",b"K3S_DISABLE",b"K3S_DATA_DIR"):
+        print("D07 "+key.decode()+" present:",key in env)
+    print("D07 default config exists:",os.path.lexists("/etc/rancher/k3s/config.yaml"))
+    print("D07 default config drop-in count:",len(list(pathlib.Path("/etc/rancher/k3s/config.yaml.d").glob("*.yaml"))))
+    print("D07 service env file exists:",os.path.lexists("/etc/systemd/system/k3s.service.env"))
+    print("D07 explicit config flag present:",bool(values(argv,"--config") or values(argv,"-c") or re.search(r"(?:^|\s)(?:--config|-c)(?:=|\s)",unit)))
+    if int(prop("MainPID"))!=pid: raise RuntimeError()
+except Exception as e:
+    print("Diagnostic collection failed:",type(e).__name__)
+    sys.exit(1)
+PY
+rc=$?
+if (( rc != 0 )); then echo 'D02-D07 collection incomplete'; exit 1; fi
+# Reuse accepted local API safeguards; no raw kubeconfig output.
+if ! timeout 15s sudo -n /usr/local/bin/k3s kubectl --kubeconfig=/etc/rancher/k3s/k3s.yaml config view --minify -o json 2>/dev/null | python3 -c '
+import json,sys
+d=json.load(sys.stdin); assert len(d["clusters"])==len(d["users"])==1
+c=d["clusters"][0]["cluster"]; u=d["users"][0]["user"]
+assert c["server"]=="https://127.0.0.1:6443" and not c.get("proxy-url") and not c.get("insecure-skip-tls-verify")
+assert not u.get("exec") and not u.get("auth-provider")
+' 2>/dev/null; then echo 'D08 BLOCKED: local API guard'; exit 1; fi
+k=(sudo -n env -u HTTP_PROXY -u HTTPS_PROXY -u ALL_PROXY -u http_proxy -u https_proxy -u all_proxy /usr/local/bin/k3s kubectl --kubeconfig=/etc/rancher/k3s/k3s.yaml --server=https://127.0.0.1:6443 --request-timeout=15s)
+if ! timeout 25s "${k[@]}" get nodes -o json 2>/dev/null | python3 -c '
+import json,sys
+n=json.load(sys.stdin)["items"]; assert len(n)==1 and n[0]["metadata"]["name"]=="ubuntu-awx-01"
+assert any(a["type"]=="InternalIP" and a["address"]=="172.16.0.17" for a in n[0]["status"]["addresses"])
+print("D08 expected local node and IP: MATCH")
+' 2>/dev/null; then echo 'D08 BLOCKED: node identity'; exit 1; fi
+# Observable outcomes are corroboration, not proof of disable flags.
+if ! timeout 25s "${k[@]}" -n kube-system get deployments,daemonsets,services -o json 2>/dev/null | python3 -c '
+import json,sys
+n=[x["metadata"]["name"] for x in json.load(sys.stdin)["items"]]
+print("D08 Traefik named resources detected:",any(x=="traefik" or x.startswith("traefik-") for x in n))
+print("D08 svclb named resources detected:",any(x.startswith("svclb-") for x in n))
+' 2>/dev/null; then echo 'D08 collection incomplete'; exit 1; fi
+if ! timeout 10s sudo -n stat -Lc '%u:%g %a' /etc/rancher/k3s/k3s.yaml; then exit 1; fi
+echo 'D08 preceding metadata: kubeconfig numeric owner:group mode'
+echo 'DIAGNOSTIC COLLECTION COMPLETE (not V08 acceptance)'
+```
