@@ -2867,3 +2867,11 @@ status=PASS
 ```
 
 Acceptance: both E.10 and D.16 collectors PASS before and after; changed boot ID across phases and matching boot IDs between collectors in each phase; identical configuration hashes and accepted storage identifiers; external evidence of separately authorized reboot, successful SSH reconnect, expected network connectivity and no manual remediation or mount/module/sysctl intervention. Review privileged boot journal, effective module/sysctl overrides and swap units separately; service Result alone does not prove execution in current boot. If reconnect fails inspect console and record FAIL, do not remediate before evidence capture. No automatic rollback. Proposed E-R04 covers cross-boot comparison, no intervention and negative tests (unchanged boot ID, changed hashes, missing mount/module, active swap, incorrect sysctl, failed connectivity/service); E-R05/E-R06 depend on this evidence. Automated comparison and syntax/runtime validation deferred. No current VM changes.
+
+### E.10.1 User acceptance — 2026-12-03
+
+User accepted E.10 as a documented procedure only, retaining all outstanding validation requirements, and authorized proceeding with C.3.5.8. No reboot or current VM changes authorized.
+
+### E.11 Cumulative register updates — AWX-012C.3.5.8
+
+Updated [Clean-Rebuild Validation Register](../../verification/Clean-Rebuild-Validation-Register.md) with E-R01–E-R06 (28 cumulative OPEN requirements), 48 proposed pending Appendix E tests, and D-R05 sequencing disposition (still OPEN; ten existing tests pending, D.13 consistency review required). Updated [Lessons Learned](../Lessons-Learned.md) with E-L01–E-L07 (24 cumulative lessons). Register commits: dd0c14a0c3df19e29384daaf2038124738daea86 and a25515aca2386188658514f672801c2f6d56a81d. Operational E.5 PASS 21/21 retained; no reconstructed script syntax or runtime validation claimed. External memory/workload gates, effective override audit, privileged boot journal review and automated cross-boot comparison remain pending. Documentation acceptance and final Appendix E review pending. No infrastructure changes.
