@@ -4,6 +4,54 @@
 **Baseline:** 2026-12-02  
 **Status:** Review draft; not an executable or validated rebuild procedure.
 
+## 0. Master rebuild execution index — DOC-RUNBOOK-001
+
+**USER APPROVED STANDARD — 2026-12-03. REBUILD EXECUTION BLOCKED.**
+
+Start here, not in historical appendices. This is the initial navigation index, not an accepted executable rebuild sequence. All rows remain blocked until their complete authoritative revisions, dependency order, independent clean-rebuild tests and user acceptance are established. Existing operational PASS evidence is not clean-rebuild validation. No existing VM deletion or rebuild is authorized.
+
+| Order (provisional) | Stable installation ID | Activity | Target | Authoritative revision | Rebuild status | Review source only |
+|---|---|---|---|---|---|---|
+| 01 | AWX-001 | Planning and preflight | Hyper-V host | Pending designation | BLOCKED | [Appendix A](#appendix-a--awx-001-infrastructure-planning-and-preflight-awx-012c31) |
+| 02 | AWX-002 | Installation media | Windows / WSL | Pending designation | BLOCKED | [Appendix B](#appendix-b--ubuntu-autoinstall-and-nocloud-awx-012c32) |
+| 03 | AWX-003 | VM, Ubuntu and network | Hyper-V / guest | Pending designation | BLOCKED | [Appendix C](#appendix-c--hyper-v-provisioning-and-ubuntu-installation-awx-012c33) |
+| 04 | AWX-004 | PostgreSQL disk and mount | Hyper-V / guest | Pending designation | BLOCKED | [Appendix D](#appendix-d--postgresql-disk-configuration-awx-012c34) |
+| 05 | AWX-005 | Ubuntu prerequisites | Guest | Pending designation | BLOCKED | [Appendix E](#appendix-e--ubuntu-and-k3s-prerequisites) |
+| 06 | AWX-006 | Guarded K3s installation, mount dependency, readiness and storage | Guest | Pending designation | BLOCKED | [Section 7](#7-awx-006--k3s-and-storage) |
+| 07 | AWX-007 | AWX Operator | Guest | Pending designation | BLOCKED | [Section 8](#8-awx-007--awx-operator) |
+| 08 | AWX-008 | AWX application and access | Guest / workstation | Pending designation | BLOCKED | [Section 9](#9-awx-008--awx-application-and-administrative-access) |
+| 09 | AWX-009 | Persistence and controlled restart | Guest | Pending designation | BLOCKED | [Section 10](#10-awx-009--persistence-and-controlled-restart) |
+| 10 | AWX-010 | Controller configuration | AWX | Pending designation | BLOCKED | [Section 11](#11-awx-010--controller-configuration) |
+| 11 | AWX-011 / AWX-012 | Final verification, recovery and acceptance | Relevant targets | Pending designation | BLOCKED | [Section 12](#12-acceptance-and-continuation) |
+
+The final index must expand each composite activity into individually executable dependency-ordered steps. In particular, dedicated filesystem and mount dependency must precede K3s startup, and static PostgreSQL storage must precede AWX application deployment. Do not treat the provisional order as a command sequence.
+
+### 0.1 Procedure status and revision rules
+
+Stable step ID plus R01, R02, etc.; one designated current revision per step, with no executable current revision until one is prepared and accepted. CURRENT — PENDING VALIDATION is not rebuild-ready; CURRENT — VERIFIED requires independent applicable verification and explicit acceptance, including clean-rebuild validation for rebuild use. SUPERSEDED — DO NOT EXECUTE and FAILED — DO NOT EXECUTE are excluded. DIAGNOSTIC ONLY requires separate authorization and is excluded. BLOCKED prevents dependent execution. Historical revisions and outputs are immutable evidence; status annotations may be added without altering original code or results.
+
+Final structure: Part A authoritative rebuild procedures; Part B troubleshooting/recovery; Part C historical evidence. Existing sections and appendices below are legacy review sources, not Part A executable procedures. Migration and direct links to complete authoritative scripts remain mandatory before final acceptance.
+
+Every authoritative procedure includes stable ID, revision, status, target/account, classification, prerequisites, complete script or manual instructions, expected output, independent PASS/FAIL gates, failure handling, acceptance criteria, next step and historical evidence links. No manual merging of script fragments.
+
+### 0.2 Active correction register — not a rebuild sequence
+
+| Step / revision | Status | Reference |
+|---|---|---|
+| AWX-012C.3.6.3 R01 | FAILED — DO NOT EXECUTE | F.4 original V08 failure |
+| AWX-012C.3.6.3 R02 | Planned replacement — BLOCKED | Full 17-assertion rerun required |
+| AWX-012C.3.6.3.1 R01 | FAILED — DO NOT EXECUTE | F.4.4–F.4.6 incorrect D03 equality |
+| AWX-012C.3.6.3.1 R02 | Planned replacement — BLOCKED | Complete corrected diagnostic, to be developed via C.3.6.3.3 |
+| AWX-012C.3.6.3.2 R01 | DIAGNOSTIC ONLY — observed PASS | F.4.8–F.4.10 |
+| AWX-012C.3.6.3.3 | DIAGNOSTIC ONLY — proposed | Separate preparation approval required |
+
+F-F09 explanation awaits explicit acceptance; F-F08 remains blocking. Preserve original failures. Mark R01 superseded only when replacement is designated and accepted; until then failed revisions are prohibited. Correct and independently validate complete replacement diagnostic and original operational verification (all 17 assertions), update index and registers, verify published documents, obtain user acceptance before final finding closure or C.3.6.4. Trusted provenance remains separate.
+
+### 0.3 Mandatory correction lifecycle
+
+Record failure; block affected procedure and dependents; diagnose root cause; prepare complete replacement revision; validate Bash and embedded languages as applicable; execute only with authorization; independently verify; obtain explicit acceptance; mark previous revision superseded with replacement link; update index and evidence/registers; verify publication and semantic consistency. Final acceptance requires no ambiguous, incomplete, unverified or missing required procedure.
+
+
 ## 1. Purpose and prerequisites
 
 This document records the installation sequence for the dedicated persistent AWX management VM. The architecture and configuration baseline have been accepted by the user. The existing AWX installation and reference Kubernetes cluster must be preserved. No rebuild or infrastructure modification is authorized by this document.
@@ -3402,6 +3450,8 @@ User accepted failure review, documentation, F-F07 explanation and F-F08 finding
 
 ### F.4.4 Proposed C.3.6.3.1 read-only diagnostics
 
+**FAILED — DO NOT EXECUTE (R01).** Incorrect D03 equality guard; see section 0.2 and F.4.6/F.4.10.
+
 D01 target guard; D02 MainPID; D03 running executable inode and fingerprint; D04 argv shape/title indicator; D05 individual allowlisted flags and original assertion reproduction; D06 serialized unit indicators; D07 allowlisted running environment and configuration source indicators; D08 local API guard, node IP and named resource corroboration, kubeconfig metadata. No raw argv/environment or configuration values beyond approved comparisons. No service changes. Diagnostic completion is not V08 PASS. Unit serialization regex and title heuristic limited; absence of named resources does not prove disabled flags; override inspection not exhaustive. No Bash syntax or runtime testing yet; syntax wrapper required before execution. Review evidence before corrected assertion/full rerun. No execution authorized.
 
 ```bash
@@ -3560,6 +3610,8 @@ D04–D08 not executed. F-F09 new OPEN diagnostic identity assumption: installed
 User accepted C.3.6.3.1 failure review, documentation and F-F09; authorized C.3.6.3.2 preparation only.
 
 ### F.4.8 Proposed C.3.6.3.2 executable identity diagnostics
+
+**DIAGNOSTIC ONLY — R01.** Not part of rebuild sequence; actual evidence F.4.10.
 
 E01–E08 read-only target, PID/start identity, executable path classification, deleted marker, launcher/runtime metadata and fingerprints, extracted candidate comparison, current symlink relationship, service metadata and consistency checks. Expected default layout is a hypothesis: 64 lowercase hex directory under /var/lib/rancher/k3s/data; unexpected paths withheld and not executed. Candidate comparison skipped when path unexpected/deleted/redirected. No API queries or raw argv/env. Hashes establish local consistency, not trusted provenance or extraction lineage. Collection completion not acceptance. Bash and Python syntax and runtime pending; wrapper required before execution. File reads may update access times and sudo may log. No configuration changes authorized. F-F08/F-F09 remain blocking.
 
