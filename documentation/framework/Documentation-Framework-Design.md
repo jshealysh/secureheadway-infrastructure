@@ -80,3 +80,7 @@ Approved 2026-12-03. Incorporate into DOC-001/002/003/004/005/006/009/010/013/01
 ## SW-VERSION-001–008 — governing design integration (2026-12-03)
 
 [Software Version and Release Lifecycle Design R01](../architecture/Software-Version-Lifecycle-Design.md) — DRAFT, review required, not implemented. DOC-001–014 to incorporate version registry schemas, immutable references, desired/observed evidence, compatibility and promotion traceability, positive/negative fixtures; no milestone closed.
+
+## SW-VERSION-009–014 — automated validation design integration (2026-12-03)
+
+[Software Version and Release Lifecycle Design R02](../architecture/Software-Version-Lifecycle-Design.md) — current review draft, not implemented; R01 historical at 7c0714d658f613964f4e0b40bb556306c1967b55. DOC-001–014 incorporate validation request/ownership/lease manifests, stable test IDs and revisions, baseline/candidate comparison, cleanup evidence, negative fixtures, sanitized publication and semantic validation.
