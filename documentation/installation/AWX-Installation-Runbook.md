@@ -2920,3 +2920,78 @@ Apply approved [ARCH-ENV-001](../architecture/SecureHeadway-Infrastructure-Archi
 ### F.1.3 User acceptance of corrected Appendix F plan — 2026-12-03
 
 User stated: “Appendix F is acceptable”. Corrected F.1 plan, F.1.1 manual AWX scope and F.1.2 development applicability policy accepted for planning purposes. Next step AWX-012C.3.6.1 historical evidence and configuration reconciliation (documentation only). No live execution, reinstall, restart, configuration change or destructive test authorized. Separate architecture review acceptance is not inferred. Existing open requirements and applicability review retained; separate approval required for subsequent read-only or modifying procedures.
+
+### F.2 Historical evidence and configuration reconciliation — AWX-012C.3.6.1 — 2026-12-03
+
+```text
+=== BEGIN AWX-012C.3.6.1: Historical Evidence and Configuration Reconciliation ===
+Target: ubuntu-awx-01 (172.16.0.17)
+Scope: repository documentation only; no guest commands executed
+```
+
+User authorized this step applying ARCH-ENV-001. Sources retrieved from main: Current State Index blob ceb8dce0eb88219c75202303d145aae93adeb19e (AWX-006A–U, AWX-007A, AWX-011B.13B.4); Configuration Baseline blob 254fbe02a26d5fd4cf124debbcdf9be31952e57f sections 5–6; runbook pre-update blob a35808ed868a0605dfe2a66beffc3e5f8ff47656; Implementation Approach and validation register (register blob 518f15fe812e9072a25c964b9d0f196da351d21c). Historical evidence, not new observations.
+
+| Evidence | Recorded result and reconciliation |
+|---|---|
+| AWX-006A | PASS read-only: eth0 .17/24, checked ports free, no listed runtime executables, UFW inactive, DNS resolution only |
+| AWX-006B/B.1 | Partial PASS then corrected PASS: HTTPS 200, stable channel redirected to HTML; validated effective release URL tag v1.37.2+k3s1 |
+| AWX-006C/D | Partial PASS then PASS: installer reported checksum verified, installed binary/symlinks, enabled/started service; initially no nodes; later /readyz ok, one Ready node without remediation |
+| AWX-006E/F | PASS default local-path inventory, dedicated ext4 mount; initial separate dynamic provisioner proposal superseded by static PV decision I/P/T/U |
+| AWX-006Q/R | Inspection PASS then drop-in creation/syntax PASS; dependency initially absent, created but not activated until S |
+| AWX-006S/S.1 | Partial PASS then corrected PASS: daemon-reload activated dependency; escaped unit assertion failed; corrected inspection confirmed dependency, mount UUID and node readiness; no restart |
+| AWX-011B.13B.4 | Dec 2 historical 18/18 backend PASS: active/enabled, Ready, mount/dependency, bound PV/PVC, SQL/API and AWX readiness; not fresh job or fingerprint proof |
+
+Recorded configuration: Ubuntu 24.04.5 LTS, single control plane ubuntu-awx-01 .17/24, K3s v1.37.2+k3s1 (f6973cb8), Go 1.26.10, containerd 2.3.7-k3s1, binary /usr/local/bin/k3s, kubectl/crictl/ctr symlinks, unit /etc/systemd/system/k3s.service, active/enabled. Historical server flags (006D/Q):
+```text
+--disable traefik
+--disable servicelb
+--node-ip 172.16.0.17
+--write-kubeconfig-mode 600
+```
+CoreDNS, local-path-provisioner, metrics-server 1/1 Running; helm-install-gateway-api-crd Completed at 006D. Transient startup warnings recorded. Default local-path rancher.io/local-path, Delete, WaitForFirstConsumer, expansion false, /var/lib/rancher/k3s/storage; image rancher/local-path-provisioner:v0.0.37 at 006F. Preserve default addon. Dedicated ext4 /dev/sdb1 historically mounted rw at /var/lib/awx-postgresql, UUID 532571bf-d66d-4b59-8d99-2bdaca4e3253 (historical only, discover new UUID on rebuild). Static nondefault awx-postgresql SC and 30Gi Retain local PV selected later; detailed storage procedure outside F. Drop-in /etc/systemd/system/k3s.service.d/10-require-awx-postgresql-mount.conf mode 0644:
+```ini
+[Unit]
+RequiresMountsFor=/var/lib/awx-postgresql
+```
+RequiresMountsFor is startup dependency, not independent UUID verification or continuous mount monitoring. Retain is not backup. Historical installer auto-start preceded dependency creation; future clean installation must prevent automatic start until storage gate and dependency established (F.5/F.6 planned, not executed).
+
+#### F.2.1 Findings and evidence gaps
+
+- F-F01: 006B false PASS on HTML version response; corrected B.1. Require validated version and fail on malformed/empty response.
+- F-F02: 006C active service but no nodes; corrected D without remediation. Require bounded local API/node/system workload readiness, not service state alone.
+- F-F03: 006S escaped mount unit assertion failure; corrected S.1. Require reliable structured/normalized dependency checks and preserve partial results.
+- F-F04: exact original installer invocation, script bytes, checksum value and independent provenance not recovered in reviewed records. Installer-reported checksum is historical evidence only. Reconstruct and label replacement at C.3.6.4–5; verify trusted release and compatibility proportionate to development use. No version upgrade implied.
+- F-F05: original install auto-start before mount dependency; future guarded sequencing required. D-R11 remains OPEN; missing/wrong mount negative tests on authorized disposable VM only.
+- F-F06: current effective unit/options, binary identity, kubeconfig metadata, CNI/network configuration and current system workload state not established by this review. Do not assume Flannel or actual kubeconfig mode from defaults/flags. Collect sanitized allowlisted fields at C.3.6.2 and independently verify at C.3.6.3, explicit local API and target identity; no token, kubeconfig contents, private keys, raw service environment or unfiltered logs.
+
+Historical commands explicitly recorded include ss -tulnp, getent ahostsv4, systemctl is-active k3s, k3s --version, sudo k3s kubectl get nodes -o wide, sudo systemd-analyze verify k3s.service, systemctl daemon-reload, systemctl show k3s and systemctl list-dependencies k3s.service --all --plain. These are evidence references, not a runnable sequence; no command executed in this step.
+
+#### F.2.2 ARCH-ENV-001 applicability proposals
+
+| Area | Proposed classification | Rationale |
+|---|---|---|
+| Target identity, explicit local API, required ports and functional network | REQUIRED | Protect other clusters and establish functionality |
+| Approved version, basic trusted download/checksum and compatibility review | REQUIRED | Repeatable reliable installation; no enterprise supply-chain program required |
+| Active/enabled, API/node/system readiness | REQUIRED | AWX functional prerequisite |
+| Correct dedicated filesystem, startup dependency, guarded install and bounded restart/missing/wrong-storage tests | REQUIRED | Prevent persistent data loss; D-R11 remains open |
+| Kubeconfig credential protection and sanitized evidence | REQUIRED | Basic access and public repository safety |
+| Default local-path preservation and approved disabled components | REQUIRED | Preserve approved simple architecture; changes require review |
+| Additional host firewall, restrictive SSH or network policy | OPTIONAL | Only for approved development need; no changes by default |
+| Continuous mount monitoring, extra alerting, detailed performance tuning | OPTIONAL | Diagnostic enhancements; not required for basic startup safety |
+| HA control plane, enterprise compliance/audit and production hardening | PRODUCTION-SPECIFIC | Outside current scope unless explicit test objective |
+| OPNsense integration | NOT APPLICABLE | Main LAN design excludes it |
+
+These are proposed Appendix F applicability decisions for user review, not individual closure/reclassification of the 28 existing register requirements. E-F01/E-F02, D-R11 and all existing tests retained. C.3.6.9 will reconcile new findings into cumulative registers; no new requirement IDs assigned here. No production profile implementation or extra hardening authorized.
+
+#### F.2.3 Outcome and continuation
+
+Historical configuration reconciliation complete with findings; recorded settings agree across reviewed K3s sources. Exact original installer provenance and current runtime state unresolved. No live checks, script syntax/runtime tests, or clean rebuild executed. Documentation-only acceptance requested. Next C.3.6.2: present sanitized read-only inventory procedure for separate approval, no execution until approved. Preserve current AWX, PKI, reference/target clusters and database. Architecture review acceptance not inferred.
+
+```text
+Historical source reconciliation: PASS WITH FINDINGS
+Current operational verification: NOT EXECUTED
+Clean rebuild verification: NOT EXECUTED
+Infrastructure changes: NONE
+Existing validation requirements closed: NONE
+=== END AWX-012C.3.6.1 ===
+```
