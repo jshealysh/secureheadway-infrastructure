@@ -192,3 +192,7 @@ AWX is a persistent development management platform, not production. Apply [ARCH
 ## SW-VERSION-001–008 — governing design integration (2026-12-03)
 
 [Software Version and Release Lifecycle Design R01](Software-Version-Lifecycle-Design.md) — DRAFT, review required, not implemented. Manual AWX bootstrap, upgrades and recovery consume immutable approved pins independently of AWX/Ansible; existing observed baseline not rebuild approved.
+
+## SW-VERSION-009–014 — automated validation design integration (2026-12-03)
+
+[Software Version and Release Lifecycle Design R02](Software-Version-Lifecycle-Design.md) — current review draft, not implemented; R01 historical at 7c0714d658f613964f4e0b40bb556306c1967b55. AWX orchestrates disposable validation workflows; temporary AWX has independent credentials and database; persistent AWX upgrade/recovery remains independent of controller availability.
