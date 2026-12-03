@@ -4,6 +4,8 @@ Baseline: 2026-12-02 | AWX-012C.1 | Draft for milestone review
 
 ## 1. Purpose and boundaries
 
+**ARCH-AWX-001 (2026-12-03):** AWX is independently manually deployed using administrator-executed PowerShell/Bash, autoinstall and Kubernetes manifests; no Ansible or existing AWX dependency. Recovery is independent. AWX is not a managed target. See [overall architecture](SecureHeadway-Infrastructure-Architecture.md) and [target architecture](Ansible-Target-Infrastructure-Architecture.md) for the four managed VMs and Kubernetes workload hierarchy.
+
 AWX is a persistent management platform, separate from the disposable Ansible-managed Kubernetes target. All local workloads are development/test or production simulations, not live production. The reference cluster must be preserved. No destructive rebuild is authorized by this document. Each destructive target rebuild requires explicit approval.
 
 ## 2. Physical and network architecture
@@ -17,7 +19,7 @@ AWX is a persistent management platform, separate from the disposable Ansible-ma
 | AWX VM | ubuntu-awx-01, 172.16.0.17/24, Gen2, 4 vCPU, 12 GB RAM | Installed |
 | Reference cluster | 172.16.0.40–42, selected VIP 172.16.0.200 | Existing; VIP live state not rechecked |
 | Ansible target | 172.16.0.50–52, selected VIP 172.16.0.201 | Planned |
-| PKI VM | ubuntu-pki-01, 172.16.0.16 | Separate workstream |
+| PKI VM | ubuntu-pki-01, 172.16.0.16 | Persistent Ansible-managed target; excluded from routine destructive rebuild |
 
 AWX uses the main LAN directly; OPNsense is not in its communication path. Existing APP, DB and MGMT switches remain separate. The external switch was rebound from Intel to Marvell without changing its identity or the 15 VM adapter assignments. Post-restart host DNS was 8.8.8.8; the route metric was 256, accepted as informational under revised single-uplink criteria.
 
@@ -31,9 +33,10 @@ flowchart TD
         SW --> AWX["Persistent AWX VM .17"]
         SW --> REF["Reference cluster .40-.42"]
         SW -.-> TARGET["Planned target .50-.52"]
-        SW --> PKI["Separate PKI VM .16"]
+        SW --> PKI["Persistent managed PKI VM .16"]
     end
     AWX -. "Future authorized automation" .-> TARGET
+    AWX -. "Non-destructive management" .-> PKI
 ```
 
 Selected MetalLB VIPs must be excluded from DHCP allocations; L2 announcements use the announcing node's MAC, not a dedicated VIP MAC. Target addressing is a design decision, not proof of deployment.
@@ -149,6 +152,7 @@ Identifiers introduced for this document; not historical IDs.
 | ADR-AWX-009 | Preserve reference cluster; separate disposable target | Approved design |
 | ADR-AWX-010 | Automated evidence, documentation and acceptance gates | Approved; pending |
 | ADR-AWX-011 | Explicit authorization for destructive rebuilds | Approved constraint |
+| ARCH-AWX-001 | Independent manual deployment and recovery; no Ansible bootstrap | Approved 2026-12-03 |
 | ADR-AWX-012 | Document portability and cloud migration deltas | Approved constraint |
 
 ## 8. Portability
