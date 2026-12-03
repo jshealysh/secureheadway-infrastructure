@@ -2042,3 +2042,63 @@ status=PASS
 ```
 
 Reconstructed, runtime untested. External host correlation and prior filesystem acceptance required. Candidate validation may fail on unrelated pre-existing fstab issues; stop and investigate. No automatic rollback after partial changes; backup and candidate retained as applicable. Requires compatible tools and exclusive maintenance, including no concurrent fstab edits. Validate failure handling, path aliases, UUID uniqueness, candidate metadata and mount behavior on disposable VM. No nofail option: missing required storage must not be silently ignored. K3s mount dependency is a separate later step. Reboot persistence is not established by immediate mount success. Current AWX unchanged.
+
+
+### D.15.1 User acceptance — 2026-12-03
+
+User accepted persistent mount configuration for documentation; runtime validation deferred.
+
+### D.16 Reboot persistence verification — AWX-012C.3.4.7
+
+REVIEW ONLY. Future authorized clean rebuild, after D.15 acceptance and before K3s installation. No reboot of current AWX. Capture pre-reboot evidence externally, obtain separate reboot authorization, reconnect, and capture post-reboot evidence before any manual mount or remediation. If SSH fails, inspect console; do not mark PASS.
+
+Use the following same read-only collector before and after the separately authorized reboot. Supply the independently accepted partition by-path link, PARTUUID and filesystem UUID on both runs. Save both complete outputs externally.
+
+```bash
+(
+set -euo pipefail
+status=FAIL
+trap 'printf "=== END AWX-012C.3.4.7 persistence collector | ubuntu-awx-01 | %s ===\n" "$status"' EXIT
+printf '=== BEGIN AWX-012C.3.4.7 persistence collector | ubuntu-awx-01 ===\n'
+require() {
+    local description="$1"
+    shift
+    if "$@"; then printf '%s: PASS\n' "$description"
+    else printf '%s: FAIL\n' "$description"; exit 1; fi
+}
+require 'Hostname' test "$(hostname -s)" = ubuntu-awx-01
+read -r -p 'Phase (before or after): ' phase
+[[ "$phase" == before || "$phase" == after ]]
+read -r -p 'Accepted partition by-path link: ' path
+read -r -p 'Accepted PARTUUID: ' partuuid
+read -r -p 'Accepted filesystem UUID: ' uuid
+[[ "$path" == /dev/disk/by-path/*-part1 ]]
+part=$(readlink -e "$path")
+require 'Partition block device' test -b "$part"
+parent=$(lsblk -dn -o PKNAME "$part")
+require 'Parent capacity' test "$(lsblk -bdn -o SIZE "/dev/$parent")" = 42949672960
+require 'Partition UUID' test "$(lsblk -dn -o PARTUUID "$part")" = "$partuuid"
+require 'Filesystem label' test "$(lsblk -dn -o LABEL "$part")" = AWX-PostgreSQL
+target=/var/lib/awx-postgresql
+require 'Mount source' test "$(findmnt -n -o SOURCE --mountpoint "$target")" = "$part"
+require 'Mount UUID' test "$(findmnt -n -o UUID --mountpoint "$target")" = "$uuid"
+require 'Filesystem type' test "$(findmnt -n -o FSTYPE --mountpoint "$target")" = ext4
+options=$(findmnt -n -o OPTIONS --mountpoint "$target")
+require 'Read-write mount' grep -Eq '(^|,)rw(,|$)' <<< "$options"
+entry=$(awk -v t="$target" '$1 !~ /^#/ && $2==t {print $1,$2,$3,$4,$5,$6}' /etc/fstab)
+require 'Unique expected fstab entry' test "$entry" = "UUID=$uuid $target ext4 defaults 0 2"
+unit=$(systemd-escape --path --suffix=mount "$target")
+require 'Mount unit active' systemctl is-active --quiet "$unit"
+printf 'Phase: %s\n' "$phase"
+printf 'Boot ID: '; cat /proc/sys/kernel/random/boot_id
+printf 'PARTUUID: %s\nFilesystem UUID: %s\n' "$partuuid" "$uuid"
+printf 'fstab entry: %s\n' "$entry"
+sha256sum /etc/fstab
+systemctl show "$unit" -p ActiveState -p SubState -p FragmentPath -p ActiveEnterTimestamp
+findmnt --mountpoint "$target"
+df -hT "$target"
+status=PASS
+)
+```
+
+Acceptance requires both collector runs PASS, different boot IDs, identical accepted identifiers and fstab entry/hash, and operator evidence of no manual mount intervention between reboot and postcheck. Review boot journal for mount unit if needed. Collector PASS alone does not prove reboot or automatic mounting. Separate reboot command requires explicit approval at execution time; not included in collector. Historical AWX-004E.4B reboot verification and later operational mount observations support existing installation, not runtime validation of this reconstructed procedure. No current infrastructure changes. Runtime testing, utility compatibility and automated cross-run comparison deferred to clean rebuild.
