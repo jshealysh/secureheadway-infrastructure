@@ -1947,3 +1947,98 @@ TARGET                  SOURCE    FSTYPE OPTIONS     UUID
 ```
 
 The original lsblk output also showed the PostgreSQL local-volume mount and two volume-subpath mounts (postgres and init), plus the host mount. Scoped diagnostic PASS: original filesystem UUID, ext4 type, label and active read-write mount observed. Current uid 1000 supports the earlier root-gate failure hypothesis assuming same execution context; prior execution identity was not independently captured. No remediation indicated; no full database integrity or fresh application health test performed. Original FAIL retained; no successful formatting claimed. Do not rerun future-only script. Documentation acceptance of D.14 remains pending. Future review-only destructive scripts should be referenced in the runbook rather than presented as immediate copy/paste commands, and early gate diagnostics should be explicit. Reconcile during C.3.11.
+
+
+### D.14.4 User acceptance — 2026-12-03
+
+User accepted D.14 guarded ext4 procedure, deferred runtime validation and swap sequencing requirement. Prior unexpected execution FAIL and diagnostic PASS remain preserved.
+
+### D.15 Persistent mount configuration — AWX-012C.3.4.6
+
+REVIEW ONLY. Future authorized clean rebuild; never execute against current AWX. Root Bash in exclusive maintenance window, after independently accepted filesystem creation. Require verified by-path partition, PARTUUID and filesystem UUID from prior acceptance. No formatting, reboot or automatic rollback.
+
+```bash
+(
+set -euo pipefail
+status=FAIL
+trap 'printf "=== END AWX-012C.3.4.6 future persistent mount | ubuntu-awx-01 | %s ===\n" "$status"' EXIT
+printf '=== BEGIN AWX-012C.3.4.6 future persistent mount | ubuntu-awx-01 ===\n'
+require() {
+    local description="$1"
+    shift
+    if "$@"; then printf '%s: PASS\n' "$description"
+    else printf '%s: FAIL\n' "$description"; exit 1; fi
+}
+require 'Root privilege' test "$(id -u)" = 0
+require 'Target hostname' test "$(hostname -s)" = ubuntu-awx-01
+read -r -p 'Approved partition by-path link: ' approved_path
+read -r -p 'Accepted PARTUUID: ' approved_partuuid
+read -r -p 'Accepted filesystem UUID: ' approved_uuid
+[[ "$approved_path" == /dev/disk/by-path/*-part1 ]]
+[[ "$approved_uuid" =~ ^[0-9a-fA-F-]{36}$ ]]
+part=$(readlink -e "$approved_path")
+require 'Block device' test -b "$part"
+identity=$(stat -Lc '%t:%T' "$part")
+target=/var/lib/awx-postgresql
+guard() {
+    local parent disk root_source ancestors mounts matches entries
+    require 'Stable device path' test "$(readlink -e "$approved_path")" = "$part"
+    require 'Stable device identity' test "$(stat -Lc '%t:%T' "$part")" = "$identity"
+    require 'Partition type' test "$(lsblk -dn -o TYPE "$part")" = part
+    parent=$(lsblk -dn -o PKNAME "$part")
+    disk="/dev/$parent"
+    require 'Parent capacity' test "$(blockdev --getsize64 "$disk")" = 42949672960
+    root_source=$(findmnt -n -o SOURCE --mountpoint /)
+    require 'Root block device' test -b "$root_source"
+    ancestors=$(lsblk -snrpo NAME "$root_source")
+    if grep -Fxq "$disk" <<< "$ancestors"; then echo 'Root exclusion: FAIL'; exit 1; fi
+    require 'Partition UUID' test "$(blkid -p -s PARTUUID -o value "$part" 2>/dev/null || lsblk -dn -o PARTUUID "$part")" = "$approved_partuuid"
+    require 'Filesystem type' test "$(blkid -p -s TYPE -o value "$part")" = ext4
+    require 'Filesystem label' test "$(blkid -p -s LABEL -o value "$part")" = AWX-PostgreSQL
+    require 'Filesystem UUID' test "$(blkid -p -s UUID -o value "$part")" = "$approved_uuid"
+    matches=$(blkid -c /dev/null -t "UUID=$approved_uuid" -o device)
+    require 'Unique UUID device' test "$matches" = "$part"
+    mounts=$(lsblk -nr -o MOUNTPOINTS "$disk")
+    require 'Disk unmounted' test -z "$mounts"
+    require 'Mount path not symlink' test ! -L "$target"
+    if test -e "$target"; then
+        require 'Mount path directory' test -d "$target"
+        require 'Empty mount directory' test -z "$(ls -A "$target")"
+    fi
+    entries=$(findmnt --fstab --evaluate -rn -o SOURCE,TARGET)
+    if awk -v p="$part" -v t="$target" '$1==p || $2==t {found=1} END {exit !found}' <<< "$entries"; then
+        echo 'Conflicting fstab entry: FAIL'; exit 1
+    fi
+    require 'Regular fstab' test -f /etc/fstab
+    require 'No fstab symlink' test ! -L /etc/fstab
+}
+guard
+read -r -p 'Type MOUNT-NEW-AWX-DATA to authorize: ' approval
+require 'Explicit authorization' test "$approval" = MOUNT-NEW-AWX-DATA
+guard
+backup=$(mktemp /etc/fstab.awx.XXXXXXXX.bak)
+cp -a /etc/fstab "$backup"
+require 'Backup equality' cmp -s /etc/fstab "$backup"
+printf 'Backup: %s\n' "$backup"
+candidate=$(mktemp /etc/fstab.awx.XXXXXXXX)
+cp -a /etc/fstab "$candidate"
+printf '\nUUID=%s %s ext4 defaults 0 2\n' "$approved_uuid" "$target" >> "$candidate"
+findmnt --verify --verbose --tab-file "$candidate"
+mkdir -p "$target"
+mv -T "$candidate" /etc/fstab
+systemctl daemon-reload
+mount "$target"
+require 'Mount source' test "$(findmnt -n -o SOURCE --mountpoint "$target")" = "$part"
+require 'Mount UUID' test "$(findmnt -n -o UUID --mountpoint "$target")" = "$approved_uuid"
+require 'Mount type' test "$(findmnt -n -o FSTYPE --mountpoint "$target")" = ext4
+options=$(findmnt -n -o OPTIONS --mountpoint "$target")
+require 'Read-write mount' grep -Eq '(^|,)rw(,|$)' <<< "$options"
+entry=$(awk -v t="$target" '$1 !~ /^#/ && $2==t {print $1,$2,$3,$4,$5,$6}' /etc/fstab)
+require 'Unique expected fstab entry' test "$entry" = "UUID=$approved_uuid $target ext4 defaults 0 2"
+findmnt --mountpoint "$target"
+df -hT "$target"
+status=PASS
+)
+```
+
+Reconstructed, runtime untested. External host correlation and prior filesystem acceptance required. Candidate validation may fail on unrelated pre-existing fstab issues; stop and investigate. No automatic rollback after partial changes; backup and candidate retained as applicable. Requires compatible tools and exclusive maintenance, including no concurrent fstab edits. Validate failure handling, path aliases, UUID uniqueness, candidate metadata and mount behavior on disposable VM. No nofail option: missing required storage must not be silently ignored. K3s mount dependency is a separate later step. Reboot persistence is not established by immediate mount success. Current AWX unchanged.
