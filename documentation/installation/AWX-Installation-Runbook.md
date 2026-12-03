@@ -2137,3 +2137,77 @@ User authorized creation of [Clean-Rebuild Validation Register](../../verificati
 ### D.19 Final Appendix D acceptance — 2026-12-03
 
 User accepted Appendix D and both cumulative registers. Operational storage verification PASS 15/15; documentation accepted, not clean-rebuild runtime validation. Registers contain 22 open requirements and 17 lessons at acceptance. Preserve all deferred gates and historical failures. AWX-012C.3.4 closed within documentation scope. Next AWX-012C.3.5 Ubuntu and K3s prerequisites. No infrastructure changes authorized.
+
+## Appendix E — Ubuntu and K3s prerequisites
+
+### E.1 Approved plan and historical evidence — 2026-12-03
+
+User accepted nine-step C.3.5 plan: inventory, independent verification, guarded swap procedure, D-R05 sequencing resolution, modules, sysctl, reboot verification, register updates, final acceptance. D-R05 proposed resolution not yet approved as a script change. Source: [current-state-index](../current-state-index.md), AWX-005A/B/C/D.2. Historical audit found active 4 GiB swap, missing loaded modules and forwarding disabled. AWX-005B disabled swap, commented fstab entry, preserved swap file and backup. AWX-005C loaded overlay and br_netfilter, created persistent module and sysctl files; both forwarding values 1. AWX-005D.2 verified persistence after reboot and PostgreSQL mount. These are historical summaries, not original stdout. No UFW changes authorized.
+
+### E.2 Current prerequisite inventory — AWX-012C.3.5.1
+
+EXECUTE on existing ubuntu-awx-01 as deploy; read-only, no sudo or reboot. PASS means collection completed, not independent prerequisite acceptance. Missing expected configuration files or sysctl query failures stop collection. Newly authored, runtime evidence pending.
+
+```bash
+(
+set -euo pipefail
+status=FAIL
+trap 'printf "=== END AWX-012C.3.5.1 prerequisite inventory | ubuntu-awx-01 | %s ===\n" "$status"' EXIT
+printf '=== BEGIN AWX-012C.3.5.1 prerequisite inventory | ubuntu-awx-01 ===\n'
+
+# Confirm target before collecting evidence.
+if [[ "$(hostname -s)" != ubuntu-awx-01 ]]; then
+    echo 'Target hostname: FAIL'
+    exit 1
+fi
+echo 'Target hostname: PASS'
+id -un
+hostname -s
+grep -E '^(PRETTY_NAME|VERSION_ID)=' /etc/os-release
+uname -r
+systemd-detect-virt
+nproc --all
+free -h
+
+# Inspect active and persistent swap configuration.
+printf '\nActive swap:\n'
+swapon --show
+printf '\nSwap-related fstab lines:\n'
+awk '/swap/ {print NR ": " $0}' /etc/fstab
+printf '\nOriginal swap file:\n'
+if [[ -e /swap.img ]]; then
+    ls -lh /swap.img
+else
+    echo '/swap.img not present'
+fi
+
+# Inspect runtime kernel modules and persistence.
+printf '\nKernel module state:\n'
+for module in overlay br_netfilter; do
+    if [[ -d "/sys/module/$module" ]]; then
+        printf '%s: present\n' "$module"
+    else
+        printf '%s: absent\n' "$module"
+    fi
+done
+printf '\nPersistent module configuration:\n'
+cat /etc/modules-load.d/99-awx-k3s.conf
+
+# Inspect runtime and persistent forwarding configuration.
+printf '\nRuntime sysctl values:\n'
+sysctl net.ipv4.ip_forward net.bridge.bridge-nf-call-iptables
+printf '\nPersistent sysctl configuration:\n'
+cat /etc/sysctl.d/99-awx-k3s.conf
+
+# Inspect network, storage and boot context.
+printf '\nNetwork configuration:\n'
+ip -brief address show dev eth0
+ip route show default
+printf '\nPostgreSQL mount:\n'
+findmnt --mountpoint /var/lib/awx-postgresql -o TARGET,SOURCE,FSTYPE,OPTIONS,UUID
+df -hT / /var/lib/awx-postgresql
+printf '\nBoot time:\n'
+uptime -s
+status=PASS
+)
+```
