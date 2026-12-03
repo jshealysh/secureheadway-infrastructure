@@ -3525,3 +3525,32 @@ echo 'DIAGNOSTIC COLLECTION COMPLETE (not V08 acceptance)'
 ### F.4.5 User diagnostic execution approval — 2026-12-03
 
 User accepted C.3.6.3.1 eight diagnostic groups and limitations; requested complete execution script with Bash syntax validation. Execution copy retains F.4.4 diagnostic logic with expanded formatting/comments and section labels, in-memory subshell wrapper SCRIPT=$(cat <<'AWX_DIAGNOSTIC_SCRIPT' ...), bash -n <<< "$SCRIPT" before bash -c "$SCRIPT", exit capture and wrapper BEGIN/END. Actual guest syntax/runtime pending; Bash syntax does not validate embedded Python. Diagnostic completion not V08 acceptance. No changes authorized. F-F08 remains blocking.
+
+### F.4.6 Actual C.3.6.3.1 diagnostics — 2026-12-03
+
+User execution 2026-12-03T22:41:04Z, ubuntu-awx-01 (172.16.0.17).
+
+```text
+=== BEGIN AWX-012C.3.6.3.1 EXECUTION WRAPPER ===
+--- Bash syntax validation ---
+PASS: Bash syntax validation
+--- Executing validated diagnostic script ---
+=== BEGIN AWX-012C.3.6.3.1 ===
+Target: ubuntu-awx-01 (172.16.0.17)
+2026-12-03T22:41:04Z
+D01 PASS: target identity
+
+D02 MainPID: 945
+D03 executable same inode: False
+D03 running executable fingerprint matches accepted: False
+Diagnostic collection failed: RuntimeError
+D02-D07 collection incomplete
+Diagnostic exit: 1
+=== END AWX-012C.3.6.3.1 ===
+
+Diagnostic script exit code: 1
+EXECUTION WRAPPER: FAIL
+=== END AWX-012C.3.6.3.1 EXECUTION WRAPPER ===
+```
+
+D04–D08 not executed. F-F09 new OPEN diagnostic identity assumption: installed launcher and running executable differ in inode and digest. K3s embedded runtime extraction is a plausible explanation, not established on this VM; replacement/deleted executable or unexpected process also possible. D03 guard correctly stopped, but equality requirement may be inappropriate. F-F08 remains unresolved; no waiver. Proposed C.3.6.3.2 preparation after user approval: guarded read-only executable path classification, deleted marker, file metadata and digest comparison against extracted runtime candidate, data-directory/current-link relationship, service start identity and stable PID; no raw argv/env, no execution of unknown binary, no restart or changes. Runtime path alone does not prove provenance. Review before resuming D04–D08 or revising V08. Nine Appendix F findings, 28 existing open requirements, C.3.6.4 blocked. No infrastructure changes reported.
