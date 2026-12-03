@@ -857,3 +857,7 @@ User accepted C.3.6.2 actual results, documentation, F-F07 informational under A
 ## AWX-012C.3.6.3 execution authorization — 2026-12-03
 
 User accepted 17 required assertions and limitations, requested complete script with Bash syntax validation. Runbook F.4.1 records approval and in-memory wrapper. Await user-executed output; no guest execution by assistant, no changes or requirement closures. C.3.6.4 blocked pending actual results review and acceptance.
+
+## AWX-012C.3.6.3 actual verification — 2026-12-03
+
+User-executed 22:36:26 UTC on ubuntu-awx-01 .17. Bash syntax PASS, 16/17 required PASS, V08 running server flag indicators FAIL, exit 1, wrapper FAIL. Runbook F.4.2 actual evidence commit 0b87b03d139c322c4955ed446ede1aeaeedd3e13 exact retrieval PASS. F-F08 OPEN: root cause unknown; possible process title/argument parser or actual configuration difference. No waiver or remediation. F-F07 actual UFW status inactive, consistent with historical firewall; service active/enabled does not imply enforcement. No changes reported. 28 existing OPEN requirements retained, eight Appendix F findings. C.3.6.4 BLOCKED. Proposed C.3.6.3.1 read-only diagnostic preparation requires user approval; preserve failed result and review evidence before corrected assertion/full rerun.
