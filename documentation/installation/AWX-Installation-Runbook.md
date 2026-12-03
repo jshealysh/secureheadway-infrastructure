@@ -38,14 +38,14 @@ Every authoritative procedure includes stable ID, revision, status, target/accou
 
 | Step / revision | Status | Reference |
 |---|---|---|
-| AWX-012C.3.6.3 R01 | FAILED — DO NOT EXECUTE | F.4 original V08 failure |
-| AWX-012C.3.6.3 R02 | PENDING VALIDATION — BLOCKED | F.4.15 complete replacement draft |
+| AWX-012C.3.6.3 R01 | SUPERSEDED — DO NOT EXECUTE | F.4 original V08 failure; replacement F.4.15 |
+| AWX-012C.3.6.3 R02 | CURRENT — VERIFIED, EXISTING VM ONLY | F.4.15 exact script; F.4.16 PASS; F.4.17 acceptance; rebuild BLOCKED |
 | AWX-012C.3.6.3.1 R01 | SUPERSEDED — DO NOT EXECUTE | Replaced by [R02](#f411-awx-012c3631-r02--complete-replacement-diagnostic-preparation-c3633) |
 | AWX-012C.3.6.3.1 R02 | CURRENT — VERIFIED, DIAGNOSTIC ONLY | F.4.11; F.4.13 actual PASS; F.4.14 acceptance |
 | AWX-012C.3.6.3.2 R01 | DIAGNOSTIC ONLY — observed PASS | F.4.8–F.4.10 |
-| AWX-012C.3.6.3.3 | DIAGNOSTIC ONLY — proposed | Separate preparation approval required |
+| AWX-012C.3.6.3.3 | COMPLETED PREPARATION — NOT EXECUTABLE | F.4.11–F.4.14 |
 
-F-F08/F-F09 explanations accepted; final closure remains blocked pending operational R02 verification and acceptance. Preserve original failures. Mark R01 superseded only when replacement is designated and accepted; until then failed revisions are prohibited. Correct and independently validate complete replacement diagnostic and original operational verification (all 17 assertions), update index and registers, verify published documents, obtain user acceptance before final finding closure or C.3.6.4. Trusted provenance remains separate.
+F-F08/F-F09 CLOSED within verification-design scope by F.4.17; operational R02 accepted on existing VM only. Preserve original failures. Mark R01 superseded only when replacement is designated and accepted; until then failed revisions are prohibited. Correct and independently validate complete replacement diagnostic and original operational verification (all 17 assertions), update index and registers, verify published documents, obtain user acceptance before final finding closure or C.3.6.4. Trusted provenance remains separate.
 
 ### 0.3 Mandatory correction lifecycle
 
@@ -3248,6 +3248,8 @@ User accepted C.3.6.2 actual results, documentation, F-F07 informational classif
 
 ### F.4 Proposed independent operational verification — AWX-012C.3.6.3
 
+**SUPERSEDED — DO NOT EXECUTE R01.** Use F.4.15 R02 only within its accepted existing-VM scope and with separate execution authorization.
+
 **FAILED — DO NOT EXECUTE (R01).** V08 failed; full replacement R02 pending. See section 0.2 and F.4.2.
 
 Read-only on ubuntu-awx-01 as deploy. 17 named required checks on complete path; target, kubeconfig and local node guards stop dependent queries. Existing version/runtime/hash comparisons are current baseline checks, not trusted provenance or future pin approval. Running argv indicators are stronger than unit text but do not resolve environment/config precedence; process argv may be rewritten, causing false negative. Exact dependency token normalization proposed; runtime not tested. Deployment availability checks do not independently prove DNS/metrics functionality. UFW status only (rules withheld), informational. No PV/PVC or AWX application checks, no fresh restart or negative storage tests. No changes authorized. Script requires Bash syntax check before execution; embedded Python and runtime not tested. Any failed required check blocks acceptance, review before remediation. No full effective configuration or CNI verification claimed.
@@ -3941,6 +3943,8 @@ User accepted R02 actual results, F-F08 explanation, F-F09 corrective diagnostic
 
 ### F.4.15 AWX-012C.3.6.3 R02 — complete operational replacement draft
 
+**CURRENT — VERIFIED, EXISTING VM ONLY.** Accepted 2026-12-03; exact executed script preserved. Historical draft warning below retained. Clean rebuild blocked.
+
 PENDING VALIDATION — DO NOT EXECUTE WITHOUT APPROVAL. Target ubuntu-awx-01 as deploy. All 17 original groups retained; V08 deferred until local node guard, 12 subchecks. Exact serialized unit argv and conservative no K3S_ running environment override policy may reject benign variations; review before execution. Existing baseline only; no provenance or historical startup proof. No PV/PVC/AWX checks, no reboot or changes. Bash and 11 embedded Python blocks validated by wrapper before execution; actual syntax/runtime pending. Required count 17, any failure blocks acceptance; return complete markers. Next independent execution and acceptance, then supersede operational R01. 
 
 ```bash
@@ -4214,3 +4218,24 @@ exit "$rc"
 User accepted formal diagnostic supersession, complete operational R02, 17 groups, 12 V08 subchecks, safety improvements and limitations, and authorized execution on ubuntu-awx-01 as deploy. Published F.4.15 script supplied unchanged. Actual user output at 2026-12-03T23:08:02Z: Bash syntax PASS; Python syntax PASS: 11 blocks. Target ubuntu-awx-01 (172.16.0.17). All required groups PASS: target hostname/LAN address, Ubuntu release, LAN default route, accepted observed binary fingerprint, K3s version, service active, service enabled, dedicated ext4 UUID/read-write mount, effective RequiresMountsFor/exact dependency tokens, kubeconfig regular root-owned mode 600, local kubeconfig endpoint/auth guard, expected sole local node identity, V08 configured startup/operational corroboration, API readyz ok, node Ready/control-plane/version/runtime, required system deployments available, approved storage classes/sole default. MainPID 945; D03 PASS launcher baseline/runtime candidate/current link/stable service identity. V08.01 executable identity PASS; V08.02–06 approved unit configuration PASS; V08.07 bounded running environment/config review PASS; V08.09 kubeconfig metadata PASS; local API guard PASS; V08.08 local node IP PASS; V08.10 and .11 PASS; V08.12 final identity consistency PASS. Informational UFW Status: inactive; service environment file present True; default config file present False; effective environment/config precedence and CNI backend not established. Required PASS 17, FAIL 0, exit 0, not completed 0; OPERATIONAL CHECKS PASS (limited scope); wrapper exit 0 PASS; complete markers received.
 
 R02 actual operational verification PASS on existing VM, awaiting explicit acceptance and R01 supersession. F-F08 and F-F09 corrective verification PASS, proposed closure of verification-design defects only; final disposition pending user acceptance and cumulative register reconciliation. F-F07 previously explained/accepted, cumulative disposition pending. No infrastructure remediation reported. No clean-rebuild acceptance, trusted provenance, historical launch proof, exhaustive override review, CNI validation, reboot/negative storage tests, PV/PVC or AWX application verification established here. The R02 comment about known K3S_ exceptions is inaccurate: implementation rejects every K3S_ key; actual check passed. Preserve exact executed script; clarify comment in future controlled revision if needed. Nine Appendix F findings, 28 existing open requirements retained. C.3.6.4 remains blocked pending acceptance and reconciliation. No new execution authorized.
+
+### F.4.17 Final operational acceptance — 2026-12-03
+
+User explicitly accepted 17/17 groups, 12/12 V08 subchecks, syntax and runtime evidence, documentation and limitations. R01 superseded; R02 current verified existing VM only. F-F08 and F-F09 CLOSED for verification-design defects only. Evidence F.4.2, F.4.6, F.4.10, F.4.13–16. No clean rebuild requirements closed. F-F01–07 dispositions remain for cumulative review; 28 existing open requirements retained. Master rebuild index AWX-006 remains BLOCKED. Exact executed code preserved including inaccurate K3S_ comment; no new execution authorized.
+
+### F.5 AWX-012C.3.6.4 — pinned version, installer and binary provenance policy (review draft)
+
+Classification REQUIRED for repeatable manual AWX deployment under ARCH-AWX-001 and ARCH-ENV-001. Target for future installation: explicitly authorized AWX rebuild VM only; preparation/research from development workstation, no live AWX changes. Existing v1.37.2+k3s1 and observed launcher digest are historical evidence, not approved future pins. F-F04 remains open. No installer execution or download on guest authorized.
+
+| Gate | Required evidence and acceptance |
+|---|---|
+| P01 | Explicitly approve exact K3s tag, Linux amd64, Ubuntu/kernel and AWX Operator/AWX compatibility; record upstream support and known issues, distinguish tested from documented compatibility. |
+| P02 | Select immutable installer source commit from official k3s-io/k3s repository; verify commit/tag association independently, record exact URL, commit and SHA256 of installer bytes; do not use mutable get.k3s.io or pipe curl to shell. |
+| P03 | Select exact release binary and architecture checksum asset from official release; validate HTTPS, bounded downloads, redirects only to approved upstream asset hosts, reject HTML/empty/truncated content and unexpected names. |
+| P04 | Parse exactly one checksum record for expected binary; validate 64 hex digits, compare computed digest; reject duplicate/missing records or mismatch. Independently approve expected digest from trusted release metadata; checksum from same origin alone is integrity, not independent authenticity. |
+| P05 | Assess upstream signature/attestation availability for selected release; verify against approved trust roots if available; otherwise document residual trust in upstream HTTPS/release account and obtain explicit approval before installation. No invented signature claims. |
+| P06 | Inspect pinned installer behavior and supported offline/skip-download and skip-start controls; stage verified bytes in root-controlled location, rehash before use, ensure no unexpected downloads or automatic service start. Exact invocation belongs to C.3.6.5 after review. |
+| P07 | Record sanitized manifest: tag, architecture, source URLs, commit, expected/actual hashes, byte sizes, UTC time, verification outcomes, compatibility rationale, approval, tool versions; never tokens or credentials. Preserve immutable evidence. |
+| P08 | Independent verifier checks manifest against approved inputs and staged bytes; negative fixtures for HTML, wrong architecture, duplicate/missing checksum, digest mismatch, unapproved redirect, missing approval, changed installer and missing provenance evidence. Any failure blocks installation. |
+
+Proposed sequence: approve compatibility/pins and trust policy; prepare workstation-only acquisition/verification procedure with syntax validation; review and authorize execution separately; record actual results; only then prepare guarded installation C.3.6.5. No current version selection, external source verification, artifact acquisition or tests performed in this draft. No script yet: exact approved pins and trust inputs required before a complete executable revision can be prepared. Historical installer bytes cannot be retroactively proven by a fresh download. No change to current AWX, PKI, reference or target VMs. Next: user review of policy and authorization of source/compatibility research, not installation.
