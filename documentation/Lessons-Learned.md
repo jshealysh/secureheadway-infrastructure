@@ -1,0 +1,26 @@
+# Lessons Learned
+
+Initialized 2026-12-03. Cumulative project register, initial scope AWX installation Appendices A–D. Source: [installation runbook](installation/AWX-Installation-Runbook.md). Future implementation requirements are proposed controls, not claims of implemented Ansible automation. Track implementation and verification separately; retain source failures and uncertainty.
+
+| ID | Source | Problem or observation | Cause / corrective evidence | Future implementation requirement | Validation references | Implementation | Verification |
+|---|---|---|---|---|---|---|---|
+| A-L01 | A | Preflight before provisioning | Existing resources and address conflicts must not be treated as authorization | Inventory and explicit approval gates | A-R01 | OPEN | Pending |
+| A-L02 | A.6 | Documentation publication failure | Earlier publication blocked; exact trigger unknown | Preserve failure, verify actual publication; do not claim success | A-R02 | OPEN | Pending |
+| B-L01 | B.7/B.12 | Incorrect ISO filenames and extensions | Initial media lacked required naming/extensions; corrected generation | Verify exact root names, volume ID and extensions | B-R03 | OPEN | Pending |
+| B-L02 | B.12–B.13 | Rock Ridge assertion false failure | Expected text omitted signatures; corrected assertion passed | Test tool output variants and retain failed evidence | B-R05 | OPEN | Pending |
+| B-L03 | B.8–B.14 | Source and provenance are distinct | Embedded byte comparison passed; schema/provenance not established | Separate source equality, schema, provenance and boot gates; sanitize secrets | B-R01/B-R02/B-R03 | OPEN | Pending |
+| C-L01 | C.2/C.11 | BootType expectation mismatch | Hyper-V reports Drive for DVD; device identity is required | Verify actual device identity rather than assumed enum | C-R02 | OPEN | Pending |
+| C-L02 | C.3/C.12 | Current state differs from fresh preboot | Operational VM has different boot order and disk attachments | Separate fresh provisioning and operational verification | C-R01/C-R02 | OPEN | Pending |
+| D-L01 | D.6–D.8 | Bash variable collision | Global label overwritten; local variable correction passed 15/15 | Use local variables and test assertion helpers | D-R09 | OPEN | Pending |
+| D-L02 | D.6–D.8 | Failed assertion not necessarily infrastructure fault | Independent diagnosis identified script defect | Stop, diagnose, rerun full corrected gate; preserve failure | D-R10 | OPEN | Pending |
+| D-L03 | D.14.1–D.14.3 | Review-only script unexpectedly invoked | Non-root context likely caused early stop; original context not independently captured | Separate EXECUTE and REVIEW ONLY; explicit authorization | D-R09 | OPEN | Pending |
+| D-L04 | D.14.1/D.15 | Silent early failure | Initial gate gave no specific reason | Named PASS/FAIL diagnostics and negative tests | D-R09 | OPEN | Pending |
+| D-L05 | D.10–D.14 | Device enumeration and identifiers | Observed device names and historical UUID are not universal | Discover persistent paths, PARTUUID and filesystem UUID; independently correlate | D-R02/D-R03/D-R04 | OPEN | Pending |
+| D-L06 | D.12–D.14 | Destructive operation safety | Current populated disk is not a test target | Explicit approval, repeated guards, disposable negative tests | D-R03/D-R04 | OPEN | Pending |
+| D-L07 | D.17 | Evidence must reflect reality | Operational PASS differs from reconstructed procedure acceptance | Record actual output, scope and failure history | D-R08/D-R10 | OPEN | Pending |
+| D-L08 | D.15 | Partial provisioning failure | Backup retained; no automatic rollback | Stop and investigate; preserve evidence and backup | D-R06 | OPEN | Pending |
+| D-L09 | D.14/D.17 | Dependency ordering | All-swap guard conflicts with historical order | Validate prerequisites and approved sequencing | D-R05 | OPEN | Pending |
+| D-L10 | D.15–D.16 | Mount success is not persistence proof | Reboot and no manual intervention must be evidenced | Compare external evidence across reboot; enforce service dependency | D-R07/D-R08/D-R11 | OPEN | Pending |
+
+## Maintenance policy
+Update at every milestone. Link implementation commits, test evidence and validation IDs; close only after verified implementation. Preserve original incident and corrective evidence. Distinguish observed causes from hypotheses.
