@@ -895,3 +895,7 @@ User approved master execution index, revision management, separation of diagnos
 ## AWX-012C.3.6.3.3 preparation — 2026-12-03
 
 User accepted DOC-RUNBOOK-001 implementation and outstanding requirements and F-F09 explanation. F-F09 explained/accepted, corrective implementation pending. Runbook F.4.11 complete replacement AWX-012C.3.6.3.1 R02, commit a944d0bc222529b28a6bae70f7d4758f48700dd2 exact retrieval PASS. D01–D08, corrected launcher/runtime guard, root ownership and mode, stable PID/start, guarded local API, isolated Python, in-memory Bash/Python syntax wrapper. Diagnostic only, pending validation and explicit execution approval; R01 prohibited. No guest commands or changes. F-F08 unresolved; F-F09 final closure pending replacement acceptance and full operational R02 verification. Nine findings, 28 existing open requirements, C.3.6.4 blocked. Syntax/runtime and final semantic validation pending.
+
+## AWX-012C.3.6.3.1 R02 execution authorization — 2026-12-03
+
+User accepted complete R02 procedure and limitations and authorized read-only execution on ubuntu-awx-01 as deploy. Published F.4.11 script retrieved and supplied unchanged, 185 lines, Bash/Python validation included. F.4.12 records authorization. Await complete actual output. R01 prohibited; R02 pending validation; F-F08 blocking and F-F09 corrective implementation pending; C.3.6.4 blocked. No guest commands by assistant or infrastructure changes authorized.
