@@ -2995,3 +2995,138 @@ Infrastructure changes: NONE
 Existing validation requirements closed: NONE
 === END AWX-012C.3.6.1 ===
 ```
+
+### F.2.4 User acceptance — 2026-12-03
+
+User accepted C.3.6.1, F-F01–06, Appendix F applicability classifications and outstanding requirements; authorized preparation of C.3.6.2 only.
+
+### F.3 Proposed read-only current K3s inventory — AWX-012C.3.6.2
+
+Target ubuntu-awx-01, 172.16.0.17. Run as deploy with sudo access only after explicit approval. Collection PASS means commands completed, not configuration acceptance. Local API guard deliberately rejects non-loopback kubeconfig or unexpected node identity; stop and review rather than override. Output allowlisted; raw errors withheld. No files written by script, no service changes; sudo/API access may generate normal audit logs. Option indicators and default configuration source existence are not proof of effective configuration; CNI interface names are indicators only. UFW service state is not proof of firewall rules. Mount dependency string matching is preliminary, not independent verification. Review current output before publishing; no credentials or raw config. Script statically reviewed but not syntax/runtime tested. No execution authorized yet.
+
+```bash
+#!/usr/bin/env bash
+# AWX-012C.3.6.2: read-only inventory; run as deploy with sudo access.
+# No files written, no service changes, no raw configuration or credentials printed.
+set -u
+set -o pipefail
+export LC_ALL=C
+failures=0
+finish() {
+    rc=$?
+    printf '\nCollection failures: %s\n' "$failures"
+    if (( rc == 0 && failures == 0 )); then
+        echo 'INVENTORY COLLECTION: PASS (not operational acceptance)'
+    else
+        echo 'INVENTORY COLLECTION: FAIL / INCOMPLETE'
+    fi
+    echo '=== END AWX-012C.3.6.2 ==='
+}
+trap finish EXIT
+echo '=== BEGIN AWX-012C.3.6.2 ==='
+echo 'Target: ubuntu-awx-01 (172.16.0.17)'
+date -u +%FT%TZ
+# Stop before privileged or Kubernetes queries if identity is wrong.
+if [[ "$(hostname -s)" != ubuntu-awx-01 ]] ||
+   ! ip -4 -o addr show dev eth0 | awk '{print $4}' | grep -Fxq '172.16.0.17/24'; then
+    echo 'FAIL: target identity'; exit 1
+fi
+# Require tools; sudo authentication is interactive, not a configuration change.
+for cmd in sudo timeout python3 ip findmnt systemctl stat sha256sum df; do
+    command -v "$cmd" >/dev/null || { echo "FAIL: missing tool $cmd"; exit 1; }
+done
+sudo -v || exit 1
+# Suppress raw stderr to avoid accidental credential disclosure. Report exit code.
+collect() {
+    local label="$1" rc
+    shift
+    printf '\n--- %s ---\n' "$label"
+    if timeout 25s "$@" 2>/dev/null; then
+        echo 'Collection: PASS'
+    else
+        rc=$?
+        echo "Collection: FAIL (exit $rc; raw diagnostics withheld)"
+        failures=$((failures+1))
+    fi
+}
+collect 'OS' bash -c '. /etc/os-release; printf "%s\n" "$PRETTY_NAME"; uname -r'
+collect 'LAN address' ip -4 -o addr show dev eth0
+collect 'Default route' ip -4 route show default
+collect 'K3s version' /usr/local/bin/k3s --version
+collect 'Binary fingerprint' sudo -n sha256sum /usr/local/bin/k3s
+collect 'Service metadata' systemctl show k3s.service -p ActiveState -p SubState -p UnitFileState -p FragmentPath -p DropInPaths -p RequiresMountsFor
+# Only emit presence of known flags, not arbitrary ExecStart or environment values.
+collect 'Approved option indicators' python3 -c '
+import subprocess,re
+s=subprocess.check_output(["systemctl","show","k3s.service","-p","ExecStart","--value"],text=True)
+for flag,value in [("--disable","traefik"),("--disable","servicelb"),("--node-ip","172.16.0.17"),("--write-kubeconfig-mode","600")]:
+    found=bool(re.search(r"(?:^|\s)"+re.escape(flag)+r"(?:=|\s+)"+re.escape(value)+r"(?=\s|;|$)",s))
+    print(flag,value,"present" if found else "not detected")
+print("ExecStart indicators only; not effective configuration proof")
+'
+# Inspect only existence of configuration sources, not contents.
+collect 'Configuration source indicators' sudo -n python3 -c '
+import os,glob
+for p in ["/etc/rancher/k3s/config.yaml","/etc/systemd/system/k3s.service.env"]:
+    print(p,"exists" if os.path.lexists(p) else "absent")
+print("Default config drop-in count:",len(glob.glob("/etc/rancher/k3s/config.yaml.d/*.yaml")))
+'
+collect 'Dedicated mount' findmnt --mountpoint /var/lib/awx-postgresql -n -o TARGET,SOURCE,FSTYPE,UUID,OPTIONS
+collect 'Disk capacity' df -h /var/lib/awx-postgresql
+collect 'Mount dependency indicators' python3 -c '
+import subprocess
+unit=subprocess.check_output(["systemd-escape","--path","--suffix=mount","/var/lib/awx-postgresql"],text=True).strip()
+for prop in ["Requires","After"]:
+    v=subprocess.check_output(["systemctl","show","k3s.service","-p",prop,"--value"],text=True)
+    print(prop, "contains mount unit" if unit in v or unit.replace(chr(92),chr(92)*2) in v else "not detected")
+'
+collect 'Kubeconfig metadata' sudo -n stat -Lc '%U:%G %a %F' /etc/rancher/k3s/k3s.yaml
+# Validate the kubeconfig target locally before any API request. No raw config output.
+# Reject nonlocal server, proxy, external auth helpers and TLS bypass.
+if ! timeout 15s sudo -n /usr/local/bin/k3s kubectl --kubeconfig=/etc/rancher/k3s/k3s.yaml config view --minify -o json 2>/dev/null | python3 -c '
+import json,sys
+try:
+    d=json.load(sys.stdin); c=d["clusters"]; u=d["users"]
+    assert len(c)==1 and len(u)==1
+    x=c[0]["cluster"]; y=u[0]["user"]
+    assert x["server"]=="https://127.0.0.1:6443"
+    assert not x.get("proxy-url") and not x.get("insecure-skip-tls-verify")
+    assert not y.get("exec") and not y.get("auth-provider")
+except Exception:
+    sys.exit(1)
+print("Local API configuration guard: PASS")
+'; then
+    echo 'FAIL: local API configuration guard'; exit 1
+fi
+# Explicit server and kubeconfig; clear proxy environment for local requests.
+k=(sudo -n env -u HTTP_PROXY -u HTTPS_PROXY -u ALL_PROXY -u http_proxy -u https_proxy -u all_proxy /usr/local/bin/k3s kubectl --kubeconfig=/etc/rancher/k3s/k3s.yaml --server=https://127.0.0.1:6443 --request-timeout=15s)
+# Require the local API to identify the expected sole node before other queries.
+if ! timeout 25s "${k[@]}" get nodes -o json 2>/dev/null | python3 -c '
+import json,sys
+try:
+    n=json.load(sys.stdin)["items"]
+    assert len(n)==1 and n[0]["metadata"]["name"]=="ubuntu-awx-01"
+    assert any(a["type"]=="InternalIP" and a["address"]=="172.16.0.17" for a in n[0]["status"]["addresses"])
+except Exception:
+    sys.exit(1)
+print("Local node identity: PASS")
+'; then
+    echo 'FAIL: local node identity'; exit 1
+fi
+collect 'API readiness response' "${k[@]}" get --raw=/readyz
+collect 'Node inventory' "${k[@]}" get nodes -o wide
+collect 'Pod CIDR' "${k[@]}" get node ubuntu-awx-01 -o 'jsonpath={.spec.podCIDRs}{"\n"}'
+collect 'System pods' "${k[@]}" -n kube-system get pods
+collect 'Storage classes' "${k[@]}" get storageclass
+# Interface names only: indicators, not definitive CNI identification.
+collect 'Network interface indicators' ip -brief link show
+# Firewall state is informational; absence is not failure.
+if command -v ufw >/dev/null; then
+    collect 'UFW service state (informational)' systemctl show ufw.service -p ActiveState -p UnitFileState
+else
+    echo 'UFW executable absent (informational)'
+fi
+(( failures == 0 ))
+```
+
+Expected: BEGIN/END, target guard, collection status per group, zero failures for complete collection. Nonzero exit on failed identity/API guard or incomplete collection; no automatic remediation. C.3.6.3 independent verification follows acceptance of actual inventory. All 28 existing requirements retained.
