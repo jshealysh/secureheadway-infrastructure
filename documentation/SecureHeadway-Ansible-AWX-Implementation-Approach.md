@@ -718,3 +718,7 @@ Apply the approved [development configuration policy](architecture/SecureHeadway
 ## AWX-TRANSITION-001 handover draft created — 2026-12-03
 
 [AWX-to-Ansible Implementation Handover](transition/AWX-to-Ansible-Implementation-Handover.md) created at user request, commit d32a557b7c3a0d5d616418597abd0221209e8f01. Status DRAFT / NOT ACCEPTED / TRANSITION BLOCKED. Eleven proposed acceptance gates T01–T11 pending final review. Complete AWX manual readiness, then explicitly authorize the separate Documentation Framework Design chat; complete and accept DOC-FRAMEWORK-001 before final handover and explicit authorization of the separate Ansible Automation Implementation chat. ARCH-ENV-001 development-first policy and ARCH-AWX-001 manual AWX boundary retained. Final baseline, evidence, outstanding requirement dispositions and first implementation step pending. Appendix F plan accepted; next AWX-012C.3.6.1 documentation-only after authorization. Architecture review acceptance not inferred. No live changes, new chats or requirement closures.
+
+## Handover document approval — 2026-12-03
+
+User approved the documents following creation of the AWX-TRANSITION-001 handover and associated governing-document updates. Handover planning structure approved; final transition and implementation remain unauthorized. All readiness and framework gates retained. Separate architecture acceptance not inferred.
