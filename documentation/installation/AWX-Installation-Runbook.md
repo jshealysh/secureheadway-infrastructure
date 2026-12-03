@@ -2791,3 +2791,79 @@ status=PASS
 ```
 
 Expected PASS; syntax and runtime untested. Changing IPv4 forwarding can reset other IPv4 configuration defaults; review network baseline and verify network connectivity after application. Effective boot precedence and conflicting assignments require independent review, including systemd-sysctl and any other startup mechanisms. Binary absence is not exhaustive workload detection. If publication or application fails, stop dependent steps, preserve evidence and inspect persistent file and both runtime values; partial application is possible. No automatic rollback or reboot. Proposed E-R06 tests: clean positive, wrong host, active swap, missing module or persistent module configuration, existing file/symlink, publication failure, sysctl application failure, incorrect runtime or file metadata, conflicting override and reboot persistence. Register at C.3.5.8. No current VM changes.
+
+### E.9.1 User acceptance — 2026-12-03
+
+User accepted E.9. Runtime validation remains pending.
+
+### E.10 Reboot persistence verification — AWX-012C.3.5.7
+
+REVIEW ONLY. Future authorized clean rebuild, after E.6/E.8/E.9 and before K3s. Reuse accepted D.16 storage collector before and after the same separately authorized reboot. Historical AWX-005D.2 verified reboot prerequisites; E.3/E.5 provide current operational evidence, not a new controlled reboot. Capture complete outputs externally. No reboot command in either collector. Run as deploy with authorized SSH access; confirm exclusive maintenance and pre-K3s state externally.
+
+```bash
+(
+# Read-only collector: stop on error and report final outcome.
+set -euo pipefail
+status=FAIL
+trap 'printf "=== END AWX-012C.3.5.7 prerequisite persistence collector | ubuntu-awx-01 | %s ===\n" "$status"' EXIT
+printf '=== BEGIN AWX-012C.3.5.7 prerequisite persistence collector | ubuntu-awx-01 ===\n'
+# Named assertions fail closed; no remediation is performed.
+require() {
+    local description="$1"
+    shift
+    if "$@"; then printf '%s: PASS\n' "$description"
+    else printf '%s: FAIL\n' "$description"; exit 1; fi
+}
+require 'Target hostname' test "$(hostname -s)" = ubuntu-awx-01
+require 'Execution user' test "$(id -un)" = deploy
+require 'Ubuntu release' grep -Fxq 'VERSION_ID="24.04"' /etc/os-release
+require 'K3s binary absent' test ! -e /usr/local/bin/k3s
+# Identify evidence phase and actual boot instance.
+read -r -p 'Phase (before or after): ' phase
+require 'Valid phase' bash -c '[[ "$1" == before || "$1" == after ]]' _ "$phase"
+printf 'Phase: %s\n' "$phase"
+printf 'Boot ID: '; cat /proc/sys/kernel/random/boot_id
+date -Is
+# Verify runtime and persistent swap independently.
+active=$(swapon --noheadings --raw --output NAME)
+entries=$(awk '$1 !~ /^#/ && $3=="swap" {print}' /etc/fstab)
+require 'No active swap' test -z "$active"
+require 'No active fstab swap entries' test -z "$entries"
+require 'Swap file preserved' test -f /swap.img
+require 'Swap file not symlink' test ! -L /swap.img
+require 'Swap file owner and mode' test "$(stat -c '%u:%a' /swap.img)" = 0:600
+# Check loaded modules and exact accepted persistent file.
+modules=/etc/modules-load.d/99-awx-k3s.conf
+settings=/etc/sysctl.d/99-awx-k3s.conf
+require 'Overlay loaded' test -d /sys/module/overlay
+require 'Bridge netfilter loaded' test -d /sys/module/br_netfilter
+require 'Module configuration content' cmp -s "$modules" <(printf '%s\n' overlay br_netfilter)
+require 'Sysctl configuration content' cmp -s "$settings" <(printf '%s\n' 'net.ipv4.ip_forward = 1' 'net.bridge.bridge-nf-call-iptables = 1')
+for file in "$modules" "$settings"; do
+    require "Regular file $file" test -f "$file"
+    require "Not symlink $file" test ! -L "$file"
+    require "Ownership and mode $file" test "$(stat -c '%u:%g:%a' "$file")" = 0:0:644
+done
+# Read actual effective kernel parameters rather than assuming file application.
+forward=$(sysctl -n net.ipv4.ip_forward)
+bridge=$(sysctl -n net.bridge.bridge-nf-call-iptables)
+require 'IPv4 forwarding' test "$forward" = 1
+require 'Bridge iptables' test "$bridge" = 1
+# Check network baseline; external SSH and connectivity checks remain required.
+addresses=$(ip -4 -o addr show dev eth0)
+routes=$(ip -4 route show default)
+require 'IPv4 address' grep -Eq ' inet 172\.16\.0\.17/24 ' <<< "$addresses"
+require 'Default route' grep -Eq '^default via 172\.16\.0\.1 dev eth0( |$)' <<< "$routes"
+printf '%s\n' "$addresses" "$routes"
+# Capture configuration fingerprints and startup service evidence.
+sha256sum /etc/fstab "$modules" "$settings"
+for unit in systemd-modules-load.service systemd-sysctl.service; do
+    require "Startup service successful $unit" test "$(systemctl show "$unit" -p Result --value)" = success
+    systemctl show "$unit" -p ActiveState -p SubState -p Result -p ExecMainStatus -p ExecMainStartTimestamp
+done
+# PASS applies only to this individual collector, not the cross-boot gate.
+status=PASS
+)
+```
+
+Acceptance: both E.10 and D.16 collectors PASS before and after; changed boot ID across phases and matching boot IDs between collectors in each phase; identical configuration hashes and accepted storage identifiers; external evidence of separately authorized reboot, successful SSH reconnect, expected network connectivity and no manual remediation or mount/module/sysctl intervention. Review privileged boot journal, effective module/sysctl overrides and swap units separately; service Result alone does not prove execution in current boot. If reconnect fails inspect console and record FAIL, do not remediate before evidence capture. No automatic rollback. Proposed E-R04 covers cross-boot comparison, no intervention and negative tests (unchanged boot ID, changed hashes, missing mount/module, active swap, incorrect sysctl, failed connectivity/service); E-R05/E-R06 depend on this evidence. Automated comparison and syntax/runtime validation deferred. No current VM changes.
