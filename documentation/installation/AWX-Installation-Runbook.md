@@ -1629,3 +1629,178 @@ Reconstructed procedure, not original script. Future clean rebuild only, after U
 ```
 
 Runtime untested; assumes direct dynamic OS VHDX from Appendix C, no concurrent VM changes, adequate free host storage verified by preflight. Independent host postcheck and guest empty-disk identification required before partitioning. Guest partition/format/mount procedures remain pending. Current operational VM must remain unchanged.
+
+
+### D.9.1 User acceptance — 2026-12-02
+
+User accepted the documented Hyper-V data disk provisioning procedure: "I accept looks good." Documentation acceptance only; runtime testing deferred to authorized clean rebuild.
+
+### D.10 Future rebuild — independent disk identification
+
+Before partitioning, independently verify the host attachment at SCSI 0:3, start the newly built VM under separate authorization, and correlate the guest device with the newly attached VHDX using before/after inventory and guest SCSI topology. Do not infer identity solely from capacity or /dev/sdb. Record a stable /dev/disk/by-path link where available. If correlation is ambiguous, stop.
+
+AWX-012C.3.4.4A current read-only topology inventory, target ubuntu-awx-01. This collects evidence to inform future guarded partitioning; it does not authorize any destructive operation.
+
+```bash
+(
+set -eu
+status=FAIL
+trap 'printf "=== END AWX-012C.3.4.4A topology inventory | ubuntu-awx-01 | %s ===\n" "$status"' EXIT
+printf '=== BEGIN AWX-012C.3.4.4A topology inventory | ubuntu-awx-01 ===\n'
+test "$(hostname -s)" = ubuntu-awx-01
+printf '\nDisk topology:\n'
+lsblk -bd -o NAME,TYPE,SIZE,HCTL,TRAN
+printf '\nPersistent device paths:\n'
+ls -l /dev/disk/by-path/
+printf '\nRoot device ancestry:\n'
+root_source=$(findmnt -n -o SOURCE --mountpoint /)
+lsblk -s -o NAME,TYPE,SIZE "$root_source"
+printf '\nPostgreSQL device ancestry:\n'
+pg_source=$(findmnt -n -o SOURCE --mountpoint /var/lib/awx-postgresql)
+lsblk -s -o NAME,TYPE,SIZE "$pg_source"
+status=PASS
+)
+```
+
+New script pending runtime validation. PASS indicates successful inventory collection only. Current disks are populated and must never be partitioned or formatted as part of this review. Future partitioning script remains pending topology evidence and explicit rebuild authorization.
+
+
+### D.11 Topology inventory evidence — 2026-12-02
+
+Actual user-supplied output:
+
+```text
+=== BEGIN AWX-012C.3.4.4A topology inventory | ubuntu-awx-01 ===
+
+Disk topology:
+NAME
+    TYPE        SIZE HCTL       TRAN
+sda disk 85899345920 0:0:0:0
+sdb disk 42949672960 0:0:0:3
+sr0 rom   1073741312 0:0:0:1
+sr1 rom       374784 0:0:0:2
+
+Persistent device paths:
+total 0
+lrwxrwxrwx 1 root root  9 Dec  2 15:34 acpi-MSFT1000:00-scsi-0:0:0:0 -> ../../sda
+lrwxrwxrwx 1 root root 10 Dec  2 15:34 acpi-MSFT1000:00-scsi-0:0:0:0-part1 -> ../../sda1
+lrwxrwxrwx 1 root root 10 Dec  2 15:34 acpi-MSFT1000:00-scsi-0:0:0:0-part2 -> ../../sda2
+lrwxrwxrwx 1 root root  9 Dec  2 15:34 acpi-MSFT1000:00-scsi-0:0:0:1 -> ../../sr0
+lrwxrwxrwx 1 root root  9 Dec  2 15:34 acpi-MSFT1000:00-scsi-0:0:0:2 -> ../../sr1
+lrwxrwxrwx 1 root root  9 Dec  2 15:34 acpi-MSFT1000:00-scsi-0:0:0:3 -> ../../sdb
+lrwxrwxrwx 1 root root 10 Dec  2 15:34 acpi-MSFT1000:00-scsi-0:0:0:3-part1 -> ../../sdb1
+
+Root device ancestry:
+NAME  TYPE  SIZE
+sda2  part 78.9G
+└─sda disk   80G
+
+PostgreSQL device ancestry:
+NAME  TYPE SIZE
+sdb1  part  40G
+└─sdb disk  40G
+=== END AWX-012C.3.4.4A topology inventory | ubuntu-awx-01 | PASS ===
+```
+
+Observed HCTL and by-path mappings correlate with host SCSI slots 0:0 through 0:3. These are current observations, not a guarantee across rebuilds. TRAN blank; no transport claim inferred. Process exit code not separately supplied.
+
+### D.12 Future rebuild partitioning procedure — review only
+
+Do not execute against current AWX. Require authorized clean rebuild, independently verified new host VHDX attachment, before/after guest inventory, exclusive maintenance window and no concurrent disk changes. Rediscover topology path; example below is the observed path, not a universal identifier. Fail closed if any ambiguity. Install required gdisk tooling separately if absent. Use the following staged procedure:
+
+1. Resolve the independently approved by-path link to a block device; verify whole disk, expected HCTL for the newly correlated attachment, exact 42949672960-byte capacity, and distinct identity from every root ancestor.
+2. Inspect lsblk tree, wipefs --no-act, sysfs holders, active mounts and swap; require no children, signatures, holders or active use. Require read-write disk. Reject unexpected results or failed inspection commands. Do not treat a failed probe as proof of emptiness.
+3. Record approved device identity and explicit partitioning authorization. Re-run all checks immediately before mutation; require unchanged device identity. Never use capacity alone or a guessed /dev/sdb.
+4. Historical operation, expressed using the verified device variable: sudo sgdisk --clear --new=1:0:0 --typecode=1:8300 --change-name=1:AWX-PostgreSQL "$verified_disk". This is an illustrative command, not a runnable guarded script. Never execute it on current storage.
+5. Wait for udev settlement; independently verify exactly one partition, GPT, Linux filesystem type GUID 0fc63daf-8483-4772-8e79-3d69d8477de4, partition label AWX-PostgreSQL, correct parent, no filesystem signature or mount. Stop on failure; no automatic wipe or retry.
+6. Separate formatting authorization and verification required. No formatting in this step.
+
+Executable guarded partitioning script pending; runtime validation deferred to clean rebuild. Current read-only inventory does not establish that a future disk is empty or safe to modify.
+
+
+### D.12.1 User approval — 2026-12-02
+
+User approved the sixteen proposed partitioning safety gates: "I approve". Approval is for design/documentation, not execution on existing storage.
+
+### D.13 Guarded GPT partitioning — AWX-012C.3.4.4B
+
+Future clean rebuild only. Root Bash on ubuntu-awx-01. Independent host attachment verification and before/after guest correlation are mandatory external gates; operator supplies verified path and HCTL. Exclusive maintenance window required. No automatic rollback. The script is reconstructed and untested; current populated disk must not be used for destructive testing. 
+
+```bash
+(
+set -euo pipefail
+status=FAIL
+trap 'printf "=== END AWX-012C.3.4.4B future partitioning | ubuntu-awx-01 | %s ===\n" "$status"' EXIT
+printf '=== BEGIN AWX-012C.3.4.4B future partitioning | ubuntu-awx-01 ===\n'
+# Future clean rebuild ONLY. Run as root in an exclusive maintenance window.
+test "$(id -u)" = 0
+test "$(hostname -s)" = ubuntu-awx-01
+for cmd in lsblk findmnt wipefs sgdisk udevadm readlink swapon blockdev stat; do
+    command -v "$cmd" >/dev/null
+done
+# Operator must independently correlate host attachment and guest inventory.
+read -r -p 'Enter independently verified data disk by-path link: ' approved_path
+read -r -p 'Enter independently verified HCTL: ' approved_hctl
+[[ "$approved_path" == /dev/disk/by-path/* ]]
+[[ "$approved_hctl" =~ ^[0-9]+:[0-9]+:[0-9]+:[0-9]+$ ]]
+test -L "$approved_path"
+disk=$(readlink -e -- "$approved_path")
+test -b "$disk"
+identity=$(stat -Lc '%t:%T' "$disk")
+guard() {
+    local tree root_source ancestors signatures mounts swaps holders node
+    test "$(readlink -e -- "$approved_path")" = "$disk" || return 1
+    test "$(stat -Lc '%t:%T' "$disk")" = "$identity" || return 1
+    test "$(lsblk -dn -o TYPE "$disk")" = disk || return 1
+    test "$(lsblk -dn -o HCTL "$disk")" = "$approved_hctl" || return 1
+    test "$(blockdev --getsize64 "$disk")" = 42949672960 || return 1
+    test "$(blockdev --getro "$disk")" = 0 || return 1
+    root_source=$(findmnt -n -o SOURCE --mountpoint /) || return 1
+    test -b "$root_source" || return 1
+    ancestors=$(lsblk -snrpo NAME "$root_source") || return 1
+    if grep -Fxq "$disk" <<< "$ancestors"; then return 1; fi
+    tree=$(lsblk -nrpo NAME "$disk") || return 1
+    test "$tree" = "$disk" || return 1
+    signatures=$(wipefs --no-act --noheadings --output TYPE "$disk") || return 1
+    test -z "$signatures" || return 1
+    mounts=$(lsblk -nr -o MOUNTPOINTS "$disk") || return 1
+    test -z "$mounts" || return 1
+    node=$(basename "$disk")
+    test -d "/sys/class/block/$node/holders" || return 1
+    holders=$(ls -A "/sys/class/block/$node/holders") || return 1
+    test -z "$holders" || return 1
+    swaps=$(swapon --noheadings --raw --output NAME) || return 1
+    while IFS= read -r swap; do
+        test -z "$swap" && continue
+        if test -b "$swap"; then
+            test "$(readlink -e "$swap")" != "$disk" || return 1
+        fi
+    done <<< "$swaps"
+    return 0
+}
+guard || { echo 'Initial safety checks: FAIL'; exit 1; }
+echo 'Initial safety checks: PASS'
+printf 'Approved target: %s -> %s (%s)\n' "$approved_path" "$disk" "$approved_hctl"
+read -r -p 'Type PARTITION-NEW-AWX-DATA to authorize: ' approval
+test "$approval" = PARTITION-NEW-AWX-DATA
+guard || { echo 'Repeated safety checks: FAIL'; exit 1; }
+echo 'Repeated safety checks: PASS'
+sgdisk --clear --new=1:0:0 --typecode=1:8300 --change-name=1:AWX-PostgreSQL "$disk"
+udevadm settle
+part=$(readlink -e -- "$approved_path-part1")
+test -b "$part"
+test "$(lsblk -nrpo NAME "$disk")" = "$(printf '%s\n%s' "$disk" "$part")"
+test "$(lsblk -dn -o PTTYPE "$disk")" = gpt
+test "$(lsblk -dn -o PKNAME "$part")" = "$(basename "$disk")"
+test "$(lsblk -dn -o PARTN "$part")" = 1
+test "$(lsblk -dn -o PARTTYPE "$part")" = 0fc63daf-8483-4772-8e79-3d69d8477de4
+test "$(lsblk -dn -o PARTLABEL "$part")" = AWX-PostgreSQL
+signatures=$(wipefs --no-act --noheadings --output TYPE "$part")
+test -z "$signatures"
+test -z "$(lsblk -nr -o MOUNTPOINTS "$part")"
+lsblk -o NAME,TYPE,SIZE,PTTYPE,PARTTYPE,PARTLABEL,FSTYPE,MOUNTPOINTS "$disk"
+status=PASS
+)
+```
+
+Postconditions verify one GPT partition, correct parent/type/label and absence of filesystem signatures or mounts. Formatting is a separate step. Limitations: host correlation is an external manual gate, not automatically proved by this script; topology and device identity checks do not eliminate concurrent mutation races. Requires compatible util-linux/gdisk and udev tools. Validate tool columns, negative cases and successful execution on disposable storage before acceptance as executable automation. No current infrastructure changes.
