@@ -3348,3 +3348,7 @@ echo 'Effective environment/config precedence and CNI backend not established by
 ```
 
 Await user review and explicit execution approval. Existing 28 open requirements retained.
+
+### F.4.1 User execution approval — 2026-12-03
+
+User accepted C.3.6.3 procedure, 17 required assertions and documented limitations; requested complete execution script with Bash syntax validation. Execution copy uses F.4 assertion logic with expanded comments/formatting and in-memory subshell wrapper: SCRIPT=$(cat <<'AWX_VERIFICATION_SCRIPT' ...), bash -n <<< "$SCRIPT" before bash -c "$SCRIPT", capture exit status, wrapper BEGIN/END. No temporary script file. Actual guest syntax/runtime results pending; Bash syntax does not validate embedded Python. Required failures block acceptance; identity/kubeconfig guards stop dependent queries, other failures accumulate. No remediation or changes authorized. Review sanitized output before publication.
