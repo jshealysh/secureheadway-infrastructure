@@ -128,3 +128,7 @@ Apply [development configuration policy](../documentation/architecture/SecureHea
 ## SW-VERSION-001–008 — governing design integration (2026-12-03)
 
 [Software Version and Release Lifecycle Design R01](../documentation/architecture/Software-Version-Lifecycle-Design.md) — DRAFT, review required, not implemented. Version-specific evidence and baseline identity required in future tests; 28 OPEN unchanged.
+
+## SW-VERSION-009–014 — automated validation design integration (2026-12-03)
+
+[Software Version and Release Lifecycle Design R02](../documentation/architecture/Software-Version-Lifecycle-Design.md) — current review draft, not implemented; R01 historical at 7c0714d658f613964f4e0b40bb556306c1967b55. 14 lifecycle requirements separately pending; existing 28 OPEN unchanged. Future validation tests include protected resource denial, isolation, capacity, baseline/candidate, recovery and cleanup; no test passed by design publication.
