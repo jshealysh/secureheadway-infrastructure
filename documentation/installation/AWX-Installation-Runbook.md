@@ -1928,3 +1928,22 @@ status=PASS
 ```
 
 PASS confirms scoped mount identity and filesystem type, not full database integrity or historical execution identity. Await actual output.
+
+
+### D.14.3 Read-only diagnostic evidence — 2026-12-03
+
+Actual user-supplied output (transient Kubernetes pod-specific mount paths omitted; their presence is recorded):
+
+```text
+=== BEGIN AWX-012C.3.4.5A read-only diagnostic | ubuntu-awx-01 ===
+uid=1000(deploy) gid=1000(deploy) groups=1000(deploy),4(adm),24(cdrom),27(sudo),30(dip),46(plugdev),101(lxd)
+ubuntu-awx-01
+NAME   SIZE FSTYPE LABEL          UUID                                 MOUNTPOINTS
+sdb     40G
+└─sdb1  40G ext4   AWX-PostgreSQL 532571bf-d66d-4b59-8d99-2bdaca4e3253
+TARGET                  SOURCE    FSTYPE OPTIONS     UUID
+/var/lib/awx-postgresql /dev/sdb1 ext4   rw,relatime 532571bf-d66d-4b59-8d99-2bdaca4e3253
+=== END AWX-012C.3.4.5A read-only diagnostic | ubuntu-awx-01 | PASS ===
+```
+
+The original lsblk output also showed the PostgreSQL local-volume mount and two volume-subpath mounts (postgres and init), plus the host mount. Scoped diagnostic PASS: original filesystem UUID, ext4 type, label and active read-write mount observed. Current uid 1000 supports the earlier root-gate failure hypothesis assuming same execution context; prior execution identity was not independently captured. No remediation indicated; no full database integrity or fresh application health test performed. Original FAIL retained; no successful formatting claimed. Do not rerun future-only script. Documentation acceptance of D.14 remains pending. Future review-only destructive scripts should be referenced in the runbook rather than presented as immediate copy/paste commands, and early gate diagnostics should be explicit. Reconcile during C.3.11.
