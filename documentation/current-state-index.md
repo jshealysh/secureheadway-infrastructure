@@ -968,3 +968,29 @@ Prior SV-D01 acceptance preserved at deba583e0cf017e36c5f1ed75a470f30771fe6ac. N
 | Handover | e3402b34c4574b90eb6940a53d8218cb54525ec1 |
 
 Manual execution plan: runbook F.5.1 retains C.3.6.4.1–.7 manual provenance review, acquisition and acceptance, then C.3.6.5–.10 guarded installation, storage/startup dependency, readiness, persistence and safe negative tests, finding reconciliation and acceptance. Existing R02 operational verification remains accepted existing VM only. F-F04 OPEN; observed version/hash not future approved inputs. Subsequent manual AWX storage/operator/application/access/recovery/runbook gates remain. No new verification requirement closures. Next: STOP for user review; separate authorization required for manual upstream research only. Index checkpoint must pass exact retrieval and scope consistency before reporting completion. No research or infrastructure execution performed.
+
+
+## Local-only AWX and AWS automation direction — 2026-12-04
+
+User direction: complete the manual AWX Installation Runbook, then independently recreate AWX as ubuntu-awx-02 from a new VM, preserving ubuntu-awx-01 as the reference. Manual rebuild, independent verification, recovery and formal acceptance remain required; no cloning or dependency on Ansible. New hostname-specific network, MAC, disk and filesystem inputs require separate approval; do not reuse historical identifiers blindly.
+
+AWX shall be hosted exclusively on local Hyper-V, not AWS. Intended future role of ubuntu-awx-02 after manual acceptance and authorized transition: local Ansible development and orchestration controller for local testing, disposable AWS validation and eventual real AWS production. GitHub remains the authoritative source of playbooks, roles and sanitized documentation/evidence; local AWX synchronizes executable project copies. Proposed execution environments contain approved amazon.aws/community.aws collections and compatible Python AWS SDK dependencies. Credentials remain protected, never in the public repository; prefer short-lived scoped AWS authentication where feasible. AWS API provisioning can be initiated locally; private target access may require separately approved connectivity. No AWS-hosted AWX is required. Production workloads and essential monitoring/recovery must not depend on local AWX uptime.
+
+Future design direction, not implementation approval: provision AWS validation resources on demand, verify, preserve evidence and tear down with independent cleanup checks; distinguish persistent artifacts/backups from disposable resources. Separate validation and production accounts/permissions, explicit target identity checks, production approval gates and teardown protection are proposed safeguards requiring design approval. Real production is persistent, not a disposable validation target. AWS resource charges can persist after compute stops; actual cost and resource inventory require later review. Repository layout, exact collections/versions, AWS services, authentication, connectivity, account design and controller retention decisions remain pending. No AWS artifact storage is required for Ansible source.
+
+Phase boundary: no Ansible/AWS implementation, lifecycle framework, infrastructure changes, downloads or K3s research authorized. Existing 28 open rebuild requirements, seven remaining Appendix F findings, two scoped closures and approved SW-VERSION-001–014 design remain unchanged. SV-D02–14 and reproducible infrastructure framework remain deferred. Next step AWX-012C.3.6.4.1 remains NOT AUTHORIZED pending separate approval.
+
+### Session-end cumulative continuation checkpoint — 2026-12-04
+
+Six documentation updates published and independently retrieved at their exact commits; full text and blob SHA comparisons PASS (6/6). Historical content preserved. No comprehensive historical semantic audit or live infrastructure verification claimed.
+
+| Document | Commit |
+|---|---|
+| documentation/SecureHeadway-Ansible-AWX-Implementation-Approach.md | cfb808a05dbe5232843a1cc2f556955d60473b07 |
+| documentation/architecture/AWX-Architecture.md | f4f4f7d98b3826229ca4acb69218219635331340 |
+| documentation/architecture/SecureHeadway-Infrastructure-Architecture.md | c33a32b4f7bd297b41feb38092a888f721a7d065 |
+| documentation/installation/AWX-Installation-Runbook.md | 5af2f4214fa9d245bf935462fd5f982d5dd414dc |
+| verification/Clean-Rebuild-Validation-Register.md | 04a8b0321b0084e29d7818c8bdc129c514b613c5 |
+| documentation/transition/AWX-to-Ansible-Implementation-Handover.md | e58489590ead6a3f7166b9201833fcbf143a186a |
+
+Resume by reviewing this index and the Implementation Approach, then obtain separate authorization for AWX-012C.3.6.4.1 research only. No new requirement closures. Manual acceptance and Ansible transition pending. This checkpoint records the user direction and proposed future safeguards, not approval of detailed AWS design.
