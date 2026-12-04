@@ -946,3 +946,25 @@ SV-D01 COMPLETE — PASS (design acceptance and documentation scope only). R02 A
 | Index before checkpoint | 5c133d3afcc05aab5b1f97d1290d0036729de6de |
 
 Next: STOP for user review. AWX-012C.3.6.4.1 research NOT AUTHORIZED until separate explicit approval. No research, downloads, execution, infrastructure modifications, promotion or transition performed. Checkpoint publication must itself pass exact retrieval before reporting completion.
+
+## Manual AWX scope realignment — approved 2026-12-04
+
+Current priority: independent manual AWX creation, operational verification, recovery and complete accepted manual runbook under ARCH-AWX-001 and DOC-RUNBOOK-001. SV-D01 remains COMPLETE; R02 and SW-VERSION-001–014 remain approved design, 14 requirements unimplemented. SV-D02–14 DEFERRED UNTIL ANSIBLE PHASE; no lifecycle framework implementation prerequisite for manual AWX completion. Reproducible infrastructure framework and proposed INFRA-CONFIG-001–010 deferred, not accepted design. Automated disposable provisioning, centralized registry, portable schemas, automated regression library and lifecycle orchestration deferred. Ordinary manual exact release selection, upstream provenance, checksum/trust checks, guarded installation, independent verification, recovery and documentation retained; no safety waiver. Manual evidence may later inform Ansible but does not complete lifecycle milestones. Existing 28 OPEN rebuild requirements, seven remaining Appendix F findings and two scoped closures unchanged. Separate Documentation Framework Design phase and final handover gates retained; no Ansible transition authorized. This decision supersedes earlier sequencing statements requiring lifecycle implementation before manual AWX. AWX-012C.3.6.4.1 manual source/compatibility research NOT AUTHORIZED until separate approval. No infrastructure changes, downloads or research authorized by this reconciliation.
+
+### Cumulative continuation checkpoint
+
+Prior SV-D01 acceptance preserved at deba583e0cf017e36c5f1ed75a470f30771fe6ac. Nine other governing documents independently retrieved, exact comparison and targeted scope consistency PASS after correction. Overall architecture initial exact comparison failed; current scope entry was retrieved and republished with explicit phase precedence; final exact comparison PASS. No comprehensive historical semantic validation claimed. The following commits identify the reconciled documents:
+
+| Document | Commit |
+|---|---|
+| Lifecycle design | 6f6be8ad1dc0ed7695c33576aae566c94c3fe906 |
+| Implementation approach | 5ce51a4984937fd163ef9fa0bcbbbfb78ebd5eef |
+| AWX runbook | db782854137868a9631ec8d2858da07476876521 |
+| Overall architecture | c6a041c2515b62fcccd522f525308873756dfb13 |
+| AWX architecture | 880f0cec578b76920244518d547d9fe5190281a7 |
+| Target architecture | a14885c9ad2e41a15f4c8103a3d752003f1be435 |
+| Documentation framework | 58459c5862518314448bced5941d0e2135e92ec6 |
+| Validation register | 24110d651b87c03e75ae2384a8821fa9658b70bc |
+| Handover | e3402b34c4574b90eb6940a53d8218cb54525ec1 |
+
+Manual execution plan: runbook F.5.1 retains C.3.6.4.1–.7 manual provenance review, acquisition and acceptance, then C.3.6.5–.10 guarded installation, storage/startup dependency, readiness, persistence and safe negative tests, finding reconciliation and acceptance. Existing R02 operational verification remains accepted existing VM only. F-F04 OPEN; observed version/hash not future approved inputs. Subsequent manual AWX storage/operator/application/access/recovery/runbook gates remain. No new verification requirement closures. Next: STOP for user review; separate authorization required for manual upstream research only. Index checkpoint must pass exact retrieval and scope consistency before reporting completion. No research or infrastructure execution performed.
