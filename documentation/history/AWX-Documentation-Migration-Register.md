@@ -174,3 +174,75 @@ Status: initial section-level classification, pending detailed script review and
 - F.4/F.4.15 and F.4.4/F.4.11: R02 operational and diagnostic replacements; existing VM only, F-F08/F-F09 scoped closures only. R02 comment defect requires review.
 
 Next: detailed block-level classification and candidate adaptation, reference audit, independent completeness review and acceptance. No K3s research or infrastructure execution authorized.
+
+## Individual fenced-block disposition
+
+Manual classification by source section and revision relationship; not a line-by-line safety or syntax audit. All blocks remain archived. Research candidates may be referenced for separately approved read-only investigation; installation candidates require full adaptation and review. Historical configuration examples are not approved inputs.
+
+| Original lines | Language | Disposition |
+|---|---|---|
+| 264–311 | powershell | Installation candidate — blocked |
+| 354–357 | yaml | Historical configuration / example |
+| 386–421 | bash | Historical obsolete / failed — do not execute |
+| 448–459 | text | Historical evidence / illustration |
+| 484–494 | mermaid | Historical configuration / example |
+| 498–500 | bash | Historical configuration / example |
+| 544–547 | yaml | Historical configuration / example |
+| 551–600 | yaml | Historical configuration / example |
+| 623–660 | bash | Installation candidate — blocked |
+| 668–704 | bash | Historical obsolete / failed — do not execute |
+| 717–732 | text | Historical evidence / illustration |
+| 741–746 | text | Historical evidence / illustration |
+| 754–799 | bash | Historical diagnostic |
+| 813–858 | bash | Installation candidate — blocked |
+| 867–887 | text | Historical evidence / illustration |
+| 921–973 | powershell | Installation candidate — blocked |
+| 985–1013 | powershell | Research / reference verification |
+| 1046–1102 | powershell | Research / reference verification |
+| 1111–1134 | text | Historical evidence / illustration |
+| 1142–1187 | bash | Research / reference verification |
+| 1196–1210 | text | Historical evidence / illustration |
+| 1229–1232 | text | Historical evidence / illustration |
+| 1240–1295 | powershell | Installation candidate — blocked |
+| 1333–1356 | bash | Research / reference verification |
+| 1365–1399 | text | Historical evidence / illustration |
+| 1407–1464 | bash | Historical obsolete / failed — do not execute |
+| 1473–1492 | text | Historical evidence / illustration |
+| 1498–1525 | bash | Historical diagnostic |
+| 1534–1543 | text | Historical evidence / illustration |
+| 1551–1608 | bash | Research / reference verification |
+| 1617–1636 | text | Historical evidence / illustration |
+| 1644–1677 | powershell | Installation candidate — blocked |
+| 1692–1711 | bash | Installation candidate — blocked |
+| 1720–1751 | text | Historical evidence / illustration |
+| 1777–1852 | bash | Installation candidate — blocked |
+| 1865–1941 | bash | Historical obsolete / failed — do not execute |
+| 1950–1953 | text | Historical evidence / illustration |
+| 1961–1976 | bash | Historical diagnostic |
+| 1985–1995 | text | Historical evidence / illustration |
+| 2008–2090 | bash | Installation candidate — blocked |
+| 2105–2150 | bash | Installation candidate — blocked |
+| 2199–2261 | bash | Research / reference verification |
+| 2267–2319 | text | Historical evidence / illustration |
+| 2327–2380 | bash | Research / reference verification |
+| 2386–2411 | text | Historical evidence / illustration |
+| 2419–2499 | bash | Installation candidate — blocked |
+| 2536–2666 | bash | Installation candidate — blocked |
+| 2691–2758 | bash | Installation candidate — blocked |
+| 2770–2839 | bash | Installation candidate — blocked |
+| 2851–2915 | bash | Installation candidate — blocked |
+| 2974–2978 | text | Historical evidence / illustration |
+| 2993–2998 | text | Historical evidence / illustration |
+| 3000–3003 | ini | Historical configuration / example |
+| 3038–3045 | text | Historical evidence / illustration |
+| 3055–3178 | bash | Research / reference verification |
+| 3190–3237 | text | Historical evidence / illustration |
+| 3257–3400 | bash | Historical obsolete / failed — do not execute |
+| 3411–3445 | text | Historical evidence / illustration |
+| 3463–3579 | bash | Historical obsolete / failed — do not execute |
+| 3589–3610 | text | Historical evidence / illustration |
+| 3624–3722 | bash | Research / reference verification |
+| 3742–3928 | bash | Research / reference verification |
+| 3950–4214 | bash | Research / reference verification |
+
+Total: 63 blocks. No execution or promotion authorized.
