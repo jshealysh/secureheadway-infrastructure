@@ -1,0 +1,3 @@
+# AWX recovery runbook
+
+Status: preparation pending; not executable. No recovery action authorized. Local AWX only; protect ubuntu-awx-01. Develop independently executable, approved backup, restore, restart and recovery procedures for ubuntu-awx-02. Historical restart fingerprint evidence (not backup/restore validation) is in [implementation history](../history/AWX-Implementation-History.md), section 10. Existing [network recovery procedure](2026-11-30-hyper-v-external-switch-migration-and-awx-recovery.md) remains historical/conditional; review applicability before use. No credentials or unsanitized database evidence in public GitHub.
