@@ -23,9 +23,13 @@ AWX-012C.3.6.4.1: official release, Linux amd64, Ubuntu/kernel and AWX compatibi
 
 The user approved incremental customer-facing manual installation from a suitable unconfigured Windows host, targeting ubuntu-awx-02. ubuntu-awx-01 is protected research only, never an installation prerequisite. The governing DOC-SEP-001–033 requirements and execution order are in the Implementation Approach and Documentation Framework Design (2026-12-06 sections). Earlier full-migration-before-research sequencing is superseded. Start AWX-001 infrastructure planning and read-only Windows/Hyper-V host health research; publish approved installation scripts in the runbook and retrieve exact immutable revisions before execution. Record commit, revision, extracted script SHA-256, actual evidence and independent verification. Fresh-host branches not exercised remain untested. No execution authorized yet; no requirements closed. Ansible and reproducible infrastructure automation remain deferred.
 
+## Customer hardware verification guidance
+
+These procedures are read-only and intended for customer use. Replace the host IPv4 placeholder with an address assigned to the intended physical host before approving and hashing the customer-specific script. Run the initial inventory first. Use the optional event investigation only when needed. Review Windows edition, virtualization, available memory, disk capacity and reported device health against planned workloads. A running hypervisor can mask firmware capability fields. A collection PASS is not a hardware health certification. Historical events require context; unresolved instability should block dependent installation. Keep actual customer outputs and troubleshooting history private. Do not publish unique device identifiers, event counts or customer-specific incident details. The scripts below are customer-adapted revisions of the research procedures, not claims of exact executed bytes.
+
 ## AWX-001.1 R01 — Windows host research (2026-12-06)
 
-AWX-001 breakdown and initial architecture approved by user. Target physical Hyper-V host 172.16.0.11; elevated Windows PowerShell. Read-only inventory; no changes or restart. Prerequisites: administrative access, supported Windows host, CIM/storage/network/event cmdlets; Hyper-V cmdlets when enabled. Seven-day event window and first 30 matching events are proposed research defaults. Review output privately; redact infrastructure identifiers and sensitive information before public evidence publication. Script is a review candidate, not execution-authorized. Static review only; PowerShell runtime syntax and behavior not independently tested here.
+Customer hardware inventory procedure. Target the customer's physical Hyper-V host; elevated Windows PowerShell. Read-only inventory; no changes or restart. Prerequisites: administrative access, supported Windows host, CIM/storage/network/event cmdlets; Hyper-V cmdlets when enabled. Seven-day event window and first 30 matching events are proposed research defaults. Review output privately; redact infrastructure identifiers and sensitive information before public evidence publication. Script is a review candidate, not execution-authorized. Static review only; PowerShell runtime syntax and behavior not independently tested here.
 
 ```powershell
 & {
@@ -36,7 +40,7 @@ AWX-001 breakdown and initial architecture approved by user. Target physical Hyp
     $ErrorActionPreference = 'Stop'
     $status = 'FAIL'
     # Customer-specific identity and event review interval.
-    $ExpectedHostIP = '172.16.0.11'
+    $ExpectedHostIP = 'REPLACE_WITH_HOST_IPV4'
     $EventLookbackDays = 7
     Write-Host '=== BEGIN AWX-001.1 R01 | Hyper-V host ==='
     try {
@@ -143,7 +147,7 @@ Expected: BEGIN/END markers and collection PASS, or terminating error and FAIL. 
 
 ## AWX-001.1.1 R01 — Hardware event investigation
 
-User approved diagnostic preparation after AWX-001.1 R01 collection PASS (2026-12-06T21:07:30Z), 415 WHEA 17 warnings and 8 Kernel-Power 41 critical records. Hardware readiness HOLD. GPU correction timestamp and method not supplied; do not infer them. Seven-day window is a proposed default. Target physical Hyper-V host, elevated Windows PowerShell. No changes, restart or remediation. Requires event log access and PnpDevice cmdlets. Review candidate; separate execution approval required. Static review only, not runtime tested. Exact script extraction checksum must be captured before execution using agreed UTF-8 no BOM, LF line endings, no trailing newline for the fenced body; execute the verified file without edits. Private device identifiers must be sanitized before publication.
+Optional customer diagnostic procedure for investigating historical corrected hardware errors and unexpected restarts. Run only when initial inventory indicates further investigation is useful. Target the customer's physical Hyper-V host using elevated Windows PowerShell. No changes or restart. Requires event log access and PnpDevice cmdlets. Static review only; runtime validation and execution approval are separate. Capture the extracted script checksum before execution. Keep actual event records and unique device identifiers private.
 
 ```powershell
 & {
@@ -153,7 +157,7 @@ User approved diagnostic preparation after AWX-001.1 R01 collection PASS (2026-1
     # No drivers, devices, logs, services or VM settings are modified.
     $ErrorActionPreference = 'Stop'
     $status = 'FAIL'
-    $ExpectedHostIP = '172.16.0.11'
+    $ExpectedHostIP = 'REPLACE_WITH_HOST_IPV4'
     $LookbackDays = 7
     Write-Host '=== BEGIN AWX-001.1.1 R01 | Hyper-V host ==='
     try {
@@ -248,4 +252,4 @@ User approved diagnostic preparation after AWX-001.1 R01 collection PASS (2026-1
 }
 ```
 
-Expected: collection PASS or terminating FAIL. Independently assess event time bounds, reported PCI identifiers, possible device correlation and recurrence after user-confirmed repair time. No event or device status proves hardware stability; no root cause inferred from root-port identity alone. Stop dependent work on unresolved readiness concerns.
+Expected: collection PASS or terminating FAIL. Independently assess event time bounds, reported PCI identifiers, possible device correlation and recurrence after any customer-confirmed corrective action. No event or device status proves hardware stability; no root cause inferred from root-port identity alone. Stop dependent work on unresolved readiness concerns.
