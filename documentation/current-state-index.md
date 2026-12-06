@@ -1003,3 +1003,21 @@ DOC-SEP-001–010 extend DOC-RUNBOOK-001: separate installation, research, histo
 The original mixed AWX-Installation-Runbook.md is preserved byte-for-byte in documentation/history/AWX-Implementation-History.md (blob dcf6e1685c42380cbd1ebf1bd8dd46f6b585b1b0). All former section/appendix references, including A–F, refer to that historical document unless explicitly designated otherwise. Migration mapping: original lines 1–4272 (entire file, exact blob authoritative) retained in history; A–F discovery and diagnostics indexed in documentation/research/AWX-Implementation-Research.md; original execution and acceptance evidence remains in history, future ubuntu-awx-02 evidence in verification/AWX-Clean-Rebuild-Verification.md; operational recovery preparation in documentation/operations/AWX-Recovery-Runbook.md. Installation-only draft replaces mixed runbook; complete procedure-by-procedure classification, correction comments, promotion and cross-reference audit remain pending. No historical script is authorized for rebuild by migration. All 28 open rebuild requirements, seven remaining Appendix F findings, two scoped closures, approved lifecycle design and phase deferrals unchanged. No infrastructure changes or research authorized. Next: complete and accept documentation migration before separately authorizing AWX-012C.3.6.4.1 research.
 
 Checkpoint: history ef4d2008490c8365cd75f50df3abefa9e02502fd; research 3aef66105a2b4da4096fe6269aa14707a3785bc5; verification f6c032caa056e749120a8f058e02d9ff576db196; recovery 9103a209452f8c4f91d10e78f20382e3c48ced95; installation draft cef94c801ca14d387b8beb006a3bad26cad94f98. Exact retrieval PASS for all five; original history blob matches. This is a partial migration checkpoint, not final restructuring acceptance.
+
+## Continuation checkpoint — 2026-12-06 — approved from-scratch AWX build
+
+Supersedes prior sequencing: incremental customer-facing manual installation from suitable unconfigured Windows host, ubuntu-awx-02 target, ubuntu-awx-01 protected research only. DOC-SEP-001–033 approved. Start AWX-001 planning and read-only host health research; separate execution approval required. No scripts executed, no infrastructure changes, no findings closed. Ansible and reproducible infrastructure deferred. Fresh-host branches not exercised remain untested. Historical migration and cross-reference audit pending incrementally.
+
+Published and independently retrieved exact content and blob SHA PASS (7/7):
+
+| Document | Commit |
+|---|---|
+| Implementation Approach | b92b97894ec30c5df263aa6d3d6927f51258fb5d |
+| Documentation Framework | 15c649a77bb61e8b611690412251c57c2eaa0350 |
+| Installation Runbook | b5c364511d25ceaa11fbe726aae7ee6b5606cc30 |
+| Research | f2bbec23a763936342e1b28a7775286fccd2e41a |
+| Validation Register | 570b2aeb845202d93f9c6de406891a0a96d54353 |
+| Clean-Rebuild Verification | 7dff312e247111954650fd1f727eb028dffe62c4 |
+| Handover | a4eaf43ba3de1dbeafabfcb1002a8d9f2cbd2176 |
+
+Next: prepare AWX-001.1 planning and read-only host research procedure for review; no runtime authorization yet. New VM identity and resource allocation pending.
