@@ -232,3 +232,20 @@ Optional customer diagnostic procedure for investigating historical corrected ha
 ```
 
 Expected: collection PASS or terminating FAIL. Independently assess event time bounds, reported PCI identifiers, possible device correlation and recurrence after any customer-confirmed corrective action. No event or device status proves hardware stability; no root cause inferred from root-port identity alone. Stop dependent work on unresolved readiness concerns.
+
+## AWX-001.3 — Host hardware health verification (proposed review procedure)
+
+Reuse AWX-001.1 inventory when sufficiently recent and repeat it after material host maintenance or configuration changes. No existing VM required. Optional AWX-001.1.1 is only for investigation when warranted. Run elevated Windows PowerShell on the intended physical host; configure and approve customer-specific IP, extract and hash exact configured script before execution. No hardware stress tests, driver changes, restarts or VM changes authorized.
+
+| ID | Acceptance criterion |
+|---|---|
+| HW-H01 | Intended physical host and elevation confirmed |
+| HW-H02 | Inventory collection completes successfully |
+| HW-H03 | Physical disk and volume reported health reviewed |
+| HW-H04 | Display device status reviewed |
+| HW-H05 | Available memory and storage headroom appropriate to planned workloads |
+| HW-H06 | Recent relevant System events reviewed in context, including recurrence after maintenance when applicable |
+| HW-H07 | No unresolved readiness-blocking issue, or explicitly documented conditional administrator acceptance with restrictions |
+| HW-H08 | Overall host readiness accepted by administrator |
+
+A collection PASS is not a health certification. Historical events alone do not establish current failure; no matching events do not prove stability. Stop on new unexplained critical hardware errors, unexpected restarts or inadequate resources pending review. Keep all actual outputs private. Customer-adapted scripts remain pending exact configured runtime validation. This review procedure is proposed; no execution authorization implied.
