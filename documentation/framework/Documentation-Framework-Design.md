@@ -152,3 +152,7 @@ Each step requires explicit target, prerequisites, detailed comments, complete s
 - DOC-SEP-040: Final acceptance requires a complete installation using only published customer procedures and documented prerequisites.
 
 Customer hardware guide: documentation/installation/AWX-Hardware-Verification.md (commit 3b9dfeeb17d1f9456442ca78d354f89ff6848625). Public research navigation stub: documentation/research/AWX-Implementation-Research.md (commit 7be74f7098e7d79262c1a4fd66daaa22d9b95eba). Internal reference research and private evidence must remain outside the public repository. Existing historical documents and Git history require separate private archival and disclosure review; no history rewrite authorized or performed. No infrastructure changes, acceptance closure or execution authorization implied. Customer hardware scripts are adapted candidates, not exact executed bytes.
+
+## DOC-SEP-041 — Script identifier consistency (approved 2026-12-06)
+
+Every future installation script must use the exact runbook section ID and revision consistently in heading, header comments, BEGIN/END markers, generated filenames, evidence and acceptance records. Include target in markers. Any byte change requires a new revision, immutable historical reference, recalculated template/configured hashes as applicable, independent publication verification and runtime validation before acceptance. Do not silently rename accepted historical evidence. AWX-001.3.3/.4/.5 R02 apply this standard; existing earlier scripts retain historical IDs until controlled revision.
