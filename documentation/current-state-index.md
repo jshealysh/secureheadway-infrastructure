@@ -1021,3 +1021,7 @@ Published and independently retrieved exact content and blob SHA PASS (7/7):
 | Handover | a4eaf43ba3de1dbeafabfcb1002a8d9f2cbd2176 |
 
 Next: prepare AWX-001.1 planning and read-only host research procedure for review; no runtime authorization yet. New VM identity and resource allocation pending.
+
+## 2026-12-06 — Customer documentation separation checkpoint
+
+DOC-SEP-034–040 approved. Customer hardware guide 3b9dfeeb17d1f9456442ca78d354f89ff6848625; public research stub 7be74f7098e7d79262c1a4fd66daaa22d9b95eba; implementation approach 322523632536ad5fbf9f2cd72eea7fd150d7329c; framework 1081b1d982c9b839209c5b90fa7f7d463013f5c6; installation runbook 082b36b6a7f3b638688193df6483928199309bb3; rebuild verification 153a65eeb3ffe5169e0877383972418962dd169b. Exact retrieval verified for all six. Customer procedures require no existing AWX VM. Internal research and private evidence excluded from future public publication. Private archival destination and historical disclosure review pending. No history rewrite, infrastructure change or acceptance closure. AWX-001.2 next planned activity subject to internal prerequisite acceptance. Customer hardware scripts adapted but not runtime validated in adapted form.
