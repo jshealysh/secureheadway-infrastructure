@@ -109,3 +109,89 @@ Each step requires explicit target, prerequisites, detailed comments, complete s
 Customer hardware guide: documentation/installation/AWX-Hardware-Verification.md (commit 3b9dfeeb17d1f9456442ca78d354f89ff6848625). Public research navigation stub: documentation/research/AWX-Implementation-Research.md (commit 7be74f7098e7d79262c1a4fd66daaa22d9b95eba). Internal reference research and private evidence must remain outside the public repository. Existing historical documents and Git history require separate private archival and disclosure review; no history rewrite authorized or performed. No infrastructure changes, acceptance closure or execution authorization implied. Customer hardware scripts are adapted candidates, not exact executed bytes.
 
 Before host preparation, follow [AWX-Hardware-Verification.md](AWX-Hardware-Verification.md). The optional diagnostic procedure is not a mandatory installation step. No reference VM or internal research is required.
+
+## AWX-001.2 R01 — Windows operating system prerequisites
+
+Status: proposed customer procedure, pending approval and runtime validation. No existing VM required. Run locally on the intended physical Windows host in elevated Windows PowerShell 5.1. First review the hardware guide. Proposed initial scope: supported Windows 11 Pro or Enterprise on x86-64; other editions/platforms are outside this guide, not necessarily unsupported by Microsoft.
+
+Official references (reviewed 2026-12-06):
+- https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/get-started/Install-Hyper-V
+- https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/host-hardware-requirements
+- https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/overview
+
+Before running, confirm the physical host identity, verify the installed Windows release is within Microsoft's servicing lifecycle (https://learn.microsoft.com/en-us/windows/release-health/windows11-release-information), review Settings > Windows Update for outstanding updates or restart requests, and confirm organizational authorization. Do not install updates or restart as part of this step. Copy the complete script from an approved immutable commit, save UTF-8 without BOM with LF line endings and no trailing newline, and record Get-FileHash -Algorithm SHA256 before executing the unchanged file. Keep actual host output private.
+
+```powershell
+& {
+    # AWX-001.2 R01 — Read-only Windows OS prerequisite inventory.
+    # Execute on the intended physical host, not in an Ubuntu guest.
+    # No existing Hyper-V installation or VM is required.
+    $ErrorActionPreference = 'Stop'
+    $status = 'FAIL'
+    Write-Host '=== BEGIN AWX-001.2 R01 | Windows host ==='
+    try {
+        # 1. Verify elevation and the expected shell.
+        # DISM feature queries require administrative access.
+        $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
+        $principal = New-Object Security.Principal.WindowsPrincipal($identity)
+        if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+            throw 'Run Windows PowerShell as Administrator.'
+        }
+        if ($PSVersionTable.PSEdition -ne 'Desktop' -or
+            $PSVersionTable.PSVersion -lt [version]'5.1') {
+            throw 'Use Windows PowerShell 5.1.'
+        }
+        Write-Host 'Elevation and shell: PASS'
+
+        # 2. Identify the OS and servicing release.
+        # EditionID is language-independent; caption is for human review.
+        # Build alone does not establish lifecycle or patch compliance.
+        $os = Get-CimInstance Win32_OperatingSystem
+        $cv = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
+        $os | Select-Object Caption,Version,BuildNumber,OSArchitecture,ProductType |
+            Format-List | Out-Host
+        $cv | Select-Object EditionID,DisplayVersion,UBR | Format-List | Out-Host
+        if ($os.ProductType -ne 1 -or [int]$os.BuildNumber -lt 22000 -or
+            $cv.EditionID -notin @('Professional','Enterprise')) {
+            throw 'Outside the initial Windows 11 Pro/Enterprise guide scope.'
+        }
+        # 3. Verify x86-64 architecture for the planned amd64 Ubuntu guest.
+        # Win32_Processor Architecture 9 means x64; 64-bit alone could be ARM64.
+        $cpu = @(Get-CimInstance Win32_Processor)
+        if ($cpu.Count -eq 0 -or @($cpu | Where-Object Architecture -ne 9).Count -gt 0 -or
+            -not [Environment]::Is64BitOperatingSystem) {
+            throw 'An x86-64 Windows host is required by this guide.'
+        }
+        Write-Host 'OS family, edition and architecture: PASS'
+
+        # 4. Inspect Hyper-V feature state without enabling it.
+        # Disabled is a valid fresh-host starting condition.
+        # Pending or unusual states require review before proceeding.
+        $feature = Get-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V-All
+        $feature | Select-Object FeatureName,State | Format-List | Out-Host
+        switch ([string]$feature.State) {
+            'Enabled' { Write-Host 'Path: existing Hyper-V installation' }
+            'Disabled' { Write-Host 'Path: fresh Hyper-V installation' }
+            default { throw 'Unexpected or pending Hyper-V feature state.' }
+        }
+
+        # 5. Check common servicing restart indicators.
+        # These registry keys are indicators, not an exhaustive restart test.
+        # Do not clear keys or restart automatically.
+        $cbs = Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending'
+        $wu = Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired'
+        Write-Host "CBS restart indicator: $cbs"
+        Write-Host "Windows Update restart indicator: $wu"
+        if ($cbs -or $wu) { throw 'Servicing restart indicated; review before proceeding.' }
+
+        # 6. PASS is limited to automated checks. Manual lifecycle,
+        # update status, physical identity and authorization review remain.
+        Write-Host 'Manual servicing and host identity review: REQUIRED'
+        $status = 'PASS'
+    } finally {
+        Write-Host "=== END AWX-001.2 R01 | Windows host | $status ==="
+    }
+}
+```
+
+Expected: PASS for automated checks on eligible fresh or existing hosts; FAIL blocks dependent steps. Manually verify lifecycle, update status, physical identity and authorization. Windows 11 Education, other SKU variants, Windows 10, Windows Server and ARM64 are outside initial validation scope. A disabled Hyper-V feature is not a failure. Hardware virtualization and DEP verification are handled in AWX-001.4. Do not enable Hyper-V until AWX-001.5 authorization. Static review only; no PowerShell runtime test yet. No private hardware incident evidence included.
