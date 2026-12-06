@@ -195,3 +195,25 @@ Before running, confirm the physical host identity, verify the installed Windows
 ```
 
 Expected: PASS for automated checks on eligible fresh or existing hosts; FAIL blocks dependent steps. Manually verify lifecycle, update status, physical identity and authorization. Windows 11 Education, other SKU variants, Windows 10, Windows Server and ARM64 are outside initial validation scope. A disabled Hyper-V feature is not a failure. Hardware virtualization and DEP verification are handled in AWX-001.4. Do not enable Hyper-V until AWX-001.5 authorization. Static review only; no PowerShell runtime test yet. No private hardware incident evidence included.
+
+## AWX-001.2 R01 — Acceptance disposition (2026-12-06)
+
+Existing-host path formally accepted by administrator. Approved script source commit: 12c79ea2cc4b980e05d824bfbd5b9b8429242712. Extracted fenced body SHA-256 (UTF-8 without BOM, LF, no final newline): 5AF58946EBA9433DC3D9BBCF47C7CD3B101D5ADFF209D951C24D9D2AFFDE35ED. Independent source extraction and checksum comparison passed; administrator confirmed pre-execution verification. Existing-host automated checks passed. Fresh-host and negative paths remain untested. No claim of full clean-rebuild acceptance or operational Hyper-V validation. Private host outputs and maintenance details excluded.
+
+Customer acceptance criteria:
+
+| ID | Required verification | Existing-host disposition |
+|---|---|---|
+| OS-V01 | Confirm intended physical host | PASS (administrator confirmation) |
+| OS-V02 | Administrative privileges | PASS |
+| OS-V03 | Windows PowerShell compatibility | PASS |
+| OS-V04 | Windows OS family | PASS |
+| OS-V05 | Edition within guide scope | PASS |
+| OS-V06 | Supported servicing lifecycle | Accepted (prior lifecycle review; customer must independently check current Microsoft information) |
+| OS-V07 | x86-64 architecture | PASS |
+| OS-V08 | Hyper-V feature state | PASS |
+| OS-V09 | Common servicing restart indicators | PASS |
+| OS-V10 | Windows Update status | PASS (administrator confirmation) |
+| OS-V11 | Overall existing-host prerequisite acceptance | Accepted |
+
+Customers must explicitly check Settings > Windows Update, review applicable updates, compare their installed build with Microsoft's current release information, and resolve outstanding required updates/restarts before acceptance. A false restart indicator does not establish patch currency. Review driver applicability separately; maintenance and restarts require separate authorization. After maintenance repeat the approved prerequisite checks. A restore point is not a VM/data backup. Use https://learn.microsoft.com/en-us/windows/release-health/windows11-release-information and https://learn.microsoft.com/en-us/lifecycle/products/windows-11-home-and-pro for current lifecycle information. Do not hardcode lifecycle dates. Record private evidence locally. Existing 28 rebuild requirements remain unchanged.
