@@ -140,3 +140,112 @@ AWX-001 breakdown and initial architecture approved by user. Target physical Hyp
 ```
 
 Expected: BEGIN/END markers and collection PASS, or terminating error and FAIL. Independently review host identity, OS edition, virtualization capability (masked fields possible), RAM and disk headroom, hardware event patterns and Hyper-V inventory. PASS does not certify hardware health. No events is not proof of stability. Do not proceed on unresolved hardware issues or collection failure. No new VM configuration approved. Obtain explicit execution approval after script review.
+
+## AWX-001.1.1 R01 — Hardware event investigation
+
+User approved diagnostic preparation after AWX-001.1 R01 collection PASS (2026-12-06T21:07:30Z), 415 WHEA 17 warnings and 8 Kernel-Power 41 critical records. Hardware readiness HOLD. GPU correction timestamp and method not supplied; do not infer them. Seven-day window is a proposed default. Target physical Hyper-V host, elevated Windows PowerShell. No changes, restart or remediation. Requires event log access and PnpDevice cmdlets. Review candidate; separate execution approval required. Static review only, not runtime tested. Exact script extraction checksum must be captured before execution using agreed UTF-8 no BOM, LF line endings, no trailing newline for the fenced body; execute the verified file without edits. Private device identifiers must be sanitized before publication.
+
+```powershell
+& {
+    # AWX-001.1.1 R01 — Historical hardware event investigation.
+    # Run on the physical Windows Hyper-V host in elevated PowerShell.
+    # Purpose: identify event timing and reported PCIe identifiers.
+    # No drivers, devices, logs, services or VM settings are modified.
+    $ErrorActionPreference = 'Stop'
+    $status = 'FAIL'
+    $ExpectedHostIP = '172.16.0.11'
+    $LookbackDays = 7
+    Write-Host '=== BEGIN AWX-001.1.1 R01 | Hyper-V host ==='
+    try {
+        # SECTION 1 — Confirm identity and privileges before collecting data.
+        # An inventory error or unexpected target must stop the procedure.
+        $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
+        $principal = New-Object Security.Principal.WindowsPrincipal($identity)
+        if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+            throw 'Elevated PowerShell required.'
+        }
+        if (-not (Get-NetIPAddress -AddressFamily IPv4 |
+            Where-Object IPAddress -eq $ExpectedHostIP)) {
+            throw 'Unexpected host identity.'
+        }
+        Write-Host 'Target and elevation: PASS'
+        # Use one fixed collection interval for both event providers.
+        $end = Get-Date
+        $start = $end.AddDays(-$LookbackDays)
+        Write-Host ("Window UTC: {0:o} through {1:o}" -f $start.ToUniversalTime(), $end.ToUniversalTime())
+
+        # SECTION 2 — Collect specific event types from the System log.
+        # NoMatchingEventsFound means an empty result, not a query failure.
+        # All other errors terminate the investigation.
+        function Read-HardwareEvents {
+            param([string]$Provider, [int]$EventId)
+            $queryErrors = @()
+            $records = @(Get-WinEvent -FilterHashtable @{
+                LogName='System'; ProviderName=$Provider; Id=$EventId
+                StartTime=$start; EndTime=$end
+            } -ErrorAction SilentlyContinue -ErrorVariable queryErrors)
+            if (@($queryErrors | Where-Object {
+                $_.FullyQualifiedErrorId -notlike 'NoMatchingEventsFound*'
+            }).Count -gt 0) {
+                throw "Event query failed: $Provider / $EventId"
+            }
+            $records
+        }
+        $whea = @(Read-HardwareEvents 'Microsoft-Windows-WHEA-Logger' 17)
+        $power = @(Read-HardwareEvents 'Microsoft-Windows-Kernel-Power' 41)
+        # SECTION 3 — Report counts, date distribution and exact time bounds.
+        # UTC avoids ambiguity caused by local time zones or daylight saving.
+        foreach ($group in @(@{Name='WHEA 17'; Records=$whea}, @{Name='Kernel-Power 41'; Records=$power})) {
+            Write-Host ("{0}: {1} records" -f $group.Name,$group.Records.Count)
+            if ($group.Records.Count -gt 0) {
+                $ordered = @($group.Records | Sort-Object TimeCreated)
+                Write-Host ("First UTC: {0:o}" -f $ordered[0].TimeCreated.ToUniversalTime())
+                Write-Host ("Last UTC: {0:o}" -f $ordered[-1].TimeCreated.ToUniversalTime())
+                $ordered | Group-Object {$_.TimeCreated.ToUniversalTime().ToString('yyyy-MM-dd')} |
+                    Select-Object Name,Count | Format-Table -AutoSize | Out-Host
+            }
+        }
+        # SECTION 4 — Extract only named PCIe fields from event XML.
+        # Field availability varies by provider schema. Missing fields remain
+        # blank rather than being guessed. Do not emit raw event payloads.
+        $fields = @('ErrorSource','PortType','Segment','Bus','Device','Function',
+            'SecondaryBus','SecondaryDevice','SecondaryFunction','VendorID','DeviceID',
+            'ClassCode','PrimaryDeviceName','SecondaryDeviceName')
+        $rows = @(foreach ($event in $whea) {
+            [xml]$xml = $event.ToXml()
+            $data = @{}
+            foreach ($node in $xml.Event.EventData.Data) {
+                $data[[string]$node.Name] = [string]$node.'#text'
+            }
+            $row = [ordered]@{UTC=$event.TimeCreated.ToUniversalTime().ToString('o')}
+            foreach ($field in $fields) { $row[$field] = $data[$field] }
+            [pscustomobject]$row
+        })
+        # Group identical reported hardware identifiers, not timestamps.
+        # A root port identifier does not prove which downstream device failed.
+        $rows | Group-Object -Property $fields | ForEach-Object {
+            $first = $_.Group[0]
+            $summary = [ordered]@{Count=$_.Count}
+            foreach ($field in $fields) { $summary[$field] = $first.$field }
+            [pscustomobject]$summary
+        } | Format-List | Out-Host
+        # SECTION 5 — Inventory present PCI devices for manual correlation.
+        # Instance IDs and location paths may identify private hardware.
+        # Review locally and redact unique identifiers before publication.
+        Get-PnpDevice -PresentOnly | Where-Object InstanceId -like 'PCI\*' |
+            Select-Object Class,FriendlyName,Status,InstanceId |
+            Format-List | Out-Host
+        # SECTION 6 — List unexpected restart records for timing correlation.
+        # Event 41 records detection at restart, not necessarily crash time.
+        $power | Sort-Object TimeCreated | Select-Object @{
+            n='UTC';e={$_.TimeCreated.ToUniversalTime().ToString('o')}
+        },Id | Format-Table -AutoSize | Out-Host
+        # PASS means collection completed, not that hardware is healthy.
+        $status = 'PASS'
+    } finally {
+        Write-Host "=== END AWX-001.1.1 R01 | Hyper-V host | $status ==="
+    }
+}
+```
+
+Expected: collection PASS or terminating FAIL. Independently assess event time bounds, reported PCI identifiers, possible device correlation and recurrence after user-confirmed repair time. No event or device status proves hardware stability; no root cause inferred from root-port identity alone. Stop dependent work on unresolved readiness concerns.
