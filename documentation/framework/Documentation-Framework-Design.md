@@ -140,3 +140,15 @@ User approved the customer-facing manual build of ubuntu-awx-02 from the beginni
 4. Dedicated PostgreSQL disk, Ubuntu prerequisites, K3s provenance and installation, persistent storage, operator, AWX, administrative access, operational and recovery verification, final acceptance.
 
 Each step requires explicit target, prerequisites, detailed comments, complete script, expected results, independent verification, approval before execution and sanitized evidence. Fresh-host installation branches not exercised on the existing host remain explicitly untested. First activity: AWX-001 planning and read-only host health research; no script execution yet. New IP, MAC, paths and capacity remain unapproved. Historical migration and cross-reference audit continue incrementally; no findings closed.
+
+## Approved customer/internal separation — DOC-SEP-034–040 (2026-12-06)
+
+- DOC-SEP-034: Internal research may inspect an existing reference VM.
+- DOC-SEP-035: Customer installation must never depend on an existing AWX VM.
+- DOC-SEP-036: Distinguish internal research from customer installation and verification scripts.
+- DOC-SEP-037: Translate research into complete independently executable customer procedures.
+- DOC-SEP-038: Customer verification operates on the customer's environment at the appropriate installation stage.
+- DOC-SEP-039: Do not publish private implementation issues or diagnostic evidence in customer-facing documentation.
+- DOC-SEP-040: Final acceptance requires a complete installation using only published customer procedures and documented prerequisites.
+
+Customer hardware guide: documentation/installation/AWX-Hardware-Verification.md (commit 3b9dfeeb17d1f9456442ca78d354f89ff6848625). Public research navigation stub: documentation/research/AWX-Implementation-Research.md (commit 7be74f7098e7d79262c1a4fd66daaa22d9b95eba). Internal reference research and private evidence must remain outside the public repository. Existing historical documents and Git history require separate private archival and disclosure review; no history rewrite authorized or performed. No infrastructure changes, acceptance closure or execution authorization implied. Customer hardware scripts are adapted candidates, not exact executed bytes.
