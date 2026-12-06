@@ -99,3 +99,44 @@ Current priority: independent manual AWX creation, operational verification, rec
 DOC-SEP-001–010 extend DOC-RUNBOOK-001: separate installation, research, history and verification; only approved current complete executable procedures in installation; preserve failed/superseded exact scripts separately; corrected scripts explain correction rationale in comments; distinguish observations from approved inputs; installation independent of reference VM; actual evidence separate; preserve all requirements/findings/evidence/acceptance; distinguish pending and verified; independently sufficient rebuild runbook. Operational recovery has a separate runbook.
 
 The original mixed AWX-Installation-Runbook.md is preserved byte-for-byte in documentation/history/AWX-Implementation-History.md (blob dcf6e1685c42380cbd1ebf1bd8dd46f6b585b1b0). All former section/appendix references, including A–F, refer to that historical document unless explicitly designated otherwise. Migration mapping: original lines 1–4272 (entire file, exact blob authoritative) retained in history; A–F discovery and diagnostics indexed in documentation/research/AWX-Implementation-Research.md; original execution and acceptance evidence remains in history, future ubuntu-awx-02 evidence in verification/AWX-Clean-Rebuild-Verification.md; operational recovery preparation in documentation/operations/AWX-Recovery-Runbook.md. Installation-only draft replaces mixed runbook; complete procedure-by-procedure classification, correction comments, promotion and cross-reference audit remain pending. No historical script is authorized for rebuild by migration. All 28 open rebuild requirements, seven remaining Appendix F findings, two scoped closures, approved lifecycle design and phase deferrals unchanged. No infrastructure changes or research authorized. Next: complete and accept documentation migration before separately authorizing AWX-012C.3.6.4.1 research.
+
+## Approved incremental from-scratch AWX implementation — 2026-12-06
+
+User approved the customer-facing manual build of ubuntu-awx-02 from the beginning, with ubuntu-awx-01 protected as a research reference only. This supersedes the earlier sequencing gate requiring full migration before K3s research: research, prepare, approve, publish, independently retrieve, execute and verify each logical step in order. K3s research remains deferred until its step and separate authorization. No infrastructure execution is authorized by this documentation update. Existing requirements and findings remain open; Ansible and reproducible infrastructure automation remain deferred.
+
+### Approved DOC-SEP extensions
+
+| ID | Requirement |
+|---|---|
+| DOC-SEP-011 | Published installation runbook is authoritative for installation scripts. |
+| DOC-SEP-012 | Retrieve scripts from approved immutable GitHub revision before execution. |
+| DOC-SEP-013 | Record commit, script revision and SHA-256 of exact extracted bytes. |
+| DOC-SEP-014 | Publish and independently verify corrections before execution. |
+| DOC-SEP-015 | No modification outside controlled approval process. |
+| DOC-SEP-016 | Clean rebuild demonstrates use of published runbook. |
+| DOC-SEP-017 | Write for customer comprehension and maintainability. |
+| DOC-SEP-018 | Prefer over-documentation. |
+| DOC-SEP-019 | Explain purpose and rationale of every logical code section. |
+| DOC-SEP-020 | Explain significant commands, parameters, variables and conditions. |
+| DOC-SEP-021 | Document safety guards and failure handling. |
+| DOC-SEP-022 | Identify customer-specific configuration. |
+| DOC-SEP-023 | Explain relevant correction rationale in current comments. |
+| DOC-SEP-024 | Documentation completeness is an acceptance gate. |
+| DOC-SEP-025 | No dependency on chat history. |
+| DOC-SEP-026 | Distinguish environment-specific and general guidance. |
+| DOC-SEP-027 | Start from a suitable unconfigured Windows host. |
+| DOC-SEP-028 | Document installation or verification of every prerequisite. |
+| DOC-SEP-029 | No dependency on reference AWX VM. |
+| DOC-SEP-030 | Explain selection of environment-specific values. |
+| DOC-SEP-031 | Verify existing infrastructure before changes. |
+| DOC-SEP-032 | No undocumented manual configuration. |
+| DOC-SEP-033 | Explain how and why each activity is performed. |
+
+### Execution order
+
+1. AWX-001: infrastructure planning, Windows prerequisites, host health, Hyper-V installation or verification.
+2. Hyper-V networking and storage configuration; approve unique VM identity and resource allocation.
+3. Ubuntu media verification and NoCloud preparation; create VM with OS disk only; install and verify Ubuntu before attaching database disk.
+4. Dedicated PostgreSQL disk, Ubuntu prerequisites, K3s provenance and installation, persistent storage, operator, AWX, administrative access, operational and recovery verification, final acceptance.
+
+Each step requires explicit target, prerequisites, detailed comments, complete script, expected results, independent verification, approval before execution and sanitized evidence. Fresh-host installation branches not exercised on the existing host remain explicitly untested. First activity: AWX-001 planning and read-only host health research; no script execution yet. New IP, MAC, paths and capacity remain unapproved. Historical migration and cross-reference audit continue incrementally; no findings closed.
