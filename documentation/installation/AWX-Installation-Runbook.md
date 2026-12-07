@@ -1,11 +1,11 @@
 # Secure Headway — AWX Installation Runbook
 
 **Target:** ubuntu-awx-02 (new Hyper-V VM)  
-**Status:** Incremental implementation — partially validated. Current prerequisite procedures below; complete installation pending. Execute only separately authorized procedures.
+**Status:** Incremental implementation — partially validated. Current prerequisite procedures below; complete installation pending. Read-only procedures execute after automated checks; configuration-changing procedures require separate authorization.
 
 ## 1. Installation controls
 
-Protect ubuntu-awx-01 and the existing Kubernetes cluster. AWX remains local, outside the target cluster; no OPNsense involvement. No cloning, Ansible provisioning or AWS-hosted AWX. Obtain explicit approval for each execution, destructive action and restart. Each procedure must contain a stable ID/revision, target/account, prerequisites, purpose, expected outcome, complete commented script or manual instructions, BEGIN/END markers, independent PASS/FAIL gates, stop conditions and acceptance criteria. Stop dependent work on failure. Record actual sanitized evidence separately; never publish secrets. Only one approved current revision per step. Pending validation is not verified. Corrected scripts must explain relevant correction rationale in comments and reference history; never edit historical executed bytes.
+Protect ubuntu-awx-01 and the existing Kubernetes cluster. AWX remains local, outside the target cluster; no OPNsense involvement. No cloning, Ansible provisioning or AWS-hosted AWX. Obtain explicit approval before infrastructure creation, configuration changes, destructive actions and restarts. Read-only verification and diagnostics may execute directly after prerequisite and integrity checks. Each procedure must contain a stable ID/revision, target/account, prerequisites, purpose, expected outcome, complete commented script or manual instructions, BEGIN/END markers, independent PASS/FAIL gates, stop conditions and acceptance criteria. Stop dependent work on failure. Record actual sanitized evidence separately; never publish secrets. Only one approved current revision per step. Pending validation is not verified. Corrected scripts must explain relevant correction rationale in comments and reference history; never edit historical executed bytes.
 
 ## 2. Required installation inputs
 
@@ -68,7 +68,7 @@ Review the proposed resource allocation above against actual concurrent workload
 
 ## AWX-001.2 R04 — Windows operating system prerequisites
 
-Status: existing-host accepted for caller R02, invocation R03 and executable R04; separate preparation and execution authorization required. Read-only OS checks for Windows 11 Pro/Enterprise x64. Review hardware planning and current Microsoft servicing lifecycle and Windows Update manually. Disabled Hyper-V is a valid fresh-host path; pending restart blocks progression. No update, restart or feature enablement. Verify OS-V01–11 below. Official references: https://learn.microsoft.com/en-us/windows/release-health/windows11-release-information and https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/host-hardware-requirements.
+Status: existing-host accepted for prior caller R02, invocation R03 and executable R04; current read-only caller defaults to execution; runtime revalidation pending. Read-only OS checks for Windows 11 Pro/Enterprise x64. Review hardware planning and current Microsoft servicing lifecycle and Windows Update manually. Disabled Hyper-V is a valid fresh-host path; pending restart blocks progression. No update, restart or feature enablement. Verify OS-V01–11 below. Official references: https://learn.microsoft.com/en-us/windows/release-health/windows11-release-information and https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/host-hardware-requirements.
 
 ### Parameter acquisition and approval
 
@@ -77,7 +77,7 @@ Target: intended physical Windows host, elevated Windows PowerShell 5.1, HTTPS a
 | Parameter | Classification | Acquisition and validation |
 |---|---|---|
 | ComputerName | Automatically discovered | Caller reads $env:COMPUTERNAME; nonblank and matches local name in both associated scripts. |
-| ExecutionApproved | Explicitly approved | Literal Boolean $false for preparation; $true only after separate execution approval. Not a machine property. |
+| ExecutionApproved | Read-only execution mode | Literal Boolean $true by default; $false optionally performs preparation only. Not a machine property. |
 
 To inspect the automatically discovered value manually, use `$env:COMPUTERNAME` on the physical host. Example output: HYPERV-HOST01. No need to copy this value into the caller. Name consistency is not independent target proof. Do not use an IP, FQDN or VM name. No host IP parameter is required. Only edit the customer configuration values. Publisher-controlled commits, paths and digests must remain unchanged. Temporary filenames are generated automatically.
 
@@ -90,23 +90,23 @@ To inspect the automatically discovered value manually, use `$env:COMPUTERNAME` 
 
 Historical source: [R03 procedure](https://github.com/jshealysh/secureheadway-infrastructure/blob/14b5da4b2e4bf604f574d4cb44fde9eaeea64ecc/documentation/installation/AWX-Installation-Runbook.md); R01 acceptance preserved below. Do not execute historical revisions. Exact downloaded bytes are verified; do not re-save.
 
-### AWX-001.2.2 R02 — Customer caller
+### AWX-001.2.2 R03 — Customer caller
 
-Review both associated files. Run this complete block only after preparation authorization, with false. After review and separate execution approval, change only the Boolean to true and rerun. No interactive prompts.
+Review both associated files. Copy and run this complete block as published; no edits or separate preparation run are required. All prerequisite, checksum and syntax checks remain mandatory. Optionally set the Boolean to false for preparation-only troubleshooting. No interactive prompts.
 
 ```powershell
 & {
-    # AWX-001.2.2 R02 - Customer caller for the verified invocation.
+    # AWX-001.2.2 R03 - Customer caller for the verified invocation.
     # Run locally in elevated Windows PowerShell 5.1 on the physical host.
     $ErrorActionPreference = 'Stop'
     $status = 'FAIL'
-    Write-Host '=== BEGIN AWX-001.2.2 R02 | Windows host ==='
+    Write-Host '=== BEGIN AWX-001.2.2 R03 | Windows host ==='
     try {
         # 1. Automatically discover the local NetBIOS name; do not edit it.
         # This is an observation, not independent target proof.
         $ComputerName = $env:COMPUTERNAME
-        # Customer configuration: Boolean false prepares only; true requires approval.
-        $ExecutionApproved = $false
+        # Read-only procedure: true executes after all checks; false optionally prepares only.
+        $ExecutionApproved = $true
 
         # 2. Reject wrong target, shell, privilege or invalid approval before download.
         if ($PSVersionTable.PSEdition -ne 'Desktop' -or
@@ -166,14 +166,14 @@ Review both associated files. Run this complete block only after preparation aut
         if ($ExecutionApproved) { $status = 'EXECUTION PASS' }
         else { $status = 'PREPARATION PASS' }
     } finally {
-        Write-Host "=== END AWX-001.2.2 R02 | Windows host | $status ==="
+        Write-Host "=== END AWX-001.2.2 R03 | Windows host | $status ==="
     }
 }
 ```
 
 ### Expected results and verification
 
-Preparation: caller and invocation BEGIN/END PREPARATION PASS, both digests and syntax checks PASS, executable execution NOT PERFORMED, no AWX-001.2 R04 child BEGIN. Execution: repeat checks; child BEGIN/END PASS, caller and invocation EXECUTION PASS. Review actual child outputs; outer markers alone do not establish acceptance. Stop on any failure, unexpected result or unresolved readiness concern. Keep actual outputs, discovered name, approved inputs and execution evidence private. Published revisions, source commits and digests are public metadata. No automatic remediation or execution policy bypass. Existing-host runtime accepted; fresh-host and negative paths remain pending.
+Optional preparation: caller and invocation BEGIN/END PREPARATION PASS, both digests and syntax checks PASS, executable execution NOT PERFORMED, no AWX-001.2 R04 child BEGIN. Default execution: perform all checks; child BEGIN/END PASS, caller and invocation EXECUTION PASS. Review actual child outputs; outer markers alone do not establish acceptance. Stop on any failure, unexpected result or unresolved readiness concern. Keep actual outputs, discovered name, approved inputs and execution evidence private. Published revisions, source commits and digests are public metadata. No automatic remediation or execution policy bypass. Prior existing-host runtime accepted; revised caller runtime, fresh-host and negative paths remain pending.
 
 ### Customer acceptance criteria
 
@@ -195,7 +195,7 @@ Customers must explicitly check Settings > Windows Update, review applicable upd
 
 ## AWX-001.3 — Host hardware health verification
 
-Status: corrected revisions pending runtime validation; prior revisions accepted with conditional hardware readiness; separate preparation and execution authorization required. Read-only processor, memory, disk, display, event and Hyper-V inventory. Reuse for AWX-001.1 planning; repeat after material maintenance. Collection PASS is not health certification. Disabled Hyper-V is valid; unexpected or pending feature states stop the procedure. No stress test, driver changes, restart or VM changes.
+Status: corrected revisions pending runtime validation; prior revisions accepted with conditional hardware readiness; current read-only caller defaults to execution; runtime revalidation pending. Read-only processor, memory, disk, display, event and Hyper-V inventory. Reuse for AWX-001.1 planning; repeat after material maintenance. Collection PASS is not health certification. Disabled Hyper-V is valid; unexpected or pending feature states stop the procedure. No stress test, driver changes, restart or VM changes.
 
 ### Parameter acquisition and approval
 
@@ -204,7 +204,7 @@ Target: intended physical Windows host, elevated Windows PowerShell 5.1, HTTPS a
 | Parameter | Classification | Acquisition and validation |
 |---|---|---|
 | ComputerName | Automatically discovered | Caller reads $env:COMPUTERNAME; nonblank and matches local name in both associated scripts. |
-| ExecutionApproved | Explicitly approved | Literal Boolean $false for preparation; $true only after separate execution approval. Not a machine property. |
+| ExecutionApproved | Read-only execution mode | Literal Boolean $true by default; $false optionally performs preparation only. Not a machine property. |
 | EventLookbackDays | Customer-configured | Integer 1 through 30 days; default 7. Select based on required event review interval, not a discovered property. |
 
 To inspect the automatically discovered value manually, use `$env:COMPUTERNAME` on the physical host. Example output: HYPERV-HOST01. No need to copy this value into the caller. Name consistency is not independent target proof. Do not use an IP, FQDN or VM name. No host IP parameter is required. The interval determines how far back the System event log is queried; use an unquoted integer. Log retention may limit available records. Only edit the customer configuration values. Publisher-controlled commits, paths and digests must remain unchanged. Temporary filenames are generated automatically.
@@ -218,23 +218,23 @@ To inspect the automatically discovered value manually, use `$env:COMPUTERNAME` 
 
 Historical source: [R02 procedures](https://github.com/jshealysh/secureheadway-infrastructure/blob/14b5da4b2e4bf604f574d4cb44fde9eaeea64ecc/documentation/installation/AWX-Installation-Runbook.md). Do not execute historical revisions. Exact downloaded bytes are verified; do not re-save.
 
-### AWX-001.3.5 R05 — Customer caller
+### AWX-001.3.5 R06 — Customer caller
 
-Review both associated files. Run this complete block only after preparation authorization, with false. After review and separate execution approval, change only the Boolean to true and rerun. No interactive prompts.
+Review both associated files. Copy and run this complete block as published; no edits or separate preparation run are required. All prerequisite, checksum and syntax checks remain mandatory. Optionally set the Boolean to false for preparation-only troubleshooting. No interactive prompts.
 
 ```powershell
 & {
-    # AWX-001.3.5 R05 - Customer caller for the verified invocation.
+    # AWX-001.3.5 R06 - Customer caller for the verified invocation.
     # Run locally in elevated Windows PowerShell 5.1 on the physical host.
     $ErrorActionPreference = 'Stop'
     $status = 'FAIL'
-    Write-Host '=== BEGIN AWX-001.3.5 R05 | Windows host ==='
+    Write-Host '=== BEGIN AWX-001.3.5 R06 | Windows host ==='
     try {
         # 1. Automatically discover the local NetBIOS name; do not edit it.
         # This is an observation, not independent target proof.
         $ComputerName = $env:COMPUTERNAME
-        # Customer configuration: Boolean false prepares only; true requires approval.
-        $ExecutionApproved = $false
+        # Read-only procedure: true executes after all checks; false optionally prepares only.
+        $ExecutionApproved = $true
         # Customer-selected integer event interval, 1 through 30 days.
         $EventLookbackDays = 7
 
@@ -301,14 +301,14 @@ Review both associated files. Run this complete block only after preparation aut
         if ($ExecutionApproved) { $status = 'EXECUTION PASS' }
         else { $status = 'PREPARATION PASS' }
     } finally {
-        Write-Host "=== END AWX-001.3.5 R05 | Windows host | $status ==="
+        Write-Host "=== END AWX-001.3.5 R06 | Windows host | $status ==="
     }
 }
 ```
 
 ### Expected results and verification
 
-Preparation: caller and invocation BEGIN/END PREPARATION PASS, both digests and syntax checks PASS, executable execution NOT PERFORMED, no AWX-001.3.4 R04 child BEGIN. Execution: repeat checks; child BEGIN/END PASS, caller and invocation EXECUTION PASS. Review actual child outputs; outer markers alone do not establish acceptance. Stop on any failure, unexpected result or unresolved readiness concern. Keep actual outputs, discovered name, approved inputs and execution evidence private. Published revisions, source commits and digests are public metadata. No automatic remediation or execution policy bypass. Runtime, fresh-host and negative paths remain pending.
+Optional preparation: caller and invocation BEGIN/END PREPARATION PASS, both digests and syntax checks PASS, executable execution NOT PERFORMED, no AWX-001.3.4 R04 child BEGIN. Default execution: perform all checks; child BEGIN/END PASS, caller and invocation EXECUTION PASS. Review actual child outputs; outer markers alone do not establish acceptance. Stop on any failure, unexpected result or unresolved readiness concern. Keep actual outputs, discovered name, approved inputs and execution evidence private. Published revisions, source commits and digests are public metadata. No automatic remediation or execution policy bypass. Runtime, fresh-host and negative paths remain pending.
 
 ### AWX-001.3.7 Independent verification
 
@@ -323,17 +323,17 @@ Preparation: caller and invocation BEGIN/END PREPARATION PASS, both digests and 
 | HW-H07 | No unresolved readiness-blocking issue, or explicitly documented conditional administrator acceptance with restrictions |
 | HW-H08 | Overall host readiness accepted by administrator |
 
-A collection PASS is not a health certification. Historical events alone do not establish current failure; no matching events do not prove stability. Stop on new unexplained critical hardware errors, unexpected restarts or inadequate resources pending review. Keep all actual outputs private. Current standalone scripts remain pending runtime validation. Separate execution authorization required.
+A collection PASS is not a health certification. Historical events alone do not establish current failure; no matching events do not prove stability. Stop on new unexplained critical hardware errors, unexpected restarts or inadequate resources pending review. Keep all actual outputs private. Current standalone scripts remain pending runtime validation. No separate execution authorization is required for this read-only procedure.
 
 
 ### AWX-001.3.8 Troubleshooting
 
-Review recent events in context; rolling counts alone do not prove absence of recurrence. Reported device health is not comprehensive testing. Active hypervisor may mask CIM capability fields; AWX-001.4 handles virtualization. Stop on unresolved blocking findings. Optional diagnostics: [hardware guide](AWX-Hardware-Verification.md). No automatic remediation. Preserve private outputs and obtain separate authorization for investigation.
+Review recent events in context; rolling counts alone do not prove absence of recurrence. Reported device health is not comprehensive testing. Active hypervisor may mask CIM capability fields; AWX-001.4 handles virtualization. Stop on unresolved blocking findings. Optional diagnostics: [hardware guide](AWX-Hardware-Verification.md). No automatic remediation. Preserve private outputs and review findings before any configuration-changing remediation.
 
 ### AWX-001.3.9 Formal acceptance
 
-Require matching immutable source and both hashes, successful preparation and execution markers, independent HW-H01–08 review, documented restrictions for conditional acceptance and administrator approval. Record private evidence locally; publish only generic criteria and sanitized disposition. Fresh-host and negative paths pending. No clean rebuild acceptance implied.
+Require matching immutable source and both hashes, successful integrity and syntax checks and execution markers, independent HW-H01–08 review, documented restrictions for conditional acceptance and administrator approval. Record private evidence locally; publish only generic criteria and sanitized disposition. Fresh-host and negative paths pending. No clean rebuild acceptance implied.
 
 ## Governing requirements and historical traceability
 
-Use the complete caller from this published document, first with Boolean false, then true only after review and separate authorization. Standalone invocation and executable files are pinned and verified; do not edit downloaded bytes. Automatically discovered values are consistency checks, not independent target proof. No common execution framework or Ansible dependency. See [Implementation Approach](../SecureHeadway-Ansible-AWX-Implementation-Approach.md), [Documentation Framework](../framework/Documentation-Framework-Design.md), [verification](../../verification/AWX-Clean-Rebuild-Verification.md) and [validation register](../../verification/Clean-Rebuild-Validation-Register.md). DOC-SEP-001–074 remain traceable; standalone architecture supersedes embedded executable extraction. [Historical document at accepted baseline](https://github.com/jshealysh/secureheadway-infrastructure/blob/38d071e922dd8a7edafca481faa732640535e962/documentation/installation/AWX-Installation-Runbook.md) preserves prior decisions and acceptance records; do not execute historical procedures. Fresh-host and negative-path coverage remain outstanding. No private host details belong in public evidence.
+Use the complete current read-only caller as published, with Boolean true. Preparation-only mode (false) is optional; no separate preparation run or execution authorization is required. Configuration-changing procedures retain explicit authorization. Standalone invocation and executable files are pinned and verified; do not edit downloaded bytes. Automatically discovered values are consistency checks, not independent target proof. No common execution framework or Ansible dependency. See [Implementation Approach](../SecureHeadway-Ansible-AWX-Implementation-Approach.md), [Documentation Framework](../framework/Documentation-Framework-Design.md), [verification](../../verification/AWX-Clean-Rebuild-Verification.md) and [validation register](../../verification/Clean-Rebuild-Validation-Register.md). DOC-SEP-001–074 remain traceable; standalone architecture supersedes embedded executable extraction. [Historical document at accepted baseline](https://github.com/jshealysh/secureheadway-infrastructure/blob/38d071e922dd8a7edafca481faa732640535e962/documentation/installation/AWX-Installation-Runbook.md) preserves prior decisions and acceptance records; do not execute historical procedures. Fresh-host and negative-path coverage remain outstanding. No private host details belong in public evidence.
