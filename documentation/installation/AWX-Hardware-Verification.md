@@ -12,7 +12,7 @@ The required inventory and its preparation/execution wrappers are now in [AWX-In
 
 ## AWX-001.1.1 R03 — Hardware event investigation
 
-Status: published candidate; separate preparation and execution authorization required. Optional read-only diagnostic after inventory, included in planned validation. Requires System event access and PnpDevice cmdlets. Review event time bounds, PCI identifiers and recurrence; root port identity does not prove downstream cause. No hardware stability certification, changes or restart.
+Status: published candidate; current read-only caller defaults to execution; runtime revalidation pending. Optional read-only diagnostic after inventory, included in planned validation. Requires System event access and PnpDevice cmdlets. Review event time bounds, PCI identifiers and recurrence; root port identity does not prove downstream cause. No hardware stability certification, changes or restart.
 
 ### Parameter acquisition and approval
 
@@ -21,7 +21,7 @@ Target: intended physical Windows host, elevated Windows PowerShell 5.1, HTTPS a
 | Parameter | Classification | Acquisition and validation |
 |---|---|---|
 | ComputerName | Automatically discovered | Caller reads $env:COMPUTERNAME; nonblank and matches local name in both associated scripts. |
-| ExecutionApproved | Explicitly approved | Literal Boolean $false for preparation; $true only after separate execution approval. Not a machine property. |
+| ExecutionApproved | Read-only execution mode | Literal Boolean $true by default; $false optionally performs preparation only. Not a machine property. |
 | LookbackDays | Customer-configured | Integer 1 through 30 days; default 7. Select based on required event review interval, not a discovered property. |
 
 To inspect the automatically discovered value manually, use `$env:COMPUTERNAME` on the physical host. Example output: HYPERV-HOST01. No need to copy this value into the caller. Name consistency is not independent target proof. Do not use an IP, FQDN or VM name. No host IP parameter is required. The interval is measured in elapsed 24-hour days in UTC and determines how far back the System event log is queried; use an unquoted integer. Log retention may limit available records. Only edit the customer configuration values. Publisher-controlled commits, paths and digests must remain unchanged. Temporary filenames are generated automatically.
@@ -35,23 +35,23 @@ To inspect the automatically discovered value manually, use `$env:COMPUTERNAME` 
 
 Historical source: [R01 procedure](https://github.com/jshealysh/secureheadway-infrastructure/blob/e8629ac05f937e518fd4b275cabed01474e0436f/documentation/installation/AWX-Hardware-Verification.md). Do not execute historical revisions. Exact downloaded bytes are verified; do not re-save.
 
-### AWX-001.1.1.2 R03 — Customer caller
+### AWX-001.1.1.2 R04 — Customer caller
 
-Review both associated files. Run this complete block only after preparation authorization, with false. After review and separate execution approval, change only the Boolean to true and rerun. No interactive prompts.
+Review both associated files. Copy and run this complete block as published; no edits or separate preparation run are required. All prerequisite, checksum and syntax checks remain mandatory. Optionally set the Boolean to false for preparation-only troubleshooting. No interactive prompts.
 
 ```powershell
 & {
-    # AWX-001.1.1.2 R03 - Customer caller for the verified invocation.
+    # AWX-001.1.1.2 R04 - Customer caller for the verified invocation.
     # Run locally in elevated Windows PowerShell 5.1 on the physical host.
     $ErrorActionPreference = 'Stop'
     $status = 'FAIL'
-    Write-Host '=== BEGIN AWX-001.1.1.2 R03 | Windows host ==='
+    Write-Host '=== BEGIN AWX-001.1.1.2 R04 | Windows host ==='
     try {
         # 1. Automatically discover the local NetBIOS name; do not edit it.
         # This is an observation, not independent target proof.
         $ComputerName = $env:COMPUTERNAME
-        # Customer configuration: Boolean false prepares only; true requires approval.
-        $ExecutionApproved = $false
+        # Read-only procedure: true executes after all checks; false optionally prepares only.
+        $ExecutionApproved = $true
         # Customer-selected integer event interval, 1 through 30 days.
         $LookbackDays = 7
 
@@ -118,14 +118,14 @@ Review both associated files. Run this complete block only after preparation aut
         if ($ExecutionApproved) { $status = 'EXECUTION PASS' }
         else { $status = 'PREPARATION PASS' }
     } finally {
-        Write-Host "=== END AWX-001.1.1.2 R03 | Windows host | $status ==="
+        Write-Host "=== END AWX-001.1.1.2 R04 | Windows host | $status ==="
     }
 }
 ```
 
 ### Expected results and verification
 
-Preparation: caller and invocation BEGIN/END PREPARATION PASS, both digests and syntax checks PASS, executable execution NOT PERFORMED, no AWX-001.1.1 R03 child BEGIN. Execution: repeat checks; child BEGIN/END PASS, caller and invocation EXECUTION PASS. Review actual child outputs; outer markers alone do not establish acceptance. Stop on any failure, unexpected result or unresolved readiness concern. Keep actual outputs, discovered name, approved inputs and execution evidence private. Published revisions, source commits and digests are public metadata. No automatic remediation or execution policy bypass. Runtime, fresh-host and negative paths remain pending.
+Optional preparation: caller and invocation BEGIN/END PREPARATION PASS, both digests and syntax checks PASS, executable execution NOT PERFORMED, no AWX-001.1.1 R03 child BEGIN. Default execution: perform all checks; child BEGIN/END PASS, caller and invocation EXECUTION PASS. Review actual child outputs; outer markers alone do not establish acceptance. Stop on any failure, unexpected result or unresolved readiness concern. Keep actual outputs, discovered name, approved inputs and execution evidence private. Published revisions, source commits and digests are public metadata. No automatic remediation or execution policy bypass. Runtime, fresh-host and negative paths remain pending.
 
 ## Diagnostic acceptance
 
@@ -134,4 +134,4 @@ Review the required inventory criteria in the installation runbook. Diagnostic c
 
 ## Governing requirements and historical traceability
 
-Use the complete caller from this published document, first with Boolean false, then true only after review and separate authorization. Standalone invocation and executable files are pinned and verified; do not edit downloaded bytes. Automatically discovered values are consistency checks, not independent target proof. No common execution framework or Ansible dependency. See [Implementation Approach](../SecureHeadway-Ansible-AWX-Implementation-Approach.md), [Documentation Framework](../framework/Documentation-Framework-Design.md), [verification](../../verification/AWX-Clean-Rebuild-Verification.md) and [validation register](../../verification/Clean-Rebuild-Validation-Register.md). DOC-SEP-001–074 remain traceable; standalone architecture supersedes embedded executable extraction. [Historical document at accepted baseline](https://github.com/jshealysh/secureheadway-infrastructure/blob/38d071e922dd8a7edafca481faa732640535e962/documentation/installation/AWX-Hardware-Verification.md) preserves prior decisions and acceptance records; do not execute historical procedures. Fresh-host and negative-path coverage remain outstanding. No private host details belong in public evidence.
+Use the complete current read-only caller as published, with Boolean true. Preparation-only mode (false) is optional; no separate preparation run or execution authorization is required. Configuration-changing procedures retain explicit authorization. Standalone invocation and executable files are pinned and verified; do not edit downloaded bytes. Automatically discovered values are consistency checks, not independent target proof. No common execution framework or Ansible dependency. See [Implementation Approach](../SecureHeadway-Ansible-AWX-Implementation-Approach.md), [Documentation Framework](../framework/Documentation-Framework-Design.md), [verification](../../verification/AWX-Clean-Rebuild-Verification.md) and [validation register](../../verification/Clean-Rebuild-Validation-Register.md). DOC-SEP-001–074 remain traceable; standalone architecture supersedes embedded executable extraction. [Historical document at accepted baseline](https://github.com/jshealysh/secureheadway-infrastructure/blob/38d071e922dd8a7edafca481faa732640535e962/documentation/installation/AWX-Hardware-Verification.md) preserves prior decisions and acceptance records; do not execute historical procedures. Fresh-host and negative-path coverage remain outstanding. No private host details belong in public evidence.
