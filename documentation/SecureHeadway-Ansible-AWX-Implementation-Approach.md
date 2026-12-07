@@ -841,3 +841,20 @@ Every future installation script must use the exact runbook section ID and revis
 | DOC-SEP-058 | Internal discovery retains existing safety, documentation, approval and verification requirements. |
 
 For this restricted scope, DOC-SEP-042–058 supersede the embedded executable requirement in DOC-SEP-002/011–013 and subsequent relocation decisions: Markdown is authoritative for procedure and invocation; the linked standalone file is authoritative for executable bytes. Record immutable script commit/path, revision, SHA-256 of unchanged downloaded bytes, approved parameter values separately in private evidence, invocation revision and actual results. Validate parameters, syntax and checksum before explicit execution approval; recheck checksum immediately before invocation. No source substitution or customer-specific executable hash required. Preserve historical accepted evidence without attributing it to new revisions. No centralized configuration or common execution framework required. Directories: documentation/installation/installation-runbook-scripts and documentation/installation/hardware-verification-scripts. Internal research remains private and unchanged; customer-facing optional hardware diagnostics are in scope, internal environment-specific diagnostics are not. No Ansible implementation, infrastructure execution or requirement closure authorized. Incremental migration: AWX-001.2, AWX-001.3, optional customer hardware diagnostic; review and validate each migrated procedure separately. Until migrated and validated, existing embedded procedures are historical or pending as previously designated, not authorized by this change.
+
+## Approved non-interactive installation architecture — DOC-SEP-059–068 (2026-12-07)
+
+| ID | Requirement |
+|---|---|
+| DOC-SEP-059 | Customer-facing installation scripts support non-interactive execution. |
+| DOC-SEP-060 | Customer invocation supplies all required environment-specific values. |
+| DOC-SEP-061 | Parameterized invocation scripts are individual files in the associated script directory. |
+| DOC-SEP-062 | Installation documents explain how to obtain every required parameter. |
+| DOC-SEP-063 | Identify target, execution environment, exact commands, expected output and interpretation. |
+| DOC-SEP-064 | Missing or invalid required values terminate without interactive prompting. |
+| DOC-SEP-065 | Explicit execution authorization parameter defaults to no execution. |
+| DOC-SEP-066 | Verify immutable source and SHA-256 of both invocation and executable files. |
+| DOC-SEP-067 | Distinguish observed, customer-selected and approved values. |
+| DOC-SEP-068 | Apply exclusively to customer-facing manual ubuntu-awx-02 installation documents. |
+
+This extends DOC-SEP-042–058: Markdown contains the complete customer caller, which verifies the standalone parameterized invocation before calling it; that invocation verifies the standalone executable before calling it. Both files remain unchanged. No Read-Host or mandatory parameter prompts. Preparation and execution are distinct; preparation may download and parse files and run the verified preparation-only invocation but must not run the installation executable. Explicit external authorization is required before setting the Boolean execution flag true; a flag is not authentication or independent approval evidence. Record both immutable commits/paths, digests, revisions, approved inputs, mode and actual results privately. Revalidate on each run. No common framework, internal discovery migration or Ansible implementation. Existing procedures pending migration remain blocked as previously designated.
