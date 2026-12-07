@@ -684,6 +684,147 @@ Expected executable PASS and both outer EXECUTION PASS markers; review all actua
 
 **Target:** Intended physical Windows Hyper-V host. **Purpose:** Prepare the values needed for the Ubuntu installation media and new AWX VM. No VM, directory, virtual disk, switch or network reservation is created by this procedure. Use your own environment; examples are illustrative, not values to copy. No formal customer acceptance record is required.
 
+
+### AWX-001.8.0 — Installation objective, architecture and parameter overview
+
+The objective is to create a new Generation 2 Hyper-V VM and install Ubuntu Server using Ubuntu Autoinstall, without manually entering every installation setting. This is the foundation for the local AWX controller; K3s, dedicated PostgreSQL storage and AWX are installed in later procedures.
+
+#### How the components work together
+
+```mermaid
+flowchart TD
+    A[Customer configuration values] --> B[Hyper-V VM configuration]
+    A --> C[NoCloud seed files]
+    C --> D[Seed ISO: cidata]
+    E[Verified Ubuntu Server ISO] --> F[Boot new Hyper-V VM]
+    B --> F
+    D --> F
+    F --> G[cloud-init discovers NoCloud data]
+    G --> H[Subiquity consumes Autoinstall configuration]
+    H --> I[Ubuntu installed on OS VHDX]
+    I --> J[First boot and OS verification]
+```
+
+Hyper-V creates virtual hardware: CPU, memory, firmware, network adapter and OS disk. The Ubuntu Server ISO contains the operating system and installer. The separate NoCloud seed ISO supplies installation configuration, not an operating system or virtual hardware. Cloud-init discovers the local datasource and Subiquity consumes the Autoinstall configuration. The installer partitions the OS disk, installs Ubuntu and configures the target system. At first boot verify the installed identity, networking and SSH access. Attach only the OS VHDX during installation; the database disk is attached in AWX-004. Exact boot arguments, media compatibility and seed validation are established in AWX-002 before use.
+
+#### What NoCloud contains
+
+NoCloud is a cloud-init datasource that works without a cloud provider or remote metadata service. Our local seed ISO uses the volume label `cidata` and exact root filenames:
+
+| File | Purpose |
+|---|---|
+| `user-data` | Cloud-config containing the Autoinstall mapping: identity, networking, storage, SSH and other installation settings. |
+| `meta-data` | Instance ID and local hostname; use a unique instance ID for each new instance. |
+| `network-config` | Optional separate NoCloud network definition; not planned here because installation networking is defined in Autoinstall user-data. |
+
+Do not append .yaml or .txt to the required filenames. Protect the seed ISO and source files because they can contain password hashes and private network details. Never include SSH private keys or plaintext passwords. The seed is not a backup and is not a general-purpose VM image.
+
+#### Parameter overview and usage matrix
+
+The following tables explain what each value does, where it is consumed and when to obtain it. Customer-selected values depend on the environment; reference defaults are supplied by the runbook; generated values are produced by the later procedure. Examples are illustrative, not approved values or executable configuration. Hyper-V VM name and Linux hostname are distinct fields even when deliberately set to the same value.
+
+| Hyper-V parameter | Purpose and destination | Acquisition / timing |
+|---|---|---|
+| VM name | Hyper-V inventory identity | Choose unused name; reference ubuntu-awx-02; 8.1/8.6 |
+| Generation | UEFI virtual firmware | Reference Gen2; 8.6 |
+| vCPU count | Guest processing capacity | Reference 4; calculate in 8.2 |
+| Startup RAM | Guest memory capacity | Reference 12 GiB; calculate in 8.2 |
+| Dynamic memory | Controls changing guest allocation | Reference disabled; 8.2 |
+| VM configuration directory | Stores VM configuration | Select in 8.3 |
+| OS VHDX path and capacity | Ubuntu system disk | Select path; reference 80 GiB; 8.3 |
+| Database VHDX path and capacity | Dedicated PostgreSQL disk, not attached during OS installation | Select path; reference 40 GiB; 8.3; attach AWX-004 |
+| External switch | Connects guest to intended LAN | Exact switch name; 8.4 |
+| Static MAC | Stable NIC identity; also used in user-data network match | Select and validate in 8.5 |
+| Automatic checkpoints | Controls automatic checkpoint creation | Reference disabled; 8.6 |
+| Secure Boot settings | UEFI boot security and media compatibility | Determine in AWX-002/003; do not assume disabled |
+
+| Ubuntu identity parameter | Purpose and destination | Acquisition / timing |
+|---|---|---|
+| Linux hostname | OS identity; user-data identity.hostname and meta-data local-hostname | Choose valid unique name; 8.6 |
+| Instance ID | cloud-init instance identity; meta-data instance-id | Generate unique value in AWX-002 |
+| Installation username | Initial administrative account; user-data identity.username | Choose in AWX-002 |
+| Password hash | Initial account password verifier; user-data identity.password | Generate securely in AWX-002 |
+| SSH public key | Authorized remote login; user-data ssh.authorized-keys | Obtain public key and verify matching private key access in AWX-002 |
+| Locale | Language/regional settings; user-data locale | Reference en_US.UTF-8; select in AWX-002 |
+| Keyboard layout | Console input layout; user-data keyboard | Reference us; select in AWX-002 |
+| Time zone | Local OS time; user-data timezone | Example America/New_York; select in AWX-002 |
+
+| Network parameter | Purpose and destination | Acquisition / timing |
+|---|---|---|
+| MAC address | Match correct guest NIC; Hyper-V and user-data network | 8.5; same address in both |
+| IPv4 address | Stable guest address; user-data network addresses | Select unique address in 8.5 |
+| Subnet prefix | Defines local subnet; user-data CIDR address | Confirm in 8.5 |
+| Default gateway | Default route; user-data network routes | Confirm in 8.5 |
+| DNS servers | Name resolution; user-data nameservers | Confirm in 8.5 |
+| DNS search domain | Optional local name suffix; user-data nameservers search | Obtain if needed in 8.5 |
+| DHCPv4 setting | Static versus automatic IPv4; user-data dhcp4 | Reference false; validate in AWX-002 |
+
+| Installation setting | Purpose and destination | Acquisition / timing |
+|---|---|---|
+| Autoinstall schema version | user-data autoinstall.version | Reference 1; validate against selected installer in AWX-002 |
+| Storage layout and target selection | user-data storage; partition OS VHDX only | Runbook-controlled safe design; AWX-002/003 |
+| SSH server installation | user-data ssh.install-server | Reference true; AWX-002 |
+| SSH password authentication | user-data ssh.allow-pw | Proposed false; ensure working key access; AWX-002 |
+| Packages, updates and installation source | Installer profile and package/update behavior | Runbook-controlled settings established in AWX-002 |
+
+| Media parameter | Purpose and destination | Acquisition / timing |
+|---|---|---|
+| Ubuntu release | OS version and compatibility | Select and verify in AWX-002 |
+| Ubuntu ISO filename and absolute path | Hyper-V installation DVD media | Obtain in AWX-002 |
+| Ubuntu ISO SHA-256 | Integrity check against trusted release metadata | Obtain and verify in AWX-002 |
+| Seed ISO filename and absolute path | Hyper-V configuration DVD media | Generate in AWX-002 |
+| Seed ISO volume label | NoCloud discovery | Reference cidata; verify in AWX-002 |
+| Seed ISO contents | Exact root files and validated configuration | Generate and independently inspect in AWX-002 |
+
+#### Illustrative seed data — not executable installation instructions
+
+This excerpt shows how selected parameters map into YAML. It deliberately omits the storage layout and other final settings; do not use it to boot an installer. AWX-002 will provide complete validated files and generation instructions.
+
+```yaml
+#cloud-config
+autoinstall:
+  version: 1
+  identity:
+    hostname: ubuntu-awx-02
+    username: awxadmin
+    password: "<generated-password-hash>"
+  locale: en_US.UTF-8
+  keyboard:
+    layout: us
+  timezone: America/New_York
+  ssh:
+    install-server: true
+    allow-pw: false
+    authorized-keys:
+      - "<customer-ssh-public-key>"
+  network:
+    version: 2
+    ethernets:
+      awx-network:
+        match:
+          macaddress: "02:00:00:00:50:25"
+        dhcp4: false
+        addresses:
+          - 192.168.50.25/24
+        routes:
+          - to: default
+            via: 192.168.50.1
+        nameservers:
+          addresses:
+            - 192.168.50.1
+```
+
+Illustrative meta-data:
+
+```yaml
+instance-id: ubuntu-awx-02-001
+local-hostname: ubuntu-awx-02
+```
+
+#### What happens next
+
+AWX-001.8 collects host and network planning values using the following instructions. AWX-002 selects and verifies Ubuntu media, prepares the installation account and SSH public key, builds complete user-data and meta-data, validates the selected installer schema, generates the seed ISO and verifies its actual contents. AWX-003 creates the VM, configures virtual hardware, attaches only the OS disk and both ISO files, initiates Autoinstall and verifies the installed OS. AWX-004 attaches and prepares the dedicated database disk. No media acquisition, seed generation or VM creation occurs in AWX-001.8.
+
 ### AWX-001.8.1 — Review prerequisite verification results
 
 Complete AWX-001.1–001.6 using the applicable host paths. Review the actual outputs, not just the outer PASS markers. Confirm the intended physical host, supported Windows edition, active Hyper-V and management tools, absence of reported pending restart indicators, healthy reported storage, adequate resources, available external switch and unused proposed VM name. Review hardware event findings if applicable. AWX-001.7 is internal publication/evidence review; customers need not reproduce it. If a required check fails, return to that procedure and resolve the cause before continuing. A successful inventory query is not proof of hardware stability. Unresolved instability or unexplained recurring critical errors that could affect installation require investigation; do not proceed with a known blocking issue. Refresh AWX-001.6 if hardware, VM inventory or workload state changes.
