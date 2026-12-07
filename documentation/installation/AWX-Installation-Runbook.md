@@ -23,15 +23,15 @@ Never reuse ubuntu-awx-01 addresses, UUIDs, device names or credentials as new V
 
 ## 3. Installation sequence
 
-AWX-001.2 and AWX-001.3 current callers validated on existing host; AWX-001.4 published for runtime verification. Remaining milestones pending.
+AWX-001.2 and AWX-001.3 current callers validated on existing host; AWX-001.4 existing-host runtime verified; AWX-001.5 published for runtime verification. Remaining milestones pending.
 
 | ID | Required procedure | Independent gate |
 |---|---|---|
 | AWX-001.1 | Hardware and infrastructure planning | Formal closure pending |
 | AWX-001.2 | Windows OS prerequisites | Existing-host accepted |
 | AWX-001.3 | Host hardware health verification | Existing-host runtime verified; conditional readiness retained |
-| AWX-001.4 | [Hardware virtualization verification](#awx-0014-r01--hardware-virtualization-verification) | Published; runtime pending |
-| AWX-001.5 | Hyper-V installation or verification | Pending |
+| AWX-001.4 | [Hardware virtualization verification](#awx-0014-r01--hardware-virtualization-verification) | Existing-host runtime verified |
+| AWX-001.5 | [Hyper-V installation or verification](#awx-0015-r01--hyper-v-installation-or-verification) | Published; runtime pending |
 | AWX-001.6 | Hyper-V host configuration verification | Pending |
 | AWX-001.7 | Cumulative independent verification | Pending |
 | AWX-001.8 | Documentation and formal acceptance | Pending |
@@ -446,4 +446,121 @@ Both integrity and syntax checks PASS, pre-execution integrity PASS, executable 
 | VT-V05 | Existing host: vmms running and local Get-VMHost succeeds; fresh host: all three processor capability flags true |
 | VT-V06 | Review path limitations and readiness before dependent work |
 
-Status: published, runtime and negative-path verification pending. No infrastructure changes authorized.
+Status: existing-host runtime verified; fresh-host and negative-path verification pending. No infrastructure changes authorized.
+
+
+## AWX-001.5 R01 — Hyper-V installation or verification
+
+Target: intended physical Windows host, elevated Windows PowerShell 5.1. Complete AWX-001.2–4 and resolve blocking findings. Confirm physical identity, HTTPS access to GitHub and writable temporary directory. Purpose: establish installed Hyper-V platform and PowerShell management readiness. Official reference: https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/get-started/install-hyper-v.
+
+### Installation path selection
+
+Existing installed host: run the read-only caller below directly. Fresh host with Hyper-V disabled: after successful fresh-host AWX-001.4 checks, review Windows Update, restart requirements and workload impact. Obtain explicit authorization for feature installation and separately for restart. Do not use the following command on an existing enabled or pending installation. On the independently confirmed physical host in elevated Windows PowerShell 5.1, only after authorization, run:
+
+```powershell
+# Install full Hyper-V and management components without automatic restart.
+Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V -All -NoRestart -ErrorAction Stop
+```
+
+Review the returned state and RestartNeeded value. Stop on failure or ambiguous state; do not automatically retry. If restart required, save work, shut down affected workloads safely and obtain explicit restart authorization before restarting through Windows. After restart, rerun the OS and virtualization checks and then the caller below. This manual installation path is not runtime validated; do not execute it on the existing reference host. Pending or partially installed features require manual review, not automatic remediation.
+
+### Immutable associated files
+
+| File | Commit | SHA-256 |
+|---|---|---|
+| AWX-001.5-R01.ps1 | `fdcb7127b46191b16a5b5faeb1842dcab816c3f2` | `EF3F4F704D8E6773A56AF21033F05EF2798804680815F8CD4AB388F013E344C3` |
+| AWX-001.5.1-R01.ps1 | `83db302e687e1877ace092b5874f661787154f2b` | `535B825458CA40B1537D0BC5E989D5709AC36EBB30E8061042967C1380B79D3D` |
+
+### AWX-001.5.2 R01 — Customer caller
+
+Copy and execute as published. ComputerName is automatically discovered; independently confirm physical identity. ExecutionApproved defaults to true for read-only verification; false optionally prepares only. No edits required. Keep release metadata unchanged.
+
+```powershell
+& {
+    # AWX-001.5.2 R01 - Customer caller for the verified invocation.
+    # Run locally in elevated Windows PowerShell 5.1 on the physical host.
+    $ErrorActionPreference = 'Stop'
+    $status = 'FAIL'
+    Write-Host '=== BEGIN AWX-001.5.2 R01 | Windows host ==='
+    try {
+        # 1. Automatically discover the local NetBIOS name; do not edit it.
+        # This is an observation, not independent target proof.
+        $ComputerName = $env:COMPUTERNAME
+        # Read-only procedure: true executes after all checks; false optionally prepares only.
+        $ExecutionApproved = $true
+
+        # 2. Reject wrong target, shell, privilege or invalid approval before download.
+        if ($PSVersionTable.PSEdition -ne 'Desktop' -or
+            $PSVersionTable.PSVersion -lt [version]'5.1') {
+            throw 'Use Windows PowerShell 5.1.'
+        }
+        $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
+        $principal = New-Object Security.Principal.WindowsPrincipal($identity)
+        if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+            throw 'Elevated PowerShell required.'
+        }
+        if ([string]::IsNullOrWhiteSpace($ComputerName) -or
+            $ComputerName -ne $env:COMPUTERNAME) {
+            throw 'Missing or inconsistent observed NetBIOS name.'
+        }
+        if ($ExecutionApproved -isnot [bool]) { throw 'ExecutionApproved must be Boolean.' }
+
+        # 3. RELEASE METADATA - fixed values; never substitute a moving branch.
+        $SourceCommit = '83db302e687e1877ace092b5874f661787154f2b'
+        $RelativePath = 'documentation/installation/installation-runbook-scripts/AWX-001.5.1-R01.ps1'
+        $ExpectedSHA256 = '535B825458CA40B1537D0BC5E989D5709AC36EBB30E8061042967C1380B79D3D'
+        $Url = "https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/$SourceCommit/$RelativePath"
+
+        # 4. Download exact bytes to a unique temporary file, without editing.
+        $InvocationPath = Join-Path $env:TEMP (
+            'AWX-001.5.1-R01-' + [guid]::NewGuid().ToString() + '.ps1'
+        )
+        Invoke-WebRequest -Uri $Url -OutFile $InvocationPath -UseBasicParsing
+        Write-Host "Invocation commit: $SourceCommit"
+        Write-Host "Invocation source: $RelativePath"
+        Write-Host "Invocation local path: $InvocationPath"
+        $actual = (Get-FileHash -LiteralPath $InvocationPath -Algorithm SHA256).Hash
+        Write-Host "Invocation SHA256: $actual"
+        if ($actual -ne $ExpectedSHA256) { throw 'Invocation checksum mismatch.' }
+
+        # 5. Parse without executing; reject any syntax errors.
+        $tokens = $null
+        $errors = $null
+        $null = [System.Management.Automation.Language.Parser]::ParseFile(
+            $InvocationPath, [ref]$tokens, [ref]$errors
+        )
+        if (@($errors).Count -gt 0) {
+            $errors | Out-Host
+            throw 'Invocation syntax validation failed.'
+        }
+        Write-Host 'Invocation integrity and syntax: PASS'
+
+        # 6. Recheck immediately before invocation and pass both values explicitly.
+        # The child performs its own executable integrity and approval checks.
+        # Do not bypass execution policy; retain files for private evidence.
+        if ((Get-FileHash -LiteralPath $InvocationPath -Algorithm SHA256).Hash -ne $ExpectedSHA256) {
+            throw 'Pre-invocation checksum mismatch.'
+        }
+        Write-Host "Observed NetBIOS name: $ComputerName"
+        Write-Host "Execution approved: $ExecutionApproved"
+        & $InvocationPath -ComputerName $ComputerName -ExecutionApproved $ExecutionApproved
+        if ($ExecutionApproved) { $status = 'EXECUTION PASS' }
+        else { $status = 'PREPARATION PASS' }
+    } finally {
+        Write-Host "=== END AWX-001.5.2 R01 | Windows host | $status ==="
+    }
+}
+```
+
+### Expected results and verification
+
+| ID | Verification |
+|---|---|
+| HV-V01 | Target, shell, elevation, source integrity and syntax |
+| HV-V02 | CBS and Windows Update restart indicators absent |
+| HV-V03 | Required platform, services and PowerShell features enabled |
+| HV-V04 | Active hypervisor and running VM management service |
+| HV-V05 | Required Hyper-V cmdlets available; local host, VM and switch queries succeed |
+| HV-V06 | Executable PASS and both outer EXECUTION PASS markers; review limitations |
+
+GUI management client reported but not separately required. Empty VM/switch inventories are valid. Cmdlet discovery does not test creation operations. Restart indicators are not exhaustive. No configuration changes or VM startup by caller. Stop on failure and review. Status: published; runtime, fresh-host installation and negative-path testing pending.
