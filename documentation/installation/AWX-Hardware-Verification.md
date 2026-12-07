@@ -4,7 +4,7 @@ Customer-facing prerequisite guide. No existing AWX VM is required. Run on the i
 
 ## Customer hardware verification guidance
 
-These procedures are read-only and intended for customer use. Confirm the intended physical host and use the current caller; no manual IP or name entry. Run the initial inventory first. Use the optional event investigation only when needed. Review Windows edition, virtualization, available memory, disk capacity and reported device health against planned workloads. A running hypervisor can mask firmware capability fields. A collection PASS is not a hardware health certification. Historical events require context; unresolved instability should block dependent installation. Keep actual customer outputs and troubleshooting history private. Do not publish unique device identifiers, event counts or customer-specific incident details. The previous revisions passed existing-host validation; the corrected revisions below require revalidation.
+These procedures are read-only and intended for customer use. Confirm the intended physical host and use the current caller; no manual IP or name entry. Run the initial inventory first. Use the optional event investigation only when needed. Review Windows edition, virtualization, available memory, disk capacity and reported device health against planned workloads. A running hypervisor can mask firmware capability fields. A collection PASS is not a hardware health certification. Historical events require context; unresolved instability should block dependent installation. Keep actual customer outputs and troubleshooting history private. Do not publish unique device identifiers, event counts or customer-specific incident details. The current corrected revisions passed existing-host runtime validation; fresh-host and negative-path coverage remain outstanding.
 
 ## Required inventory — authoritative location
 
@@ -12,7 +12,7 @@ The required inventory and its preparation/execution wrappers are now in [AWX-In
 
 ## AWX-001.1.1 R03 — Hardware event investigation
 
-Status: published candidate; current read-only caller defaults to execution; runtime revalidation pending. Optional read-only diagnostic after inventory, included in planned validation. Requires System event access and PnpDevice cmdlets. Review event time bounds, PCI identifiers and recurrence; root port identity does not prove downstream cause. No hardware stability certification, changes or restart.
+Status: existing-host runtime verified; current read-only caller defaults to execution. Optional read-only diagnostic after inventory, included in planned validation. Requires System event access and PnpDevice cmdlets. Review event time bounds, PCI identifiers and recurrence; root port identity does not prove downstream cause. No hardware stability certification, changes or restart.
 
 ### Parameter acquisition and approval
 
@@ -125,7 +125,7 @@ Review both associated files. Copy and run this complete block as published; no 
 
 ### Expected results and verification
 
-Optional preparation: caller and invocation BEGIN/END PREPARATION PASS, both digests and syntax checks PASS, executable execution NOT PERFORMED, no AWX-001.1.1 R03 child BEGIN. Default execution: perform all checks; child BEGIN/END PASS, caller and invocation EXECUTION PASS. Review actual child outputs; outer markers alone do not establish acceptance. Stop on any failure, unexpected result or unresolved readiness concern. Keep actual outputs, discovered name, approved inputs and execution evidence private. Published revisions, source commits and digests are public metadata. No automatic remediation or execution policy bypass. Runtime, fresh-host and negative paths remain pending.
+Optional preparation: caller and invocation BEGIN/END PREPARATION PASS, both digests and syntax checks PASS, executable execution NOT PERFORMED, no AWX-001.1.1 R03 child BEGIN. Default execution: perform all checks; child BEGIN/END PASS, caller and invocation EXECUTION PASS. Review actual child outputs; outer markers alone do not establish acceptance. Stop on any failure, unexpected result or unresolved readiness concern. Keep actual outputs, discovered name, approved inputs and execution evidence private. Published revisions, source commits and digests are public metadata. No automatic remediation or execution policy bypass. Existing-host runtime verified; fresh-host and negative paths remain pending.
 
 ## Diagnostic acceptance
 
