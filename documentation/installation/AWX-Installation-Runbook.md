@@ -110,91 +110,127 @@ Customer hardware guide: documentation/installation/AWX-Hardware-Verification.md
 
 For required hardware inventory follow AWX-001.3 below; reuse for AWX-001.1 planning. See [AWX-Hardware-Verification.md](AWX-Hardware-Verification.md) for supplementary guidance only. The optional diagnostic procedure is not a mandatory installation step. No reference VM or internal research is required.
 
-## AWX-001.2 R01 — Windows operating system prerequisites
+## AWX-001.2 R02 — Windows operating system prerequisites
 
-Status: proposed customer procedure, pending approval and runtime validation. No existing VM required. Run locally on the intended physical Windows host in elevated Windows PowerShell 5.1. Review hardware planning and supplementary guidance first. Proposed initial scope: supported Windows 11 Pro or Enterprise on x86-64; other editions/platforms are outside this guide, not necessarily unsupported by Microsoft.
+Status: migrated candidate; publication verified, runtime validation and execution approval pending. R01 existing-host acceptance preserved below. No existing VM required. Target: intended physical Windows host, elevated Windows PowerShell 5.1. Scope: supported Windows 11 Pro or Enterprise on x86-64. Other editions/platforms are outside this guide.
 
-Official references (reviewed 2026-12-06):
+### Objective, prerequisites and customer configuration
+
+Retain R01 read-only OS, architecture, Hyper-V feature and servicing restart checks. R02 adds an explicit expected computer name guard. Independently identify the physical host and use `hostname` to inspect its Windows computer name. Do not substitute the AWX VM hostname. Verify servicing lifecycle and Windows Update status manually; do not install updates or restart here. HTTPS access to GitHub and permission to write a temporary file are required. Review hardware planning first. Official references retained from R01:
 - https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/get-started/Install-Hyper-V
 - https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/host-hardware-requirements
 - https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/overview
+- https://learn.microsoft.com/en-us/windows/release-health/windows11-release-information
 
-Before running, confirm the physical host identity, verify the installed Windows release is within Microsoft's servicing lifecycle (https://learn.microsoft.com/en-us/windows/release-health/windows11-release-information), review Settings > Windows Update for outstanding updates or restart requests, and confirm organizational authorization. Do not install updates or restart as part of this step. Copy the complete script from an approved immutable commit, save UTF-8 without BOM with LF line endings and no trailing newline, and record Get-FileHash -Algorithm SHA256 before executing the unchanged file. Keep actual host output private.
+### Authoritative executable — AWX-001.2 R02
+
+[Review immutable executable](https://github.com/jshealysh/secureheadway-infrastructure/blob/df94d9b350b355cfbadcef1fac878afab32b16a6/documentation/installation/installation-runbook-scripts/AWX-001.2-R02.ps1)
+
+- Source commit: `df94d9b350b355cfbadcef1fac878afab32b16a6`
+- SHA-256: `66D142C16D2D4E3696A64409DF0C48D084B1D0CFD2B1CEE1FFC127A1C3D49146`
+- Exact published bytes: ASCII-compatible UTF-8 without BOM, LF, final newline. Do not re-save or normalize downloaded bytes.
+- Required parameter: ExpectedComputerName (approved physical Windows computer name).
+- R01 predecessor: [immutable runbook](https://github.com/jshealysh/secureheadway-infrastructure/blob/12c79ea2cc4b980e05d824bfbd5b9b8429242712/documentation/installation/AWX-Installation-Runbook.md). No historical evidence attributed to R02.
+
+### AWX-001.2.1 R01 — Invocation script
+
+Review the executable and this invocation before use. Change only the customer configuration value. Copy the complete invocation into elevated Windows PowerShell 5.1 only after authorization to retrieve and prepare. The explicit APPROVE prompt is a second execution gate, not a substitute for project authorization. No automatic next step.
 
 ```powershell
 & {
-    # AWX-001.2 R01 — Read-only Windows OS prerequisite inventory.
-    # Execute on the intended physical host, not in an Ubuntu guest.
-    # No existing Hyper-V installation or VM is required.
+    # AWX-001.2.1 R01 - Retrieve, verify and invoke AWX-001.2 R02.
+    # Run on the intended physical Windows host in elevated Windows PowerShell 5.1.
+    # This invocation is read-only except for a temporary downloaded script file.
     $ErrorActionPreference = 'Stop'
     $status = 'FAIL'
-    Write-Host '=== BEGIN AWX-001.2 R01 | Windows host ==='
+    Write-Host '=== BEGIN AWX-001.2.1 R01 | Windows host ==='
     try {
-        # 1. Verify elevation and the expected shell.
-        # DISM feature queries require administrative access.
-        $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
-        $principal = New-Object Security.Principal.WindowsPrincipal($identity)
-        if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
-            throw 'Run Windows PowerShell as Administrator.'
-        }
+        # 1. CUSTOMER CONFIGURATION - change only this value.
+        # Use the independently confirmed physical Windows computer name.
+        # Run hostname on that host to inspect its name; do not use the AWX VM name.
+        $ExpectedComputerName = 'REPLACE_WITH_APPROVED_WINDOWS_COMPUTER_NAME'
+
+        # 2. APPROVED SOURCE - do not change these release-specific values.
+        # The commit pins the actual executable, not a moving main branch.
+        $SourceCommit = 'df94d9b350b355cfbadcef1fac878afab32b16a6'
+        $RelativePath = 'documentation/installation/installation-runbook-scripts/AWX-001.2-R02.ps1'
+        $ExpectedSHA256 = '66D142C16D2D4E3696A64409DF0C48D084B1D0CFD2B1CEE1FFC127A1C3D49146'
+        $Url = "https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/$SourceCommit/$RelativePath"
+
+        # 3. Validate the shell, elevation and approved host before downloading.
+        # Computer name is a guard, not proof of physical identity.
         if ($PSVersionTable.PSEdition -ne 'Desktop' -or
             $PSVersionTable.PSVersion -lt [version]'5.1') {
             throw 'Use Windows PowerShell 5.1.'
         }
-        Write-Host 'Elevation and shell: PASS'
-
-        # 2. Identify the OS and servicing release.
-        # EditionID is language-independent; caption is for human review.
-        # Build alone does not establish lifecycle or patch compliance.
-        $os = Get-CimInstance Win32_OperatingSystem
-        $cv = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
-        $os | Select-Object Caption,Version,BuildNumber,OSArchitecture,ProductType |
-            Format-List | Out-Host
-        $cv | Select-Object EditionID,DisplayVersion,UBR | Format-List | Out-Host
-        if ($os.ProductType -ne 1 -or [int]$os.BuildNumber -lt 22000 -or
-            $cv.EditionID -notin @('Professional','Enterprise')) {
-            throw 'Outside the initial Windows 11 Pro/Enterprise guide scope.'
+        $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
+        $principal = New-Object Security.Principal.WindowsPrincipal($identity)
+        if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+            throw 'Elevated PowerShell required.'
         }
-        # 3. Verify x86-64 architecture for the planned amd64 Ubuntu guest.
-        # Win32_Processor Architecture 9 means x64; 64-bit alone could be ARM64.
-        $cpu = @(Get-CimInstance Win32_Processor)
-        if ($cpu.Count -eq 0 -or @($cpu | Where-Object Architecture -ne 9).Count -gt 0 -or
-            -not [Environment]::Is64BitOperatingSystem) {
-            throw 'An x86-64 Windows host is required by this guide.'
+        if ([string]::IsNullOrWhiteSpace($ExpectedComputerName) -or
+            $ExpectedComputerName -eq 'REPLACE_WITH_APPROVED_WINDOWS_COMPUTER_NAME' -or
+            $ExpectedComputerName -ne $env:COMPUTERNAME) {
+            throw 'Approve and supply the intended physical computer name.'
         }
-        Write-Host 'OS family, edition and architecture: PASS'
+        Write-Host 'Target, shell and elevation: PASS'
 
-        # 4. Inspect Hyper-V feature state without enabling it.
-        # Disabled is a valid fresh-host starting condition.
-        # Pending or unusual states require review before proceeding.
-        $feature = Get-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V-All
-        $feature | Select-Object FeatureName,State | Format-List | Out-Host
-        switch ([string]$feature.State) {
-            'Enabled' { Write-Host 'Path: existing Hyper-V installation' }
-            'Disabled' { Write-Host 'Path: fresh Hyper-V installation' }
-            default { throw 'Unexpected or pending Hyper-V feature state.' }
+        # 4. Retrieve exact bytes to a unique temporary path.
+        # OutFile avoids text re-encoding; never edit the downloaded executable.
+        $ScriptPath = Join-Path $env:TEMP (
+            'AWX-001.2-R02-' + [guid]::NewGuid().ToString() + '.ps1'
+        )
+        Invoke-WebRequest -Uri $Url -OutFile $ScriptPath -UseBasicParsing
+        Write-Host "Source commit: $SourceCommit"
+        Write-Host "Source path: $RelativePath"
+        Write-Host "Downloaded path: $ScriptPath"
+
+        # 5. Verify downloaded bytes against the published digest.
+        # A mismatch blocks execution; never replace the expected hash with actual.
+        $actual = (Get-FileHash -LiteralPath $ScriptPath -Algorithm SHA256).Hash
+        Write-Host "Executable SHA256: $actual"
+        if ($actual -ne $ExpectedSHA256) { throw 'Executable checksum mismatch.' }
+        Write-Host 'Executable integrity: PASS'
+
+        # 6. Parse the file without executing it. Syntax PASS is not runtime PASS.
+        $tokens = $null
+        $errors = $null
+        $null = [System.Management.Automation.Language.Parser]::ParseFile(
+            $ScriptPath, [ref]$tokens, [ref]$errors
+        )
+        if (@($errors).Count -gt 0) {
+            $errors | Out-Host
+            throw 'PowerShell syntax validation failed.'
+        }
+        Write-Host 'PowerShell syntax: PASS'
+
+        # 7. Display the exact proposed invocation for administrator review.
+        # Obtain separate project execution authorization before typing APPROVE.
+        # Declining leaves the downloaded file for private review, not execution.
+        Write-Host "Expected computer name: $ExpectedComputerName"
+        Write-Host 'Activity: read-only Windows OS prerequisite inventory'
+        if ((Read-Host 'Type APPROVE only after explicit execution authorization') -cne 'APPROVE') {
+            throw 'Execution not approved.'
         }
 
-        # 5. Check common servicing restart indicators.
-        # These registry keys are indicators, not an exhaustive restart test.
-        # Do not clear keys or restart automatically.
-        $cbs = Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending'
-        $wu = Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired'
-        Write-Host "CBS restart indicator: $cbs"
-        Write-Host "Windows Update restart indicator: $wu"
-        if ($cbs -or $wu) { throw 'Servicing restart indicated; review before proceeding.' }
-
-        # 6. PASS is limited to automated checks. Manual lifecycle,
-        # update status, physical identity and authorization review remain.
-        Write-Host 'Manual servicing and host identity review: REQUIRED'
+        # 8. Recheck integrity immediately before calling the unchanged file.
+        # Do not bypass execution policy or remove security markings automatically.
+        if ((Get-FileHash -LiteralPath $ScriptPath -Algorithm SHA256).Hash -ne $ExpectedSHA256) {
+            throw 'Pre-execution checksum mismatch.'
+        }
+        Write-Host 'Pre-execution integrity: PASS'
+        & $ScriptPath -ExpectedComputerName $ExpectedComputerName
+        # Terminating errors prevent PASS. Review both invocation and child markers.
         $status = 'PASS'
     } finally {
-        Write-Host "=== END AWX-001.2 R01 | Windows host | $status ==="
+        Write-Host "=== END AWX-001.2.1 R01 | Windows host | $status ==="
     }
 }
 ```
 
-Expected: PASS for automated checks on eligible fresh or existing hosts; FAIL blocks dependent steps. Manually verify lifecycle, update status, physical identity and authorization. Windows 11 Education, other SKU variants, Windows 10, Windows Server and ARM64 are outside initial validation scope. A disabled Hyper-V feature is not a failure. Hardware virtualization and DEP verification are handled in AWX-001.4. Do not enable Hyper-V until AWX-001.5 authorization. Static review only; no PowerShell runtime test yet. No private hardware incident evidence included.
+### Expected results and independent verification
+
+Invocation target/shell/elevation, executable integrity and syntax PASS, approved execution, pre-execution integrity PASS, child AWX-001.2 R02 BEGIN/END PASS and invocation AWX-001.2.1 R01 END PASS. Disabled Hyper-V is a valid fresh-host path. Review OS-V01–11 below against actual R02 evidence; R01 dispositions are historical only. Confirm physical identity, current Microsoft servicing lifecycle and Windows Update manually. Stop on any failure, mismatch, unexpected output or pending restart; no automatic remediation or policy bypass. Retain private evidence including invocation revision, executable revision, immutable source commit/path, exact digest, approved computer name and actual outputs. No customer-specific executable checksum required. No runtime validation yet; fresh-host and negative paths remain untested. Do not enable Hyper-V until separately authorized AWX-001.5.
 
 ## AWX-001.2 R01 — Acceptance disposition (2026-12-06)
 
