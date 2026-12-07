@@ -110,58 +110,46 @@ Customer hardware guide: documentation/installation/AWX-Hardware-Verification.md
 
 For required hardware inventory follow AWX-001.3 below; reuse for AWX-001.1 planning. See [AWX-Hardware-Verification.md](AWX-Hardware-Verification.md) for supplementary guidance only. The optional diagnostic procedure is not a mandatory installation step. No reference VM or internal research is required.
 
-## AWX-001.2 R03 — Windows operating system prerequisites
+## AWX-001.2 R04 — Windows operating system prerequisites
 
-Status: published candidate, runtime validation and execution authorization pending. Target: intended physical Windows host, elevated Windows PowerShell 5.1. Supported Windows 11 Pro/Enterprise x86-64 within this guide's scope. No existing VM required. Retains R01 OS checks and R02 host guard; R03 removes mandatory binding prompts. No updates, restarts or Hyper-V enablement. Review hardware planning, HTTPS access to GitHub, temporary file permissions, current servicing lifecycle and Settings > Windows Update. Official references:
-- https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/get-started/Install-Hyper-V
-- https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/host-hardware-requirements
-- https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/overview
-- https://learn.microsoft.com/en-us/windows/release-health/windows11-release-information
+Status: published candidate; separate preparation and execution authorization required. Read-only OS checks for Windows 11 Pro/Enterprise x64. Review hardware planning and current Microsoft servicing lifecycle and Windows Update manually. Disabled Hyper-V is a valid fresh-host path; pending restart blocks progression. No update, restart or feature enablement. Verify OS-V01–11 below. Official references: https://learn.microsoft.com/en-us/windows/release-health/windows11-release-information and https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/host-hardware-requirements.
 
 ### Parameter acquisition and approval
 
-| Parameter | Type | Source | Required value |
-|---|---|---|---|
-| ExpectedComputerName | String | Observed on intended physical Windows host, independently confirmed and approved | Windows NetBIOS computer name |
-| ExecutionApproved | Boolean | Administrator decision, not a discovered computer property | $false for preparation; $true only after separate explicit execution approval |
+Target: intended physical Windows host, elevated Windows PowerShell 5.1, HTTPS access to GitHub and writable temporary directory. Independently confirm the physical machine using approved inventory and Windows Settings > System > About before running the caller. No existing AWX VM required.
 
-On the physical host, open Windows PowerShell (Start > Windows PowerShell; Run as administrator for subsequent caller). Obtain the observed name with this read-only command:
+| Parameter | Classification | Acquisition and validation |
+|---|---|---|
+| ComputerName | Automatically discovered | Caller reads $env:COMPUTERNAME; nonblank and matches local name in both associated scripts. |
+| ExecutionApproved | Explicitly approved | Literal Boolean $false for preparation; $true only after separate execution approval. Not a machine property. |
 
-```powershell
-$env:COMPUTERNAME
-```
-
-Illustrative output: `HYPERV-HOST01`. Compare with the intended machine's Windows Settings > System > About > Device name and your approved host inventory. Use the actual NetBIOS name, not an IP, FQDN, Ubuntu VM name or administration workstation name. Do not automatically set the expected value from the running computer: that defeats the independent target guard. If identity is uncertain, stop. Record the observed and separately approved value privately; enter the approved name in the caller. The comparison is case-insensitive.
-
-ExecutionApproved is not obtained by a discovery command. Leave the literal Boolean `$false` for preparation. After reviewing preparation evidence and receiving separate explicit execution authorization for this target and revision, change to literal `$true` and rerun the caller. Never use quoted Boolean strings. The flag records the caller's assertion, not proof of authorization. No other customer inputs are needed. Source commits, paths and hashes below are publisher-controlled constants, not customer configuration. The local temporary directory is selected by Windows via $env:TEMP; the unique filename is generated automatically.
+To inspect the automatically discovered value manually, use `$env:COMPUTERNAME` on the physical host. Example output: HYPERV-HOST01. No need to copy this value into the caller. Name consistency is not independent target proof. Do not use an IP, FQDN or VM name. No host IP parameter is required. Only edit the customer configuration values. Publisher-controlled commits, paths and digests must remain unchanged. Temporary filenames are generated automatically.
 
 ### Immutable associated files
 
 | File | Commit | SHA-256 |
 |---|---|---|
-| [AWX-001.2 R03 executable](https://github.com/jshealysh/secureheadway-infrastructure/blob/0a9c258a69a5d60d989382c2f1eb6a8a63530703/documentation/installation/installation-runbook-scripts/AWX-001.2-R03.ps1) | `0a9c258a69a5d60d989382c2f1eb6a8a63530703` | `612376D707D3C5E90826E27C65FCDAC41B1ED7743D422EF11876148E713B6F2A` |
-| [AWX-001.2.1 R02 parameterized invocation](https://github.com/jshealysh/secureheadway-infrastructure/blob/b6666b6c91b242d6421724e43904ae66f0228aaf/documentation/installation/installation-runbook-scripts/AWX-001.2.1-R02.ps1) | `b6666b6c91b242d6421724e43904ae66f0228aaf` | `49E432711186BF0CEA45B20B638090B26D7365702BD11A48103811DDD53D3F40` |
+| [AWX-001.2 R04](https://github.com/jshealysh/secureheadway-infrastructure/blob/9a370e36aa160045bba3eb9fc23959a22aa34540/documentation/installation/installation-runbook-scripts/AWX-001.2-R04.ps1) | `9a370e36aa160045bba3eb9fc23959a22aa34540` | `1BBBB58F7010CAFE3C12FBC5AAB6DB2B6CC5DF1025F0BE015C13B839C163949B` |
+| [AWX-001.2.1 R03](https://github.com/jshealysh/secureheadway-infrastructure/blob/65e42b0362e280492b8a08fa03e216cb11a4b96b/documentation/installation/installation-runbook-scripts/AWX-001.2.1-R03.ps1) | `65e42b0362e280492b8a08fa03e216cb11a4b96b` | `7108EE058A0C0813E1D52A4273A35300361F395784671D5F76DFD0BDF231F7FA` |
 
-Both files are ASCII-compatible UTF-8 without BOM, LF, final newline. Verify exact downloaded bytes; do not re-save. Historical [R01](https://github.com/jshealysh/secureheadway-infrastructure/blob/12c79ea2cc4b980e05d824bfbd5b9b8429242712/documentation/installation/AWX-Installation-Runbook.md) acceptance remains below; [R02 executable](https://github.com/jshealysh/secureheadway-infrastructure/blob/df94d9b350b355cfbadcef1fac878afab32b16a6/documentation/installation/installation-runbook-scripts/AWX-001.2-R02.ps1) and [R01 invocation](https://github.com/jshealysh/secureheadway-infrastructure/blob/683e4a620389bd252ae866b785345de34a10210e/documentation/installation/AWX-Installation-Runbook.md) are superseded candidates, not current execution instructions.
+Historical source: [R03 procedure](https://github.com/jshealysh/secureheadway-infrastructure/blob/14b5da4b2e4bf604f574d4cb44fde9eaeea64ecc/documentation/installation/AWX-Installation-Runbook.md); R01 acceptance preserved below. Do not execute historical revisions. Exact downloaded bytes are verified; do not re-save.
 
-### AWX-001.2.2 R01 — Customer caller
+### AWX-001.2.2 R02 — Customer caller
 
-Review both immutable files and this complete caller. Change only the two customer configuration values. After separate preparation authorization, copy the complete block into elevated Windows PowerShell 5.1. No interactive parameter or approval prompts. Preparation calls the verified invocation in preparation-only mode, not the OS inventory executable.
+Review both associated files. Run this complete block only after preparation authorization, with false. After review and separate execution approval, change only the Boolean to true and rerun. No interactive prompts.
 
 ```powershell
 & {
-    # AWX-001.2.2 R01 - Customer caller for the verified invocation.
+    # AWX-001.2.2 R02 - Customer caller for the verified invocation.
     # Run locally in elevated Windows PowerShell 5.1 on the physical host.
     $ErrorActionPreference = 'Stop'
     $status = 'FAIL'
-    Write-Host '=== BEGIN AWX-001.2.2 R01 | Windows host ==='
+    Write-Host '=== BEGIN AWX-001.2.2 R02 | Windows host ==='
     try {
-        # 1. CUSTOMER CONFIGURATION - edit only these two values.
-        # Obtain the NetBIOS name with $env:COMPUTERNAME on the intended host.
-        # Independently confirm the machine before approving that observed name.
-        $ExpectedComputerName = 'REPLACE_WITH_APPROVED_WINDOWS_COMPUTER_NAME'
-        # False permits preparation only. True requires separate external approval.
-        # Use Boolean literals, never quoted strings.
+        # 1. Automatically discover the local NetBIOS name; do not edit it.
+        # This is an observation, not independent target proof.
+        $ComputerName = $env:COMPUTERNAME
+        # Customer configuration: Boolean false prepares only; true requires approval.
         $ExecutionApproved = $false
 
         # 2. Reject wrong target, shell, privilege or invalid approval before download.
@@ -174,22 +162,21 @@ Review both immutable files and this complete caller. Change only the two custom
         if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
             throw 'Elevated PowerShell required.'
         }
-        if ([string]::IsNullOrWhiteSpace($ExpectedComputerName) -or
-            $ExpectedComputerName -eq 'REPLACE_WITH_APPROVED_WINDOWS_COMPUTER_NAME' -or
-            $ExpectedComputerName -ne $env:COMPUTERNAME) {
-            throw 'Supply the approved physical Windows NetBIOS name.'
+        if ([string]::IsNullOrWhiteSpace($ComputerName) -or
+            $ComputerName -ne $env:COMPUTERNAME) {
+            throw 'Missing or inconsistent observed NetBIOS name.'
         }
         if ($ExecutionApproved -isnot [bool]) { throw 'ExecutionApproved must be Boolean.' }
 
         # 3. RELEASE METADATA - fixed values; never substitute a moving branch.
-        $SourceCommit = 'b6666b6c91b242d6421724e43904ae66f0228aaf'
-        $RelativePath = 'documentation/installation/installation-runbook-scripts/AWX-001.2.1-R02.ps1'
-        $ExpectedSHA256 = '49E432711186BF0CEA45B20B638090B26D7365702BD11A48103811DDD53D3F40'
+        $SourceCommit = '65e42b0362e280492b8a08fa03e216cb11a4b96b'
+        $RelativePath = 'documentation/installation/installation-runbook-scripts/AWX-001.2.1-R03.ps1'
+        $ExpectedSHA256 = '7108EE058A0C0813E1D52A4273A35300361F395784671D5F76DFD0BDF231F7FA'
         $Url = "https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/$SourceCommit/$RelativePath"
 
         # 4. Download exact bytes to a unique temporary file, without editing.
         $InvocationPath = Join-Path $env:TEMP (
-            'AWX-001.2.1-R02-' + [guid]::NewGuid().ToString() + '.ps1'
+            'AWX-001.2.1-R03-' + [guid]::NewGuid().ToString() + '.ps1'
         )
         Invoke-WebRequest -Uri $Url -OutFile $InvocationPath -UseBasicParsing
         Write-Host "Invocation commit: $SourceCommit"
@@ -217,20 +204,20 @@ Review both immutable files and this complete caller. Change only the two custom
         if ((Get-FileHash -LiteralPath $InvocationPath -Algorithm SHA256).Hash -ne $ExpectedSHA256) {
             throw 'Pre-invocation checksum mismatch.'
         }
-        Write-Host "Approved NetBIOS name: $ExpectedComputerName"
+        Write-Host "Observed NetBIOS name: $ComputerName"
         Write-Host "Execution approved: $ExecutionApproved"
-        & $InvocationPath -ExpectedComputerName $ExpectedComputerName -ExecutionApproved $ExecutionApproved
+        & $InvocationPath -ComputerName $ComputerName -ExecutionApproved $ExecutionApproved
         if ($ExecutionApproved) { $status = 'EXECUTION PASS' }
         else { $status = 'PREPARATION PASS' }
     } finally {
-        Write-Host "=== END AWX-001.2.2 R01 | Windows host | $status ==="
+        Write-Host "=== END AWX-001.2.2 R02 | Windows host | $status ==="
     }
 }
 ```
 
-### Expected results, independent verification and acceptance
+### Expected results and verification
 
-Preparation: caller and invocation BEGIN/END markers with PREPARATION PASS, both exact SHA-256 matches and syntax PASS, executable execution NOT PERFORMED, no AWX-001.2 R03 child BEGIN. Execution (separate approval): repeat both downloads and checks; child AWX-001.2 R03 BEGIN/END PASS, invocation and caller EXECUTION PASS. Review actual outputs rather than relying on outer markers alone. Validate OS-V01–11 against new evidence, including manual lifecycle, physical identity and Windows Update review. Disabled Hyper-V is a valid fresh-host condition. Missing/wrong name, invalid approval type, digest mismatch, syntax failure, pending restart or unexpected result blocks dependent steps. No policy bypass or automatic remediation. Retain private evidence of all three revisions, both source commits/paths/digests, approved parameters, mode and actual output. Fresh-host and negative paths remain untested; no runtime acceptance claimed. Do not enable Hyper-V until separately authorized AWX-001.5.
+Preparation: caller and invocation BEGIN/END PREPARATION PASS, both digests and syntax checks PASS, executable execution NOT PERFORMED, no AWX-001.2 R04 child BEGIN. Execution: repeat checks; child BEGIN/END PASS, caller and invocation EXECUTION PASS. Review actual child outputs; outer markers alone do not establish acceptance. Stop on any failure, unexpected result or unresolved readiness concern. Keep actual outputs, discovered name, approved inputs, mode, all three revisions and both immutable sources/digests private. No automatic remediation or execution policy bypass. Runtime, fresh-host and negative paths remain pending.
 
 ## AWX-001.2 R01 — Acceptance disposition (2026-12-06)
 
@@ -256,265 +243,120 @@ Customers must explicitly check Settings > Windows Update, review applicable upd
 
 ## AWX-001.3 — Host hardware health verification
 
-Status: R02 correction approved; runtime validation and formal acceptance pending. R01 preserved at 952d457d67945b17425323e2bf1e5eeb6c1ea623; tested predecessor at b727c2191bcc107d499cf23d9a18d52eb000c089. Failed intermediate document 16583fae0cb35ecc4e79b3afc03ee0f384f60c9a is superseded: text replacement expanded PowerShell dollar sequences and duplicated blocks; never execute it. Corrected publication rebuilt from intact R01 using literal replacement. No execution authorization implied.
+Status: published candidate; separate preparation and execution authorization required. Read-only processor, memory, disk, display, event and Hyper-V inventory. Reuse for AWX-001.1 planning; repeat after material maintenance. Collection PASS is not health certification. Disabled Hyper-V is valid. No stress test, driver changes, restart or VM changes.
 
-### AWX-001.3.1 Objective and background
+### Parameter acquisition and approval
 
-Assess reported hardware health and capacity before VM creation. No existing AWX VM required. Collection PASS is not stability certification. Reuse this inventory for AWX-001.1 planning and repeat after material maintenance.
+Target: intended physical Windows host, elevated Windows PowerShell 5.1, HTTPS access to GitHub and writable temporary directory. Independently confirm the physical machine using approved inventory and Windows Settings > System > About before running the caller. No existing AWX VM required.
 
-### AWX-001.3.2 Prerequisites and configuration
+| Parameter | Classification | Acquisition and validation |
+|---|---|---|
+| ComputerName | Automatically discovered | Caller reads $env:COMPUTERNAME; nonblank and matches local name in both associated scripts. |
+| ExecutionApproved | Explicitly approved | Literal Boolean $false for preparation; $true only after separate execution approval. Not a machine property. |
+| EventLookbackDays | Customer-configured | Integer 1 through 30 days; default 7. Select based on required event review interval, not a discovered property. |
 
-Run on intended physical Windows host, elevated Windows PowerShell 5.1, after OS prerequisite review. Requires HTTPS access to GitHub, CIM, storage, network and event cmdlets, and Hyper-V management cmdlets if enabled. Confirm physical identity manually; use Get-NetIPAddress -AddressFamily IPv4 to select an assigned non-loopback address. Approve capacity against concurrent workloads. Seven-day event window and first 30 displayed events are unchanged R02 defaults. No configuration changes, stress tests or restarts.
+To inspect the automatically discovered value manually, use `$env:COMPUTERNAME` on the physical host. Example output: HYPERV-HOST01. No need to copy this value into the caller. Name consistency is not independent target proof. Do not use an IP, FQDN or VM name. No host IP parameter is required. The interval determines how far back the System event log is queried; use an unquoted integer. Log retention may limit available records. Only edit the customer configuration values. Publisher-controlled commits, paths and digests must remain unchanged. Temporary filenames are generated automatically.
 
-Select immutable commit containing this section. Independently retrieve the inventory block from that commit (not the preparation script), normalize CRLF to LF, exclude fences and final newline, save UTF-8 without BOM. Verify template digest shown below; replace exactly one REPLACE_WITH_HOST_IPV4 token with approved address, save with same encoding and calculate Get-FileHash -Algorithm SHA256 on the independently prepared copy. Record and approve that configured digest before running preparation. Do not derive the expected digest from the preparation output itself. Keep configured values and evidence private. Review supporting scripts before use.
+### Immutable associated files
 
-### AWX-001.3.3 R02 - Script retrieval and preparation
+| File | Commit | SHA-256 |
+|---|---|---|
+| [AWX-001.3.4 R03](https://github.com/jshealysh/secureheadway-infrastructure/blob/a1d4b4ca258893484b322f3960cee02b15fc15f9/documentation/installation/installation-runbook-scripts/AWX-001.3.4-R03.ps1) | `a1d4b4ca258893484b322f3960cee02b15fc15f9` | `54DBE8932DB455524D2535DEC679FDD1421F11D2E15F6CFF54BD131A6E515EB3` |
+| [AWX-001.3.3 R03](https://github.com/jshealysh/secureheadway-infrastructure/blob/9a5609273b6c8ef86608dde30134a88645129e50/documentation/installation/installation-runbook-scripts/AWX-001.3.3-R03.ps1) | `9a5609273b6c8ef86608dde30134a88645129e50` | `4877C7C7C37EDF64BF9185B89BFDEC62D55D3D02AA5D119C0EDF6603EFFABF6D` |
+
+Historical source: [R02 procedures](https://github.com/jshealysh/secureheadway-infrastructure/blob/14b5da4b2e4bf604f574d4cb44fde9eaeea64ecc/documentation/installation/AWX-Installation-Runbook.md). Do not execute historical revisions. Exact downloaded bytes are verified; do not re-save.
+
+### AWX-001.3.5 R03 — Customer caller
+
+Review both associated files. Run this complete block only after preparation authorization, with false. After review and separate execution approval, change only the Boolean to true and rerun. No interactive prompts.
 
 ```powershell
 & {
-    # AWX-001.3.3 R02 — customer adaptation of tested procedure.
-    # Run on the physical host in elevated Windows PowerShell 5.1.
-    # R02 aligns identifiers, extraction heading, digest and filename.
-    # Only download, extract, configure, parse and save; never execute inventory.
+    # AWX-001.3.5 R03 - Customer caller for the verified invocation.
+    # Run locally in elevated Windows PowerShell 5.1 on the physical host.
     $ErrorActionPreference = 'Stop'
     $status = 'FAIL'
-    Write-Host '=== BEGIN AWX-001.3.3 R02 | Windows host ==='
+    Write-Host '=== BEGIN AWX-001.3.5 R03 | Windows host ==='
     try {
-        # 1. Enter independently approved inputs. Use the immutable commit
-        # containing the inventory below, not main or a moving branch.
-        $Commit = 'REPLACE_WITH_APPROVED_COMMIT'
-        $ExpectedHostIP = 'REPLACE_WITH_CUSTOMER_IPV4'
-        $ExpectedTemplateHash = 'D54ABBF893183D86DC344E5437F6A4AF7A898F192462DB41A617951A8B0BD6F1'
-        $ExpectedConfiguredHash = 'REPLACE_WITH_INDEPENDENT_CONFIGURED_SHA256'
-        if ($Commit -notmatch '^[0-9a-fA-F]{40}$' -or
-            $ExpectedConfiguredHash -notmatch '^[0-9a-fA-F]{64}$') {
-            throw 'Approve immutable commit and independently calculated configured hash first.'
-        }
-        # 2. Confirm shell, privileges and customer host identity.
-        # IP membership is a guard, not proof of physical identity.
+        # 1. Automatically discover the local NetBIOS name; do not edit it.
+        # This is an observation, not independent target proof.
+        $ComputerName = $env:COMPUTERNAME
+        # Customer configuration: Boolean false prepares only; true requires approval.
+        $ExecutionApproved = $false
+        # Customer-selected integer event interval, 1 through 30 days.
+        $EventLookbackDays = 7
+
+        # 2. Reject wrong target, shell, privilege or invalid approval before download.
         if ($PSVersionTable.PSEdition -ne 'Desktop' -or
-            $PSVersionTable.PSVersion -lt [version]'5.1') { throw 'Use Windows PowerShell 5.1.' }
+            $PSVersionTable.PSVersion -lt [version]'5.1') {
+            throw 'Use Windows PowerShell 5.1.'
+        }
         $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
         $principal = New-Object Security.Principal.WindowsPrincipal($identity)
         if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
             throw 'Elevated PowerShell required.'
         }
-        $ip = [System.Net.IPAddress]::Parse($ExpectedHostIP)
-        if ($ip.AddressFamily -ne [System.Net.Sockets.AddressFamily]::InterNetwork -or
-            $ip.ToString() -ne $ExpectedHostIP) { throw 'Use canonical IPv4.' }
-        if (-not (Get-NetIPAddress -AddressFamily IPv4 |
-            Where-Object IPAddress -eq $ExpectedHostIP)) { throw 'Unexpected host IP.' }
-        Write-Host 'Target and elevation: PASS'
-        # 3. Retrieve raw bytes and normalize line endings. Explicit UTF-8
-        # avoids locale-dependent decoding of Markdown headings.
-        $url = "https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/$Commit/documentation/installation/AWX-Installation-Runbook.md"
-        $response = Invoke-WebRequest -Uri $url -UseBasicParsing
-        $document = [Text.Encoding]::UTF8.GetString($response.RawContentStream.ToArray()).Replace("`r`n","`n")
-        Write-Host "Source commit: $Commit"
-        Write-Host 'GitHub document retrieval: PASS'
-        # 4. Extract only the uniquely named inventory block. The heading
-        # changed because the required inventory moved into this runbook.
-        $heading = '### AWX-001.3.4 R02 - Hardware inventory'
-        $pattern = '(?m)^' + [regex]::Escape($heading) + '$'
-        $headings = [regex]::Matches($document,$pattern)
-        if ($headings.Count -ne 1) { throw 'Inventory heading missing or ambiguous.' }
-        $section = $document.Substring($headings[0].Index)
-        $match = [regex]::Match($section,'(?s)\A[^\n]*\n\n```powershell\n(.*?)\n```')
-        if (-not $match.Success) { throw 'Inventory block missing.' }
-        $template = $match.Groups[1].Value
-        Write-Host 'Published script extraction: PASS'
-        # 5. Hash exact UTF-8 bytes without BOM or trailing newline.
-        $encoding = New-Object System.Text.UTF8Encoding($false)
-        function Get-TextSHA256([string]$Text) {
-            $sha = [Security.Cryptography.SHA256]::Create()
-            try { [BitConverter]::ToString($sha.ComputeHash($encoding.GetBytes($Text))).Replace('-','') }
-            finally { $sha.Dispose() }
+        if ([string]::IsNullOrWhiteSpace($ComputerName) -or
+            $ComputerName -ne $env:COMPUTERNAME) {
+            throw 'Missing or inconsistent observed NetBIOS name.'
         }
-        $actual = Get-TextSHA256 $template
-        Write-Host "Template SHA256: $actual"
-        if ($actual -ne $ExpectedTemplateHash) { throw 'Template checksum mismatch.' }
-        Write-Host 'Template integrity verification: PASS'
-        # 6. Replace exactly one approved configuration token; no logic edits.
-        $placeholder = 'REPLACE_WITH_HOST_IPV4'
-        if ([regex]::Matches($template,[regex]::Escape($placeholder)).Count -ne 1) {
-            throw 'Unexpected placeholder count.'
+        if ($ExecutionApproved -isnot [bool]) { throw 'ExecutionApproved must be Boolean.' }
+
+        if ($EventLookbackDays -isnot [int] -or $EventLookbackDays -lt 1 -or $EventLookbackDays -gt 30) {
+            throw 'Lookback must be an integer from 1 through 30 days.'
         }
-        $configured = $template.Replace($placeholder,$ExpectedHostIP)
-        Write-Host 'Customer configuration: PASS'
-        $actual = Get-TextSHA256 $configured
-        Write-Host "Configured SHA256: $actual"
-        if ($actual -ne $ExpectedConfiguredHash) { throw 'Configured checksum mismatch.' }
-        Write-Host 'Configured script integrity verification: PASS'
-        # 7. Parse without execution. Syntax PASS is not runtime validation.
-        $tokens = $null; $errors = $null
-        $null = [System.Management.Automation.Language.Parser]::ParseInput($configured,[ref]$tokens,[ref]$errors)
-        if (@($errors).Count -gt 0) { $errors | Out-Host; throw 'Syntax validation failed.' }
-        Write-Host 'PowerShell syntax validation: PASS'
-        # 8. Save unique file, then independently hash actual disk bytes.
-        $path = Join-Path $env:TEMP ('AWX-001.3.4-R02-' + [guid]::NewGuid() + '.ps1')
-        [IO.File]::WriteAllText($path,$configured,$encoding)
-        $saved = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash
-        if ($saved -ne $ExpectedConfiguredHash) { throw 'Saved file checksum mismatch.' }
-        Write-Host 'Saved file integrity verification: PASS'
-        Write-Host "Script path: $path"
-        Write-Host "Saved file SHA256: $saved"
-        Write-Host 'Hardware inventory execution: NOT PERFORMED'
-        $status = 'PASS'
-    } finally { Write-Host "=== END AWX-001.3.3 R02 | Windows host | $status ===" }
-}
-```
+        Write-Host "Event lookback days: $EventLookbackDays"
 
-### AWX-001.3.4 R02 - Hardware inventory
+        # 3. RELEASE METADATA - fixed values; never substitute a moving branch.
+        $SourceCommit = '9a5609273b6c8ef86608dde30134a88645129e50'
+        $RelativePath = 'documentation/installation/installation-runbook-scripts/AWX-001.3.3-R03.ps1'
+        $ExpectedSHA256 = '4877C7C7C37EDF64BF9185B89BFDEC62D55D3D02AA5D119C0EDF6603EFFABF6D'
+        $Url = "https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/$SourceCommit/$RelativePath"
 
-```powershell
-& {
-    # AWX-001.3.4 R02 — Read-only Windows host hardware inventory.
-    # Run in elevated Windows PowerShell on the physical Hyper-V host.
-    # R02 aligns identifiers with the installation section; collection logic unchanged.
-    # Output may contain private infrastructure details; sanitize before publication.
-    $ErrorActionPreference = 'Stop'
-    $status = 'FAIL'
-    # Customer-specific identity and event review interval.
-    $ExpectedHostIP = 'REPLACE_WITH_HOST_IPV4'
-    $EventLookbackDays = 7
-    Write-Host '=== BEGIN AWX-001.3.4 R02 | Windows host ==='
-    try {
-        # 1. Confirm administrative privileges and target identity.
-        # Elevation is needed for feature inventory and some event providers.
-        # An IP mismatch stops collection on an unintended machine.
-        $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
-        $principal = New-Object Security.Principal.WindowsPrincipal($identity)
-        if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
-            throw 'Elevated PowerShell required.'
+        # 4. Download exact bytes to a unique temporary file, without editing.
+        $InvocationPath = Join-Path $env:TEMP (
+            'AWX-001.3.3-R03-' + [guid]::NewGuid().ToString() + '.ps1'
+        )
+        Invoke-WebRequest -Uri $Url -OutFile $InvocationPath -UseBasicParsing
+        Write-Host "Invocation commit: $SourceCommit"
+        Write-Host "Invocation source: $RelativePath"
+        Write-Host "Invocation local path: $InvocationPath"
+        $actual = (Get-FileHash -LiteralPath $InvocationPath -Algorithm SHA256).Hash
+        Write-Host "Invocation SHA256: $actual"
+        if ($actual -ne $ExpectedSHA256) { throw 'Invocation checksum mismatch.' }
+
+        # 5. Parse without executing; reject any syntax errors.
+        $tokens = $null
+        $errors = $null
+        $null = [System.Management.Automation.Language.Parser]::ParseFile(
+            $InvocationPath, [ref]$tokens, [ref]$errors
+        )
+        if (@($errors).Count -gt 0) {
+            $errors | Out-Host
+            throw 'Invocation syntax validation failed.'
         }
-        $addresses = @(Get-NetIPAddress -AddressFamily IPv4)
-        if (-not ($addresses | Where-Object IPAddress -eq $ExpectedHostIP)) {
-            throw 'Expected host IP not found.'
+        Write-Host 'Invocation integrity and syntax: PASS'
+
+        # 6. Recheck immediately before invocation and pass both values explicitly.
+        # The child performs its own executable integrity and approval checks.
+        # Do not bypass execution policy; retain files for private evidence.
+        if ((Get-FileHash -LiteralPath $InvocationPath -Algorithm SHA256).Hash -ne $ExpectedSHA256) {
+            throw 'Pre-invocation checksum mismatch.'
         }
-        Write-Host 'Target and elevation: PASS'
-        Write-Host ("UTC collection time: " + [DateTime]::UtcNow.ToString('o'))
-
-        # 2. Inspect Windows, processor and virtualization capabilities.
-        # CIM queries are read-only. When a hypervisor is running, firmware
-        # capability fields may be masked; false values are not conclusive.
-        Get-CimInstance Win32_OperatingSystem |
-            Select-Object Caption, Version, BuildNumber, OSArchitecture,
-                @{n='FreeRAMGiB';e={[math]::Round($_.FreePhysicalMemory / 1MB,2)}} |
-            Format-List | Out-Host
-        Get-CimInstance Win32_ComputerSystem |
-            Select-Object HypervisorPresent, NumberOfLogicalProcessors,
-                @{n='InstalledRAMGiB';e={[math]::Round($_.TotalPhysicalMemory / 1GB,2)}} |
-            Format-List | Out-Host
-        Get-CimInstance Win32_Processor |
-            Select-Object Name, NumberOfCores, NumberOfLogicalProcessors,
-                VirtualizationFirmwareEnabled, SecondLevelAddressTranslationExtensions,
-                VMMonitorModeExtensions | Format-List | Out-Host
-
-        # 3. Inspect physical disks and fixed volumes without writing to them.
-        # HealthStatus is provider-reported, not a comprehensive hardware test.
-        Get-PhysicalDisk | Select-Object FriendlyName, MediaType, HealthStatus,
-            OperationalStatus, @{n='SizeGiB';e={[math]::Round($_.Size / 1GB,2)}} |
-            Format-Table -AutoSize | Out-Host
-        Get-Volume | Where-Object DriveType -eq 'Fixed' |
-            Select-Object DriveLetter, FileSystem, HealthStatus,
-                @{n='FreeGiB';e={[math]::Round($_.SizeRemaining / 1GB,2)}},
-                @{n='SizeGiB';e={[math]::Round($_.Size / 1GB,2)}} |
-            Format-Table -AutoSize | Out-Host
-
-        # 4. Inspect display adapters and recent System log events.
-        # ConfigManagerErrorCode zero indicates no reported device-manager
-        # problem; it does not establish GPU stability under load.
-        Get-CimInstance Win32_VideoController |
-            Select-Object Name, DriverVersion, Status, ConfigManagerErrorCode |
-            Format-List | Out-Host
-        # Query warnings, errors and critical events for the bounded interval.
-        # Avoid event message text, which may contain sensitive information.
-        # A no-match result is distinguished from a failed event-log query.
-        $eventErrors = @()
-        $events = @(Get-WinEvent -FilterHashtable @{
-            LogName='System'; StartTime=(Get-Date).AddDays(-$EventLookbackDays)
-            Level=1,2,3
-        } -ErrorAction SilentlyContinue -ErrorVariable eventErrors)
-        $unexpectedErrors = @($eventErrors | Where-Object {
-            $_.FullyQualifiedErrorId -notlike 'NoMatchingEventsFound*'
-        })
-        if ($unexpectedErrors.Count -gt 0) {
-            throw 'System event collection failed; investigate before continuing.'
-        }
-        # Include common GPU, hardware, disk and unexpected-shutdown providers.
-        # Provider names vary; this filter is not exhaustive.
-        $relevant = @($events | Where-Object {
-            $_.ProviderName -match 'WHEA|Display|nvlddmkm|amdkmd|igfx|DxgKrnl|disk|stor|Ntfs|volmgr|Kernel-Power|BugCheck|WER-SystemErrorReporting'
-        })
-        Write-Host "Relevant event count: $($relevant.Count)"
-        $relevant | Group-Object ProviderName, Id, LevelDisplayName |
-            Select-Object Count, Name | Format-Table -AutoSize | Out-Host
-        $relevant | Select-Object -First 30 TimeCreated, ProviderName, Id, LevelDisplayName |
-            Format-Table -AutoSize | Out-Host
-
-        # 5. Inspect Hyper-V feature and existing resources.
-        # A disabled feature is an inventory finding, not permission to enable it.
-        $feature = Get-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V-All
-        $feature | Select-Object FeatureName, State | Format-List | Out-Host
-        if ($feature.State -eq 'Enabled') {
-            # Inventory only: no VM starts, stops, checkpoints or changes.
-            Get-VMHost | Select-Object VirtualMachinePath, VirtualHardDiskPath,
-                MacAddressMinimum, MacAddressMaximum | Format-List | Out-Host
-            Get-VM | Select-Object Name, State, Generation, ProcessorCount,
-                DynamicMemoryEnabled, @{n='StartupRAMGiB';e={[math]::Round($_.MemoryStartup / 1GB,2)}},
-                @{n='AssignedRAMGiB';e={[math]::Round($_.MemoryAssigned / 1GB,2)}} |
-                Format-Table -AutoSize | Out-Host
-            Get-VMSwitch | Select-Object Name, SwitchType, AllowManagementOS,
-                NetAdapterInterfaceDescription | Format-List | Out-Host
-        } else {
-            Write-Host 'Hyper-V inventory: NOT APPLICABLE (feature not enabled).'
-        }
-        # PASS denotes successful collection only, not hardware health,
-        # capacity approval, virtualization readiness or VM creation approval.
-        $status = 'PASS'
+        Write-Host "Observed NetBIOS name: $ComputerName"
+        Write-Host "Execution approved: $ExecutionApproved"
+        & $InvocationPath -ComputerName $ComputerName -ExecutionApproved $ExecutionApproved -EventLookbackDays $EventLookbackDays
+        if ($ExecutionApproved) { $status = 'EXECUTION PASS' }
+        else { $status = 'PREPARATION PASS' }
     } finally {
-        Write-Host "=== END AWX-001.3.4 R02 | Windows host | $status ==="
+        Write-Host "=== END AWX-001.3.5 R03 | Windows host | $status ==="
     }
 }
 ```
 
-### AWX-001.3.5 R02 - Checksum-verified execution
+### Expected results and verification
 
-```powershell
-& {
-    # AWX-001.3.5 R02 — customer adaptation.
-    # R02 aligns identifiers; execution logic unchanged.
-    # Run only after preparation PASS and explicit execution approval.
-    $ErrorActionPreference = 'Stop'
-    $status = 'FAIL'
-    Write-Host '=== BEGIN AWX-001.3.5 R02 | Windows host ==='
-    try {
-        # 1. Enter the exact prepared file path and independently approved
-        # configured digest; do not substitute a newly calculated digest.
-        $ScriptPath = 'REPLACE_WITH_PREPARED_ABSOLUTE_PATH'
-        $ExpectedHash = 'REPLACE_WITH_INDEPENDENT_CONFIGURED_SHA256'
-        $SourceCommit = 'REPLACE_WITH_APPROVED_COMMIT'
-        if ($ExpectedHash -notmatch '^[0-9a-fA-F]{64}$' -or
-            $SourceCommit -notmatch '^[0-9a-fA-F]{40}$') { throw 'Approved inputs required.' }
-        if (-not (Test-Path -LiteralPath $ScriptPath -PathType Leaf)) { throw 'Prepared file missing.' }
-        Write-Host 'Script file existence: PASS'
-        # 2. Rehash immediately before execution; block changed bytes.
-        $actual = (Get-FileHash -LiteralPath $ScriptPath -Algorithm SHA256).Hash
-        Write-Host "Source commit: $SourceCommit"
-        Write-Host "Configured script SHA256: $actual"
-        if ($actual -ne $ExpectedHash) { throw 'Script checksum mismatch.' }
-        Write-Host 'Pre-execution integrity verification: PASS'
-        # 3. Execute unchanged inventory. It checks host IP and elevation.
-        # A terminating error prevents wrapper PASS. Review both END markers.
-        & $ScriptPath
-        $status = 'PASS'
-    } finally { Write-Host "=== END AWX-001.3.5 R02 | Windows host | $status ===" }
-}
-```
-
-### AWX-001.3.6 Expected results
-
-AWX-001.3.3 R02 BEGIN/END PASS, source commit, target/elevation, retrieval, extraction, template and configured hashes, configuration, syntax and saved-file integrity PASS, execution NOT PERFORMED. After separate execution approval expect AWX-001.3.5 R02 BEGIN/END PASS, matching source and configured hash, pre-execution integrity PASS, AWX-001.3.4 R02 BEGIN/END PASS and hardware output. Disabled Hyper-V is valid for fresh host. Stop on any failure or unexpected output.
+Preparation: caller and invocation BEGIN/END PREPARATION PASS, both digests and syntax checks PASS, executable execution NOT PERFORMED, no AWX-001.3.4 R03 child BEGIN. Execution: repeat checks; child BEGIN/END PASS, caller and invocation EXECUTION PASS. Review actual child outputs; outer markers alone do not establish acceptance. Stop on any failure, unexpected result or unresolved readiness concern. Keep actual outputs, discovered name, approved inputs, mode, all three revisions and both immutable sources/digests private. No automatic remediation or execution policy bypass. Runtime, fresh-host and negative paths remain pending.
 
 ### AWX-001.3.7 Independent verification
 
@@ -529,7 +371,7 @@ AWX-001.3.3 R02 BEGIN/END PASS, source commit, target/elevation, retrieval, extr
 | HW-H07 | No unresolved readiness-blocking issue, or explicitly documented conditional administrator acceptance with restrictions |
 | HW-H08 | Overall host readiness accepted by administrator |
 
-A collection PASS is not a health certification. Historical events alone do not establish current failure; no matching events do not prove stability. Stop on new unexplained critical hardware errors, unexpected restarts or inadequate resources pending review. Keep all actual outputs private. Customer-adapted scripts remain pending exact configured runtime validation. This review procedure is proposed; no execution authorization implied.
+A collection PASS is not a health certification. Historical events alone do not establish current failure; no matching events do not prove stability. Stop on new unexplained critical hardware errors, unexpected restarts or inadequate resources pending review. Keep all actual outputs private. Current standalone scripts remain pending runtime validation. This review procedure is proposed; no execution authorization implied.
 
 
 ### AWX-001.3.8 Troubleshooting
@@ -539,16 +381,6 @@ Review recent events in context; rolling counts alone do not prove absence of re
 ### AWX-001.3.9 Formal acceptance
 
 Require matching immutable source and both hashes, successful preparation and execution markers, independent HW-H01–08 review, documented restrictions for conditional acceptance and administrator approval. Record private evidence locally; publish only generic criteria and sanitized disposition. Fresh-host and negative paths pending. No clean rebuild acceptance implied.
-
-### AWX-001.3 R02 template integrity register
-
-UTF-8 without BOM, LF, no trailing newline. Independently approve configured digests; keep private. Record exact ID/revision, source commit and applicable digests in evidence and acceptance records.
-
-| ID | Template SHA-256 | Filename |
-|---|---|---|
-| AWX-001.3.3 R02 | E77E7B983D1A922AA783C9283A6B132A4214E5903BAA0D2C9F2E0F8562DD7D90 | AWX-001.3.3-R02.ps1 |
-| AWX-001.3.4 R02 | D54ABBF893183D86DC344E5437F6A4AF7A898F192462DB41A617951A8B0BD6F1 | AWX-001.3.4-R02-<unique-id>.ps1 |
-| AWX-001.3.5 R02 | CD6641B5835546E1EE744463103782D22DB5AA970B7A1495A6661AFF086A2087 | AWX-001.3.5-R02.ps1 |
 
 ## Approved manual installation script architecture — DOC-SEP-042–058 (2026-12-06)
 
@@ -590,3 +422,16 @@ For this restricted scope, DOC-SEP-042–058 supersede the embedded executable r
 | DOC-SEP-068 | Apply exclusively to customer-facing manual ubuntu-awx-02 installation documents. |
 
 This extends DOC-SEP-042–058: Markdown contains the complete customer caller, which verifies the standalone parameterized invocation before calling it; that invocation verifies the standalone executable before calling it. Both files remain unchanged. No Read-Host or mandatory parameter prompts. Preparation and execution are distinct; preparation may download and parse files and run the verified preparation-only invocation but must not run the installation executable. Explicit external authorization is required before setting the Boolean execution flag true; a flag is not authentication or independent approval evidence. Record both immutable commits/paths, digests, revisions, approved inputs, mode and actual results privately. Revalidate on each run. No common framework, internal discovery migration or Ansible implementation. Existing procedures pending migration remain blocked as previously designated.
+
+## Approved automatic parameter discovery — DOC-SEP-069–074 (2026-12-07)
+
+| ID | Requirement |
+|---|---|
+| DOC-SEP-069 | Automatically discover values whenever technically feasible, reliable and safe. |
+| DOC-SEP-070 | Avoid manual entry of safely discoverable values. |
+| DOC-SEP-071 | Document acquisition, interpretation and validation of discovered values. |
+| DOC-SEP-072 | Distinguish automatically discovered, customer-configured and explicitly approved values. |
+| DOC-SEP-073 | Retain independent target verification for destructive and configuration-changing operations. |
+| DOC-SEP-074 | Limit to customer-facing manual AWX installation procedures. |
+
+For read-only local inventory, observed NetBIOS name is a consistency check, not independent target proof; administrator confirms physical host before preparation and execution. No manually entered host IP or name. Customer-selected lookback defaults to seven days; explicit Boolean approval defaults false. DOC-SEP-059–068 integrity and approval gates remain. No internal discovery or Ansible changes. Historical revisions are not executable instructions. Run only the current caller blocks in the coordinated sequence AWX-001.2, AWX-001.3, AWX-001.1.1 (optional in ordinary installations, included in validation), with separate preparation and execution approvals and review between steps. No blanket execution authorization.
