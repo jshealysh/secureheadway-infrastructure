@@ -35,17 +35,17 @@ To inspect the automatically discovered value manually, use `$env:COMPUTERNAME` 
 
 Historical source: [R01 procedure](https://github.com/jshealysh/secureheadway-infrastructure/blob/e8629ac05f937e518fd4b275cabed01474e0436f/documentation/installation/AWX-Hardware-Verification.md). Do not execute historical revisions. Exact downloaded bytes are verified; do not re-save.
 
-### AWX-001.1.1.2 R01 — Customer caller
+### AWX-001.1.1.2 R02 — Customer caller
 
 Review both associated files. Run this complete block only after preparation authorization, with false. After review and separate execution approval, change only the Boolean to true and rerun. No interactive prompts.
 
 ```powershell
 & {
-    # AWX-001.1.1.2 R01 - Customer caller for the verified invocation.
+    # AWX-001.1.1.2 R02 - Customer caller for the verified invocation.
     # Run locally in elevated Windows PowerShell 5.1 on the physical host.
     $ErrorActionPreference = 'Stop'
     $status = 'FAIL'
-    Write-Host '=== BEGIN AWX-001.1.1.2 R01 | Windows host ==='
+    Write-Host '=== BEGIN AWX-001.1.1.2 R02 | Windows host ==='
     try {
         # 1. Automatically discover the local NetBIOS name; do not edit it.
         # This is an observation, not independent target proof.
@@ -106,7 +106,7 @@ Review both associated files. Run this complete block only after preparation aut
         }
         Write-Host 'Invocation integrity and syntax: PASS'
 
-        # 6. Recheck immediately before invocation and pass both values explicitly.
+        # 6. Recheck immediately before invocation and pass all three values explicitly.
         # The child performs its own executable integrity and approval checks.
         # Do not bypass execution policy; retain files for private evidence.
         if ((Get-FileHash -LiteralPath $InvocationPath -Algorithm SHA256).Hash -ne $ExpectedSHA256) {
@@ -118,7 +118,7 @@ Review both associated files. Run this complete block only after preparation aut
         if ($ExecutionApproved) { $status = 'EXECUTION PASS' }
         else { $status = 'PREPARATION PASS' }
     } finally {
-        Write-Host "=== END AWX-001.1.1.2 R01 | Windows host | $status ==="
+        Write-Host "=== END AWX-001.1.1.2 R02 | Windows host | $status ==="
     }
 }
 ```
@@ -201,3 +201,7 @@ For read-only local inventory, observed NetBIOS name is a consistency check, not
 ## 2026-12-07 — AWX-001.3 existing-host execution acceptance
 
 Administrator formally accepted HW-H01–08: HW-H01–06 PASS, HW-H07 conditional readiness accepted for local development/testing with concurrent workload management and review of hardware event recurrence, HW-H08 administrator acceptance complete. AWX-001.3.5 R04 caller and AWX-001.3.3 R03 invocation EXECUTION PASS; AWX-001.3.4 R03 executable PASS. Both immutable source references and reported digests matched published baselines; syntax and pre-execution integrity passed; automatic name, Boolean true and seven-day interval propagated. Collection success is not hardware stability certification. Actual host identity, inventory, event counts, incident details and paths remain private. Stop on new unexplained critical hardware errors, unexpected restarts or inadequate resources. Final VM storage placement, direct virtualization verification, fresh-host and negative-path testing remain pending. No original rebuild requirement closure. Administrator authorized AWX-001.1.1 preparation only. Source review identified caller AWX-001.1.1.2 R01 section 6 comment incorrectly describing two rather than three parameters; preparation held pending approved revision correction. Standalone invocation R01 and executable R02 unchanged. No diagnostic execution or infrastructure changes authorized.
+
+## 2026-12-07 — AWX-001.1.1.2 R02 caller correction
+
+Administrator approved SRC-V01–18 and the comment correction. Caller heading, header and BEGIN/END identifiers advance to R02; section 6 now accurately describes all three parameters. No executable logic changes. Historical R01 guide preserved at commit 0e4e254a56b65129fc35e7420cacf2a37081c39e. Standalone invocation AWX-001.1.1.1 R01 (fe731a7cfc0b7cb17b057d8251b9c994d11c38a8) and executable AWX-001.1.1 R02 (10d4129580bc1164bbdde8aa3fcced705b0fda2c) remain unchanged. Preparation-only validation authorized with Boolean false and integer seven-day lookback; runtime evidence and formal acceptance pending. No diagnostic execution or infrastructure changes authorized. SRC-V01–17 passed prior static review; SRC-V18 caller comment correction subject to publication verification. Historical status descriptions remain subject to cumulative reconciliation. Private evidence excluded.
