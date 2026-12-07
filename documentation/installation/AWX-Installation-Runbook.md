@@ -23,7 +23,7 @@ Never reuse ubuntu-awx-01 addresses, UUIDs, device names or credentials as new V
 
 ## 3. Installation sequence
 
-AWX-001.2 and AWX-001.3 current callers validated on existing host; AWX-001.4 existing-host runtime verified; AWX-001.5 published for runtime verification. Remaining milestones pending.
+AWX-001.2 and AWX-001.3 current callers validated on existing host; AWX-001.4 existing-host runtime verified; AWX-001.5 existing-host runtime verified; AWX-001.6 published for runtime verification. Remaining milestones pending.
 
 | ID | Required procedure | Independent gate |
 |---|---|---|
@@ -31,8 +31,8 @@ AWX-001.2 and AWX-001.3 current callers validated on existing host; AWX-001.4 ex
 | AWX-001.2 | Windows OS prerequisites | Existing-host accepted |
 | AWX-001.3 | Host hardware health verification | Existing-host runtime verified; conditional readiness retained |
 | AWX-001.4 | [Hardware virtualization verification](#awx-0014-r01--hardware-virtualization-verification) | Existing-host runtime verified |
-| AWX-001.5 | [Hyper-V installation or verification](#awx-0015-r01--hyper-v-installation-or-verification) | Published; runtime pending |
-| AWX-001.6 | Hyper-V host configuration verification | Pending |
+| AWX-001.5 | [Hyper-V installation or verification](#awx-0015-r01--hyper-v-installation-or-verification) | Existing-host runtime verified |
+| AWX-001.6 | [Hyper-V host configuration verification](#awx-0016-r01--hyper-v-host-configuration-verification) | Published; runtime pending |
 | AWX-001.7 | Cumulative independent verification | Pending |
 | AWX-001.8 | Documentation and formal acceptance | Pending |
 | AWX-002 | Ubuntu ISO and NoCloud seed | Provenance, schema, exact root filenames and cidata label |
@@ -563,4 +563,113 @@ Copy and execute as published. ComputerName is automatically discovered; indepen
 | HV-V05 | Required Hyper-V cmdlets available; local host, VM and switch queries succeed |
 | HV-V06 | Executable PASS and both outer EXECUTION PASS markers; review limitations |
 
-GUI management client reported but not separately required. Empty VM/switch inventories are valid. Cmdlet discovery does not test creation operations. Restart indicators are not exhaustive. No configuration changes or VM startup by caller. Stop on failure and review. Status: published; runtime, fresh-host installation and negative-path testing pending.
+GUI management client reported but not separately required. Empty VM/switch inventories are valid. Cmdlet discovery does not test creation operations. Restart indicators are not exhaustive. No configuration changes or VM startup by caller. Stop on failure and review. Status: existing-host runtime verified; fresh-host installation and negative-path testing pending.
+
+
+## AWX-001.6 R01 — Hyper-V host configuration verification
+
+Target: independently confirmed physical Windows Hyper-V host, elevated Windows PowerShell 5.1. Complete AWX-001.2–5 and resolve blocking findings. HTTPS access to GitHub and writable temporary directory required. Read-only discovery; no creation, changes or restarts. ComputerName is automatically discovered; ExecutionApproved defaults true, false optionally prepares only. Proposed planning values in executable: ubuntu-awx-02, 4 vCPU, 12 GiB RAM, 80 GiB OS and 40 GiB database disk. These are reference planning values, not approved provisioning inputs.
+
+Review default VM/VHD paths and existence, disk/partition/volume mapping, free capacity on each selected volume with overhead, external switch and physical adapter association, MAC allocation range and existing VM adapter MACs, name availability and memory/CPU snapshot. Default paths need not be selected; missing defaults require review. Do not pool free space across volumes. A separate virtual disk does not imply separate physical media. Confirm selected storage paths and permissions before provisioning. External switch must exist for this gate; if absent, stop and obtain separate authorization for network configuration. Adapter status, teaming and actual LAN connectivity require manual review. Local VM MAC inventory does not establish LAN-wide uniqueness; check router reservations and approved inventory before selecting IP/MAC. Startup memory sum is not maximum dynamic memory usage; preserve host overhead and concurrent workload restrictions. No final placement or network identity approval implied by collection PASS.
+
+### Immutable associated files
+
+| File | Commit | SHA-256 |
+|---|---|---|
+| AWX-001.6-R01.ps1 | `50e930ad1a7c42e362369d2322121c184bf81334` | `41AC5039E7C6902E72C8A116BC7132C6C6F288F2765ED69C417217DB7B325AF7` |
+| AWX-001.6.1-R01.ps1 | `0c9b55f5f872e874631dfbaf26b057afc9c219cf` | `9F8FA0DD926B3DDE6094823112EB8AC73303B1BDFF139E88D9D3D16C54EEF5D4` |
+
+### AWX-001.6.2 R01 — Customer caller
+
+Copy and execute the complete block as published; no edits or separate preparation run required. Keep release metadata unchanged.
+
+```powershell
+& {
+    # AWX-001.6.2 R01 - Customer caller for the verified invocation.
+    # Run locally in elevated Windows PowerShell 5.1 on the physical host.
+    $ErrorActionPreference = 'Stop'
+    $status = 'FAIL'
+    Write-Host '=== BEGIN AWX-001.6.2 R01 | Windows host ==='
+    try {
+        # 1. Automatically discover the local NetBIOS name; do not edit it.
+        # This is an observation, not independent target proof.
+        $ComputerName = $env:COMPUTERNAME
+        # Read-only procedure: true executes after all checks; false optionally prepares only.
+        $ExecutionApproved = $true
+
+        # 2. Reject wrong target, shell, privilege or invalid approval before download.
+        if ($PSVersionTable.PSEdition -ne 'Desktop' -or
+            $PSVersionTable.PSVersion -lt [version]'5.1') {
+            throw 'Use Windows PowerShell 5.1.'
+        }
+        $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
+        $principal = New-Object Security.Principal.WindowsPrincipal($identity)
+        if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+            throw 'Elevated PowerShell required.'
+        }
+        if ([string]::IsNullOrWhiteSpace($ComputerName) -or
+            $ComputerName -ne $env:COMPUTERNAME) {
+            throw 'Missing or inconsistent observed NetBIOS name.'
+        }
+        if ($ExecutionApproved -isnot [bool]) { throw 'ExecutionApproved must be Boolean.' }
+
+        # 3. RELEASE METADATA - fixed values; never substitute a moving branch.
+        $SourceCommit = '0c9b55f5f872e874631dfbaf26b057afc9c219cf'
+        $RelativePath = 'documentation/installation/installation-runbook-scripts/AWX-001.6.1-R01.ps1'
+        $ExpectedSHA256 = '9F8FA0DD926B3DDE6094823112EB8AC73303B1BDFF139E88D9D3D16C54EEF5D4'
+        $Url = "https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/$SourceCommit/$RelativePath"
+
+        # 4. Download exact bytes to a unique temporary file, without editing.
+        $InvocationPath = Join-Path $env:TEMP (
+            'AWX-001.6.1-R01-' + [guid]::NewGuid().ToString() + '.ps1'
+        )
+        Invoke-WebRequest -Uri $Url -OutFile $InvocationPath -UseBasicParsing
+        Write-Host "Invocation commit: $SourceCommit"
+        Write-Host "Invocation source: $RelativePath"
+        Write-Host "Invocation local path: $InvocationPath"
+        $actual = (Get-FileHash -LiteralPath $InvocationPath -Algorithm SHA256).Hash
+        Write-Host "Invocation SHA256: $actual"
+        if ($actual -ne $ExpectedSHA256) { throw 'Invocation checksum mismatch.' }
+
+        # 5. Parse without executing; reject any syntax errors.
+        $tokens = $null
+        $errors = $null
+        $null = [System.Management.Automation.Language.Parser]::ParseFile(
+            $InvocationPath, [ref]$tokens, [ref]$errors
+        )
+        if (@($errors).Count -gt 0) {
+            $errors | Out-Host
+            throw 'Invocation syntax validation failed.'
+        }
+        Write-Host 'Invocation integrity and syntax: PASS'
+
+        # 6. Recheck immediately before invocation and pass both values explicitly.
+        # The child performs its own executable integrity and approval checks.
+        # Do not bypass execution policy; retain files for private evidence.
+        if ((Get-FileHash -LiteralPath $InvocationPath -Algorithm SHA256).Hash -ne $ExpectedSHA256) {
+            throw 'Pre-invocation checksum mismatch.'
+        }
+        Write-Host "Observed NetBIOS name: $ComputerName"
+        Write-Host "Execution approved: $ExecutionApproved"
+        & $InvocationPath -ComputerName $ComputerName -ExecutionApproved $ExecutionApproved
+        if ($ExecutionApproved) { $status = 'EXECUTION PASS' }
+        else { $status = 'PREPARATION PASS' }
+    } finally {
+        Write-Host "=== END AWX-001.6.2 R01 | Windows host | $status ==="
+    }
+}
+```
+
+### Expected results and verification
+
+| ID | Verification |
+|---|---|
+| HC-V01 | Target, shell, elevation, immutable source, syntax and completion markers |
+| HC-V02 | Default paths and MAC range discovered; review path existence |
+| HC-V03 | Disk/partition/volume mapping and capacity reviewed; final placement pending approval |
+| HC-V04 | External switch present; physical adapter association reviewed |
+| HC-V05 | Proposed VM name absent; existing VM adapter MAC inventory reviewed |
+| HC-V06 | Current CPU/RAM snapshot and concurrent workload restrictions reviewed |
+| HC-V07 | Final placement, network identity and resource approval explicitly tracked before provisioning |
+
+Expected executable PASS and both outer EXECUTION PASS markers; review all actual observations. Collection PASS is not final provisioning readiness. Stop on failure. Keep actual inventory private. Status: published; runtime and negative-path validation pending.
