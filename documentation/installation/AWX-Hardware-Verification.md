@@ -1,127 +1,135 @@
 # AWX Hardware Verification
 
-Customer-facing prerequisite guide. No existing AWX VM is required. Run on the intended physical Windows host, not inside a guest. These procedures are read-only. Configure the host IPv4 placeholder, review and hash the resulting script before execution. Initial inventory is required; event investigation is optional. Do not publish private outputs.
+Customer-facing prerequisite guide. No existing AWX VM is required. Run on the intended physical Windows host, not inside a guest. These procedures are read-only. Use the current checksum-verified caller; host name is automatically discovered. Initial inventory is required; event investigation is optional. Do not publish private outputs.
 
 ## Customer hardware verification guidance
 
-These procedures are read-only and intended for customer use. Replace the host IPv4 placeholder with an address assigned to the intended physical host before approving and hashing the customer-specific script. Run the initial inventory first. Use the optional event investigation only when needed. Review Windows edition, virtualization, available memory, disk capacity and reported device health against planned workloads. A running hypervisor can mask firmware capability fields. A collection PASS is not a hardware health certification. Historical events require context; unresolved instability should block dependent installation. Keep actual customer outputs and troubleshooting history private. Do not publish unique device identifiers, event counts or customer-specific incident details. The scripts below are customer-adapted revisions of the research procedures, not claims of exact executed bytes.
+These procedures are read-only and intended for customer use. Confirm the intended physical host and use the current caller; no manual IP or name entry. Run the initial inventory first. Use the optional event investigation only when needed. Review Windows edition, virtualization, available memory, disk capacity and reported device health against planned workloads. A running hypervisor can mask firmware capability fields. A collection PASS is not a hardware health certification. Historical events require context; unresolved instability should block dependent installation. Keep actual customer outputs and troubleshooting history private. Do not publish unique device identifiers, event counts or customer-specific incident details. The scripts below are customer-adapted revisions of the research procedures, not claims of exact executed bytes.
 
 ## Required inventory — authoritative location
 
-The required inventory and its preparation/execution wrappers are now in [AWX-Installation-Runbook.md, AWX-001.3](AWX-Installation-Runbook.md#awx-0013--host-hardware-health-verification), relocation commit 952d457d67945b17425323e2bf1e5eeb6c1ea623. Reuse for AWX-001.1 planning. Prior guide revisions are historical, not competing executable authorities. Inventory body preserved exactly; supporting generic wrappers pending runtime validation.
+The required inventory and its preparation/execution wrappers are now in [AWX-Installation-Runbook.md, AWX-001.3](AWX-Installation-Runbook.md#awx-0013--host-hardware-health-verification), relocation commit 952d457d67945b17425323e2bf1e5eeb6c1ea623. Reuse for AWX-001.1 planning. Prior guide revisions are historical, not competing executable authorities. Current standalone inventory and invocation pending runtime validation.
 
-## AWX-001.1.1 R01 — Hardware event investigation
+## AWX-001.1.1 R02 — Hardware event investigation
 
-Optional customer diagnostic procedure for investigating historical corrected hardware errors and unexpected restarts. Run only when initial inventory indicates further investigation is useful. Target the customer's physical Hyper-V host using elevated Windows PowerShell. No changes or restart. Requires event log access and PnpDevice cmdlets. Static review only; runtime validation and execution approval are separate. Capture the extracted script checksum before execution. Keep actual event records and unique device identifiers private.
+Status: published candidate; separate preparation and execution authorization required. Optional read-only diagnostic after inventory, included in planned validation. Requires System event access and PnpDevice cmdlets. Review event time bounds, PCI identifiers and recurrence; root port identity does not prove downstream cause. No hardware stability certification, changes or restart.
+
+### Parameter acquisition and approval
+
+Target: intended physical Windows host, elevated Windows PowerShell 5.1, HTTPS access to GitHub and writable temporary directory. Independently confirm the physical machine using approved inventory and Windows Settings > System > About before running the caller. No existing AWX VM required.
+
+| Parameter | Classification | Acquisition and validation |
+|---|---|---|
+| ComputerName | Automatically discovered | Caller reads $env:COMPUTERNAME; nonblank and matches local name in both associated scripts. |
+| ExecutionApproved | Explicitly approved | Literal Boolean $false for preparation; $true only after separate execution approval. Not a machine property. |
+| LookbackDays | Customer-configured | Integer 1 through 30 days; default 7. Select based on required event review interval, not a discovered property. |
+
+To inspect the automatically discovered value manually, use `$env:COMPUTERNAME` on the physical host. Example output: HYPERV-HOST01. No need to copy this value into the caller. Name consistency is not independent target proof. Do not use an IP, FQDN or VM name. No host IP parameter is required. The interval determines how far back the System event log is queried; use an unquoted integer. Log retention may limit available records. Only edit the customer configuration values. Publisher-controlled commits, paths and digests must remain unchanged. Temporary filenames are generated automatically.
+
+### Immutable associated files
+
+| File | Commit | SHA-256 |
+|---|---|---|
+| [AWX-001.1.1 R02](https://github.com/jshealysh/secureheadway-infrastructure/blob/10d4129580bc1164bbdde8aa3fcced705b0fda2c/documentation/installation/hardware-verification-scripts/AWX-001.1.1-R02.ps1) | `10d4129580bc1164bbdde8aa3fcced705b0fda2c` | `336708EBAE9E0F47B1C0AFEC1444D7A40B94F662DA8AE3DF3FB645358AD9B5CB` |
+| [AWX-001.1.1.1 R01](https://github.com/jshealysh/secureheadway-infrastructure/blob/fe731a7cfc0b7cb17b057d8251b9c994d11c38a8/documentation/installation/hardware-verification-scripts/AWX-001.1.1.1-R01.ps1) | `fe731a7cfc0b7cb17b057d8251b9c994d11c38a8` | `8A73F3BFC80BDF4B8FB3B0EDB50BB279A0C2334680F7BED5E4BADA017D49DBB3` |
+
+Historical source: [R01 procedure](https://github.com/jshealysh/secureheadway-infrastructure/blob/e8629ac05f937e518fd4b275cabed01474e0436f/documentation/installation/AWX-Hardware-Verification.md). Do not execute historical revisions. Exact downloaded bytes are verified; do not re-save.
+
+### AWX-001.1.1.2 R01 — Customer caller
+
+Review both associated files. Run this complete block only after preparation authorization, with false. After review and separate execution approval, change only the Boolean to true and rerun. No interactive prompts.
 
 ```powershell
 & {
-    # AWX-001.1.1 R01 — Historical hardware event investigation.
-    # Run on the physical Windows Hyper-V host in elevated PowerShell.
-    # Purpose: identify event timing and reported PCIe identifiers.
-    # No drivers, devices, logs, services or VM settings are modified.
+    # AWX-001.1.1.2 R01 - Customer caller for the verified invocation.
+    # Run locally in elevated Windows PowerShell 5.1 on the physical host.
     $ErrorActionPreference = 'Stop'
     $status = 'FAIL'
-    $ExpectedHostIP = 'REPLACE_WITH_HOST_IPV4'
-    $LookbackDays = 7
-    Write-Host '=== BEGIN AWX-001.1.1 R01 | Hyper-V host ==='
+    Write-Host '=== BEGIN AWX-001.1.1.2 R01 | Windows host ==='
     try {
-        # SECTION 1 — Confirm identity and privileges before collecting data.
-        # An inventory error or unexpected target must stop the procedure.
+        # 1. Automatically discover the local NetBIOS name; do not edit it.
+        # This is an observation, not independent target proof.
+        $ComputerName = $env:COMPUTERNAME
+        # Customer configuration: Boolean false prepares only; true requires approval.
+        $ExecutionApproved = $false
+        # Customer-selected integer event interval, 1 through 30 days.
+        $LookbackDays = 7
+
+        # 2. Reject wrong target, shell, privilege or invalid approval before download.
+        if ($PSVersionTable.PSEdition -ne 'Desktop' -or
+            $PSVersionTable.PSVersion -lt [version]'5.1') {
+            throw 'Use Windows PowerShell 5.1.'
+        }
         $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
         $principal = New-Object Security.Principal.WindowsPrincipal($identity)
         if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
             throw 'Elevated PowerShell required.'
         }
-        if (-not (Get-NetIPAddress -AddressFamily IPv4 |
-            Where-Object IPAddress -eq $ExpectedHostIP)) {
-            throw 'Unexpected host identity.'
+        if ([string]::IsNullOrWhiteSpace($ComputerName) -or
+            $ComputerName -ne $env:COMPUTERNAME) {
+            throw 'Missing or inconsistent observed NetBIOS name.'
         }
-        Write-Host 'Target and elevation: PASS'
-        # Use one fixed collection interval for both event providers.
-        $end = Get-Date
-        $start = $end.AddDays(-$LookbackDays)
-        Write-Host ("Window UTC: {0:o} through {1:o}" -f $start.ToUniversalTime(), $end.ToUniversalTime())
+        if ($ExecutionApproved -isnot [bool]) { throw 'ExecutionApproved must be Boolean.' }
 
-        # SECTION 2 — Collect specific event types from the System log.
-        # NoMatchingEventsFound means an empty result, not a query failure.
-        # All other errors terminate the investigation.
-        function Read-HardwareEvents {
-            param([string]$Provider, [int]$EventId)
-            $queryErrors = @()
-            $records = @(Get-WinEvent -FilterHashtable @{
-                LogName='System'; ProviderName=$Provider; Id=$EventId
-                StartTime=$start; EndTime=$end
-            } -ErrorAction SilentlyContinue -ErrorVariable queryErrors)
-            if (@($queryErrors | Where-Object {
-                $_.FullyQualifiedErrorId -notlike 'NoMatchingEventsFound*'
-            }).Count -gt 0) {
-                throw "Event query failed: $Provider / $EventId"
-            }
-            $records
+        if ($LookbackDays -isnot [int] -or $LookbackDays -lt 1 -or $LookbackDays -gt 30) {
+            throw 'Lookback must be an integer from 1 through 30 days.'
         }
-        $whea = @(Read-HardwareEvents 'Microsoft-Windows-WHEA-Logger' 17)
-        $power = @(Read-HardwareEvents 'Microsoft-Windows-Kernel-Power' 41)
-        # SECTION 3 — Report counts, date distribution and exact time bounds.
-        # UTC avoids ambiguity caused by local time zones or daylight saving.
-        foreach ($group in @(@{Name='WHEA 17'; Records=$whea}, @{Name='Kernel-Power 41'; Records=$power})) {
-            Write-Host ("{0}: {1} records" -f $group.Name,$group.Records.Count)
-            if ($group.Records.Count -gt 0) {
-                $ordered = @($group.Records | Sort-Object TimeCreated)
-                Write-Host ("First UTC: {0:o}" -f $ordered[0].TimeCreated.ToUniversalTime())
-                Write-Host ("Last UTC: {0:o}" -f $ordered[-1].TimeCreated.ToUniversalTime())
-                $ordered | Group-Object {$_.TimeCreated.ToUniversalTime().ToString('yyyy-MM-dd')} |
-                    Select-Object Name,Count | Format-Table -AutoSize | Out-Host
-            }
+        Write-Host "Event lookback days: $LookbackDays"
+
+        # 3. RELEASE METADATA - fixed values; never substitute a moving branch.
+        $SourceCommit = 'fe731a7cfc0b7cb17b057d8251b9c994d11c38a8'
+        $RelativePath = 'documentation/installation/hardware-verification-scripts/AWX-001.1.1.1-R01.ps1'
+        $ExpectedSHA256 = '8A73F3BFC80BDF4B8FB3B0EDB50BB279A0C2334680F7BED5E4BADA017D49DBB3'
+        $Url = "https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/$SourceCommit/$RelativePath"
+
+        # 4. Download exact bytes to a unique temporary file, without editing.
+        $InvocationPath = Join-Path $env:TEMP (
+            'AWX-001.1.1.1-R01-' + [guid]::NewGuid().ToString() + '.ps1'
+        )
+        Invoke-WebRequest -Uri $Url -OutFile $InvocationPath -UseBasicParsing
+        Write-Host "Invocation commit: $SourceCommit"
+        Write-Host "Invocation source: $RelativePath"
+        Write-Host "Invocation local path: $InvocationPath"
+        $actual = (Get-FileHash -LiteralPath $InvocationPath -Algorithm SHA256).Hash
+        Write-Host "Invocation SHA256: $actual"
+        if ($actual -ne $ExpectedSHA256) { throw 'Invocation checksum mismatch.' }
+
+        # 5. Parse without executing; reject any syntax errors.
+        $tokens = $null
+        $errors = $null
+        $null = [System.Management.Automation.Language.Parser]::ParseFile(
+            $InvocationPath, [ref]$tokens, [ref]$errors
+        )
+        if (@($errors).Count -gt 0) {
+            $errors | Out-Host
+            throw 'Invocation syntax validation failed.'
         }
-        # SECTION 4 — Extract only named PCIe fields from event XML.
-        # Field availability varies by provider schema. Missing fields remain
-        # blank rather than being guessed. Do not emit raw event payloads.
-        $fields = @('ErrorSource','PortType','Segment','Bus','Device','Function',
-            'SecondaryBus','SecondaryDevice','SecondaryFunction','VendorID','DeviceID',
-            'ClassCode','PrimaryDeviceName','SecondaryDeviceName')
-        $rows = @(foreach ($event in $whea) {
-            [xml]$xml = $event.ToXml()
-            $data = @{}
-            foreach ($node in $xml.Event.EventData.Data) {
-                $data[[string]$node.Name] = [string]$node.'#text'
-            }
-            $row = [ordered]@{UTC=$event.TimeCreated.ToUniversalTime().ToString('o')}
-            foreach ($field in $fields) { $row[$field] = $data[$field] }
-            [pscustomobject]$row
-        })
-        # Group identical reported hardware identifiers, not timestamps.
-        # A root port identifier does not prove which downstream device failed.
-        $rows | Group-Object -Property $fields | ForEach-Object {
-            $first = $_.Group[0]
-            $summary = [ordered]@{Count=$_.Count}
-            foreach ($field in $fields) { $summary[$field] = $first.$field }
-            [pscustomobject]$summary
-        } | Format-List | Out-Host
-        # SECTION 5 — Inventory present PCI devices for manual correlation.
-        # Instance IDs and location paths may identify private hardware.
-        # Review locally and redact unique identifiers before publication.
-        Get-PnpDevice -PresentOnly | Where-Object InstanceId -like 'PCI\*' |
-            Select-Object Class,FriendlyName,Status,InstanceId |
-            Format-List | Out-Host
-        # SECTION 6 — List unexpected restart records for timing correlation.
-        # Event 41 records detection at restart, not necessarily crash time.
-        $power | Sort-Object TimeCreated | Select-Object @{
-            n='UTC';e={$_.TimeCreated.ToUniversalTime().ToString('o')}
-        },Id | Format-Table -AutoSize | Out-Host
-        # PASS means collection completed, not that hardware is healthy.
-        $status = 'PASS'
+        Write-Host 'Invocation integrity and syntax: PASS'
+
+        # 6. Recheck immediately before invocation and pass both values explicitly.
+        # The child performs its own executable integrity and approval checks.
+        # Do not bypass execution policy; retain files for private evidence.
+        if ((Get-FileHash -LiteralPath $InvocationPath -Algorithm SHA256).Hash -ne $ExpectedSHA256) {
+            throw 'Pre-invocation checksum mismatch.'
+        }
+        Write-Host "Observed NetBIOS name: $ComputerName"
+        Write-Host "Execution approved: $ExecutionApproved"
+        & $InvocationPath -ComputerName $ComputerName -ExecutionApproved $ExecutionApproved -LookbackDays $LookbackDays
+        if ($ExecutionApproved) { $status = 'EXECUTION PASS' }
+        else { $status = 'PREPARATION PASS' }
     } finally {
-        Write-Host "=== END AWX-001.1.1 R01 | Hyper-V host | $status ==="
+        Write-Host "=== END AWX-001.1.1.2 R01 | Windows host | $status ==="
     }
 }
 ```
 
-Expected: collection PASS or terminating FAIL. Independently assess event time bounds, reported PCI identifiers, possible device correlation and recurrence after any customer-confirmed corrective action. No event or device status proves hardware stability; no root cause inferred from root-port identity alone. Stop dependent work on unresolved readiness concerns.
+### Expected results and verification
+
+Preparation: caller and invocation BEGIN/END PREPARATION PASS, both digests and syntax checks PASS, executable execution NOT PERFORMED, no AWX-001.1.1 R02 child BEGIN. Execution: repeat checks; child BEGIN/END PASS, caller and invocation EXECUTION PASS. Review actual child outputs; outer markers alone do not establish acceptance. Stop on any failure, unexpected result or unresolved readiness concern. Keep actual outputs, discovered name, approved inputs, mode, all three revisions and both immutable sources/digests private. No automatic remediation or execution policy bypass. Runtime, fresh-host and negative paths remain pending.
 
 ## AWX-001.3 — Host hardware health verification (proposed review procedure)
 
-Reuse AWX-001.1 inventory when sufficiently recent and repeat it after material host maintenance or configuration changes. No existing VM required. Optional AWX-001.1.1 is only for investigation when warranted. Run elevated Windows PowerShell on the intended physical host; configure and approve customer-specific IP, extract and hash exact configured script before execution. No hardware stress tests, driver changes, restarts or VM changes authorized.
+Reuse AWX-001.1 inventory when sufficiently recent and repeat it after material host maintenance or configuration changes. No existing VM required. Optional AWX-001.1.1 is only for investigation when warranted. Run elevated Windows PowerShell on the intended physical host; use the current standalone checksum-verified caller in the installation runbook. No hardware stress tests, driver changes, restarts or VM changes authorized.
 
 | ID | Acceptance criterion |
 |---|---|
@@ -176,3 +184,16 @@ For this restricted scope, DOC-SEP-042–058 supersede the embedded executable r
 | DOC-SEP-068 | Apply exclusively to customer-facing manual ubuntu-awx-02 installation documents. |
 
 This extends DOC-SEP-042–058: Markdown contains the complete customer caller, which verifies the standalone parameterized invocation before calling it; that invocation verifies the standalone executable before calling it. Both files remain unchanged. No Read-Host or mandatory parameter prompts. Preparation and execution are distinct; preparation may download and parse files and run the verified preparation-only invocation but must not run the installation executable. Explicit external authorization is required before setting the Boolean execution flag true; a flag is not authentication or independent approval evidence. Record both immutable commits/paths, digests, revisions, approved inputs, mode and actual results privately. Revalidate on each run. No common framework, internal discovery migration or Ansible implementation. Existing procedures pending migration remain blocked as previously designated.
+
+## Approved automatic parameter discovery — DOC-SEP-069–074 (2026-12-07)
+
+| ID | Requirement |
+|---|---|
+| DOC-SEP-069 | Automatically discover values whenever technically feasible, reliable and safe. |
+| DOC-SEP-070 | Avoid manual entry of safely discoverable values. |
+| DOC-SEP-071 | Document acquisition, interpretation and validation of discovered values. |
+| DOC-SEP-072 | Distinguish automatically discovered, customer-configured and explicitly approved values. |
+| DOC-SEP-073 | Retain independent target verification for destructive and configuration-changing operations. |
+| DOC-SEP-074 | Limit to customer-facing manual AWX installation procedures. |
+
+For read-only local inventory, observed NetBIOS name is a consistency check, not independent target proof; administrator confirms physical host before preparation and execution. No manually entered host IP or name. Customer-selected lookback defaults to seven days; explicit Boolean approval defaults false. DOC-SEP-059–068 integrity and approval gates remain. No internal discovery or Ansible changes. Historical revisions are not executable instructions. Run only the current caller blocks in the coordinated sequence AWX-001.2, AWX-001.3, AWX-001.1.1 (optional in ordinary installations, included in validation), with separate preparation and execution approvals and review between steps. No blanket execution authorization.
