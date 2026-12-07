@@ -23,7 +23,7 @@ Never reuse ubuntu-awx-01 addresses, UUIDs, device names or credentials as new V
 
 ## 3. Installation sequence
 
-AWX-001.2 and AWX-001.3 current callers validated on existing host; AWX-001.4 existing-host runtime verified; AWX-001.5 existing-host runtime verified; AWX-001.6 published for runtime verification. Remaining milestones pending.
+AWX-001.2 and AWX-001.3 current callers validated on existing host; AWX-001.4 existing-host runtime verified; AWX-001.5 existing-host runtime verified; AWX-001.6 existing-host runtime verified; AWX-001.7 cumulative review complete subject to stated limitations. Remaining milestones pending.
 
 | ID | Required procedure | Independent gate |
 |---|---|---|
@@ -32,8 +32,8 @@ AWX-001.2 and AWX-001.3 current callers validated on existing host; AWX-001.4 ex
 | AWX-001.3 | Host hardware health verification | Existing-host runtime verified; conditional readiness retained |
 | AWX-001.4 | [Hardware virtualization verification](#awx-0014-r01--hardware-virtualization-verification) | Existing-host runtime verified |
 | AWX-001.5 | [Hyper-V installation or verification](#awx-0015-r01--hyper-v-installation-or-verification) | Existing-host runtime verified |
-| AWX-001.6 | [Hyper-V host configuration verification](#awx-0016-r01--hyper-v-host-configuration-verification) | Published; runtime pending |
-| AWX-001.7 | Cumulative independent verification | Pending |
+| AWX-001.6 | [Hyper-V host configuration verification](#awx-0016-r01--hyper-v-host-configuration-verification) | Existing-host runtime verified; final placement pending |
+| AWX-001.7 | [Cumulative independent verification](#awx-0017--cumulative-independent-verification) | Qualified PASS |
 | AWX-001.8 | Documentation and formal acceptance | Pending |
 | AWX-002 | Ubuntu ISO and NoCloud seed | Provenance, schema, exact root filenames and cidata label |
 | AWX-003 | Provision VM and install Ubuntu with OS disk only | Preboot identity; OS boot, network, SSH |
@@ -672,4 +672,9 @@ Copy and execute the complete block as published; no edits or separate preparati
 | HC-V06 | Current CPU/RAM snapshot and concurrent workload restrictions reviewed |
 | HC-V07 | Final placement, network identity and resource approval explicitly tracked before provisioning |
 
-Expected executable PASS and both outer EXECUTION PASS markers; review all actual observations. Collection PASS is not final provisioning readiness. Stop on failure. Keep actual inventory private. Status: published; runtime and negative-path validation pending.
+Expected executable PASS and both outer EXECUTION PASS markers; review all actual observations. Collection PASS is not final provisioning readiness. Stop on failure. Keep actual inventory private. Status: existing-host runtime verified; final placement approval and negative-path validation pending.
+
+
+## AWX-001.7 — Cumulative independent verification
+
+2026-12-07: six current customer callers and twelve associated standalone scripts reviewed. All twelve current standalone files matched their immutable pinned versions in content and Git blob; SHA-256 recalculated from ASCII content and matched all twelve pins. Six caller defaults true and BEGIN identifiers reviewed. Existing-host runtime evidence previously reviewed and recorded in Current State Index. No repeat execution required for this scoped review. CIV-01–03 PASS; CIV-04 current status reconciliation; CIV-05 qualified PASS subject to conditional hardware readiness and concurrent workload restrictions; CIV-06 outstanding requirements tracked; CIV-07 qualified (new records sanitized, historical disclosure/private archive review outstanding); CIV-08 ready for formal conditional host acceptance review, not provisioning approval. Fresh-host and negative-path testing, final storage/network/resource decisions, physical identity and LAN uniqueness confirmation before provisioning remain required as applicable. No clean rebuild requirement closed. AWX-001.8 formal administrator acceptance pending. No infrastructure changes.
