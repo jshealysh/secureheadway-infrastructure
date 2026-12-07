@@ -135,3 +135,27 @@ Reuse AWX-001.1 inventory when sufficiently recent and repeat it after material 
 | HW-H08 | Overall host readiness accepted by administrator |
 
 A collection PASS is not a health certification. Historical events alone do not establish current failure; no matching events do not prove stability. Stop on new unexplained critical hardware errors, unexpected restarts or inadequate resources pending review. Keep all actual outputs private. Inventory existing-host configured execution passed; fresh-host and negative paths and relocated supporting wrappers remain pending runtime validation. This review procedure is proposed; no execution authorization implied.
+
+## Approved manual installation script architecture — DOC-SEP-042–058 (2026-12-06)
+
+| ID | Requirement |
+|---|---|
+| DOC-SEP-042 | Applies exclusively to customer-facing installation documents for manual creation of ubuntu-awx-02. |
+| DOC-SEP-043 | Customer-facing installation documents requiring executable scripts have associated script subdirectories. |
+| DOC-SEP-044 | Maintain complete executable scripts as individual source files. |
+| DOC-SEP-045 | Markdown contains complete, extensively commented invocation scripts. |
+| DOC-SEP-046 | Clearly identify environment-specific parameters in invocation scripts. |
+| DOC-SEP-047 | Executable scripts receive and validate parameters without source modification. |
+| DOC-SEP-048 | Retrieve executable files from approved immutable GitHub revisions and verify published SHA-256 digests. |
+| DOC-SEP-049 | Apply DOC-SEP-041 identifier, revision, filename, marker and evidence consistency. |
+| DOC-SEP-050 | Retain explicit execution approval and independent verification. |
+| DOC-SEP-051 | Extensively document executable and invocation scripts. |
+| DOC-SEP-052 | Preserve historical and superseded revisions. |
+| DOC-SEP-053 | Keep customer-specific parameters and execution evidence private where appropriate. |
+| DOC-SEP-054 | Design Ansible architecture, configuration and execution standards separately in the Ansible phase. |
+| DOC-SEP-055 | Exclude internal discovery, research, diagnostic and environment-specific investigation scripts from this architecture. |
+| DOC-SEP-056 | Translate applicable internal findings into independent reusable customer installation procedures. |
+| DOC-SEP-057 | Customer installation must not depend on internal discovery scripts, research documents or existing reference infrastructure. |
+| DOC-SEP-058 | Internal discovery retains existing safety, documentation, approval and verification requirements. |
+
+For this restricted scope, DOC-SEP-042–058 supersede the embedded executable requirement in DOC-SEP-002/011–013 and subsequent relocation decisions: Markdown is authoritative for procedure and invocation; the linked standalone file is authoritative for executable bytes. Record immutable script commit/path, revision, SHA-256 of unchanged downloaded bytes, approved parameter values separately in private evidence, invocation revision and actual results. Validate parameters, syntax and checksum before explicit execution approval; recheck checksum immediately before invocation. No source substitution or customer-specific executable hash required. Preserve historical accepted evidence without attributing it to new revisions. No centralized configuration or common execution framework required. Directories: documentation/installation/installation-runbook-scripts and documentation/installation/hardware-verification-scripts. Internal research remains private and unchanged; customer-facing optional hardware diagnostics are in scope, internal environment-specific diagnostics are not. No Ansible implementation, infrastructure execution or requirement closure authorized. Incremental migration: AWX-001.2, AWX-001.3, optional customer hardware diagnostic; review and validate each migrated procedure separately. Until migrated and validated, existing embedded procedures are historical or pending as previously designated, not authorized by this change.
