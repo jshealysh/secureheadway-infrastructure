@@ -1039,3 +1039,20 @@ Administrator approved relocation of all required hardware scripts into installa
 Every future installation script must use the exact runbook section ID and revision consistently in heading, header comments, BEGIN/END markers, generated filenames, evidence and acceptance records. Include target in markers. Any byte change requires a new revision, immutable historical reference, recalculated template/configured hashes as applicable, independent publication verification and runtime validation before acceptance. Do not silently rename accepted historical evidence. AWX-001.3.3/.4/.5 R02 apply this standard; existing earlier scripts retain historical IDs until controlled revision.
 
 R02 authoritative runbook b1504002bb3a0b72a55fe81269d9b77917f0138d verified exact content, three blocks and matching identifiers. R01 preserved at 952d457d67945b17425323e2bf1e5eeb6c1ea623. Intermediate failed publication 16583fae0cb35ecc4e79b3afc03ee0f384f60c9a duplicated blocks due to replacement expansion; superseded and never executed. R02 runtime validation and formal acceptance pending. No infrastructure changes or private configured hashes published.
+
+## 2026-12-06 — DOC-SEP-042–058 restricted manual installation architecture checkpoint
+
+Approved: standalone executable files and parameterized Markdown invocation exclusively for customer-facing manual ubuntu-awx-02 installation. Internal discovery/research/environment-specific diagnostics excluded; Ansible separately designed later. Embedded executable requirements superseded for migrated procedures. Existing acceptance and historical revisions preserved. Governing updates independently retrieved with exact content and blob SHA PASS:
+
+| Document | Commit |
+|---|---|
+| Implementation Approach | a5efe862e293d47fd4d4b6e10a8ed42f565a7858 |
+| Documentation Framework | 7caef6dc466281e9feba817edca873c4ad595fb9 |
+| Installation Runbook | 05b538fe24dcba12b547798a1e84361abfb7e758 |
+| Hardware Verification | 19c836fba97ebbfb99fd17f97ab0e8758071b9e6 |
+| Clean Rebuild Verification | 74d1a28de63068190e7622a1c09189cdcb86ef22 |
+| Validation Register | 12c6af70c6f8916427bc8be8f53fe7e455116793 |
+| Handover | 0e23a1ce1c3300eb8dc45af90b15a0be00cd0552 |
+| Public Research Boundary | 230f097925d35eae73ac5e1efc4909f8f102733e |
+
+Next: incremental AWX-001.2 migration, then AWX-001.3 and optional customer hardware diagnostic. Associated directories will be created by first real script files, not empty placeholders. No scripts migrated yet. Existing AWX-001.2 R01 acceptance remains valid for tested revision; AWX-001.3 R02 acceptance pending. No infrastructure changes, runtime authorization, Ansible work or requirement closures. Historical cross-reference audit and private archive pending.
