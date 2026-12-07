@@ -266,17 +266,17 @@ To inspect the automatically discovered value manually, use `$env:COMPUTERNAME` 
 
 Historical source: [R02 procedures](https://github.com/jshealysh/secureheadway-infrastructure/blob/14b5da4b2e4bf604f574d4cb44fde9eaeea64ecc/documentation/installation/AWX-Installation-Runbook.md). Do not execute historical revisions. Exact downloaded bytes are verified; do not re-save.
 
-### AWX-001.3.5 R03 — Customer caller
+### AWX-001.3.5 R04 — Customer caller
 
 Review both associated files. Run this complete block only after preparation authorization, with false. After review and separate execution approval, change only the Boolean to true and rerun. No interactive prompts.
 
 ```powershell
 & {
-    # AWX-001.3.5 R03 - Customer caller for the verified invocation.
+    # AWX-001.3.5 R04 - Customer caller for the verified invocation.
     # Run locally in elevated Windows PowerShell 5.1 on the physical host.
     $ErrorActionPreference = 'Stop'
     $status = 'FAIL'
-    Write-Host '=== BEGIN AWX-001.3.5 R03 | Windows host ==='
+    Write-Host '=== BEGIN AWX-001.3.5 R04 | Windows host ==='
     try {
         # 1. Automatically discover the local NetBIOS name; do not edit it.
         # This is an observation, not independent target proof.
@@ -337,7 +337,7 @@ Review both associated files. Run this complete block only after preparation aut
         }
         Write-Host 'Invocation integrity and syntax: PASS'
 
-        # 6. Recheck immediately before invocation and pass both values explicitly.
+        # 6. Recheck immediately before invocation and pass all three values explicitly.
         # The child performs its own executable integrity and approval checks.
         # Do not bypass execution policy; retain files for private evidence.
         if ((Get-FileHash -LiteralPath $InvocationPath -Algorithm SHA256).Hash -ne $ExpectedSHA256) {
@@ -349,7 +349,7 @@ Review both associated files. Run this complete block only after preparation aut
         if ($ExecutionApproved) { $status = 'EXECUTION PASS' }
         else { $status = 'PREPARATION PASS' }
     } finally {
-        Write-Host "=== END AWX-001.3.5 R03 | Windows host | $status ==="
+        Write-Host "=== END AWX-001.3.5 R04 | Windows host | $status ==="
     }
 }
 ```
@@ -443,3 +443,9 @@ Administrator formally accepted PREP-V01–15 (15 PASS, 0 FAIL), including indep
 ## 2026-12-07 — AWX-001.2 R04 existing-host execution acceptance
 
 Administrator formally accepted OS-V01–11 for the existing-host path, retaining prior servicing acceptance for OS-V06 and OS-V10; current patch currency and lifecycle were not independently re-established by this execution. PREP-V01–15 previously accepted. Actual reported execution: AWX-001.2.2 R02 and AWX-001.2.1 R03 EXECUTION PASS; AWX-001.2 R04 PASS. Both immutable source references and reported SHA-256 values matched the published baselines; both syntax checks and pre-execution integrity passed. Automatic local name discovery, parameter propagation and Boolean true execution path verified. OS family, edition, architecture, elevation, shell, feature state and common restart indicators passed. Manual servicing and identity review remains required for customers. No unexpected errors reported. Private host identity, build, paths, maintenance and hardware details excluded. Fresh-host and negative-path tests remain pending; no operational Hyper-V readiness or original clean-rebuild requirement closure implied. Administrator authorized AWX-001.3 preparation only, using caller AWX-001.3.5 R03, invocation AWX-001.3.3 R03 and executable AWX-001.3.4 R03, Boolean false and default seven-day lookback. Inventory execution not authorized.
+
+## 2026-12-07 — AWX-001.3 R03 preparation acceptance and R04 caller correction
+
+Administrator formally accepted PREP-V01–17 (17 PASS, 0 FAIL) for caller AWX-001.3.5 R03, invocation AWX-001.3.3 R03 and executable AWX-001.3.4 R03. Prior independent physical host confirmation retained; automatic name discovery, Boolean false and seven-day integer lookback propagated successfully. Immutable invocation commit 9a5609273b6c8ef86608dde30134a88645129e50 SHA-256 4877C7C7C37EDF64BF9185B89BFDEC62D55D3D02AA5D119C0EDF6603EFFABF6D and executable commit a1d4b4ca258893484b322f3960cee02b15fc15f9 SHA-256 54DBE8932DB455524D2535DEC679FDD1421F11D2E15F6CFF54BD131A6E515EB3 matched reported values. Both syntax checks passed; both outer markers PREPARATION PASS; inventory NOT PERFORMED. PREP-V16 verifies bounded default seven-day interval; PREP-V17 verifies propagation to invocation. PREP-V01–15 retain prior definitions, with hardware inventory as the protected executable. No unexpected errors or prompts reported. Private evidence excluded.
+
+Approved R04 caller corrects section 6 comment from both values to all three values and updates caller heading, header and BEGIN/END identifiers only. R03 evidence remains accepted for that revision; historical runbook commit 7e44ab24e16f83d7e6248a2a8b509ab2587948db preserves R03. Both standalone R03 files remain unchanged. R04 preparation authorized with Boolean false and default seven-day lookback; repeat PREP-V01–17 before separate inventory execution authorization. HW-H01–08, fresh-host and negative-path validation remain pending for current procedure. No original rebuild requirement closure or infrastructure changes.
