@@ -1197,3 +1197,8 @@ Prior checkpoint 56d4202954c99e9b99b1f8b40b537db758780b1d independently retrieve
 ## 2026-12-07 — AWX-001.8 architecture and parameter overview
 
 Customer-requested AWX-001.8.0 overview published in runbook commit `ffa8bd3b2f3334f94bd7de0af00d2e43a414e634`; exact content independently retrieved and original runbook preserved after removal of the new insertion. Covers objective, Mermaid architecture, NoCloud files, parameter purpose/destination/acquisition timing, illustrative non-executable YAML and AWX-002–004 boundaries. Pending customer review and internal AWX-001 acceptance. Exact installer schema, boot configuration, Secure Boot and final seed settings remain pending AWX-002/003; no research execution, media acquisition, infrastructure changes or clean-rebuild closure.
+
+
+## 2026-12-07 — Three-ISO installation architecture approved for documentation
+
+Runbook commit `3c3c1ee14743c7986b7e4e25fc1230f58e8782f5` independently retrieved exact content; existing PowerShell blocks unchanged. AWX-001.8.0 now explains upstream source ISO, reusable customized GRUB boot ISO, per-VM NoCloud seed, illustrative historical creation commands, verification and attachment lifecycle. AWX-002.1–12 planned from-scratch media preparation sequence added. Historical command patterns are illustrative; actual local media bytes, exact tools, release, boot and schema remain unverified. Internal AWX-001 acceptance pending; no AWX-002 execution, downloads, infrastructure changes or clean-rebuild closure.
