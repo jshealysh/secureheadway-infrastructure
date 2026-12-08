@@ -1207,3 +1207,8 @@ Runbook commit `3c3c1ee14743c7986b7e4e25fc1230f58e8782f5` independently retrieve
 ## 2026-12-07 — AWX-001 internal milestone acceptance
 
 Administrator accepted the expanded customer-facing host preparation and three-ISO architecture documentation. AWX-001 existing-host verification and planning accepted conditionally, retaining hardware readiness and concurrent workload restrictions. Customer follows task instructions without formal acceptance. Final VM resources, paths, unique IP/MAC and network configuration must be confirmed before dependent tasks; no proposed placement or version is approved by this acceptance. Fresh-host and negative-path tests, historical privacy review/private evidence archive and all outstanding clean-rebuild requirements remain open. No infrastructure changes or AWX-002 execution authorized. Runbook acceptance publication `c591c34025ba760640aeb094ef60fcf785a0a63e` independently verified.
+
+
+## 2026-12-07 — AWX-002.1 instructional procedure complete
+
+Reopened accepted AWX-001.8.0 overview and reused it as authoritative explanation. AWX-002.1 customer procedure published in runbook commit `011bce5f3b3382af220684f88eddf18fa5424942`, independently retrieved exact content. Reading-only step, no customer acceptance form or script. No local media inspection, research execution, downloads, ISO creation or infrastructure changes. Next AWX-002.2 source media selection, acquisition and verification; research/acquisition not yet authorized. Existing open requirements retained.
