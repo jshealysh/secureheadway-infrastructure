@@ -1202,3 +1202,8 @@ Customer-requested AWX-001.8.0 overview published in runbook commit `ffa8bd3b2f3
 ## 2026-12-07 — Three-ISO installation architecture approved for documentation
 
 Runbook commit `3c3c1ee14743c7986b7e4e25fc1230f58e8782f5` independently retrieved exact content; existing PowerShell blocks unchanged. AWX-001.8.0 now explains upstream source ISO, reusable customized GRUB boot ISO, per-VM NoCloud seed, illustrative historical creation commands, verification and attachment lifecycle. AWX-002.1–12 planned from-scratch media preparation sequence added. Historical command patterns are illustrative; actual local media bytes, exact tools, release, boot and schema remain unverified. Internal AWX-001 acceptance pending; no AWX-002 execution, downloads, infrastructure changes or clean-rebuild closure.
+
+
+## 2026-12-07 — AWX-001 internal milestone acceptance
+
+Administrator accepted the expanded customer-facing host preparation and three-ISO architecture documentation. AWX-001 existing-host verification and planning accepted conditionally, retaining hardware readiness and concurrent workload restrictions. Customer follows task instructions without formal acceptance. Final VM resources, paths, unique IP/MAC and network configuration must be confirmed before dependent tasks; no proposed placement or version is approved by this acceptance. Fresh-host and negative-path tests, historical privacy review/private evidence archive and all outstanding clean-rebuild requirements remain open. No infrastructure changes or AWX-002 execution authorized. Runbook acceptance publication `c591c34025ba760640aeb094ef60fcf785a0a63e` independently verified.
