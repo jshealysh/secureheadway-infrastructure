@@ -935,7 +935,7 @@ The customer must be able to build all required media from scratch. A verified c
 
 | Step | Objective |
 |---|---|
-| AWX-002.1 | Explain three ISO artifacts and their relationship (see AWX-001.8.0) |
+| AWX-002.1 | [Explain the three ISO artifacts and their relationship](#awx-0021--explain-the-three-iso-artifacts-and-their-relationship) — instructional procedure complete |
 | AWX-002.2 | Download and verify original Ubuntu ISO |
 | AWX-002.3 | Prepare ISO creation tools and working directories |
 | AWX-002.4 | Extract and modify GRUB configuration |
@@ -949,3 +949,14 @@ The customer must be able to build all required media from scratch. A verified c
 | AWX-002.12 | Prepare customized boot ISO and seed ISO for Hyper-V provisioning |
 
 Release selection, exact tools, schema, boot compatibility and complete commands remain pending research and validation. Historical command patterns in AWX-001.8.0 are illustrative, not verified against current local ISO bytes.
+
+
+### AWX-002.1 — Explain the three ISO artifacts and their relationship
+
+**Purpose:** Understand the source, reusable boot media and per-VM configuration media before acquiring or creating files. **Target:** Administrator preparing installation media; no execution environment or command required for this reading step. **Prerequisite:** Complete AWX-001 host preparation.
+
+Read [AWX-001.8.0 — Installation objective, architecture and parameter overview](#awx-00180--installation-objective-architecture-and-parameter-overview), including its three-ISO diagram, creation overview, lifecycle, NoCloud files and parameter tables. That section is the authoritative explanation; do not execute its illustrative commands.
+
+For subsequent steps, keep the original verified Ubuntu ISO unchanged, create or verify the compatible reusable customized boot ISO, and generate a new seed ISO for the intended VM. The original is not attached during the reference installation. The customized ISO boots the installer; the seed provides machine-specific settings. Hyper-V creates the VM; Subiquity installs Ubuntu on the OS VHDX. Keep the database disk disconnected until AWX-004. Protect seed files and do not reuse another VM's seed.
+
+**Expected outcome:** You can distinguish which media is downloaded, which is derived, which is generated per VM, and which two are attached during installation. If any distinction is unclear, revisit the linked overview. No customer acceptance form, script, download or ISO creation is required here. Continue to AWX-002.2 for source media acquisition and verification when its instructions are available.
