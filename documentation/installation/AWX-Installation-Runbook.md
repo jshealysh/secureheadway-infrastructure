@@ -35,7 +35,7 @@ AWX-001.2 and AWX-001.3 current callers validated on existing host; AWX-001.4 ex
 | AWX-001.6 | [Hyper-V host configuration verification](#awx-0016-r01--hyper-v-host-configuration-verification) | Existing-host runtime verified; final placement pending |
 | AWX-001.7 | [Cumulative independent verification](#awx-0017--cumulative-independent-verification) | Qualified PASS |
 | AWX-001.8 | [Final host preparation and configuration planning](#awx-0018--final-host-preparation-and-configuration-planning) | Follow instructions; verify readiness |
-| AWX-002 | Ubuntu ISO and NoCloud seed | Provenance, schema, exact root filenames and cidata label |
+| AWX-002 | Original Ubuntu ISO, customized Autoinstall ISO and NoCloud seed | Source provenance, derived boot media, schema, exact root filenames and cidata label |
 | AWX-003 | Provision VM and install Ubuntu with OS disk only | Preboot identity; OS boot, network, SSH |
 | AWX-004 | Attach dedicated database disk after OS boot; identify, partition, format, mount | Host/guest correlation, root exclusion, approved swap guards, actual UUID and persistence |
 | AWX-005 | Disable swap, configure persistent modules and sysctls | Independent checks after approved reboot |
@@ -689,23 +689,75 @@ Expected executable PASS and both outer EXECUTION PASS markers; review all actua
 
 The objective is to create a new Generation 2 Hyper-V VM and install Ubuntu Server using Ubuntu Autoinstall, without manually entering every installation setting. This is the foundation for the local AWX controller; K3s, dedicated PostgreSQL storage and AWX are installed in later procedures.
 
-#### How the components work together
+#### How the three ISO images work together
+
+The reference installation uses three ISO artifacts, but only two are attached to the new VM. The original Ubuntu ISO is the unchanged upstream source; a reusable customized derivative supplies automated boot settings; a separate per-VM NoCloud seed supplies machine-specific configuration.
+
+| Artifact | Example filename | Creation and use |
+|---|---|---|
+| Original Ubuntu Server ISO | ubuntu-24.04.5-live-server-amd64.iso | Download from Canonical; verify trusted release checksum; retain unchanged as source. |
+| Customized Ubuntu Autoinstall ISO | secureheadway-ubuntu-24.04.5-autoinstall.iso | Derive from verified original by modifying GRUB boot configuration and preserving boot structures; reusable after verification. |
+| NoCloud seed ISO | seed-ubuntu-awx-02.iso | Generate from unique VM-specific user-data and meta-data; attach as configuration DVD, not boot media. |
+
+Names and release are illustrative historical/reference values, not approved release pins. A duplicate-download suffix such as (1) does not establish file identity; verify bytes.
 
 ```mermaid
 flowchart TD
-    A[Customer configuration values] --> B[Hyper-V VM configuration]
-    A --> C[NoCloud seed files]
-    C --> D[Seed ISO: cidata]
-    E[Verified Ubuntu Server ISO] --> F[Boot new Hyper-V VM]
-    B --> F
-    D --> F
-    F --> G[cloud-init discovers NoCloud data]
-    G --> H[Subiquity consumes Autoinstall configuration]
-    H --> I[Ubuntu installed on OS VHDX]
-    I --> J[First boot and OS verification]
+    A[Verified original Ubuntu ISO] --> B[Extract and modify GRUB configuration]
+    B --> C[Rebuild and verify reusable Autoinstall ISO]
+    D[Customer VM parameters] --> E[Hyper-V virtual hardware]
+    D --> F[Generate and validate user-data and meta-data]
+    F --> G[Per-VM seed ISO: cidata]
+    C --> H[Boot new VM from customized DVD]
+    G --> H
+    E --> H
+    H --> I[cloud-init discovers NoCloud]
+    I --> J[Subiquity installs Ubuntu on OS VHDX]
+    J --> K[First boot and OS verification]
 ```
 
-Hyper-V creates virtual hardware: CPU, memory, firmware, network adapter and OS disk. The Ubuntu Server ISO contains the operating system and installer. The separate NoCloud seed ISO supplies installation configuration, not an operating system or virtual hardware. Cloud-init discovers the local datasource and Subiquity consumes the Autoinstall configuration. The installer partitions the OS disk, installs Ubuntu and configures the target system. At first boot verify the installed identity, networking and SSH access. Attach only the OS VHDX during installation; the database disk is attached in AWX-004. Exact boot arguments, media compatibility and seed validation are established in AWX-002 before use.
+Hyper-V creates the virtual hardware. The customized Ubuntu ISO contains the OS and installer, with boot arguments intended to initiate Autoinstall. NoCloud supplies configuration, not the OS or virtual hardware. Subiquity consumes the Autoinstall configuration and installs Ubuntu. Attach only the OS VHDX during installation; attach the database disk in AWX-004. After successful installation, remove installation media and boot from the OS disk as directed in AWX-003.
+
+#### How the reusable customized ISO is created
+
+AWX-002 will provide a complete from-scratch procedure, including tool installation, working directories, source integrity, extraction, modification, rebuild and verification. The historical approach uses xorriso on Linux or WSL to extract /boot/grub/grub.cfg, modify the intended boot entry, then map the modified file into a new ISO while replaying the source boot configuration. The original ISO remains unchanged.
+
+Illustrative historical command pattern (not an executable customer procedure yet):
+
+```bash
+xorriso -osirrox on -indev original/ubuntu.iso \
+  -extract /boot/grub/grub.cfg custom/grub.cfg
+# Edit and inspect the intended GRUB entry before rebuilding.
+xorriso -indev original/ubuntu.iso -outdev custom/autoinstall.iso \
+  -map custom/grub.cfg /boot/grub/grub.cfg -boot_image any replay -commit
+```
+
+The intended kernel entry historically used `linux /casper/vmlinuz autoinstall ds=nocloud ---`. The autoinstall argument requests unattended installation; ds=nocloud selects the datasource; the remaining boot syntax must be checked against the chosen release. Do not assume every GRUB entry (including HWE) is modified. Verify the default entry, timeout, actual embedded configuration, boot structures, source and output SHA-256, and boot compatibility before use. A derived ISO has its own checksum; it is not expected to match the upstream checksum. Reuse only a verified compatible derivative; do not rely on a filename or historical checksum alone.
+
+#### How the per-VM seed ISO is created
+
+Generate exact root files user-data and meta-data from the selected VM configuration. The historical approach used a Linux ISO creation utility with Rock Ridge and Joliet extensions; AWX-002 will select and validate the exact tool and command. An illustrative genisoimage command pattern is:
+
+```bash
+genisoimage -R -J -V cidata -input-charset utf-8 \
+  -o seed-ubuntu-awx-02.iso -graft-points \
+  "user-data=./user-data" "meta-data=./meta-data"
+```
+
+This is not yet an approved executable procedure. ISO9660-only filename representations can truncate or transform names; verify the effective filenames through the filesystem extensions used by the guest, exact root placement, volume label and actual file bytes against validated source files. A successful creation command or existing ISO is insufficient. Protect seed files and ISO as sensitive configuration. Generate a fresh seed for each VM; never reuse the reference VM's identity, address or credentials.
+
+#### ISO lifecycle and Hyper-V attachment
+
+| Activity | Original | Customized | Seed |
+|---|---|---|---|
+| Upstream download | Yes | No | No |
+| Contains Ubuntu installer | Yes | Yes | No |
+| Machine-specific configuration | No | No | Yes |
+| Reusable across compatible VMs | Yes | Yes | No |
+| Attached for reference installation | No | Boot DVD | Configuration DVD |
+| Needed for normal installed OS operation | No | No | No |
+
+Configure two virtual DVD drives in the Generation 2 VM: boot from the customized Ubuntu ISO, and attach the seed ISO as the second DVD. The original ISO stays in source storage. The OS VHDX is the only installation target. Exact firmware, boot order and post-install media removal are covered in AWX-003.
 
 #### What NoCloud contains
 
@@ -770,7 +822,9 @@ The following tables explain what each value does, where it is consumed and when
 | Media parameter | Purpose and destination | Acquisition / timing |
 |---|---|---|
 | Ubuntu release | OS version and compatibility | Select and verify in AWX-002 |
-| Ubuntu ISO filename and absolute path | Hyper-V installation DVD media | Obtain in AWX-002 |
+| Original Ubuntu ISO filename and absolute path | Unchanged source for customized media | Obtain in AWX-002 |
+| Customized ISO filename and absolute path | Hyper-V boot DVD media | Generate or verify compatible derivative in AWX-002 |
+| Customized ISO SHA-256 and GRUB settings | Derived media identity and automated boot behavior | Generate and verify in AWX-002 |
 | Ubuntu ISO SHA-256 | Integrity check against trusted release metadata | Obtain and verify in AWX-002 |
 | Seed ISO filename and absolute path | Hyper-V configuration DVD media | Generate in AWX-002 |
 | Seed ISO volume label | NoCloud discovery | Reference cidata; verify in AWX-002 |
@@ -823,7 +877,7 @@ local-hostname: ubuntu-awx-02
 
 #### What happens next
 
-AWX-001.8 collects host and network planning values using the following instructions. AWX-002 selects and verifies Ubuntu media, prepares the installation account and SSH public key, builds complete user-data and meta-data, validates the selected installer schema, generates the seed ISO and verifies its actual contents. AWX-003 creates the VM, configures virtual hardware, attaches only the OS disk and both ISO files, initiates Autoinstall and verifies the installed OS. AWX-004 attaches and prepares the dedicated database disk. No media acquisition, seed generation or VM creation occurs in AWX-001.8.
+AWX-001.8 collects host and network planning values using the following instructions. AWX-002 covers the complete three-ISO lifecycle using the planned sequence below. AWX-003 creates the VM, configures virtual hardware, attaches only the OS disk, customized boot ISO and per-VM seed ISO, initiates Autoinstall and verifies the installed OS. AWX-004 attaches and prepares the dedicated database disk. No media acquisition, seed generation or VM creation occurs in AWX-001.8.
 
 ### AWX-001.8.1 — Review prerequisite verification results
 
@@ -873,3 +927,25 @@ Keep the following values in local working notes for use in AWX-002 and AWX-003.
 ### AWX-001.8.7 — Verify readiness and continue
 
 Continue to AWX-002 when required host checks pass, no unresolved blocking hardware issue exists, CPU/memory/storage planning is feasible, a suitable external switch is identified, and network configuration values can be established safely. Complete and verify IP, prefix, gateway, DNS and any other seed inputs before generating the NoCloud seed; confirm MAC, final paths, capacity, target identity and collision checks before VM provisioning. If a required value is unknown, resolve it before the dependent task. If host configuration changes, repeat the relevant read-only verification. No formal customer milestone acceptance is required. Next: AWX-002 — Ubuntu ISO and NoCloud seed. Do not create or start the VM yet.
+
+
+## AWX-002 — Ubuntu ISO, customized Autoinstall ISO and NoCloud seed preparation (planned)
+
+The customer must be able to build all required media from scratch. A verified compatible customized ISO may be reused; the machine-specific seed must be newly generated. The following is the planned sequence, not executable instructions or authorization to acquire software.
+
+| Step | Objective |
+|---|---|
+| AWX-002.1 | Explain three ISO artifacts and their relationship (see AWX-001.8.0) |
+| AWX-002.2 | Download and verify original Ubuntu ISO |
+| AWX-002.3 | Prepare ISO creation tools and working directories |
+| AWX-002.4 | Extract and modify GRUB configuration |
+| AWX-002.5 | Generate customized Ubuntu Autoinstall ISO |
+| AWX-002.6 | Verify customized ISO, checksum and boot configuration |
+| AWX-002.7 | Prepare machine-specific parameters |
+| AWX-002.8 | Generate and validate user-data |
+| AWX-002.9 | Generate and validate meta-data |
+| AWX-002.10 | Generate NoCloud seed ISO |
+| AWX-002.11 | Verify seed label, filenames and contents |
+| AWX-002.12 | Prepare customized boot ISO and seed ISO for Hyper-V provisioning |
+
+Release selection, exact tools, schema, boot compatibility and complete commands remain pending research and validation. Historical command patterns in AWX-001.8.0 are illustrative, not verified against current local ISO bytes.
