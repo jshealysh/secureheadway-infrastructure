@@ -27,7 +27,7 @@ AWX-001.2 and AWX-001.3 current callers validated on existing host; AWX-001.4 ex
 
 | ID | Required procedure | Independent gate |
 |---|---|---|
-| AWX-001.1 | Hardware and infrastructure planning | Formal closure pending |
+| AWX-001.1 | Hardware and infrastructure planning | Existing-host planning accepted conditionally; final values pending |
 | AWX-001.2 | Windows OS prerequisites | Existing-host accepted |
 | AWX-001.3 | Host hardware health verification | Existing-host runtime verified; conditional readiness retained |
 | AWX-001.4 | [Hardware virtualization verification](#awx-0014-r01--hardware-virtualization-verification) | Existing-host runtime verified |
@@ -64,7 +64,7 @@ Current customer procedures appear below; remaining procedures will be added inc
 
 ## AWX-001.1 — Hardware and infrastructure planning
 
-Review the proposed resource allocation above against actual concurrent workloads using AWX-001.3. Verify sufficient CPU, memory, disk capacity and network availability; approve unique identity and storage placement before provisioning. Formal planning closure pending. Optional investigation is in the hardware guide.
+Review the proposed resource allocation above against actual concurrent workloads using AWX-001.3. Verify sufficient CPU, memory, disk capacity and network availability; approve unique identity and storage placement before provisioning. Existing-host planning accepted conditionally; final configuration values remain pending. Optional investigation is in the hardware guide.
 
 ## AWX-001.2 R04 — Windows operating system prerequisites
 
@@ -677,7 +677,7 @@ Expected executable PASS and both outer EXECUTION PASS markers; review all actua
 
 ## AWX-001.7 — Cumulative independent verification
 
-2026-12-07: six current customer callers and twelve associated standalone scripts reviewed. All twelve current standalone files matched their immutable pinned versions in content and Git blob; SHA-256 recalculated from ASCII content and matched all twelve pins. Six caller defaults true and BEGIN identifiers reviewed. Existing-host runtime evidence previously reviewed and recorded in Current State Index. No repeat execution required for this scoped review. CIV-01–03 PASS; CIV-04 current status reconciliation; CIV-05 qualified PASS subject to conditional hardware readiness and concurrent workload restrictions; CIV-06 outstanding requirements tracked; CIV-07 qualified (new records sanitized, historical disclosure/private archive review outstanding); CIV-08 ready for formal conditional host acceptance review, not provisioning approval. Fresh-host and negative-path testing, final storage/network/resource decisions, physical identity and LAN uniqueness confirmation before provisioning remain required as applicable. No clean rebuild requirement closed. Internal project acceptance pending; customers follow AWX-001.8 without formal milestone acceptance. No infrastructure changes.
+2026-12-07: six current customer callers and twelve associated standalone scripts reviewed. All twelve current standalone files matched their immutable pinned versions in content and Git blob; SHA-256 recalculated from ASCII content and matched all twelve pins. Six caller defaults true and BEGIN identifiers reviewed. Existing-host runtime evidence previously reviewed and recorded in Current State Index. No repeat execution required for this scoped review. CIV-01–03 PASS; CIV-04 current status reconciliation; CIV-05 qualified PASS subject to conditional hardware readiness and concurrent workload restrictions; CIV-06 outstanding requirements tracked; CIV-07 qualified (new records sanitized, historical disclosure/private archive review outstanding); CIV-08 ready for formal conditional host acceptance review, not provisioning approval. Fresh-host and negative-path testing, final storage/network/resource decisions, physical identity and LAN uniqueness confirmation before provisioning remain required as applicable. No clean rebuild requirement closed. Internal project AWX-001 accepted on 2026-12-07 for the existing host and customer documentation, subject to conditional readiness and workload restrictions; customers follow AWX-001.8 without formal milestone acceptance. No infrastructure changes.
 
 
 ## AWX-001.8 — Final host preparation and configuration planning
