@@ -4496,3 +4496,8 @@ try {
 ```
 
 
+
+
+### R04 runtime verification — READY_FOR_INSTALLATION
+
+Observed customer execution after successful Reset R03: saved configuration defaults reused, network inventory confirmed, replacement authorized, AWX-002.6 PASS, PWD-V05 LF known-answer test PASS on Windows, AWX-002.7 password hash PASS, AWX-002.8 structural round-trip PASS, AWX-002.9 metadata PASS, AWX-002.10 seed creation PASS, AWX-002.11 mounted label/root names/bytes PASS, AWX-002.12 pre-installation readiness PASS; final READY_FOR_INSTALLATION. Instance ID retained. No credentials, hashes of credential-bearing artifacts, or private configuration identifiers published. Raw local artifacts not independently inspected. Actual installer acceptance and console/SSH authentication pending AWX-003 R02; no clean rebuild closure. Next execute current AWX-003 R02 from consolidated runbook.
