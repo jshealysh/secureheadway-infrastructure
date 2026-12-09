@@ -89,3 +89,7 @@ The implementation automatically discovers conventional candidates and permits e
 Unknown is not equivalent to obsolete. No arbitrary minimum version or automatic latest-version requirement. No execution of untrusted utilities, automatic installation, upgrade or repair. AWX-002.2.5 remains final capability gate for both reuse and newly installed distributions. AWX-002.2.3.6 readiness disposition applies to both branches; conditional acquisition activities .3–.5 only when needed.
 
 Detailed release/security policy and practical trust evidence mechanism remain unresolved. Develop and review those before releasing an executable readiness check. A reference release tested in research is not automatically a security baseline. No scripts or runtime results published by this design change.
+
+## 2026-12-09 — Accepted minimum release policy
+
+The administrator accepts Git for Windows 2.56.1.2 as the minimum project-supported version for manual AWX. This supersedes the earlier no-minimum policy. Earlier versions require upgrade under project policy, not necessarily because they are vulnerable. Equal or later versions proceed to remaining trust, security and capability checks; never automatically downgrade. Unknown versions fail verification. Approved acquisition reference: v2.56.1.windows.2, Git-2.56.1.2-64-bit.exe, subject to authentication and security suitability before use. No automated lifecycle management. Existing installed-file trust mechanism remains unresolved; minimum version alone cannot authorize READY.
