@@ -902,3 +902,33 @@ Administrator approved replacement of the active three-ISO design with the origi
 ## 2026-12-09 — Approved AWX-002.6–12 consolidation
 
 Administrator approved one PowerShell implementation and one customer-facing execution procedure for AWX-002.6 through AWX-002.12. Retain all seven identifiers as internal phases with individual verification and traceability. Preserve accepted AWX-002.1–5 and executable scripts. The consolidated procedure prepares machine configuration, password hash, user-data, meta-data, Windows IMAPI CIDATA seed ISO and installation readiness evidence; original authenticated ISO remains unchanged. No VM creation, VHDX creation, host networking changes, Ubuntu installation or Ansible implementation. Detailed design begins with CON-D01 (scope and architecture); parameter register, schema, security, artifact generation, verification and recovery design remain pending. No consolidated script released or executed; explicit execution authorization required. Existing acceptance qualifications and open rebuild requirements remain unchanged.
+
+
+## 2026-12-09 — CON-D01 R01 accepted: consolidated scope and architecture
+
+Administrator formally accepted CON-ARCH-001–020, subject to outstanding detailed design decisions.
+
+| ID | Requirement |
+|---|---|
+| CON-ARCH-001 | One customer-facing executable PowerShell script |
+| CON-ARCH-002 | One inline runbook execution block |
+| CON-ARCH-003 | Windows PowerShell 5.1 x64 compatibility |
+| CON-ARCH-004 | Modular, extensively documented internal functions |
+| CON-ARCH-005 | Retain all seven AWX phase identifiers |
+| CON-ARCH-006 | Reuse previously established installation configuration |
+| CON-ARCH-007 | Automatically discover reliable machine-specific information |
+| CON-ARCH-008 | Support customer-selected values and parameter overrides |
+| CON-ARCH-009 | Require confirmation before configuration-changing operations |
+| CON-ARCH-010 | Stop dependent phases when verification fails |
+| CON-ARCH-011 | Support safe repeated execution |
+| CON-ARCH-012 | Protect sensitive configuration and authentication artifacts |
+| CON-ARCH-013 | Preserve the authenticated original Ubuntu ISO |
+| CON-ARCH-014 | Generate the seed ISO using Windows-native IMAPI |
+| CON-ARCH-015 | Produce structured verification evidence |
+| CON-ARCH-016 | Independently verify generated artifacts |
+| CON-ARCH-017 | Prevent concurrent operations in the same workspace |
+| CON-ARCH-018 | No virtual machine or VHDX creation |
+| CON-ARCH-019 | No modification of physical host networking |
+| CON-ARCH-020 | No dependency on Ansible, WSL, standalone MSYS2 or custom Ubuntu ISO creation |
+
+Inputs: accepted installation configuration, tools, authenticated Ubuntu trust artifacts and original ISO. Internal phases AWX-002.6 parameter collection/validation, .7 secure salted SHA-512 crypt password hash, .8 validated autoinstall user-data, .9 validated instance metadata, .10 IMAPI CIDATA ISO generation, .11 independent mount/content/hash verification and dismount, .12 cross-artifact readiness verification. Five logical layers: execution control, configuration management, artifact generation, independent verification, evidence/reporting. Fail closed; dependent phases not run on failure; protected staging, verify before promotion, invalidate stale readiness, cleanup locks and mounts. Multi-file promotion recovery remains to be designed. Plaintext passwords never written to disk, console or visible command line; hashes, seed and user-data protected. Shared release artifacts unchanged; machine-specific artifacts private. Customer runbook explains objective, architecture, prerequisites, inputs, discovery, security, one pinned execution block, expected results, troubleshooting and next activity; no internal acceptance requirements. Document function purpose, types, dependencies, logic, side effects, security, outputs, failures and traceability. Filename, schema, exact paths, hash reuse, YAML validation, IMAPI details, verification IDs and recovery remain pending CON-D02–09. No VM/VHDX creation, host network changes, Ubuntu/K3s/AWX installation, Ansible or generalized lifecycle framework. Readiness is not installation acceptance. No implementation development or execution authorized.
