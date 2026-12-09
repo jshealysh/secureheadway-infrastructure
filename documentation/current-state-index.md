@@ -1399,3 +1399,8 @@ Reset R02 removed VM registration and OS disk; read-only diagnostic confirmed da
 ### Reset R03 runtime verification — PASS
 
 Observed customer execution: script integrity and syntax PASS, explicit DELETE confirmation, RESET PASS. Following R02 partial removal, R03 completed residual empty-directory cleanup and readiness invalidation according to its success path. Saved configuration retained. This validates the observed resume path, not every reset branch; raw local files not independently inspected. Next execute AWX-002.6–12 R04 from the runbook, require known-answer test and READY_FOR_INSTALLATION before AWX-003 R02. No private paths or credentials published.
+
+
+### Active runbook consolidation
+
+Customer requested removal of superseded executable procedures. Runbook b5533b525b96ce910bf3bc462fde22a6818ff08e contains one current invocation each for preparation R04, VM creation R02 and optional reset R03, with top navigation. Superseded procedures preserved in implementation history 48d8153c1bb9f51bd8cc4081727155800148ec75. Earlier prerequisites preserved; no script bytes changed. Next execute AWX-002.6–12 R04 — Prepare installation artifacts; reset already passed. Runtime qualifications unchanged.
