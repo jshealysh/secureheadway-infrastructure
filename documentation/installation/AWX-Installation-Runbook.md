@@ -1526,7 +1526,7 @@ This is illustrative. Discover and validate actual paths on the customer's host.
 
 ###### D.1 Existing installations
 
-An existing installation is not automatically rejected because its version differs from the development reference version. Reuse is permitted when applicable trust, integrity, security and capability requirements are satisfied.
+An existing installation is not automatically rejected because its version differs from the development reference version. Reuse is permitted for administrator-trusted installations meeting the minimum version 2.56.1.2 and R02 prerequisite checks. Independent installed-file auditing and vulnerability evaluation are deferred.
 
 ###### D.2 New installations
 
@@ -1540,7 +1540,7 @@ When acquisition is necessary, the procedure identifies a specific approved rele
 | GnuPG | 2.4.9 |
 | OpenSSL | 4.1.0 |
 
-These are tested research reference versions, not mandatory minimum versions or evidence that other versions are incompatible. Formal compatibility is established through required capability verification.
+These are tested research reference versions. Git for Windows 2.56.1.2 is also the minimum supported version; the other reference versions are not mandatory minimums. Formal compatibility is established through required capability verification.
 
 ##### E. Existing installation reuse requirements
 
@@ -1549,9 +1549,9 @@ These are tested research reference versions, not mandatory minimum versions or 
 | GIT-R01 | The intended Git installation can be uniquely identified. |
 | GIT-R02 | The installation directory and executable paths can be established. |
 | GIT-R03 | The installed software version can be determined. |
-| GIT-R04 | Sufficient trusted evidence of software origin and authenticity is available. |
-| GIT-R05 | Installed software integrity can be satisfactorily established. |
-| GIT-R06 | The installed software is suitable from a security perspective. |
+| GIT-R04 | Administrator confirms existing software is from a trusted source. |
+| GIT-R05 | Independent installed-file integrity auditing deferred for manual prerequisite checks. |
+| GIT-R06 | Minimum supported version enforced; independent vulnerability evaluation deferred. |
 | GIT-R07 | All required bundled executables are available. |
 | GIT-R08 | The required software capabilities pass functional verification. |
 | GIT-R09 | The installed versions, verification results and reuse decision are recorded. |
@@ -1568,7 +1568,7 @@ These are tested research reference versions, not mandatory minimum versions or 
 | An installer has a valid digital signature | Does not independently establish integrity of previously installed files. |
 | All required utilities exist | Does not establish their functional capabilities. |
 
-The existing installation evaluation procedure will establish appropriate verification methods.
+R02 establishes practical prerequisite readiness, not independent security certification.
 
 ##### F. New installation acquisition requirements
 
@@ -1614,7 +1614,7 @@ flowchart TD
     E -->|No| F
     E -->|Yes| R[AWX-002.2.3.6 Readiness disposition]
     F --> R
-    R -->|Reuse| G[AWX-002.2.5 Verify bundled capabilities]
+    R -->|Reuse| G[AWX-002.2.5 Reuse READY evidence or rerun after installation]
     R -->|Install required and authenticated| H[AWX-002.2.4 Install Git]
     H --> G
 ```
@@ -1630,7 +1630,7 @@ flowchart TD
 | Installer authentication fails | Stop; investigate before installation. |
 | Bundled capability verification fails | Stop dependent activities and resolve the failure. |
 
-Final reuse requires successful bundled capability verification.
+R02 READY satisfies bundled prerequisite verification; do not repeat successful checks.
 
 ##### I. Execution environment and access requirements
 
@@ -1670,7 +1670,7 @@ The procedure assumes an administrator-trusted existing installation, discovers 
 
 | Result | Customer action |
 |---|---|
-| READY | Skip acquisition and installation; continue through AWX-002.2.3.6 to AWX-002.2.5 final verification. |
+| READY | Skip acquisition and installation; use the READY result for AWX-002.2.3.6 and AWX-002.2.5 without rerunning. |
 | UPGRADE REQUIRED | Follow conditional approved release acquisition and authentication. |
 | INSTALLATION REQUIRED | Follow conditional approved release acquisition and authentication. |
 | VERIFICATION FAILED | Stop and resolve the reported issue or follow authenticated acquisition instructions. |
@@ -1682,7 +1682,7 @@ flowchart TD
     B -->|Upgrade or installation required| D[AWX-002.2.3.3-5 Acquire and authenticate]
     B -->|Verification failed| E[Resolve issue or conditional acquisition]
     D --> C
-    C -->|Reuse| F[AWX-002.2.5 Final capability verification]
+    C -->|Reuse| F[AWX-002.2.5 Reuse READY evidence or rerun after installation]
     C -->|Authenticated installer required| G[AWX-002.2.4 Install or upgrade]
     G --> F
 ```
@@ -1704,7 +1704,7 @@ The minimum project-supported version is 2.56.1.2. Earlier versions require upgr
 
 Use elevated Windows PowerShell 5.1 x64 on the intended physical Hyper-V host. Any working directory is acceptable. HTTPS access to raw.githubusercontent.com and read/write access to $env:TEMP are required. No manual download, GitHub account, separate invocation or preparation exercise. Run only if existing software was installed from a trusted source; otherwise stop and use authenticated acquisition instructions. This replaces independent installed-file auditing and vulnerability assessment for this manual prerequisite. Installer authentication remains required for new installation or upgrade.
 
-Copy the entire block below into the console. This is the first runtime validation of R02.
+Copy the entire block below into the console.
 
 ```powershell
 & {
@@ -1741,3 +1741,16 @@ Copy the entire block below into the console. This is the first runtime validati
 ```
 
 Retain BEGIN/END output locally. READY means minimum version and utility startup probes, SHA512 crypt output format and path conversion passed. Full Ubuntu signature verification occurs later. INSTALLATION REQUIRED means no conventional candidate found; confirm no custom installation before installing. UPGRADE REQUIRED means below minimum. VERIFICATION FAILED means stop and investigate. If retrieval, checksum, syntax or execution policy fails, stop; do not bypass controls. No installation or upgrade is performed by this script. R01 preparation evidence is historical only.
+
+
+#### AWX-002.2.3.6 — Determine installation readiness and continuation
+
+Use the R02 final determination. READY: reuse existing Git; skip AWX-002.2.3.3–.5 and conditional AWX-002.2.4. UPGRADE REQUIRED: acquire and authenticate the approved installer before upgrading. INSTALLATION REQUIRED: confirm absence of custom installations, then acquire and authenticate before installing. VERIFICATION FAILED: stop and resolve the issue. No separate execution or acceptance is required for this decision. Conditional acquisition and installation procedures remain to be completed in this runbook before customers needing those paths can proceed.
+
+#### AWX-002.2.5 — Verify bundled software capabilities
+
+An existing R02 READY result satisfies this prerequisite activity; do not repeat checks. After a conditional installation or upgrade, run the same R02 procedure and continue only on READY. PRE-006–011 are covered at prerequisite level: Git runtime version, GPG/GPGV/GPGCONF startup, OpenSSL startup and SHA512 crypt output format, and cygpath conversion. Actual key inspection, signature verification and GnuPG configuration operations occur during AWX-002.4; actual password generation occurs during AWX-002.7. Startup does not prove signature verification.
+
+#### AWX-002.2.6 — Verify prerequisite readiness and continue
+
+Reuse the successful Windows capability results from AWX-002.2.2 (PRE-001–005 and PRE-012) and Git readiness results from AWX-002.2.3.2 (PRE-006–011). If both procedures passed and Git reports READY, proceed directly to AWX-002.3 — Establish the installation directory structure. Otherwise resolve the reported issue before proceeding. No additional script, repeated tests or formal customer acceptance required. Actual ISO authentication and seed creation remain later tasks.
