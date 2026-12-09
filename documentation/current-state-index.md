@@ -1262,3 +1262,8 @@ Administrator accepted Git for Windows 2.56.1.2 minimum for manual AWX. Design c
 ## 2026-12-09 — Git readiness R01 preparation delivery
 
 Implementation review draft published at `f018a214907ab500aa3f4247ed95b2ede615b8eb`, SHA256 E3CAA9398095E1A27141061D3E343EFC261A0A64373FF4B48EA1830D7F685B38. Preparation-only invocation published at `54733e9777a50d9c631202a7e34e1b77f28254ca`, SHA256 F047E600F84398897D8E4969813FAB2824BA29D2C71B8649617E1D2185F7064E. Both publication contents independently compared. Runbook preparation caller and instructions published at `bd86e55b50175ff57e9c59d178cb469c4d0468ac`, independently retrieved at immutable commit and main with exact matches and prior content preserved. ExecutionApproved false; invocation explicitly blocks implementation execution. Next validate preparation on Windows host, then complete trust and capability criteria and release executable revision. No runtime evidence, readiness acceptance, software installation or infrastructure changes.
+
+
+## 2026-12-09 — AWX-002.2.3.2 R01 preparation accepted
+
+Administrator accepted preparation validation (15/15 evidence review checks passed). Sanitized verification evidence published at `ae01317329394eb4d82e20937d97df9b30e29a92`, independently retrieved at immutable commit and main with exact content matches. Both caller and invocation PREPARATION PASS; implementation not executed. Next: complete executable readiness implementation R02, including installed trust and required capability checks, then publish pinned invocation and caller and validate runtime. No Git readiness or clean rebuild acceptance. No infrastructure changes.
