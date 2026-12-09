@@ -1,0 +1,73 @@
+# AWX existing Git for Windows evaluation design
+
+Status: Approved evaluation approach, 2026-12-09. Detailed verification methods and runtime validation pending. Internal design, not customer execution instructions.
+
+## Scope and objectives
+
+AWX-002.2.3.2 evaluates an existing installation without installing, upgrading, repairing or uninstalling Git. Establish identity, paths, version, origin, authenticity, integrity, security suitability and required executable availability. Eligibility is provisional until AWX-002.2.5 functional verification. Preserve capability-based reuse and version-pinned acquisition, Windows PowerShell 5.1 Desktop x64, manual AWX scope and deferred Ansible/version lifecycle work.
+
+## Evaluation sequence
+
+| Activity | Objective |
+|---|---|
+| AWX-002.2.3.2.1 | Identify and inventory the existing installation |
+| AWX-002.2.3.2.2 | Establish trusted software reference evidence |
+| AWX-002.2.3.2.3 | Verify installed software authenticity and integrity |
+| AWX-002.2.3.2.4 | Evaluate software security suitability |
+| AWX-002.2.3.2.5 | Establish eligibility for reuse and continuation |
+
+## Trust methodology
+
+An authenticated installer is not proof of the current installed files. Some legitimate bundled executables lack individual Authenticode signatures. A locally calculated hash without a trusted comparison value is inventory, not authenticity evidence.
+
+Support three evidence routes: (1) previously authenticated installation records linked to a trusted installed-file manifest and current comparison; (2) an authenticated official matching reference distribution, extracted with trusted tools, with equivalence of packaging and relevant files established; (3) trusted organizational software distribution/integrity records satisfying equivalent requirements. No route is automatically sufficient. Missing or inconsistent evidence blocks reuse until resolved.
+
+Verify required executables and relevant runtime dependencies, resolution paths and execution-affecting configuration. Use absolute executable paths; absolute paths alone do not secure DLL or subprocess resolution. Entire-installation auditing is not a required objective; user repositories and unrelated configuration are excluded. Exact dependency scope and safe execution environment remain to be designed.
+
+## Initial inventory design
+
+No candidate Git utility may execute during initial inventory. Use trusted Windows PowerShell and native inspection facilities. Collect metadata, hashes and signature information without treating observations as proof of trust.
+
+| Parameter | Purpose and acquisition |
+|---|---|
+| ComputerName | Automatically observed local NetBIOS name; customer confirms physical host |
+| GitExecutablePath | Intended candidate from AWX-002.2.2; customer selects if ambiguous |
+| ExecutionApproved | Boolean true for read-only execution; false optional preparation |
+
+| ID | Verification activity |
+|---|---|
+| GIT-I01 | Windows platform and intended host |
+| GIT-I02 | PowerShell version, edition and architecture |
+| GIT-I03 | Administrative privileges |
+| GIT-I04 | Validate supplied Git executable path |
+| GIT-I05 | Establish installation root |
+| GIT-I06 | Inspect relevant installation registry records |
+| GIT-I07 | Inspect executable version metadata without executing |
+| GIT-I08 | Identify required bundled executable paths |
+| GIT-I09 | Collect file sizes and SHA-256 checksums |
+| GIT-I10 | Inspect Authenticode signature information |
+| GIT-I11 | Identify relevant runtime files and path-related risks |
+| GIT-I12 | Report inventory and outstanding trust requirements |
+
+Use established pinned caller/invocation/implementation architecture. Elevated Windows PowerShell 5.1 x64 on intended physical host, any working directory, anonymous HTTPS script retrieval from raw.githubusercontent.com, temporary scripts under $env:TEMP, local read and temporary write permissions. Retain private evidence locally. No persistent configuration changes.
+
+## Requirements traceability
+
+| Requirement | Activity |
+|---|---|
+| GIT-R01, R02 | .2.1 |
+| GIT-R03 | .2.1 metadata, confirm after trust verification |
+| GIT-R04 | .2.2–3 |
+| GIT-R05 | .2.3 |
+| GIT-R06 | .2.4 |
+| GIT-R07 | .2.1 |
+| GIT-R08 | AWX-002.2.5 |
+| GIT-R09 | .2.5 and AWX-002.2.5 |
+
+## Open design and research questions
+
+Reference distribution format, trusted extraction method, packaging equivalence, runtime dependency scope, trusted comparison method, security advisory criteria, handling unavailable reference artifacts, and safe execution controls remain pending. No minimum supported Git version established. Do not assume extraction with approved Windows-native tools is feasible without verification. No new research execution, scripts, software acquisition or infrastructure changes authorized by this design publication.
+
+## Documentation lifecycle
+
+Publish approved customer procedures and scripts incrementally; keep technical investigations and alternatives separate from customer instructions. Record sanitized observed results in verification/AWX-Clean-Rebuild-Verification.md and continuation status in documentation/current-state-index.md. Independently verify each publication. Customer does not perform internal acceptance or documentation administration.
