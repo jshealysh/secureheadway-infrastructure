@@ -2087,3 +2087,79 @@ try {
 ### Step 3 — Observe and verify installation
 
 Open Hyper-V Manager / VMConnect for the new VM. Observe installer, respond to any destructive-install confirmation only after verifying target is the new empty OS disk. Record whether interaction was required; do not claim unattended installation if it was. At successful completion use installer reboot/poweroff prompt. With VM off, remove both DVD media in Hyper-V settings and put OS disk/Ubuntu boot entry first; verify no database disk and automatic checkpoints disabled. Boot and log in using configured account. Run `hostnamectl`, `cat /etc/os-release`, `ip -4 addr`, `ip route`, `resolvectl status`, `lsblk`, `systemctl is-active ssh`, `cloud-init status --long`. Verify configured hostname, Ubuntu release, IP/prefix, default route, DNS, single OS disk and SSH service. From Windows test `ssh username@guest-ip` using selected authentication; verify host key through console. Do not share credentials or raw installer logs. Report sanitized results and whether installation required interaction. AWX-003 remains unaccepted until actual runtime verification. Post-install automation not yet delivered.
+
+
+## CURRENT procedure — corrected password transport and failed installation restart
+
+Supersedes R03 and AWX-003 R01; do not execute those revisions. R03 preparation passed and installed Ubuntu reached expected console hostname, but login failed. Windows CRLF and LF hashes differed with public DiagnosticTest123! and AWXTestSalt; independently reproduced with Linux OpenSSL. Both R04 customer password operations explicitly use LF and a public known-answer test gates hashing. Actual authentication remains pending. No actual password or private host identifiers published.
+
+### Restart only after a failed disposable VM installation
+
+Skip reset for a fresh installation. For failed test VM, use Hyper-V Manager Shut Down (not Save); if unavailable, use Turn Off only after confirming installer has finished and no writes are in progress. Reset verifies recorded VM ID, configuration digest, sole OS disk, off state, no checkpoints and no other VM sharing disk. Type RESET followed by configured VM name only after reviewing paths. VM registration is removed; OS disk and remaining configuration directory archived beside originals, readiness record archived. Retain archive privately; it contains credentials and installed data. Stop on partial failure; do not rerun blindly. No database disk deletion. No automatic archive deletion.
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$uri = 'https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/a548d158ddc2959b571aaa67c144f62265c6894b/documentation/installation/installation-runbook-scripts/AWX-003-Reset-R01.ps1'
+$expected = '970B55C9AD5E984F0BE0C768A850FB8B6CDC41CF53297E0C0DAE08CA72CDA413'
+$dir = Join-Path $env:TEMP ('AWX-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $dir | Out-Null
+$file = Join-Path $dir 'install.ps1'
+try {
+ Invoke-WebRequest -UseBasicParsing -Uri $uri -OutFile $file
+ if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -cne $expected) { throw 'Checksum mismatch.' }
+ $tokens=$null; $errors=$null
+ $null=[System.Management.Automation.Language.Parser]::ParseFile($file,[ref]$tokens,[ref]$errors)
+ if ($errors.Count -gt 0) { $errors | Out-Host; throw 'Syntax validation failed.' }
+ if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -cne $expected) { throw 'Pre-execution checksum mismatch.' }
+ Write-Host 'Script integrity and syntax: PASS'
+ & $file
+} finally { Remove-Item -LiteralPath $dir -Recurse -Force }
+```
+
+Require RESET PASS before continuing.
+
+### Prepare corrected installation artifacts (AWX-002.6–12 R04)
+
+Use existing configuration defaults and confirm network uniqueness. Reenter password. Require PWD-V05 PASS and END READY_FOR_INSTALLATION.
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$uri = 'https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/4538c0a374ba3151fe39aeb5fd1cda76c355adf1/documentation/installation/installation-runbook-scripts/AWX-002.6-12-R04.ps1'
+$expected = 'E08E6D194AC296539FD09B42ED2CDB65D4C8927166FF913A053492052023F534'
+$dir = Join-Path $env:TEMP ('AWX-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $dir | Out-Null
+$file = Join-Path $dir 'install.ps1'
+try {
+ Invoke-WebRequest -UseBasicParsing -Uri $uri -OutFile $file
+ if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -cne $expected) { throw 'Checksum mismatch.' }
+ $tokens=$null; $errors=$null
+ $null=[System.Management.Automation.Language.Parser]::ParseFile($file,[ref]$tokens,[ref]$errors)
+ if ($errors.Count -gt 0) { $errors | Out-Host; throw 'Syntax validation failed.' }
+ if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -cne $expected) { throw 'Pre-execution checksum mismatch.' }
+ Write-Host 'Script integrity and syntax: PASS'
+ & $file
+} finally { Remove-Item -LiteralPath $dir -Recurse -Force }
+```
+
+### Create VM (AWX-003 R02)
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$uri = 'https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/fc11011efd1f7df33ef9c352bad221074553aa98/documentation/installation/installation-runbook-scripts/AWX-003-R02.ps1'
+$expected = '371BEBC919F587173EEFE69BADAB2AB7D781CB2F5F43B8BD8F83A835134B628D'
+$dir = Join-Path $env:TEMP ('AWX-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $dir | Out-Null
+$file = Join-Path $dir 'install.ps1'
+try {
+ Invoke-WebRequest -UseBasicParsing -Uri $uri -OutFile $file
+ if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -cne $expected) { throw 'Checksum mismatch.' }
+ $tokens=$null; $errors=$null
+ $null=[System.Management.Automation.Language.Parser]::ParseFile($file,[ref]$tokens,[ref]$errors)
+ if ($errors.Count -gt 0) { $errors | Out-Host; throw 'Syntax validation failed.' }
+ if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -cne $expected) { throw 'Pre-execution checksum mismatch.' }
+ Write-Host 'Script integrity and syntax: PASS'
+ & $file
+} finally { Remove-Item -LiteralPath $dir -Recurse -Force }
+```
+
+Require INSTALLATION_STARTED. In VMConnect expect `Continue with autoinstall? (yes|no)` because kernel autoinstall authorization is not supplied. Verify new empty OS disk only, enter yes. Installation is automated with manual authorization, not unattended. Follow preceding post-install checks, including removing both ISO media, booting installed OS and verifying console and SSH login. Stop if authentication fails. Candidates require runtime testing; full interactive retry coverage remains incomplete.
