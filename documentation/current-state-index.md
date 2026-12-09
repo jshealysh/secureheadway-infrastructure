@@ -1322,3 +1322,8 @@ Implementation b43a76c5a7c1e82e5b2e6e01ea7eda34f9eaa0eb, SHA256 CEAEF795CDD5B68B
 ## 2026-12-09 — AWX-002.4 R01 correction
 
 First runtime attempt TRUST-V01–03 PASS, acquisition authorized, pointer guard FAILED before downloads. Source review identified registry loop reusing environment variable name; renamed registry loop variable only. Corrected implementation 35a073a82873439a436cddf1886bde230e8fb737, SHA256 52A8093EFF372DC2E35F669DDA18B7C7EE0E230744C157DAAE6989196D29FD82; runbook e5377a231c6410780ea9625f848c705995a877a6. Exact immutable/main comparisons passed. Retest pending; no trust authentication or acceptance yet.
+
+
+## 2026-12-09 — AWX-002.4 R01 accepted
+
+User authorized publication of successful corrected runtime evidence. TRUST-V01–12 PASS; script integrity and syntax PASS; approved signing fingerprint and authenticated ISO checksum match research. Sanitized evidence 82d27fb5952fc3b9f4980f50b7802dc11f1f9773; runbook e929333b754d0b54f90c7f2436ff57ad7e8cdeda; corrected implementation 35a073a82873439a436cddf1886bde230e8fb737 unchanged and verified against main. Exact immutable/main documentation comparisons passed. Recovery and negative paths remain open; raw JSON not independently inspected. Next AWX-002.5 — Download and verify original Ubuntu ISO, independently reauthenticate trust artifacts. No ISO download or infrastructure changes by publication.
