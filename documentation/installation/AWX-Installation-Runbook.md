@@ -1652,3 +1652,43 @@ Each executable procedure identifies its specific network endpoints, input param
 ##### J. Completion and continuation
 
 Complete this activity by understanding the software selection and reuse requirements. No formal customer acceptance document, additional discovery script, software download or installation is required at this stage. Continue according to the Git discovery results obtained during AWX-002.2.2.
+
+
+#### AWX-002.2.3.2 — Evaluate the existing Git installation
+
+##### A. Purpose
+
+Evaluate an existing Git for Windows candidate identified during AWX-002.2.2 before deciding whether acquisition or installation is required. Establish identity, paths, version, origin, authenticity, integrity, security suitability and required bundled executable availability. This evaluation does not install, upgrade, repair or uninstall Git. Final reuse requires AWX-002.2.5 functional capability verification.
+
+##### B. Evaluation sequence
+
+| Activity | Objective |
+|---|---|
+| AWX-002.2.3.2.1 | Identify and inventory the existing installation |
+| AWX-002.2.3.2.2 | Establish trusted software reference evidence |
+| AWX-002.2.3.2.3 | Verify installed software authenticity and integrity |
+| AWX-002.2.3.2.4 | Evaluate software security suitability |
+| AWX-002.2.3.2.5 | Establish eligibility for reuse and continuation |
+
+```mermaid
+flowchart TD
+    A[Existing Git candidate] --> B[Identify and inventory without executing Git]
+    B --> C[Establish trusted reference evidence]
+    C --> D[Verify installed authenticity and integrity]
+    D --> E[Evaluate security suitability and executable availability]
+    E --> F{Eligible for reuse?}
+    F -->|Yes| G[AWX-002.2.5 Functional verification]
+    F -->|No or unresolved| H[Resolve deficiencies or conditional acquisition]
+```
+
+##### C. Evidence and safety requirements
+
+Identify the intended installation if multiple candidates exist. Retain relevant installation records or trusted organizational integrity evidence locally if available. An authenticated installer alone does not establish installed-file integrity; unsigned bundled executables may be legitimate but require trusted evidence. A calculated checksum alone is not proof of authenticity. Do not execute unverified Git utilities during initial inventory. Do not install or upgrade software as part of this evaluation.
+
+##### D. Execution environment
+
+Subsequent executable procedures use elevated Windows PowerShell 5.1 Desktop x64 on the intended physical Hyper-V host, with anonymous public HTTPS script retrieval, temporary script storage and local private evidence retention. Follow the specific parameter acquisition, permissions, execution, verification and troubleshooting instructions in each subordinate procedure.
+
+##### E. Continue
+
+This overview is reading-only. If an existing candidate is available, continue with AWX-002.2.3.2.1 when its detailed procedure is available. If no candidate exists after checking nonstandard installations, follow conditional acquisition. Do not proceed to functional execution until the trust and security gates are satisfied. No formal customer acceptance is required.
