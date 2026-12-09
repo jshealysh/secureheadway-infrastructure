@@ -1317,3 +1317,8 @@ User accepted demonstrated R02 runtime and fresh-shell persistence; sanitized ev
 ## 2026-12-09 — AWX-002.4 R01 delivery
 
 Implementation b43a76c5a7c1e82e5b2e6e01ea7eda34f9eaa0eb, SHA256 CEAEF795CDD5B68B97CCBCEDEE6F69B1F1F4338B0053F1B5A93E0211E4B3C33E; runbook c244b42d2e346fc7d28637847f65cf9301f486db. Exact immutable/main comparisons passed. Windows syntax/runtime and recovery tests pending. No ISO acquisition or infrastructure changes by publication. Next execute pinned runbook block and review TRUST-V01–12.
+
+
+## 2026-12-09 — AWX-002.4 R01 correction
+
+First runtime attempt TRUST-V01–03 PASS, acquisition authorized, pointer guard FAILED before downloads. Source review identified registry loop reusing environment variable name; renamed registry loop variable only. Corrected implementation 35a073a82873439a436cddf1886bde230e8fb737, SHA256 52A8093EFF372DC2E35F669DDA18B7C7EE0E230744C157DAAE6989196D29FD82; runbook e5377a231c6410780ea9625f848c705995a877a6. Exact immutable/main comparisons passed. Retest pending; no trust authentication or acceptance yet.
