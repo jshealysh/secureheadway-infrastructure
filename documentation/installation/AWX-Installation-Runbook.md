@@ -1700,94 +1700,10 @@ Detailed executable instructions will be provided here after verification criter
 The minimum project-supported version is 2.56.1.2. Earlier versions require upgrade. Equal or later versions continue readiness verification; a newer version is not automatically downgraded. Unknown versions fail verification. This project baseline supersedes earlier version-selection language that did not specify a minimum. Meeting the minimum does not establish authenticity, integrity, security suitability or required capabilities. The customer does not configure the minimum version.
 
 
-##### G. AWX-002.2.3.2.2 R01 — Preparation-only validation
+##### G. Single-script readiness procedure — development status
 
-**Development validation only: this is not the final customer readiness procedure.** The implementation cannot return READY and its invocation blocks execution. This procedure validates retrieval, byte integrity and syntax only; do not use it to decide whether to install or upgrade Git.
+The separate R01 preparation caller and invocation are retired from the active procedure. Their accepted preparation evidence and immutable source history remain available in the verification record. Do not repeat preparation as a separate customer task.
 
-On the intended physical Hyper-V host open elevated 64-bit Windows PowerShell 5.1. Any working directory is acceptable. Anonymous HTTPS access to raw.githubusercontent.com (TCP 443, DNS and applicable proxy/TLS requirements) and read/write access to $env:TEMP are required. No GitHub account, local clone, Git executable or new installation directory is required. Retain console output privately. Temporary downloaded scripts remain available for inspection.
+The replacement uses one GitHub-hosted PowerShell implementation and one inline runbook block that automatically downloads the pinned implementation, checks SHA256, parses syntax, rechecks integrity and executes it. No manual download, separate invocation file or ExecutionApproved parameter is required. Use elevated Windows PowerShell 5.1 x64 on the intended physical Hyper-V host, with HTTPS access to raw.githubusercontent.com and temporary file access.
 
-ComputerName is automatically observed from the local environment; confirm the physical host independently. GitExecutablePath is empty because no discovery executes in preparation mode. ExecutionApproved must remain Boolean false. Commit references and hashes are fixed implementation values, not customer inputs.
-
-Copy the entire block into the elevated PowerShell console:
-
-```powershell
-& {
-    # AWX-002.2.3.2.2 R01 - Preparation-only caller.
-    # Run on the intended physical Hyper-V host, elevated Windows PowerShell 5.1 x64.
-    $ErrorActionPreference = 'Stop'
-    $Status = 'FAIL'
-    Write-Host '=== BEGIN AWX-002.2.3.2.2 R01 | Windows host ==='
-    try {
-        # Automatically observe the local name; customer confirms physical host.
-        $ComputerName = $env:COMPUTERNAME
-        # Empty selects automatic discovery in a future execution-approved revision.
-        $GitExecutablePath = ''
-        # This review revision must never execute the implementation.
-        $ExecutionApproved = $false
-
-        # Verify the shell and privileges before downloading anything.
-        if ($PSVersionTable.PSEdition -ne 'Desktop' -or
-            $PSVersionTable.PSVersion.Major -ne 5 -or
-            $PSVersionTable.PSVersion.Minor -ne 1 -or
-            -not [Environment]::Is64BitProcess) {
-            throw 'Use 64-bit Windows PowerShell 5.1.'
-        }
-        $Identity = [Security.Principal.WindowsIdentity]::GetCurrent()
-        try {
-            $Principal = New-Object Security.Principal.WindowsPrincipal($Identity)
-            if (-not $Principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
-                throw 'Elevated PowerShell required.'
-            }
-        } finally { $Identity.Dispose() }
-        if ([string]::IsNullOrWhiteSpace($ComputerName)) {
-            throw 'Local computer name unavailable.'
-        }
-
-        # Immutable invocation source and expected byte checksum.
-        # Do not substitute a moving branch or an observed checksum.
-        $Commit = '54733e9777a50d9c631202a7e34e1b77f28254ca'
-        $RelativePath = 'documentation/installation/installation-runbook-scripts/AWX-002.2.3.2.1-R01.ps1'
-        $ExpectedSHA256 = 'F047E600F84398897D8E4969813FAB2824BA29D2C71B8649617E1D2185F7064E'
-        $Url = "https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/$Commit/$RelativePath"
-
-        # Download exact bytes to a unique temporary file.
-        $ScriptPath = Join-Path $env:TEMP (
-            'AWX-002.2.3.2.1-R01-' + [guid]::NewGuid().ToString() + '.ps1'
-        )
-        Invoke-WebRequest -Uri $Url -OutFile $ScriptPath -UseBasicParsing
-        Write-Host "Invocation commit: $Commit"
-        Write-Host "Downloaded path: $ScriptPath"
-        $Actual = (Get-FileHash -LiteralPath $ScriptPath -Algorithm SHA256).Hash
-        Write-Host "Invocation SHA256: $Actual"
-        if ($Actual -ne $ExpectedSHA256) { throw 'Invocation checksum mismatch.' }
-        Write-Host 'Invocation integrity: PASS'
-
-        # Parse without running the downloaded script.
-        $Tokens = $null
-        $Errors = $null
-        $null = [System.Management.Automation.Language.Parser]::ParseFile(
-            $ScriptPath, [ref]$Tokens, [ref]$Errors
-        )
-        if ($null -ne $Errors -and $Errors.Count -gt 0) {
-            $Errors | Out-Host
-            throw 'Invocation syntax validation failed.'
-        }
-        Write-Host 'Invocation syntax: PASS'
-
-        # Recheck bytes immediately before invocation. Do not bypass policy.
-        if ((Get-FileHash -LiteralPath $ScriptPath -Algorithm SHA256).Hash -ne $ExpectedSHA256) {
-            throw 'Pre-invocation checksum mismatch.'
-        }
-        Write-Host 'Pre-invocation integrity: PASS'
-        & $ScriptPath -ComputerName $ComputerName -GitExecutablePath $GitExecutablePath -ExecutionApproved $ExecutionApproved
-        # Child invocation returns only after successful preparation.
-        $Status = 'PREPARATION PASS'
-    } finally {
-        Write-Host "=== END AWX-002.2.3.2.2 R01 | Windows host | $Status ==="
-    }
-}
-```
-
-Expected results: invocation integrity PASS, invocation syntax PASS, pre-invocation integrity PASS, implementation integrity PASS, PowerShell syntax PASS, executable execution NOT PERFORMED, and both AWX-002.2.3.2.1 and AWX-002.2.3.2.2 END markers with PREPARATION PASS. No implementation BEGIN marker should appear. This does not establish Git readiness.
-
-If download fails, check HTTPS/proxy access; if checksum or syntax fails, stop and report the output without editing the downloaded file or replacing the expected checksum. If execution policy prevents the invocation, stop and investigate; do not bypass policy. Retain complete BEGIN/END output locally. Do not continue to installation based on preparation results. Final readiness instructions remain pending.
+The consolidated R02 source is available at commit 50afa38cb2989fe1ea512c9d64814e8c6f648871. It is not a complete readiness release: installed-file trust, security suitability, functional checks and confirmed absence handling remain unresolved. Do not execute it as the customer readiness procedure. The final pinned execution block will be provided when those checks are implemented. Do not infer READY from preparation success or minimum version alone.
