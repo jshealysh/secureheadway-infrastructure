@@ -1327,3 +1327,8 @@ First runtime attempt TRUST-V01–03 PASS, acquisition authorized, pointer guard
 ## 2026-12-09 — AWX-002.4 R01 accepted
 
 User authorized publication of successful corrected runtime evidence. TRUST-V01–12 PASS; script integrity and syntax PASS; approved signing fingerprint and authenticated ISO checksum match research. Sanitized evidence 82d27fb5952fc3b9f4980f50b7802dc11f1f9773; runbook e929333b754d0b54f90c7f2436ff57ad7e8cdeda; corrected implementation 35a073a82873439a436cddf1886bde230e8fb737 unchanged and verified against main. Exact immutable/main documentation comparisons passed. Recovery and negative paths remain open; raw JSON not independently inspected. Next AWX-002.5 — Download and verify original Ubuntu ISO, independently reauthenticate trust artifacts. No ISO download or infrastructure changes by publication.
+
+
+## 2026-12-09 — AWX-002.5 R01 delivery
+
+Implementation 504f064f222f738a869b992eca6c462c8b903b32, SHA256 3FC04823E8D3820DD7DF56E1172FFC1E6C68D776EE0EFB7B9A1409F687BDCF27; runbook fd37752c14ae10df1504e11f3835d61390490efd. Exact immutable/main comparisons passed. Windows syntax/runtime and recovery tests pending. No ISO acquisition or infrastructure changes by publication. Next execute pinned block and review ISO-V01–15.
