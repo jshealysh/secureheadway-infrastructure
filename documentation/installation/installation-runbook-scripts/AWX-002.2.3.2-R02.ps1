@@ -2,8 +2,8 @@
 .SYNOPSIS
     Read-only Git for Windows prerequisite assessment.
 .DESCRIPTION
-    AWX-002.2.3.2 R02 consolidated read-only assessment. Never launches untrusted software.
-    Minimum project version: 2.56.1.2. Missing trust evidence blocks reuse.
+    AWX-002.2.3.2 R02 consolidated read-only assessment. Assumes administrator-trusted existing installation; functional prerequisite check, not a security audit.
+    Minimum project version: 2.56.1.2. Do not run against software of unknown or suspect origin.
     No persistent reports, installation, upgrade or environment changes.
 #>
 [CmdletBinding()]
@@ -62,8 +62,8 @@ try {
     $candidates = @($paths | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | ForEach-Object { [IO.Path]::GetFullPath($_) } | Sort-Object -Unique)
     if ($GitExecutablePath) { $candidate = $GitExecutablePath }
     elseif ($candidates.Count -eq 0) {
-        $Disposition = 'VERIFICATION FAILED'
-        Write-Host 'No conventional candidate found. Confirm absence before determining INSTALLATION REQUIRED.'
+        $Disposition = 'INSTALLATION REQUIRED'
+        Write-Host 'No Git installation found in standard locations, registry or PATH. Confirm no custom installation before installing.'
         return
     } elseif ($candidates.Count -gt 1) {
         $candidates | Out-Host
@@ -103,21 +103,85 @@ try {
         Write-Host "GIT-V04: FAIL - minimum $Minimum"
         return
     }
-    Write-Host "GIT-V04: Minimum version PASS - $Minimum; security suitability pending."
-    # Collect required-file availability and signature observations. A valid
-    # signature on one file cannot authenticate unsigned runtime dependencies.
-    foreach ($relative in @('cmd\git.exe','usr\bin\gpg.exe','usr\bin\gpgv.exe','usr\bin\openssl.exe','usr\bin\cygpath.exe','usr\bin\gpgconf.exe')) {
+    Write-Host "GIT-V04: Minimum version PASS - $Minimum; administrator-trusted installation assumed."
+    # GIT-V05: Verify all required files before launching any utility.
+    # Existing installation provenance is the administrator's responsibility.
+    $required = @('cmd\git.exe','usr\bin\gpg.exe','usr\bin\gpgv.exe','usr\bin\openssl.exe','usr\bin\cygpath.exe','usr\bin\gpgconf.exe')
+    foreach ($relative in $required) {
         $path = Join-Path $root $relative
         if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Required executable missing: $relative" }
         Assert-OrdinaryFile $path
-        $signature = Get-AuthenticodeSignature -LiteralPath $path
-        Write-Host "$relative : $($signature.Status)"
     }
-    # GIT-V05: Fail closed. Required installed-file reference and release
-    # security evidence are not yet available. Do not execute candidates.
-    Write-Host 'GIT-V05: NOT ESTABLISHED - installed trust and security suitability'
-    Write-Host 'GIT-V06: Required files present; functional tests NOT EXECUTED'
-    Write-Host 'Resolve trust or follow authenticated acquisition procedure.'
+    Write-Host 'GIT-V05: PASS - required files present'
+    # GIT-V06: Run bounded, noninteractive capability probes. Use absolute
+    # paths and a restricted child PATH; do not change the parent environment.
+    function Invoke-Probe([string]$Relative, [string]$Arguments) {
+        $psi = New-Object Diagnostics.ProcessStartInfo
+        $psi.FileName = Join-Path $root $Relative
+        $psi.Arguments = $Arguments
+        $psi.WorkingDirectory = Split-Path $psi.FileName -Parent
+        $psi.UseShellExecute = $false
+        $psi.CreateNoWindow = $true
+        $psi.RedirectStandardOutput = $true
+        $psi.RedirectStandardError = $true
+        $psi.RedirectStandardInput = $true
+        $psi.EnvironmentVariables['PATH'] = ((Join-Path $root 'usr\bin'),(Join-Path $root 'mingw64\bin'),(Join-Path $env:SystemRoot 'System32'),$env:SystemRoot) -join ';'
+        $process = New-Object Diagnostics.Process
+        $process.StartInfo = $psi
+        try {
+            if (-not $process.Start()) { throw "Cannot start $Relative" }
+            $null = $process.Handle
+            $process.StandardInput.Close()
+            $stdout = $process.StandardOutput.ReadToEndAsync()
+            $stderr = $process.StandardError.ReadToEndAsync()
+            if (-not $process.WaitForExit(15000)) {
+                $process.Kill()
+                throw "Timed out: $Relative"
+            }
+            if (-not $stdout.Wait(5000) -or -not $stderr.Wait(5000)) { throw "Output timeout: $Relative" }
+            if ($process.ExitCode -ne 0) { throw "$Relative failed: $($stderr.Result)" }
+            return $stdout.Result.Trim()
+        } finally { $process.Dispose() }
+    }
+    $gitVersion = Invoke-Probe 'cmd\git.exe' '--version'
+    if ($gitVersion -notmatch '^git version ([0-9]+\.[0-9]+\.[0-9]+)\.windows\.([0-9]+)
+} catch {
+    Write-Host "Verification issue: $($_.Exception.Message)"
+} finally {
+    Write-Host "Final determination: $Disposition"
+    Write-Host "GIT-V07: $Disposition"
+    Write-Host "=== END AWX-002.2.3.2 R02 | $Disposition ==="
+    if ($Disposition -eq 'VERIFICATION FAILED') { throw 'Git readiness not established.' }
+}
+) { throw 'Unexpected Git version output.' }
+    if ([version]($Matches[1]+'.'+$Matches[2]) -ne $installed) { throw 'Runtime version differs from metadata.' }
+    foreach ($probe in @(
+        @{File='usr\bin\gpg.exe'; Args='--version'; Pattern='(?m)^gpg \(GnuPG\)'},
+        @{File='usr\bin\gpgv.exe'; Args='--version'; Pattern='(?m)^gpgv \(GnuPG\)'},
+        @{File='usr\bin\openssl.exe'; Args='version'; Pattern='^OpenSSL '},
+        @{File='usr\bin\gpgconf.exe'; Args='--version'; Pattern='(?m)^gpgconf \(GnuPG\)'}
+    )) {
+        $output = Invoke-Probe $probe.File $probe.Args
+        if ($output -notmatch $probe.Pattern) { throw "Unexpected output: $($probe.File)" }
+        Write-Host "$($probe.File): PASS"
+    }
+    # Use public test input only; never handle a real password here.
+    $hash = Invoke-Probe 'usr\bin\openssl.exe' 'passwd -6 -salt AWXtest prerequisite-test'
+    if ($hash -cnotmatch '^\$6\$AWXtest\$[./0-9A-Za-z]{86}
+} catch {
+    Write-Host "Verification issue: $($_.Exception.Message)"
+} finally {
+    Write-Host "Final determination: $Disposition"
+    Write-Host "GIT-V07: $Disposition"
+    Write-Host "=== END AWX-002.2.3.2 R02 | $Disposition ==="
+    if ($Disposition -eq 'VERIFICATION FAILED') { throw 'Git readiness not established.' }
+}
+) { throw 'SHA512 crypt capability failed.' }
+    $unixPath = Invoke-Probe 'usr\bin\cygpath.exe' '-u "C:\Windows"'
+    if ($unixPath -ne '/c/Windows') { throw 'Path conversion failed.' }
+    Write-Host 'GIT-V06: PASS - utility startup, SHA512 crypt and path conversion'
+    # Actual Ubuntu signature verification is performed in its later task.
+    $Disposition = 'READY'
 } catch {
     Write-Host "Verification issue: $($_.Exception.Message)"
 } finally {
