@@ -1191,3 +1191,211 @@ Git for Windows is the only additional software package expected on an already p
 7. Make the verified ISO available to subsequent installation procedures.
 
 Executable acquisition and verification procedures are provided in AWX-002.4 and AWX-002.5. Customers do not repeat exploratory OpenPGP or IMAPI experiments.
+
+
+#### AWX-002.2.2 — Verify existing Windows capabilities
+
+##### A. Purpose and execution target
+
+Verify the native Windows software capabilities required to acquire, authenticate and prepare Ubuntu installation media and discover existing Git for Windows candidates. Execute on the intended physical Windows Hyper-V host, not inside a VM or on an unrelated workstation. This is read-only capability verification: no software installation, persistent Windows configuration changes, ISO generation or VM provisioning. The caller and invocation download temporary script files for local execution and evidence.
+
+##### B. Prerequisites and execution environment
+
+Complete applicable AWX-001 host preparation and AWX-002.2.1. Have an administrative Windows account and HTTPS access to the published GitHub scripts. Git itself is not required to retrieve the scripts. Use 64-bit Windows PowerShell 5.1 Desktop. Later PowerShell compatibility testing is deferred until AWX implementation is complete; this is not a finding of incompatibility.
+
+Open Start, search for Windows PowerShell (not Windows PowerShell (x86) or PowerShell 7), right-click, select Run as administrator and approve UAC if displayed. Keep the window open.
+
+```powershell
+$PSVersionTable
+[Environment]::Is64BitProcess
+$env:COMPUTERNAME
+```
+
+Expect PSVersion 5.1.x, PSEdition Desktop and True for the 64-bit process check. If incorrect, reopen the correct shell.
+
+##### C. Obtain and validate parameters
+
+| Parameter | Type | Acquisition | Purpose | Where supplied | Sensitivity |
+|---|---|---|---|---|---|
+| ComputerName | String | Automatically discovered | Compare expected and observed Windows host name | Customer caller, passed through invocation to implementation | Environment-specific; retain locally |
+| ExecutionApproved | Boolean | Runbook default true | Execute verification or prepare only | Customer caller, passed to invocation | Not sensitive |
+
+**ComputerName:** Run the following command to obtain the Windows NetBIOS computer name.
+
+```powershell
+$env:COMPUTERNAME
+```
+
+Example: HYPERV-HOST-01. Alternatively open Settings > System > About and locate Device name. Confirm that the displayed name identifies the intended physical host. Automatic discovery is not independent proof of physical identity. The caller assigns the value automatically; no customer edit is required.
+
+**ExecutionApproved:** The caller sets this to the Boolean value shown below.
+
+```powershell
+$ExecutionApproved = $true
+```
+
+True prepares, validates and executes the read-only verification. False optionally prepares and validates the implementation without executing capability checks. Do not use quoted strings. No modification is required for normal execution. Preparation PASS is not capability verification PASS.
+
+##### D. Verification activities
+
+| ID | Activity | Prerequisite |
+|---|---|---|
+| WIN-V01 | Windows platform and expected host | Execution safety |
+| WIN-V02 | PowerShell 5.1 Desktop x64 | PRE-001 |
+| WIN-V03 | Administrative privileges | Execution safety |
+| WIN-V04 | Hyper-V cmdlet discovery and read-only host query | PRE-002 |
+| WIN-V05 | Explicit Windows-native curl, HTTPS and Largefile | PRE-003 |
+| WIN-V06 | SHA-256 known-value test in memory | PRE-004 |
+| WIN-V07 | Authenticode cmdlet availability | PRE-012 |
+| WIN-V08 | IMAPI 2.0 COM activation | PRE-005 |
+| WIN-V09 | ISO9660/Joliet bitmask, CIDATA label, session start block and root | PRE-005 |
+| WIN-V10 | Git candidates from standard directories, PATH and known registry locations | PRE-006 discovery only |
+
+Mandatory failures stop subsequent checks. COM cleanup is independently guarded and must pass for overall PASS. Missing Git candidates alone do not fail native Windows verification. PRE-007–011 are verified later in AWX-002.2.5.
+
+##### E. Script architecture and immutable release references
+
+The customer executes only the caller below. It retrieves the invocation script, verifies SHA-256 and syntax, and rechecks integrity immediately before execution. The invocation repeats these checks for the implementation and passes ComputerName. ExecutionApproved controls execution at the invocation layer. No separate Git clone or manual script download is required.
+
+```mermaid
+flowchart TD
+    A[Identify host and open elevated PowerShell] --> B[Customer caller AWX-002.2.2.2]
+    B --> C[Retrieve and verify invocation]
+    C --> D[Invocation AWX-002.2.2.1]
+    D --> E[Retrieve and verify implementation]
+    E --> F{Execution enabled?}
+    F -->|No| G[Preparation only]
+    F -->|Yes| H[Implementation AWX-002.2.2]
+    H --> I[Review capability results and Git discovery]
+```
+
+| Script | Immutable commit | SHA-256 of published bytes |
+|---|---|---|
+| [AWX-002.2.2-R01.ps1](https://github.com/jshealysh/secureheadway-infrastructure/blob/b0d2b2f9d61636d36bf270a25877b58b2454cd49/documentation/installation/installation-runbook-scripts/AWX-002.2.2-R01.ps1) | b0d2b2f9d61636d36bf270a25877b58b2454cd49 | F33B5E58B19383F856E895E7E1AA5417E11BD31BA30A381728834A1780A44D4B |
+| [AWX-002.2.2.1-R01.ps1](https://github.com/jshealysh/secureheadway-infrastructure/blob/e67080244f55ce3ca4b0e4e56cf348af51c1eb00/documentation/installation/installation-runbook-scripts/AWX-002.2.2.1-R01.ps1) | e67080244f55ce3ca4b0e4e56cf348af51c1eb00 | 9950647F797ECAF21779F2735EBC279A759F79C869F5E4471DE023180968A08A |
+
+##### F. AWX-002.2.2.2 R01 — Customer caller
+
+Copy the entire block into the elevated Windows PowerShell window. Keep release metadata unchanged. No separate preparation run is required.
+
+```powershell
+& {
+    # AWX-002.2.2.2 R01 - Customer caller for the verified invocation.
+    # Run locally in elevated Windows PowerShell 5.1 on the physical host.
+    $ErrorActionPreference = 'Stop'
+    $status = 'FAIL'
+    Write-Host '=== BEGIN AWX-002.2.2.2 R01 | Windows host ==='
+    try {
+        # 1. Automatically discover the local NetBIOS name; do not edit it.
+        # This is an observation, not independent target proof.
+        $ComputerName = $env:COMPUTERNAME
+        # Read-only procedure: true executes after all checks; false optionally prepares only.
+        $ExecutionApproved = $true
+
+        # 2. Reject wrong target, shell, privilege or invalid approval before download.
+        if ($PSVersionTable.PSEdition -ne 'Desktop' -or
+            $PSVersionTable.PSVersion.Major -ne 5 -or
+            $PSVersionTable.PSVersion.Minor -ne 1 -or
+            -not [Environment]::Is64BitProcess) {
+            throw 'Use 64-bit Windows PowerShell 5.1.'
+        }
+        $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
+        $principal = New-Object Security.Principal.WindowsPrincipal($identity)
+        if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+            throw 'Elevated PowerShell required.'
+        }
+        if ([string]::IsNullOrWhiteSpace($ComputerName) -or
+            $ComputerName -ne $env:COMPUTERNAME) {
+            throw 'Missing or inconsistent observed NetBIOS name.'
+        }
+        if ($ExecutionApproved -isnot [bool]) { throw 'ExecutionApproved must be Boolean.' }
+
+        # 3. RELEASE METADATA - fixed values; never substitute a moving branch.
+        $SourceCommit = 'e67080244f55ce3ca4b0e4e56cf348af51c1eb00'
+        $RelativePath = 'documentation/installation/installation-runbook-scripts/AWX-002.2.2.1-R01.ps1'
+        $ExpectedSHA256 = '9950647F797ECAF21779F2735EBC279A759F79C869F5E4471DE023180968A08A'
+        $Url = "https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/$SourceCommit/$RelativePath"
+
+        # 4. Download exact bytes to a unique temporary file, without editing.
+        $InvocationPath = Join-Path $env:TEMP (
+            'AWX-002.2.2.1-R01-' + [guid]::NewGuid().ToString() + '.ps1'
+        )
+        Invoke-WebRequest -Uri $Url -OutFile $InvocationPath -UseBasicParsing
+        Write-Host "Invocation commit: $SourceCommit"
+        Write-Host "Invocation source: $RelativePath"
+        Write-Host "Invocation local path: $InvocationPath"
+        $actual = (Get-FileHash -LiteralPath $InvocationPath -Algorithm SHA256).Hash
+        Write-Host "Invocation SHA256: $actual"
+        if ($actual -ne $ExpectedSHA256) { throw 'Invocation checksum mismatch.' }
+
+        # 5. Parse without executing; reject any syntax errors.
+        $tokens = $null
+        $errors = $null
+        $null = [System.Management.Automation.Language.Parser]::ParseFile(
+            $InvocationPath, [ref]$tokens, [ref]$errors
+        )
+        if ($null -ne $errors -and $errors.Count -gt 0) {
+            $errors | Out-Host
+            throw 'Invocation syntax validation failed.'
+        }
+        Write-Host 'Invocation integrity and syntax: PASS'
+
+        # 6. Recheck immediately before invocation and pass both values explicitly.
+        # The child performs its own executable integrity and approval checks.
+        # Do not bypass execution policy; retain files for private evidence.
+        if ((Get-FileHash -LiteralPath $InvocationPath -Algorithm SHA256).Hash -ne $ExpectedSHA256) {
+            throw 'Pre-invocation checksum mismatch.'
+        }
+        Write-Host "Observed NetBIOS name: $ComputerName"
+        Write-Host "Execution approved: $ExecutionApproved"
+        & $InvocationPath -ComputerName $ComputerName -ExecutionApproved $ExecutionApproved
+        if ($ExecutionApproved) { $status = 'EXECUTION PASS' }
+        else { $status = 'PREPARATION PASS' }
+    } finally {
+        Write-Host "=== END AWX-002.2.2.2 R01 | Windows host | $status ==="
+    }
+}
+```
+
+##### G. Expected results and evidence
+
+Illustrative successful implementation output (not observed runtime evidence):
+
+```text
+Expected checks:     10
+Passed checks:       10
+Failed checks:       0
+Not executed checks: 0
+COM cleanup:         PASS
+Git discovery:       CANDIDATE DETECTED - COMPATIBILITY PENDING
+Overall result:      PASS
+=== END AWX-002.2.2 R01 | Windows host | PASS ===
+=== END AWX-002.2.2.1 R01 | Windows host | EXECUTION PASS ===
+=== END AWX-002.2.2.2 R01 | Windows host | EXECUTION PASS ===
+```
+
+Review all ten individual checks, cleanup and all three completion markers. Retain complete output from the caller BEGIN through its END, including both script hashes, syntax results and any errors, privately. No formal customer acceptance document is required.
+
+##### H. Troubleshooting and limitations
+
+| Failure | Action |
+|---|---|
+| WIN-V01 | Confirm the intended physical Windows host |
+| WIN-V02 | Open 64-bit Windows PowerShell 5.1 |
+| WIN-V03 | Run as administrator |
+| WIN-V04 | Review AWX-001 Hyper-V preparation |
+| WIN-V05 | Investigate native curl, HTTPS and Largefile capabilities |
+| WIN-V06 | Investigate SHA-256 known-value mismatch |
+| WIN-V07 | Investigate Authenticode cmdlet availability |
+| WIN-V08 | Investigate IMAPI COM activation |
+| WIN-V09 | Investigate IMAPI filesystem configuration |
+| WIN-V10 | Investigate discovery errors |
+| COM cleanup | Investigate reported resource release errors |
+| Download, hash or parser failure | Stop; verify access and published source; never replace the expected digest with the observed digest |
+| Execution policy failure | Follow authorized Windows policy procedures; do not bypass policy or automatically unblock scripts |
+
+FAIL and NOT EXECUTED are distinct; later checks may not run after a failure. Do not continue with dependent procedures until mandatory failures are resolved. Git discovery is not exhaustive, and multiple paths can identify the same installation. curl version output does not establish external connectivity. Authenticode availability does not authenticate an installer. IMAPI configuration does not prove successful ISO generation.
+
+##### I. Continue
+
+If Git is NOT DETECTED, check whether a nonstandard or portable installation exists before deciding acquisition is required. If absent, follow AWX-002.2.3 and AWX-002.2.4 when available. If a candidate is detected, identify the intended installation and evaluate authenticity and compatibility before reuse in AWX-002.2.5; if unsuitable, follow the conditional acquisition and installation procedures. Do not upgrade solely because a newer release exists. Continue only after mandatory Windows checks pass. Full prerequisite readiness is established in AWX-002.2.6.
