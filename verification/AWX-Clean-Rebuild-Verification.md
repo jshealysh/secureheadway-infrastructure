@@ -209,3 +209,21 @@ Demonstrated host: AWX-002.2.2 WIN-V01–10 PASS (record commit 2b100d794dacd919
 ## 2026-12-09 — AWX-002.3 R01 accepted
 
 User accepted successful interactive directory creation on the demonstrated host. Ubuntu release 24.04.5; installation root and VM name supplied interactively; confirmation accepted; nine required leaf directories reported PASS; configuration verification PASS; final END marker PASS. Implementation cd873813fa7455ee33ac16af383b41522a754156; runbook 65e89007d715654c1d143788a5998ed149815a28. Local paths omitted. Separate caller integrity/parser message and raw JSON not supplied; cancellation, invalid inputs and repeat execution not independently tested. No VM or VHDX created by this activity.
+
+
+## 2026-12-09 — AWX-002.3 R02 accepted
+
+User approved demonstrated execution and fresh PowerShell session persistence. R01 historical acceptance retained. R02 implementation 8c84c735218ff05fc6f408694326521c1a00d29b; expected SHA256 E78C6AC8FA5F045767172AD707F5C1D4793BFBF2C59581309DA62AD1439976C6.
+
+| Observed evidence | Result |
+|---|---|
+| Initial Process and User pointers blank | Observed |
+| Interactive inputs and creation confirmation | PASS |
+| Required directories | 9/9 PASS |
+| Configuration verification | PASS |
+| Process and User pointer verification | PASS |
+| Environment report and final END marker | PASS |
+| Fresh-session persistence verification END marker | PASS |
+| Independent Process enumeration and User retrieval | Matching expected configuration path |
+
+Local paths and host identity omitted. Separate caller integrity/parser output and raw JSON not supplied. Directory removal before retest was planned by user, not independently observed. Full reboot, conflict, missing-pointer recovery and cleanup not tested. No VM or VHDX created by this activity; no clean rebuild closure. ENV-013–020 approved; cleanup deferred to final installation closure. Next AWX-002.4.
