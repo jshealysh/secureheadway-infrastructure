@@ -227,7 +227,7 @@ try {
     }
     # Hold an exclusive file handle during acquisition. DeleteOnClose
     # removes the lock when the handle is released.
-    $lock = [IO.File]::Open($lockPath,[IO.FileMode]::OpenOrCreate,[IO.FileAccess]::ReadWrite,[IO.FileShare]::None,4096,[IO.FileOptions]::DeleteOnClose)
+    $lock = [IO.FileStream]::new($lockPath,[IO.FileMode]::OpenOrCreate,[IO.FileAccess]::ReadWrite,[IO.FileShare]::None,4096,[IO.FileOptions]::DeleteOnClose)
     # Authenticate private snapshots, not files that could be replaced mid-read.
     $work = Join-Path $verification ('.iso-trust-' + [guid]::NewGuid().ToString('N'))
     if (Test-Path -LiteralPath $work) { throw 'Unexpected staging collision.' }
