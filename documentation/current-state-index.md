@@ -1292,3 +1292,8 @@ User accepted successful corrected R02 execution. Installed version 2.56.1.2 equ
 ## 2026-12-09 — AWX-002.2 consolidated completion (existing-installation path)
 
 User authorized publication of consolidated completion. Runbook de59e48cf8d696b57c698708b59ebb80ec15e08e; verification 299b19a1c4ad54d48439c15aa07f442d7655da66; both exact immutable/main comparisons passed. AWX-002.2.3.6, .2.5 and .2.6 satisfied by accepted Windows and Git readiness evidence; no repeated execution. Conditional acquisition and installation skipped on demonstrated host, not completed for other customers. Independent customer-host and alternative branch validation remain open. Next AWX-002.3 — Establish the installation directory structure. No infrastructure changes or clean rebuild closure.
+
+
+## 2026-12-09 — AWX-002.3 R01 execution delivery
+
+User approved interactive inputs, automatic discovery where appropriate, documented input acquisition, reusable non-sensitive JSON, parameter support and confirmation. Implementation cd873813fa7455ee33ac16af383b41522a754156, SHA256 B0B3A326C20D40628066DD675B2354ADB82A461731227ED0F1DDEC01BB731243; runbook 65e89007d715654c1d143788a5998ed149815a28. Exact immutable/main comparisons passed. Windows parser/runtime validation pending; execute published inline block and review evidence. No infrastructure changes performed by publication.
