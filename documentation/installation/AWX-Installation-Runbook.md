@@ -1993,3 +1993,32 @@ try {
     & $file
 } finally { Remove-Item -LiteralPath $dir -Recurse -Force }
 ```
+
+
+### AWX-002.6–12 R02 — Current development retest
+
+Supersedes R01 execution pin. R01 reached AWX-002.6 PASS, then AWX-002.7 FAIL; exact cause not established. R02 removes minimum password length and retries empty, mismatched and unsupported password input, numeric/choice input, IPv4 syntax, DNS syntax, switch, identity and regional syntax. Cross-field, path, MAC and SSH key errors may still terminate; full retry coverage remains open. Password transport remains printable ASCII, maximum 256 characters. Network defaults are discovered where available. No VM creation. Runtime and installer schema verification pending; expected final status REVIEW_REQUIRED.
+
+Script commit: `edb91a314145fba61c7f74d53369dfc9db230b5b`; SHA256: `22DCAD387A686F40371B4518E0585CEAAC8133DA47635FAA485C876343F1163C`.
+
+Use elevated Windows PowerShell 5.1 x64. Execute only this block:
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$uri = 'https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/edb91a314145fba61c7f74d53369dfc9db230b5b/documentation/installation/installation-runbook-scripts/AWX-002.6-12-R02.ps1'
+$expected = '22DCAD387A686F40371B4518E0585CEAAC8133DA47635FAA485C876343F1163C'
+$dir = Join-Path $env:TEMP ('AWX-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $dir | Out-Null
+$file = Join-Path $dir 'AWX-002.6-12-R02.ps1'
+try {
+    Invoke-WebRequest -UseBasicParsing -Uri $uri -OutFile $file
+    if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -cne $expected) { throw 'Checksum mismatch.' }
+    $tokens = $null; $errors = $null
+    $null = [System.Management.Automation.Language.Parser]::ParseFile($file,[ref]$tokens,[ref]$errors)
+    if ($errors.Count -gt 0) { $errors | Out-Host; throw 'Syntax validation failed.' }
+    if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -cne $expected) { throw 'Pre-execution checksum mismatch.' }
+    Write-Host 'Script integrity and syntax: PASS'
+    & $file
+} finally { Remove-Item -LiteralPath $dir -Recurse -Force }
+```
+Return sanitized phase results only; never share password, hash or seed contents.
