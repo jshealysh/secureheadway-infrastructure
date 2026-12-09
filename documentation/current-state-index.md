@@ -1282,3 +1282,8 @@ User approved practical prerequisite checks assuming administrator-trusted exist
 ## 2026-12-09 — R02 syntax correction
 
 First Windows execution attempt passed download and SHA256 but parser rejected malformed regex expressions; implementation did not execute. Corrected two replacement-string corruption sites, preserving remaining source. Corrected commit `9c376380d9b4927431416f4a68b2570819e9adfa`, SHA256 F35282BA34F6007486B24469B1C046AAD9855C2C1467107624C9A79CA8368C32; runbook pin update `b1d7bab495636d14a3656b9a85d64bb4beacd737`. Exact publication verification passed. Windows parser and runtime retest pending. No infrastructure changes.
+
+
+## 2026-12-09 — AWX-002.2.3.2 R02 accepted
+
+User accepted successful corrected R02 execution. Installed version 2.56.1.2 equals minimum; GIT-V01–06 PASS, GIT-V07 READY. Sanitized runtime evidence published at `518b9cdea0813b3d1c48cafbaed073973d59d6d0` and independently verified against immutable and main content. Corrected script `9c376380d9b4927431416f4a68b2570819e9adfa`. Prior syntax failure retained in history. No installation or upgrade required on demonstrated host. Skip AWX-002.2.3.3–.5; next AWX-002.2.3.6, then skip conditional AWX-002.2.4 and proceed to AWX-002.2.5. Alternative branches, independent customer-host validation and later signature verification remain open. No infrastructure changes or clean rebuild closure.
