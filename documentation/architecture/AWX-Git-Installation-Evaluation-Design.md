@@ -1,6 +1,6 @@
 # AWX existing Git for Windows evaluation design
 
-Status: Approved evaluation approach, 2026-12-09. Detailed verification methods and runtime validation pending. Internal design, not customer execution instructions.
+Status: Superseded five-part approach retained below for historical traceability. The simplified design in the final section governs current implementation. Internal design, not customer execution instructions.
 
 ## Scope and objectives
 
@@ -71,3 +71,21 @@ Reference distribution format, trusted extraction method, packaging equivalence,
 ## Documentation lifecycle
 
 Publish approved customer procedures and scripts incrementally; keep technical investigations and alternatives separate from customer instructions. Record sanitized observed results in verification/AWX-Clean-Rebuild-Verification.md and continuation status in documentation/current-state-index.md. Independently verify each publication. Customer does not perform internal acceptance or documentation administration.
+
+
+## 2026-12-09 — Approved simplified readiness design
+
+Replace the five customer evaluation activities with one AWX-002.2.3.2 readiness check. Retire proposed GIT-I01–12 as a separate customer procedure and GIT-IR01–08 as a separate improvement package. No persistent JSON, additional evidence directory, manual hash transfer or reordering AWX-002.3. Use console evidence and existing pinned caller/invocation/implementation architecture.
+
+The implementation automatically discovers conventional candidates and permits explicit selection if ambiguous. Inspect version metadata without executing untrusted utilities. Evaluate release suitability, sufficient trusted origin and installed integrity evidence, required utilities and functional capabilities after trust is established. Do not treat metadata, registry entries, file existence or unsigned-file hashes alone as trust. No comprehensive software auditing requirement; retain meaningful trust gates GIT-R01–09. GIT-A01–12 remain unchanged.
+
+| Result | Meaning |
+|---|---|
+| READY | Required trust, security and capability checks passed; skip acquisition and installation; continue AWX-002.2.5 final verification |
+| UPGRADE REQUIRED | Identified release demonstrably unsuitable; acquire approved release |
+| INSTALLATION REQUIRED | No installation found after applicable discovery and confirmation |
+| VERIFICATION FAILED | Ambiguous candidate, insufficient trust evidence, unsupported layout, inspection failure or unresolved suitability; stop or follow authenticated acquisition route |
+
+Unknown is not equivalent to obsolete. No arbitrary minimum version or automatic latest-version requirement. No execution of untrusted utilities, automatic installation, upgrade or repair. AWX-002.2.5 remains final capability gate for both reuse and newly installed distributions. AWX-002.2.3.6 readiness disposition applies to both branches; conditional acquisition activities .3–.5 only when needed.
+
+Detailed release/security policy and practical trust evidence mechanism remain unresolved. Develop and review those before releasing an executable readiness check. A reference release tested in research is not automatically a security baseline. No scripts or runtime results published by this design change.
