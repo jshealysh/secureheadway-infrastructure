@@ -1357,3 +1357,8 @@ Administrator formally accepted consolidated scope and architecture CON-ARCH-001
 ## 2026-12-09 — Simplified consolidated AWX-002.6–12 development
 
 Administrator approved simplifying the remaining work to three activities: design (required inputs, configuration format, processing and expected results), development (one extensively commented PowerShell script and one customer-facing procedure), and verification (review, publication, independent verification and separately authorized execution). This supersedes the CON-D02–11 development sequence; the unaccepted 122-parameter proposal is discarded. Preserve accepted CON-D01 architecture where applicable, AWX-002.1–5 scripts, existing Seed directory and all seven internal AWX-002.6–12 identifiers. Discover reliable values, request only necessary customer inputs, use documented defaults, retain essential security, validation and safe failure handling. Defer advanced automation and lifecycle management to Ansible. Next: review one practical consolidated design. No script development or execution, VM/VHDX creation or infrastructure changes authorized by this checkpoint. Prior runtime qualifications and open rebuild requirements remain unchanged.
+
+
+## AWX-002.6–12 R01 development test checkpoint
+
+Published candidate 22de98f4708e4b26c6a32ddf705619ab8dfc9618; SHA256 427C98DC62E8B9060F4C3AB14EAF52C6D2EDA75E87EE7CFBDB8EF06676BE0661. Immutable and main content matched. Windows syntax/runtime and installer schema pending; expected final status REVIEW_REQUIRED. Run the pinned block in the runbook and review sanitized output. Earlier malformed publication a44a35af43be9ab10c4463dddfab275f4c0ae00e superseded; do not execute it. No VM creation authorized.
