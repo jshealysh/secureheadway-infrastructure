@@ -938,3 +938,256 @@ Exact tool/release pins, executable procedures and formal runtime validation are
 Read [AWX-001.8.0 — Installation objective, architecture and parameter overview](#awx-00180--installation-objective-architecture-and-parameter-overview), including the diagram, NoCloud files and parameter tables. Keep the verified original Ubuntu ISO unchanged; generate a new CIDATA seed for the intended VM. Attach both in AWX-003, with only the OS disk present. Keep the database disk disconnected until AWX-004.
 
 **Expected outcome:** Understand the purpose, creation and attachment of each ISO, the distinction between Hyper-V virtual hardware and Ubuntu installation settings, and the need to protect machine-specific configuration. Continue to AWX-002.2 when its instructions are available. No formal customer acceptance or script is required.
+
+
+### AWX-002.2 — Establish installation prerequisites and tools
+
+**Purpose:** Establish the Windows software capabilities required to acquire, authenticate and prepare Ubuntu installation media and provision a new Hyper-V virtual machine.
+
+**Execution target:** The physical Windows Hyper-V host prepared during AWX-001.
+
+**Prerequisites:** Complete the applicable AWX-001 host preparation and verification procedures.
+
+The installation uses Windows PowerShell to coordinate native Windows capabilities and selected utilities supplied by Git for Windows. A separate Linux environment is not required.
+
+| Activity | Objective |
+|---|---|
+| AWX-002.2.1 | Explain required software and its purpose |
+| AWX-002.2.2 | Verify existing Windows capabilities |
+| AWX-002.2.3 | Acquire and authenticate Git for Windows, if required |
+| AWX-002.2.4 | Install Git for Windows, if required |
+| AWX-002.2.5 | Verify bundled software capabilities |
+| AWX-002.2.6 | Verify prerequisite readiness and continue |
+
+#### AWX-002.2.1 — Explain required software and its purpose
+
+Before installing or configuring additional software, understand the purpose of each required component and how it participates in the installation process.
+
+```mermaid
+flowchart TD
+    A[Windows PowerShell 5.1] --> B[Windows native capabilities]
+    A --> C[Git for Windows utilities]
+    B --> D[curl.exe]
+    B --> E[SHA-256 hashing]
+    B --> F[Windows IMAPI 2.0]
+    B --> G[Hyper-V PowerShell]
+    C --> H[GnuPG and gpgv]
+    C --> I[OpenSSL]
+    C --> J[cygpath and gpgconf]
+    D --> K[Acquire Ubuntu media]
+    E --> L[Verify file integrity]
+    H --> L
+    J --> H
+    I --> M[Generate Linux password hash]
+    M --> N[NoCloud configuration]
+    N --> F
+    F --> O[NoCloud seed ISO]
+    K --> P[Hyper-V Ubuntu installation]
+    L --> P
+    O --> P
+    G --> P
+```
+
+##### A. Windows PowerShell 5.1
+
+Windows PowerShell is the primary execution environment for the installation automation.
+
+The installation procedures use 64-bit Windows PowerShell 5.1, which provides access to Windows management capabilities, COM interfaces, cryptographic hashing and Hyper-V management cmdlets.
+
+PowerShell coordinates software acquisition, file verification, configuration generation, ISO creation and virtual machine provisioning.
+
+PowerShell 7 is not the validated execution environment for these procedures.
+
+##### B. Hyper-V PowerShell management module
+
+The Hyper-V PowerShell module provides commands for creating, configuring, starting and inspecting virtual machines.
+
+The installation uses this module to configure:
+
+- Virtual machine generation.
+- Processor and memory allocation.
+- Virtual hard disks.
+- Virtual network adapters.
+- External virtual switch connectivity.
+- Virtual DVD drives.
+- UEFI firmware and Secure Boot.
+- Automatic checkpoint behavior.
+- Virtual machine startup.
+
+Hyper-V installation and host verification are covered in AWX-001. Do not reinstall Hyper-V if the required capabilities are already available.
+
+##### C. Windows-native curl.exe
+
+The Windows-native curl executable provides HTTPS software acquisition capabilities.
+
+It is used to download:
+
+- Git for Windows installation media, when required.
+- Ubuntu release checksum manifests.
+- Ubuntu checksum manifest signatures.
+- Ubuntu archive signing key material.
+- Original Ubuntu installation ISO images.
+
+The acquisition procedures use the explicitly identified Windows executable rather than the Windows PowerShell curl alias.
+
+The download procedures validate acquisition results and support controlled recovery from incomplete transfers.
+
+A successful HTTPS download alone does not establish software authenticity.
+
+##### D. PowerShell cryptographic hashing
+
+The PowerShell Get-FileHash cmdlet calculates SHA-256 cryptographic digests.
+
+The installation procedures use SHA-256 to verify:
+
+- Published installation scripts.
+- Downloaded software installers.
+- Ubuntu installation ISO images.
+- Generated NoCloud configuration files.
+- Generated NoCloud seed ISO images.
+
+A calculated checksum must be compared against an appropriate trusted reference.
+
+For Ubuntu installation media, the expected SHA-256 checksum is obtained from an authenticated Canonical checksum manifest.
+
+##### E. Windows Authenticode verification
+
+Windows Authenticode provides digital signature verification for supported Windows executables.
+
+The installation uses Get-AuthenticodeSignature to verify the Git for Windows installer and examine its publisher information.
+
+A valid signature must be associated with the expected publisher. Signature status alone is not sufficient to establish that an installer is the intended software release.
+
+##### F. Windows Image Mastering API 2.0
+
+Windows IMAPI 2.0 provides native Windows optical media image creation capabilities.
+
+The installation uses the IMAPI file-system image COM interface to generate a NoCloud seed ISO containing:
+
+- The CIDATA volume label.
+- ISO9660 and Joliet filesystem representations.
+- The exact root filename user-data.
+- The exact root filename meta-data.
+
+The generated ISO supplies machine-specific Ubuntu installation configuration.
+
+IMAPI does not modify or rebuild the original Ubuntu installation ISO.
+
+The required IMAPI capability is verified before seed generation. No separate ISO creation application is required.
+
+##### G. Git for Windows
+
+Git for Windows is a required software prerequisite for this installation approach.
+
+Although Git provides source control functionality, the Ubuntu installation procedure primarily requires several utilities distributed with Git for Windows.
+
+These utilities provide OpenPGP verification, Linux-compatible password hash generation and supporting runtime functionality.
+
+An existing compatible and verified Git for Windows installation may be reused.
+
+If the required software is missing or unsuitable, follow the acquisition, authentication and installation procedures in AWX-002.2.3 and AWX-002.2.4.
+
+Do not automatically upgrade an existing installation merely because a newer release is available.
+
+##### H. GnuPG — gpg.exe
+
+GnuPG provides OpenPGP cryptographic functionality.
+
+The installation uses GnuPG to inspect signing key material, identify authorized signing keys and prepare the trusted verification keyring used to authenticate Ubuntu release metadata.
+
+The verification procedures use the complete authorized signing key fingerprint rather than relying only on a short key identifier or displayed key name.
+
+##### I. GnuPG verification utility — gpgv.exe
+
+The GnuPG verification utility verifies OpenPGP signatures using explicitly supplied trusted key material.
+
+Canonical distributes a checksum manifest and a corresponding detached OpenPGP signature.
+
+The installation verifies the signature before trusting the expected Ubuntu ISO checksum.
+
+The verification keyring must contain only appropriately authorized signing keys.
+
+A successful signature verification does not eliminate the need to verify the downloaded ISO against the authenticated checksum.
+
+##### J. OpenSSL — openssl.exe
+
+OpenSSL provides cryptographic functionality used to generate the Linux installation account password hash.
+
+The Ubuntu Autoinstall identity configuration requires a compatible password hash rather than a plaintext password.
+
+The installation generates a salted SHA-512 crypt password hash using the validated OpenSSL capability.
+
+The customer enters the password locally during the designated configuration procedure.
+
+Plaintext passwords and generated password hashes must not be published to GitHub or included in public verification evidence.
+
+##### K. Git path conversion utility — cygpath.exe
+
+Some utilities supplied by Git for Windows use a Unix-compatible runtime environment.
+
+The cygpath utility converts Windows filesystem paths into the path representation expected by those utilities.
+
+The installation uses explicit path conversion where required to ensure that GnuPG accesses the intended files and directories.
+
+Customers do not need to install a separate MSYS2 environment.
+
+##### L. GnuPG configuration utility — gpgconf.exe
+
+The GnuPG configuration utility provides supporting management capabilities for GnuPG runtime components.
+
+The installation uses isolated GnuPG working directories and controlled runtime cleanup where required.
+
+This avoids relying on or unnecessarily modifying a customer's existing personal GnuPG configuration.
+
+##### M. Software that is not required
+
+The installation does not require:
+
+- Windows Subsystem for Linux.
+- A separate Linux virtual machine for media preparation.
+- A standalone MSYS2 installation.
+- Cygwin.
+- xorriso.
+- genisoimage.
+- Windows Assessment and Deployment Kit.
+- oscdimg.
+- A customized Ubuntu installation ISO.
+
+##### N. Expected outcome
+
+Understand which software components are required, why they are required and how they participate in Ubuntu installation.
+
+Do not download or install additional software during this instructional step.
+
+Continue to AWX-002.2.2 — Verify existing Windows capabilities.
+
+##### Software dependency and prerequisite identifiers
+
+| Identifier | Required capability | Distribution | Separate installation required? |
+|---|---|---|---|
+| PRE-001 | Windows PowerShell 5.1 x64 | Windows | No |
+| PRE-002 | Hyper-V PowerShell module | Windows optional feature | Covered by AWX-001 |
+| PRE-003 | Windows-native curl.exe | Windows | Normally no |
+| PRE-004 | SHA-256 hashing (Get-FileHash) | Windows PowerShell | No |
+| PRE-005 | Windows IMAPI 2.0 | Windows | Normally no |
+| PRE-006 | Git for Windows | Third-party installer | If absent or unsuitable |
+| PRE-007 | GnuPG | Git for Windows | No additional installer |
+| PRE-008 | GnuPG verification utility | Git for Windows | No additional installer |
+| PRE-009 | OpenSSL | Git for Windows | No additional installer |
+| PRE-010 | cygpath | Git for Windows | No additional installer |
+| PRE-011 | gpgconf | Git for Windows | No additional installer |
+| PRE-012 | Windows Authenticode verification | Windows PowerShell | No |
+
+Git for Windows is the only additional software package expected on an already prepared Windows Hyper-V host. Exact compatible software versions and acquisition pins are established in subsequent procedures.
+
+##### How Ubuntu software authenticity is established
+
+1. Establish the trusted signing key using the complete authorized fingerprint.
+2. Acquire SHA256SUMS and SHA256SUMS.gpg.
+3. Authenticate the checksum manifest against the authorized signing key.
+4. Extract the expected SHA-256 for the exact selected ISO filename.
+5. Acquire the original, unmodified Ubuntu ISO.
+6. Calculate the downloaded ISO SHA-256 and compare with the authenticated expected value.
+7. Make the verified ISO available to subsequent installation procedures.
+
+Executable acquisition and verification procedures are provided in AWX-002.4 and AWX-002.5. Customers do not repeat exploratory OpenPGP or IMAPI experiments.
