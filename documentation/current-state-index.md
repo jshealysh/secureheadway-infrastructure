@@ -1252,3 +1252,8 @@ Administrator approved five subordinate evaluation activities, GIT-I01–12 inve
 ## 2026-12-09 — Simplified Git readiness design accepted
 
 Administrator approved replacing five subordinate evaluation procedures with one AWX-002.2.3.2 readiness check returning READY, UPGRADE REQUIRED, INSTALLATION REQUIRED or VERIFICATION FAILED. No JSON report, additional storage or AWX-002.3 reordering. Existing trust and acquisition requirements retained; final AWX-002.2.5 verification retained. Internal design `f1b110639368658e838f5756e4ca064f049b89c1`; reconciled runbook `3bb7d7e9d2a1a7487d1e9c227126d11bde462d94`; both independently retrieved at immutable commit and main with exact matches. Superseded approach preserved in Git history and internal design. Next develop practical trust and release suitability criteria and simplified implementation/invocation/caller for review. No executable scripts published or executed; no infrastructure changes or clean-rebuild closure.
+
+
+## 2026-12-09 — Minimum Git release accepted
+
+Administrator accepted Git for Windows 2.56.1.2 minimum for manual AWX. Design commit `9077ef188ebc33b6d749755b492e856da1ae11b2`, runbook commit `e21a0bb18c4dc9bd7832c4d416029f8bdcab627a`; independently retrieved at immutable commits and main, exact matches. Earlier releases require upgrade by project policy; equal/later releases require remaining verification. Existing trust mechanism and executable readiness script remain pending. No software execution or infrastructure changes.
