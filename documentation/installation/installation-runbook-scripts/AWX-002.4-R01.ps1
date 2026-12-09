@@ -113,8 +113,8 @@ try {
     foreach ($key in @('HKLM:\SOFTWARE\GitForWindows','HKLM:\SOFTWARE\WOW6432Node\GitForWindows','HKCU:\SOFTWARE\GitForWindows','HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Git_is1','HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\Git_is1','HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Git_is1')) {
         if (Test-Path -LiteralPath $key) {
             $record = Get-ItemProperty -LiteralPath $key
-            foreach ($name in @('InstallPath','InstallLocation')) {
-                $property = $record.PSObject.Properties[$name]
+            foreach ($registryPropertyName in @('InstallPath','InstallLocation')) {
+                $property = $record.PSObject.Properties[$registryPropertyName]
                 if ($null -ne $property -and $property.Value) {
                     $root = [Environment]::ExpandEnvironmentVariables(([string]$property.Value).Trim().Trim('"'))
                     if ($root -match '^[A-Za-z]:\\') { $paths += Join-Path $root 'cmd\git.exe' }
