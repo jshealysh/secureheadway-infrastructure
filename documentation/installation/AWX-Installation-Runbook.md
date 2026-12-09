@@ -1694,3 +1694,7 @@ Use elevated Windows PowerShell 5.1 Desktop x64 on the intended physical Hyper-V
 ##### E. Continue
 
 Detailed executable instructions will be provided here after verification criteria and scripts are established. This overview does not authorize executing unverified software. No formal customer acceptance is required.
+
+##### F. Minimum supported Git for Windows version
+
+The minimum project-supported version is 2.56.1.2. Earlier versions require upgrade. Equal or later versions continue readiness verification; a newer version is not automatically downgraded. Unknown versions fail verification. This project baseline supersedes earlier version-selection language that did not specify a minimum. Meeting the minimum does not establish authenticity, integrity, security suitability or required capabilities. The customer does not configure the minimum version.
