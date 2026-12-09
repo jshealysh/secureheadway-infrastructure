@@ -1937,8 +1937,8 @@ The script independently authenticates snapshots of the existing trust artifacts
         if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw 'Elevation required.' }
     } finally { $identity.Dispose() }
     # Fixed release references; do not change the expected checksum.
-    $Commit = '504f064f222f738a869b992eca6c462c8b903b32'
-    $ExpectedSHA256 = '3FC04823E8D3820DD7DF56E1172FFC1E6C68D776EE0EFB7B9A1409F687BDCF27'
+    $Commit = 'c7539dc963dff4d00c0847a33a65d484259ba541'
+    $ExpectedSHA256 = '1B5D4EB343840F65B25AB5224D753DE29CEBC0C2D20F1EB3D31797A39369208E'
     $RelativePath = 'documentation/installation/installation-runbook-scripts/AWX-002.5-R01.ps1'
     $Url = "https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/$Commit/$RelativePath"
     # Download exact bytes to a unique temporary file.
