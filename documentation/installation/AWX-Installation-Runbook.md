@@ -1866,3 +1866,50 @@ Write-Host 'User pointer and configuration existence: PASS'
 ```
 
 Process scope may already be populated by the new shell's parent or may be absent; neither alone is a failure. User scope must contain the expected path. This read-only test checks persistence and file existence, not full configuration authentication. Subsequent activities perform full validation. If environment persistence fails after directory creation, inspect the reported pointers and rerun R02; no automatic deletion or rollback. R01 remains historical accepted evidence; R02 runtime and fresh-shell persistence accepted on the demonstrated host; subsequent recovery validation pending.
+
+
+### AWX-002.4 — Acquire and authenticate Ubuntu release trust artifacts
+
+Run on the physical Hyper-V host in elevated Windows PowerShell 5.1 x64 under the same account. Complete AWX-002.2 and AWX-002.3 first. Use an administrator-controlled workspace and trusted Git installation. No repeated configuration input normally required. If pointers conflict or are missing or reference a missing file, enter the full InstallationConfiguration.json path; Q cancels. Invalid JSON or layout stops execution; correct through AWX-002.3. Multiple Git candidates require the intended cmd/git.exe path via the optional GitExecutablePath parameter; see AWX-002.2.3.2 discovery instructions. Do not run against suspect software.
+
+Review the active configuration, official HTTPS sources and destinations. Confirm any pointer switch and enter Y to authorize acquisition. The script stages the Ubuntu archive keyring, SHA256SUMS and SHA256SUMS.gpg, checks the approved primary fingerprint 843938DF228D22F7B3742BC0D94AA3F0EFE21092, verifies the detached signature and actual signing fingerprint, and extracts exactly one ubuntu-24.04.5-live-server-amd64.iso checksum. No ISO is downloaded. Existing artifacts are replaced only after authentication; promotion is not atomic across files. Old evidence is removed before promotion. On failure stop and rerun after correcting the issue; do not rely on old or partial evidence. Do not run simultaneous installation activities in the same workspace.
+
+#### Execution
+
+```powershell
+& {
+    # Run on the physical Hyper-V host in elevated Windows PowerShell 5.1 x64.
+    $ErrorActionPreference = 'Stop'
+    if ($PSVersionTable.PSEdition -ne 'Desktop' -or
+        $PSVersionTable.PSVersion.Major -ne 5 -or
+        $PSVersionTable.PSVersion.Minor -ne 1 -or
+        -not [Environment]::Is64BitProcess) { throw 'Use Windows PowerShell 5.1 x64.' }
+    $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
+    try {
+        $principal = New-Object Security.Principal.WindowsPrincipal($identity)
+        if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw 'Elevation required.' }
+    } finally { $identity.Dispose() }
+    # Fixed release references; do not change the expected checksum.
+    $Commit = 'b43a76c5a7c1e82e5b2e6e01ea7eda34f9eaa0eb'
+    $ExpectedSHA256 = 'CEAEF795CDD5B68B97CCBCEDEE6F69B1F1F4338B0053F1B5A93E0211E4B3C33E'
+    $RelativePath = 'documentation/installation/installation-runbook-scripts/AWX-002.4-R01.ps1'
+    $Url = "https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/$Commit/$RelativePath"
+    # Download exact bytes to a unique temporary file.
+    $ScriptPath = Join-Path $env:TEMP ('AWX-002.4-R01-' + [guid]::NewGuid().ToString() + '.ps1')
+    Invoke-WebRequest -Uri $Url -OutFile $ScriptPath -UseBasicParsing
+    if ((Get-FileHash -LiteralPath $ScriptPath -Algorithm SHA256).Hash -ne $ExpectedSHA256) { throw 'Checksum mismatch.' }
+    # Parse before execution; never bypass execution policy.
+    $tokens = $null
+    $errors = $null
+    $null = [System.Management.Automation.Language.Parser]::ParseFile($ScriptPath,[ref]$tokens,[ref]$errors)
+    if ($null -ne $errors -and $errors.Count -gt 0) { $errors | Out-Host; throw 'Syntax validation failed.' }
+    if ((Get-FileHash -LiteralPath $ScriptPath -Algorithm SHA256).Hash -ne $ExpectedSHA256) { throw 'Pre-execution checksum mismatch.' }
+    Write-Host 'Script integrity and syntax: PASS'
+    # No separate invocation script or preparation mode.
+    & $ScriptPath
+}
+```
+
+#### Expected results
+
+TRUST-V01 configuration, V02 directories, V03 tools, V04 keyring, V05 manifest, V06 signature, V07 approved key, V08 authentication, V09 signing identity, V10 exact ISO checksum, V11 evidence, V12 temporary cleanup: all PASS. Three trust files in Ubuntu/24.04.5/Trust and UbuntuTrustVerification.json in Ubuntu/24.04.5/Verification. Environment pointers reported and retained. Final marker: `=== END AWX-002.4 R01 | PASS ===`. Retain console output locally. AWX-002.5 must revalidate actual trust artifacts, not merely trust JSON. No VM or ISO creation. Windows runtime and recovery branch tests pending.
