@@ -1232,3 +1232,8 @@ Windows PowerShell 5.1 Desktop x64 retained; later PowerShell compatibility test
 ## 2026-12-08 — AWX-002.2.2 execution and access documentation clarified
 
 Administrator requested explicit working directory, temporary file destinations, local permissions and anonymous public GitHub access requirements. Runbook sections B.1–B.3 published at `df2934ecbaa09845b4678f3f275b233f3a2d14af`, including direct TCP diagnostic and non-executing HTTPS retrieval check, proxy/TLS considerations and no GitHub credential requirement. Independently retrieved at immutable commit and main; exact content matched and all previous content preserved. Script pins and caller unchanged. Runtime verification remains pending; next execute published AWX-002.2.2 caller on intended Windows host. No infrastructure changes.
+
+
+## 2026-12-09 — AWX-002.2.2 R01 accepted
+
+Administrator accepted existing-host runtime evidence from 2026-12-08. All WIN-V01–10 passed; failed 0, not executed 0, COM cleanup PASS. Caller and invocation EXECUTION PASS; implementation PASS; published pins and reported SHA-256 matched, syntax and pre-execution checks passed. Sanitized verification published at `2b100d794dacd919ecb89130cb37e1cc6914c5a8` and independently retrieved at commit and main. One Git candidate detected; authenticity and compatibility pending. Next AWX-002.2.3 conditional acquisition decision, with existing candidate evaluation before any replacement; AWX-002.2.4 conditional installation and AWX-002.2.5 bundled capability verification remain pending. Windows PowerShell 5.1 Desktop x64 retained; later compatibility architecture deferred. No private evidence publication, infrastructure changes or clean-rebuild closure.
