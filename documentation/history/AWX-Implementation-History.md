@@ -4501,3 +4501,24 @@ try {
 ### R04 runtime verification — READY_FOR_INSTALLATION
 
 Observed customer execution after successful Reset R03: saved configuration defaults reused, network inventory confirmed, replacement authorized, AWX-002.6 PASS, PWD-V05 LF known-answer test PASS on Windows, AWX-002.7 password hash PASS, AWX-002.8 structural round-trip PASS, AWX-002.9 metadata PASS, AWX-002.10 seed creation PASS, AWX-002.11 mounted label/root names/bytes PASS, AWX-002.12 pre-installation readiness PASS; final READY_FOR_INSTALLATION. Instance ID retained. No credentials, hashes of credential-bearing artifacts, or private configuration identifiers published. Raw local artifacts not independently inspected. Actual installer acceptance and console/SSH authentication pending AWX-003 R02; no clean rebuild closure. Next execute current AWX-003 R02 from consolidated runbook.
+
+
+## 2026-12-09 — AWX-003 R02 runtime completion
+
+Status: PASS for the observed local manual installation; full clean rebuild remains open. Preparation R04 (4538c0a374ba3151fe39aeb5fd1cda76c355adf1) passed its LF known-answer gate and readiness checks. Installation R02 (fc11011efd1f7df33ef9c352bad221074553aa98) was executed from the runbook as reported by the operator. The previous console authentication failure did not recur; console login and sudo succeeded. Manual autoinstall authorization is retained; unattended installation is not certified.
+
+| Verification | Evidence / result |
+|---|---|
+| OS identity | Ubuntu 24.04.5 LTS, x86-64, Microsoft virtualization, expected hostname; PASS |
+| Console and sudo | Successful; PASS |
+| Installation media and firmware | Operator screenshots: both DVD media None, Ubuntu shimx64.efi first, Secure Boot enabled; PASS |
+| Network configuration | Configured static IPv4/prefix, gateway and DNS matched; PASS |
+| Network connectivity | Gateway and external IPv4 each 4/4 replies, zero loss; DNS resolution successful; PASS |
+| Storage | Sole 80 GiB OS disk, 1 GiB EFI, 78.9 GiB root, ext4 read/write; database disk absent; PASS |
+| Cloud-init | Privileged status disabled-by-marker-file, no reported errors or recoverable errors; PASS for current state |
+| SSH | Remote login reported; service active, socket enabled/active, reciprocal trigger relationship, TCP 22 listening IPv4/IPv6; PASS |
+| Restart persistence | Operator confirmed successful SSH reconnection after VM restart; subsequent storage, SSH and DNS output supplied; PASS by operator confirmation |
+
+The runbook now recognizes socket activation and includes detailed media removal, UEFI, network, host-key and restart checks: commit 8f0377ff9e63c65c0a1dea8a897e1714a109daec. No executable script changes. The observed authentication defect is closed for this installation; the exact failed account hash was not independently examined. Host-side R02 transcript, explicit boot-ID comparison, host-key comparison, exact remote authentication method, automatic checkpoint setting and raw installer logs were not supplied; do not claim independent verification of these items. HTTPS/package access, independent customer-host tests, full retry/negative/reset branch coverage and cumulative clean rebuild remain open. No credentials, private network identifiers, host fingerprints, machine/boot IDs or raw logs included in this entry. No infrastructure changes by assistant.
+
+Next: AWX-004 dedicated database disk configuration, pending design/development/verification; no disk creation or attachment authorized by this closure. Manual AWX scope remains in force; Ansible and reproducibility work deferred. Pause at this checkpoint.
