@@ -2186,3 +2186,28 @@ try {
  & $file
 } finally { Remove-Item -LiteralPath $dir -Recurse -Force }
 ```
+
+
+### Reset R03 — resume after empty directory failure
+
+Reset R02 removed VM registration and OS disk; read-only diagnostic confirmed database disk absent and only two nested empty directories remained. R03 supports resuming when both VM and OS disk are absent; refuses an orphan OS disk, files and reparse points. Removes empty directories bottom-up, preserves configuration and invalidates readiness. Requires DELETE followed by VM name. Supersedes Reset R02. Runtime verification pending. Commit 29dda396d557019b656c03181d6795444d29c73e; SHA256 FE5ED806BB16A9FC44ADECE7733822050E7021E6FE8A7F101C6F200943B59620.
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$uri = 'https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/29dda396d557019b656c03181d6795444d29c73e/documentation/installation/installation-runbook-scripts/AWX-003-Reset-R03.ps1'
+$expected = 'FE5ED806BB16A9FC44ADECE7733822050E7021E6FE8A7F101C6F200943B59620'
+$dir = Join-Path $env:TEMP ('AWX-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $dir | Out-Null
+$file = Join-Path $dir 'AWX-003-Reset-R03.ps1'
+try {
+ Invoke-WebRequest -UseBasicParsing -Uri $uri -OutFile $file
+ if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -cne $expected) { throw 'Checksum mismatch.' }
+ $tokens=$null; $errors=$null
+ $null=[System.Management.Automation.Language.Parser]::ParseFile($file,[ref]$tokens,[ref]$errors)
+ if ($errors.Count -gt 0) { $errors | Out-Host; throw 'Syntax validation failed.' }
+ if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -cne $expected) { throw 'Pre-execution checksum mismatch.' }
+ Write-Host 'Script integrity and syntax: PASS'
+ & $file
+} finally { Remove-Item -LiteralPath $dir -Recurse -Force }
+```
+Require RESET PASS before R04 preparation.
