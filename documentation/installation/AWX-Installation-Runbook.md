@@ -2032,3 +2032,58 @@ Customer-provided console evidence: AWX-002.6 through AWX-002.11 PASS; AWX-002.1
 ### AWX-002.12 — R02 observed result and schema research
 
 R02 observed AWX-002.6–11 PASS, AWX-002.12 REVIEW_REQUIRED. Canonical documents a JSON schema and a Linux pre-validator (https://canonical-subiquity.readthedocs-hosted.com/en/latest/howto/autoinstall-validation.html). Identify the Subiquity revision embedded in the authenticated original ISO before selecting a matching schema. Do not use latest main as release-specific evidence. Use existing Windows tools for read-only media discovery; no new dependencies or VM creation authorized. Validate actual local user-data without publishing credential-bearing content; schema success is not runtime installation success. Full input retry and reuse tests remain open. AWX-003 remains blocked.
+
+
+## Current execution procedure — R03 preparation and AWX-003 R01 (2026-12-09)
+
+Supersedes prior R02 execution and schema gate. Run on elevated Windows PowerShell 5.1 on Hyper-V host. Complete AWX-002.1–5 first. Review existing configuration defaults, verify unused IP/MAC and DHCP exclusions, supply Linux password interactively. No formal customer acceptance document required. R03 checks pre-installation readiness only; actual installer acceptance is tested in AWX-003. Existing R02 partial retry coverage remains; R03 not runtime tested.
+
+### Step 1 — Prepare configuration and seed
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$uri = 'https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/31e38b1a12924eb0ff7d5f0a33c305ccb8f11b1e/documentation/installation/installation-runbook-scripts/AWX-002.6-12-R03.ps1'
+$expected = '206152A846E979C961AA9AF110726623020BA993406B420D5B9119482B01CD1E'
+$dir = Join-Path $env:TEMP ('AWX-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $dir | Out-Null
+$file = Join-Path $dir 'install.ps1'
+try {
+ Invoke-WebRequest -UseBasicParsing -Uri $uri -OutFile $file
+ if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -cne $expected) { throw 'Checksum mismatch.' }
+ $tokens=$null; $errors=$null
+ $null=[System.Management.Automation.Language.Parser]::ParseFile($file,[ref]$tokens,[ref]$errors)
+ if ($errors.Count -gt 0) { $errors | Out-Host; throw 'Syntax validation failed.' }
+ if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -cne $expected) { throw 'Pre-execution checksum mismatch.' }
+ Write-Host 'Script integrity and syntax: PASS'
+ & $file
+} finally { Remove-Item -LiteralPath $dir -Recurse -Force }
+```
+
+Require END READY_FOR_INSTALLATION. Do not proceed on error. Do not share seed contents or passwords.
+
+### Step 2 — Create and start Ubuntu VM
+
+Confirm destination paths are unused, parent directories exist, LAN identity and resources are available. Only OS disk is created; database disk deferred. First confirmation authorizes creation, second authorizes boot. If partial failure occurs, stop and inspect; no automatic deletion or overwrite.
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$uri = 'https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/27bc971f8fb3e61ff9b1d0a2677db2aab0e5fe5d/documentation/installation/installation-runbook-scripts/AWX-003-R01.ps1'
+$expected = 'C6911B2137ACE747AA4261D2607FE1A2EA1BB964047EDD87FB2AFCDBEF16683A'
+$dir = Join-Path $env:TEMP ('AWX-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $dir | Out-Null
+$file = Join-Path $dir 'install.ps1'
+try {
+ Invoke-WebRequest -UseBasicParsing -Uri $uri -OutFile $file
+ if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -cne $expected) { throw 'Checksum mismatch.' }
+ $tokens=$null; $errors=$null
+ $null=[System.Management.Automation.Language.Parser]::ParseFile($file,[ref]$tokens,[ref]$errors)
+ if ($errors.Count -gt 0) { $errors | Out-Host; throw 'Syntax validation failed.' }
+ if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -cne $expected) { throw 'Pre-execution checksum mismatch.' }
+ Write-Host 'Script integrity and syntax: PASS'
+ & $file
+} finally { Remove-Item -LiteralPath $dir -Recurse -Force }
+```
+
+### Step 3 — Observe and verify installation
+
+Open Hyper-V Manager / VMConnect for the new VM. Observe installer, respond to any destructive-install confirmation only after verifying target is the new empty OS disk. Record whether interaction was required; do not claim unattended installation if it was. At successful completion use installer reboot/poweroff prompt. With VM off, remove both DVD media in Hyper-V settings and put OS disk/Ubuntu boot entry first; verify no database disk and automatic checkpoints disabled. Boot and log in using configured account. Run `hostnamectl`, `cat /etc/os-release`, `ip -4 addr`, `ip route`, `resolvectl status`, `lsblk`, `systemctl is-active ssh`, `cloud-init status --long`. Verify configured hostname, Ubuntu release, IP/prefix, default route, DNS, single OS disk and SSH service. From Windows test `ssh username@guest-ip` using selected authentication; verify host key through console. Do not share credentials or raw installer logs. Report sanitized results and whether installation required interaction. AWX-003 remains unaccepted until actual runtime verification. Post-install automation not yet delivered.
