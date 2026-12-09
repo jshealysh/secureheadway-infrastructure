@@ -2023,9 +2023,53 @@ Require `INSTALLATION_STARTED`.
 
 ### Observe and verify installation
 
-In VMConnect expect `Continue with autoinstall? (yes|no)`. Verify only the new empty OS disk is attached, then enter `yes`. Installation is automated with manual authorization, not unattended.
+1. Open Hyper-V Manager and Connect to the configured VM. In VMConnect expect `Continue with autoinstall? (yes|no)`. Verify only the new empty OS disk is attached before entering `yes`. Installation is automated with manual authorization, not unattended. Observe completion; stop on installer errors.
+2. Use the installer shutdown option if available; otherwise boot the installed OS and sign in, then run `sudo shutdown -h now`. Confirm the VM is Off (not Saved).
+3. In Hyper-V Manager select the VM > Settings > SCSI Controller. Select each DVD Drive, set Media to None and Apply. Keep both virtual DVD devices; do not delete the ISO files. Confirm only the configured OS VHDX is attached and the database disk is absent.
+4. Under Firmware inspect Boot Order. If the Ubuntu file entry (`\\EFI\\ubuntu\\shimx64.efi`) is already first, leave it unchanged. Otherwise move the Ubuntu entry, or the OS disk if no Ubuntu entry exists, ahead of DVD/network boot entries. Keep Secure Boot enabled with the Ubuntu-compatible template. Under Checkpoints verify automatic checkpoints are disabled; checkpoint type alone does not prove this.
+5. Start the VM and sign in with the configured Linux installation account. Run the following read-only checks (sudo prompts for the configured password):
 
-Open Hyper-V Manager / VMConnect for the new VM. Observe installer, respond to any destructive-install confirmation only after verifying target is the new empty OS disk. Record whether interaction was required; do not claim unattended installation if it was. At successful completion use installer reboot/poweroff prompt. With VM off, remove both DVD media in Hyper-V settings and put OS disk/Ubuntu boot entry first; verify no database disk and automatic checkpoints disabled. Boot and log in using configured account. Run `hostnamectl`, `cat /etc/os-release`, `ip -4 addr`, `ip route`, `resolvectl status`, `lsblk`, `systemctl is-active ssh`, `cloud-init status --long`. Verify configured hostname, Ubuntu release, IP/prefix, default route, DNS, single OS disk and SSH service. From Windows test `ssh username@guest-ip` using selected authentication; verify host key through console. Do not share credentials or raw installer logs. Report sanitized results and whether installation required interaction. AWX-003 remains unaccepted until actual runtime verification. Post-install automation not yet delivered.
+```bash
+hostnamectl
+cat /etc/os-release
+ip -4 addr
+ip route
+resolvectl status
+lsblk
+findmnt /
+systemctl is-active ssh
+sudo cloud-init status --long
+```
+
+Compare hostname, Ubuntu release, IPv4/prefix, gateway, DNS and OS disk size with the saved installation configuration. Root must be mounted read/write; the database disk must be absent. A disabled cloud-init status with `disabled-by-marker-file` and no reported errors is consistent with the observed installed system; do not remove the marker merely to change status. This status does not prove historical cloud-init execution.
+
+6. Verify network connectivity. Substitute the configured or DHCP-assigned gateway and a permitted external IPv4 test endpoint for the examples below. ICMP may be blocked by local policy; investigate failures rather than assuming installation failure.
+
+```bash
+ping -c 4 <gateway>
+ping -c 4 <permitted-external-IPv4>
+resolvectl query archive.ubuntu.com
+```
+
+Replace angle-bracket placeholders before executing. DNS resolution and ICMP do not prove HTTPS/package access.
+
+7. Verify SSH startup and listening state:
+
+```bash
+systemctl is-enabled ssh.service
+systemctl is-active ssh.service
+systemctl is-enabled ssh.socket
+systemctl is-active ssh.socket
+systemctl show ssh.service -p TriggeredBy
+systemctl show ssh.socket -p Triggers
+sudo ss -lntp 'sport = :22'
+```
+
+Either direct service activation (enabled and active service) or socket activation (enabled and active socket, correct trigger relationship, active service after connection) is acceptable, with a listening port and successful remote authentication. Do not enable the service unnecessarily when socket activation works.
+
+8. From the console obtain the ED25519 host key fingerprint with `sudo ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`. From Windows PowerShell connect using the configured username and guest IP: `ssh username@guest-ip` (replace both placeholders). For password mode use `ssh -o PreferredAuthentications=password -o PubkeyAuthentication=no username@guest-ip`; for key mode use the matching private key with `-i`. Compare the offered host fingerprint with the console fingerprint before trusting it. If a changed host key is reported, stop and verify the replacement VM identity before removing any stale known-host entry. Run `whoami` and `hostname` remotely and compare with configuration.
+9. From the authenticated session run `sudo reboot`. Expect disconnection; reconnect using the same SSH method after startup. Repeat identity, network, root filesystem, SSH activation and DNS checks above. Confirm successful restart and reconnection; boot IDs may be compared locally but need not be published.
+10. Continue to AWX-004 only after successful checks. Keep credentials, seed artifacts, host fingerprints, machine/boot IDs and raw installer logs private. Retain sanitized evidence locally. R04 uses explicit LF password transport and a public known-answer gate; do not substitute superseded preparation revisions.
 
 ## AWX-003 Reset R03 — Failed installation recovery
 
