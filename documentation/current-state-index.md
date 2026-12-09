@@ -1362,3 +1362,10 @@ Administrator approved simplifying the remaining work to three activities: desig
 ## AWX-002.6–12 R01 development test checkpoint
 
 Published candidate 22de98f4708e4b26c6a32ddf705619ab8dfc9618; SHA256 427C98DC62E8B9060F4C3AB14EAF52C6D2EDA75E87EE7CFBDB8EF06676BE0661. Immutable and main content matched. Windows syntax/runtime and installer schema pending; expected final status REVIEW_REQUIRED. Run the pinned block in the runbook and review sanitized output. Earlier malformed publication a44a35af43be9ab10c4463dddfab275f4c0ae00e superseded; do not execute it. No VM creation authorized.
+
+
+### AWX-002.6–12 R02 — Current development retest
+
+Supersedes R01 execution pin. R01 reached AWX-002.6 PASS, then AWX-002.7 FAIL; exact cause not established. R02 removes minimum password length and retries empty, mismatched and unsupported password input, numeric/choice input, IPv4 syntax, DNS syntax, switch, identity and regional syntax. Cross-field, path, MAC and SSH key errors may still terminate; full retry coverage remains open. Password transport remains printable ASCII, maximum 256 characters. Network defaults are discovered where available. No VM creation. Runtime and installer schema verification pending; expected final status REVIEW_REQUIRED.
+
+Script commit: `edb91a314145fba61c7f74d53369dfc9db230b5b`; SHA256: `22DCAD387A686F40371B4518E0585CEAAC8133DA47635FAA485C876343F1163C`.
