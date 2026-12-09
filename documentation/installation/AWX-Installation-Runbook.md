@@ -1754,3 +1754,65 @@ An existing R02 READY result satisfies this prerequisite activity; do not repeat
 #### AWX-002.2.6 — Verify prerequisite readiness and continue
 
 Reuse the successful Windows capability results from AWX-002.2.2 (PRE-001–005 and PRE-012) and Git readiness results from AWX-002.2.3.2 (PRE-006–011). If both procedures passed and Git reports READY, proceed directly to AWX-002.3 — Establish the installation directory structure. Otherwise resolve the reported issue before proceeding. No additional script, repeated tests or formal customer acceptance required. Actual ISO authentication and seed creation remain later tasks.
+
+
+### AWX-002.3 — Establish the installation directory structure
+
+Use elevated Windows PowerShell 5.1 x64 on the physical Hyper-V host. The inline invocation downloads the pinned implementation to a unique temporary file, verifies SHA256 and syntax, then executes it. No script edits required.
+
+#### Required customer inputs
+
+| Input | Purpose | How to obtain | Example |
+|---|---|---|---|
+| InstallationRoot | Shared installation artifact root | Select a local fixed NTFS volume with at least 20 GiB free using File Explorer or Get-Volume; choose an absolute non-root directory | E:\Infrastructure |
+| VMName | Machine-specific artifact directory and intended Ubuntu hostname | Select a new name; use Get-VM to check existing names; 1–63 lowercase ASCII letters, digits or hyphens, no edge hyphens or reserved Windows names | ubuntu-awx-02 |
+
+UbuntuVersion is fixed at 24.04.5; no input required. The 20 GiB workspace minimum excludes VHDX capacity; select VM storage separately per AWX-001.8.3. Use a private administrator-controlled directory, not a shared writable location. Optional discovery commands:
+
+```powershell
+Get-Volume | Where-Object { $_.DriveLetter } | Select-Object DriveLetter,FileSystem,HealthStatus,@{Name='FreeGiB';Expression={[math]::Round($_.SizeRemaining / 1GB,2)}}
+Get-VM | Select-Object Name,State
+```
+
+#### Execution
+
+Copy the entire block below. Enter the requested values; invalid interactive values are retried. Enter Q to cancel (uppercase Q for VM name). Review paths and enter Y to authorize directory/configuration creation. Any other confirmation cancels. Explicit parameters are supported by the implementation but confirmation remains interactive.
+
+```powershell
+& {
+    # Run on the physical Hyper-V host in elevated Windows PowerShell 5.1 x64.
+    $ErrorActionPreference = 'Stop'
+    if ($PSVersionTable.PSEdition -ne 'Desktop' -or
+        $PSVersionTable.PSVersion.Major -ne 5 -or
+        $PSVersionTable.PSVersion.Minor -ne 1 -or
+        -not [Environment]::Is64BitProcess) { throw 'Use Windows PowerShell 5.1 x64.' }
+    $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
+    try {
+        $principal = New-Object Security.Principal.WindowsPrincipal($identity)
+        if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw 'Elevation required.' }
+    } finally { $identity.Dispose() }
+    # Fixed release references; do not change the expected checksum.
+    $Commit = 'cd873813fa7455ee33ac16af383b41522a754156'
+    $ExpectedSHA256 = 'B0B3A326C20D40628066DD675B2354ADB82A461731227ED0F1DDEC01BB731243'
+    $RelativePath = 'documentation/installation/installation-runbook-scripts/AWX-002.3-R01.ps1'
+    $Url = "https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/$Commit/$RelativePath"
+    # Download exact bytes to a unique temporary file.
+    $ScriptPath = Join-Path $env:TEMP ('AWX-002.3-R01-' + [guid]::NewGuid().ToString() + '.ps1')
+    Invoke-WebRequest -Uri $Url -OutFile $ScriptPath -UseBasicParsing
+    if ((Get-FileHash -LiteralPath $ScriptPath -Algorithm SHA256).Hash -ne $ExpectedSHA256) { throw 'Checksum mismatch.' }
+    # Parse before execution; never bypass execution policy.
+    $tokens = $null
+    $errors = $null
+    $null = [System.Management.Automation.Language.Parser]::ParseFile($ScriptPath,[ref]$tokens,[ref]$errors)
+    if ($null -ne $errors -and $errors.Count -gt 0) { $errors | Out-Host; throw 'Syntax validation failed.' }
+    if ((Get-FileHash -LiteralPath $ScriptPath -Algorithm SHA256).Hash -ne $ExpectedSHA256) { throw 'Pre-execution checksum mismatch.' }
+    Write-Host 'Script integrity and syntax: PASS'
+    # No separate invocation script or preparation mode.
+    & $ScriptPath
+}
+```
+
+#### Expected results
+
+Nine leaf directories: Ubuntu\24.04.5\Original, Trust, Verification; Tools\Installers, Verification; VirtualMachines\<VMName>\Configuration, Seed, Verification, Logs. The Configuration directory contains InstallationConfiguration.json with SchemaVersion, InstallationRoot, VMName and UbuntuVersion only. Retain the file locally and reuse validated values in subsequent activities. Never store passwords in this general configuration. Existing matching configuration is reused; conflicting configuration stops execution. Existing files are not overwritten. No VM or VHDX is created. Actual write access is established during creation, not guaranteed by preflight. On failure retain output; partial directories or a partial newly created configuration may remain; inspect before retrying, no automatic deletion. Expected END marker: `=== END AWX-002.3 R01 | PASS ===`. Retain output locally. Continue to AWX-002.4 only after PASS.
+
