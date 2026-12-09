@@ -227,3 +227,25 @@ User approved demonstrated execution and fresh PowerShell session persistence. R
 | Independent Process enumeration and User retrieval | Matching expected configuration path |
 
 Local paths and host identity omitted. Separate caller integrity/parser output and raw JSON not supplied. Directory removal before retest was planned by user, not independently observed. Full reboot, conflict, missing-pointer recovery and cleanup not tested. No VM or VHDX created by this activity; no clean rebuild closure. ENV-013–020 approved; cleanup deferred to final installation closure. Next AWX-002.4.
+
+
+## 2026-12-09 — AWX-002.4 R01 accepted
+
+User authorized publication after successful corrected execution. Initial attempt passed TRUST-V01–03 but failed the pointer consistency guard before acquisition; registry loop variable collision corrected. Accepted implementation 35a073a82873439a436cddf1886bde230e8fb737; expected SHA256 52A8093EFF372DC2E35F669DDA18B7C7EE0E230744C157DAAE6989196D29FD82. Observed script integrity and syntax PASS.
+
+| Check | Observed result |
+|---|---|
+| TRUST-V01 configuration recovery | PASS |
+| TRUST-V02 directories | PASS |
+| TRUST-V03 utilities (Git 2.56.1.2) | PASS |
+| TRUST-V04 keyring acquisition | PASS |
+| TRUST-V05 manifest acquisition | PASS |
+| TRUST-V06 signature acquisition | PASS |
+| TRUST-V07 approved key | PASS |
+| TRUST-V08 signature authentication | PASS |
+| TRUST-V09 actual signing identity | PASS — 843938DF228D22F7B3742BC0D94AA3F0EFE21092 |
+| TRUST-V10 exact ISO checksum | PASS — 97F3D7FFB032C3EB3B23D2C8BE9CC76E60C2C1F2C0146BA5BA9FE01CAFAE0FD8 |
+| TRUST-V11 evidence | PASS |
+| TRUST-V12 temporary cleanup | PASS |
+
+Final END marker PASS; 12/12 checks passed. Both environment scopes agreed and were retained; no repeated configuration input, acquisition explicitly authorized. Local paths and host identity omitted. Raw JSON not independently inspected. Missing/conflicting pointer recovery, corrupted configuration, failed signatures, existing-set replacement and independent customer-host tests remain open. No ISO acquisition or VM creation by this activity. Next AWX-002.5 must independently authenticate underlying trust artifacts. No clean rebuild closure.
