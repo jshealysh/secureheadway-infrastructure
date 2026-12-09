@@ -1969,3 +1969,27 @@ One PowerShell procedure will collect and validate machine-specific settings, se
 
 
 The consolidated procedure will reuse the existing installation configuration and Seed directory, discover host information, request remaining required installation inputs, securely generate the password hash and NoCloud files, create and verify the seed ISO, and report readiness. Use documented defaults for virtual hardware policies. One execution block will be supplied after development and verification; no VM creation occurs here.
+
+
+## AWX-002.6–12 R01 — Development test procedure
+
+Run in elevated Windows PowerShell 5.1 x64 on the Hyper-V host. Requires accepted AWX-002.1–5, Git for Windows 2.56.1.2 or later in Program Files, and the existing configuration pointer. Confirm VM resources, disk paths, external switch, MAC/IP availability, Linux identity, regional settings and SSH method. Key mode currently requires an Ed25519 .pub file; password requires 12–128 printable ASCII characters. Confirm local file replacement when prompted. The script generates protected seed files and VMConfiguration.json, verifies mounted ISO contents and writes REVIEW_REQUIRED evidence. No VM or VHDX creation. Do not proceed to AWX-003 until installer compatibility and test results are reviewed. Share only sanitized BEGIN/END and phase results, never user-data or credentials. On failure stop and report the failing phase; rerun only after correction.
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$uri = 'https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/22de98f4708e4b26c6a32ddf705619ab8dfc9618/documentation/installation/installation-runbook-scripts/AWX-002.6-12-R01.ps1'
+$expected = '427C98DC62E8B9060F4C3AB14EAF52C6D2EDA75E87EE7CFBDB8EF06676BE0661'
+$dir = Join-Path $env:TEMP ('AWX-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $dir | Out-Null
+$file = Join-Path $dir 'AWX-002.6-12-R01.ps1'
+try {
+    Invoke-WebRequest -UseBasicParsing -Uri $uri -OutFile $file
+    if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -cne $expected) { throw 'Checksum mismatch.' }
+    $tokens = $null; $errors = $null
+    $null = [System.Management.Automation.Language.Parser]::ParseFile($file,[ref]$tokens,[ref]$errors)
+    if ($errors.Count -gt 0) { $errors | Out-Host; throw 'Syntax validation failed.' }
+    if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -cne $expected) { throw 'Pre-execution checksum mismatch.' }
+    Write-Host 'Script integrity and syntax: PASS'
+    & $file
+} finally { Remove-Item -LiteralPath $dir -Recurse -Force }
+```
