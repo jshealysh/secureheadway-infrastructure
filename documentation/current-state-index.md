@@ -1277,3 +1277,8 @@ User directed consolidation into one GitHub-hosted implementation with automatic
 ## 2026-12-09 — Simplified Git readiness R02 executable procedure
 
 User approved practical prerequisite checks assuming administrator-trusted existing software; independent installed-file auditing and vulnerability evaluation deferred. Installer authentication retained. R02 implementation commit `88bdf6cf06d664e37193c75afa9ecca87cc78440`, SHA256 72150FCE8F266E3CA5FFD11D93A5743E87BC10EDB474351675531E44C984653B; runbook single-action execution block commit `72f2322112d9013b6285d37502b764afefe741d2`. Exact publication comparison passed. Functional checks include utility startup, SHA512 crypt output format and path conversion; full signature verification later. Runtime and negative-path validation pending. No software or infrastructure changes.
+
+
+## 2026-12-09 — R02 syntax correction
+
+First Windows execution attempt passed download and SHA256 but parser rejected malformed regex expressions; implementation did not execute. Corrected two replacement-string corruption sites, preserving remaining source. Corrected commit `9c376380d9b4927431416f4a68b2570819e9adfa`, SHA256 F35282BA34F6007486B24469B1C046AAD9855C2C1467107624C9A79CA8368C32; runbook pin update `b1d7bab495636d14a3656b9a85d64bb4beacd737`. Exact publication verification passed. Windows parser and runtime retest pending. No infrastructure changes.
