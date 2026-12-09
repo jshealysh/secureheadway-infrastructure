@@ -4315,3 +4315,184 @@ Reset R02 removed VM registration and OS disk; read-only diagnostic confirmed da
 ### Reset R03 runtime verification — PASS
 
 Observed customer execution: script integrity and syntax PASS, explicit DELETE confirmation, RESET PASS. Following R02 partial removal, R03 completed residual empty-directory cleanup and readiness invalidation according to its success path. Saved configuration retained. This validates the observed resume path, not every reset branch; raw local files not independently inspected. Next execute AWX-002.6–12 R04 from the runbook, require known-answer test and READY_FOR_INSTALLATION before AWX-003 R02. No private paths or credentials published.
+
+
+## Archived installation procedure revisions — 2026-12-09
+
+Historical reference only; do not execute. Exact former runbook preserved at [immutable revision](https://github.com/jshealysh/secureheadway-infrastructure/blob/45b617013e40a723ff0bf87f3d56e0fa5509fbf7/documentation/installation/AWX-Installation-Runbook.md). Superseded procedures and observations removed from active runbook:
+
+### AWX-002.6–12 — Prepare and verify machine-specific installation configuration and NoCloud seed
+
+One PowerShell procedure will collect and validate machine-specific settings, securely generate the Linux account password hash, generate and validate user-data and meta-data, create and verify the CIDATA seed ISO using Windows IMAPI, and verify installation readiness. The original authenticated Ubuntu ISO remains unchanged. The seven internal phases are not separate customer execution steps. Execution instructions are not yet available. Do not create or start a VM at this stage.
+
+
+The consolidated procedure will reuse the existing installation configuration and Seed directory, discover host information, request remaining required installation inputs, securely generate the password hash and NoCloud files, create and verify the seed ISO, and report readiness. Use documented defaults for virtual hardware policies. One execution block will be supplied after development and verification; no VM creation occurs here.
+
+
+## AWX-002.6–12 R01 — Development test procedure
+
+Run in elevated Windows PowerShell 5.1 x64 on the Hyper-V host. Requires accepted AWX-002.1–5, Git for Windows 2.56.1.2 or later in Program Files, and the existing configuration pointer. Confirm VM resources, disk paths, external switch, MAC/IP availability, Linux identity, regional settings and SSH method. Key mode currently requires an Ed25519 .pub file; password requires 12–128 printable ASCII characters. Confirm local file replacement when prompted. The script generates protected seed files and VMConfiguration.json, verifies mounted ISO contents and writes REVIEW_REQUIRED evidence. No VM or VHDX creation. Do not proceed to AWX-003 until installer compatibility and test results are reviewed. Share only sanitized BEGIN/END and phase results, never user-data or credentials. On failure stop and report the failing phase; rerun only after correction.
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$uri = 'https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/22de98f4708e4b26c6a32ddf705619ab8dfc9618/documentation/installation/installation-runbook-scripts/AWX-002.6-12-R01.ps1'
+$expected = '427C98DC62E8B9060F4C3AB14EAF52C6D2EDA75E87EE7CFBDB8EF06676BE0661'
+$dir = Join-Path $env:TEMP ('AWX-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $dir | Out-Null
+$file = Join-Path $dir 'AWX-002.6-12-R01.ps1'
+try {
+    Invoke-WebRequest -UseBasicParsing -Uri $uri -OutFile $file
+    if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -cne $expected) { throw 'Checksum mismatch.' }
+    $tokens = $null; $errors = $null
+    $null = [System.Management.Automation.Language.Parser]::ParseFile($file,[ref]$tokens,[ref]$errors)
+    if ($errors.Count -gt 0) { $errors | Out-Host; throw 'Syntax validation failed.' }
+    if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -cne $expected) { throw 'Pre-execution checksum mismatch.' }
+    Write-Host 'Script integrity and syntax: PASS'
+    & $file
+} finally { Remove-Item -LiteralPath $dir -Recurse -Force }
+```
+
+
+### AWX-002.6–12 R02 — Current development retest
+
+Supersedes R01 execution pin. R01 reached AWX-002.6 PASS, then AWX-002.7 FAIL; exact cause not established. R02 removes minimum password length and retries empty, mismatched and unsupported password input, numeric/choice input, IPv4 syntax, DNS syntax, switch, identity and regional syntax. Cross-field, path, MAC and SSH key errors may still terminate; full retry coverage remains open. Password transport remains printable ASCII, maximum 256 characters. Network defaults are discovered where available. No VM creation. Runtime and installer schema verification pending; expected final status REVIEW_REQUIRED.
+
+Script commit: `edb91a314145fba61c7f74d53369dfc9db230b5b`; SHA256: `22DCAD387A686F40371B4518E0585CEAAC8133DA47635FAA485C876343F1163C`.
+
+Use elevated Windows PowerShell 5.1 x64. Execute only this block:
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$uri = 'https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/edb91a314145fba61c7f74d53369dfc9db230b5b/documentation/installation/installation-runbook-scripts/AWX-002.6-12-R02.ps1'
+$expected = '22DCAD387A686F40371B4518E0585CEAAC8133DA47635FAA485C876343F1163C'
+$dir = Join-Path $env:TEMP ('AWX-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $dir | Out-Null
+$file = Join-Path $dir 'AWX-002.6-12-R02.ps1'
+try {
+    Invoke-WebRequest -UseBasicParsing -Uri $uri -OutFile $file
+    if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -cne $expected) { throw 'Checksum mismatch.' }
+    $tokens = $null; $errors = $null
+    $null = [System.Management.Automation.Language.Parser]::ParseFile($file,[ref]$tokens,[ref]$errors)
+    if ($errors.Count -gt 0) { $errors | Out-Host; throw 'Syntax validation failed.' }
+    if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -cne $expected) { throw 'Pre-execution checksum mismatch.' }
+    Write-Host 'Script integrity and syntax: PASS'
+    & $file
+} finally { Remove-Item -LiteralPath $dir -Recurse -Force }
+```
+Return sanitized phase results only; never share password, hash or seed contents.
+
+
+### AWX-002.6–12 R02 — observed execution, 2026-12-09
+
+Customer-provided console evidence: AWX-002.6 through AWX-002.11 PASS; AWX-002.12 REVIEW_REQUIRED (installer schema pending). Invalid processor input rejected and reprompted successfully; selected interface and gateway/DNS defaults displayed; lowercase confirmation accepted; password hashing and recomputation succeeded; user-data structural round-trip, meta-data, IMAPI seed creation and mounted label/root names/bytes checks passed. R01 failures retained: empty IPv4 terminated; later password phase failed with exact cause unconfirmed. No credentials, network identifiers or raw configuration published. Local artifacts not independently inspected. Full retry coverage, negative tests, reuse/replacement, independent host and actual installer validation remain open. User accepted proceeding to AWX-002.12 schema validation. No VM creation authorized; AWX-003 blocked pending readiness.
+
+
+### AWX-002.12 — R02 observed result and schema research
+
+R02 observed AWX-002.6–11 PASS, AWX-002.12 REVIEW_REQUIRED. Canonical documents a JSON schema and a Linux pre-validator (https://canonical-subiquity.readthedocs-hosted.com/en/latest/howto/autoinstall-validation.html). Identify the Subiquity revision embedded in the authenticated original ISO before selecting a matching schema. Do not use latest main as release-specific evidence. Use existing Windows tools for read-only media discovery; no new dependencies or VM creation authorized. Validate actual local user-data without publishing credential-bearing content; schema success is not runtime installation success. Full input retry and reuse tests remain open. AWX-003 remains blocked.
+
+
+## Current execution procedure — R03 preparation and AWX-003 R01 (2026-12-09)
+
+Supersedes prior R02 execution and schema gate. Run on elevated Windows PowerShell 5.1 on Hyper-V host. Complete AWX-002.1–5 first. Review existing configuration defaults, verify unused IP/MAC and DHCP exclusions, supply Linux password interactively. No formal customer acceptance document required. R03 checks pre-installation readiness only; actual installer acceptance is tested in AWX-003. Existing R02 partial retry coverage remains; R03 not runtime tested.
+
+### Step 1 — Prepare configuration and seed
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$uri = 'https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/31e38b1a12924eb0ff7d5f0a33c305ccb8f11b1e/documentation/installation/installation-runbook-scripts/AWX-002.6-12-R03.ps1'
+$expected = '206152A846E979C961AA9AF110726623020BA993406B420D5B9119482B01CD1E'
+$dir = Join-Path $env:TEMP ('AWX-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $dir | Out-Null
+$file = Join-Path $dir 'install.ps1'
+try {
+ Invoke-WebRequest -UseBasicParsing -Uri $uri -OutFile $file
+ if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -cne $expected) { throw 'Checksum mismatch.' }
+ $tokens=$null; $errors=$null
+ $null=[System.Management.Automation.Language.Parser]::ParseFile($file,[ref]$tokens,[ref]$errors)
+ if ($errors.Count -gt 0) { $errors | Out-Host; throw 'Syntax validation failed.' }
+ if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -cne $expected) { throw 'Pre-execution checksum mismatch.' }
+ Write-Host 'Script integrity and syntax: PASS'
+ & $file
+} finally { Remove-Item -LiteralPath $dir -Recurse -Force }
+```
+
+Require END READY_FOR_INSTALLATION. Do not proceed on error. Do not share seed contents or passwords.
+
+### Step 2 — Create and start Ubuntu VM
+
+Confirm destination paths are unused, parent directories exist, LAN identity and resources are available. Only OS disk is created; database disk deferred. First confirmation authorizes creation, second authorizes boot. If partial failure occurs, stop and inspect; no automatic deletion or overwrite.
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$uri = 'https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/27bc971f8fb3e61ff9b1d0a2677db2aab0e5fe5d/documentation/installation/installation-runbook-scripts/AWX-003-R01.ps1'
+$expected = 'C6911B2137ACE747AA4261D2607FE1A2EA1BB964047EDD87FB2AFCDBEF16683A'
+$dir = Join-Path $env:TEMP ('AWX-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $dir | Out-Null
+$file = Join-Path $dir 'install.ps1'
+try {
+ Invoke-WebRequest -UseBasicParsing -Uri $uri -OutFile $file
+ if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -cne $expected) { throw 'Checksum mismatch.' }
+ $tokens=$null; $errors=$null
+ $null=[System.Management.Automation.Language.Parser]::ParseFile($file,[ref]$tokens,[ref]$errors)
+ if ($errors.Count -gt 0) { $errors | Out-Host; throw 'Syntax validation failed.' }
+ if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -cne $expected) { throw 'Pre-execution checksum mismatch.' }
+ Write-Host 'Script integrity and syntax: PASS'
+ & $file
+} finally { Remove-Item -LiteralPath $dir -Recurse -Force }
+```
+
+
+## CURRENT procedure — corrected password transport and failed installation restart
+
+Supersedes R03 and AWX-003 R01; do not execute those revisions. R03 preparation passed and installed Ubuntu reached expected console hostname, but login failed. Windows CRLF and LF hashes differed with public DiagnosticTest123! and AWXTestSalt; independently reproduced with Linux OpenSSL. Both R04 customer password operations explicitly use LF and a public known-answer test gates hashing. Actual authentication remains pending. No actual password or private host identifiers published.
+
+### Restart only after a failed disposable VM installation
+
+Skip reset for a fresh installation. For failed test VM, use Hyper-V Manager Shut Down (not Save); if unavailable, use Turn Off only after confirming installer has finished and no writes are in progress. Reset verifies recorded VM ID, configuration digest, sole OS disk, off state, no checkpoints and no other VM sharing disk. Type RESET followed by configured VM name only after reviewing paths. VM registration is removed; OS disk and remaining configuration directory archived beside originals, readiness record archived. Retain archive privately; it contains credentials and installed data. Stop on partial failure; do not rerun blindly. No database disk deletion. No automatic archive deletion.
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$uri = 'https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/a548d158ddc2959b571aaa67c144f62265c6894b/documentation/installation/installation-runbook-scripts/AWX-003-Reset-R01.ps1'
+$expected = '970B55C9AD5E984F0BE0C768A850FB8B6CDC41CF53297E0C0DAE08CA72CDA413'
+$dir = Join-Path $env:TEMP ('AWX-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $dir | Out-Null
+$file = Join-Path $dir 'install.ps1'
+try {
+ Invoke-WebRequest -UseBasicParsing -Uri $uri -OutFile $file
+ if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -cne $expected) { throw 'Checksum mismatch.' }
+ $tokens=$null; $errors=$null
+ $null=[System.Management.Automation.Language.Parser]::ParseFile($file,[ref]$tokens,[ref]$errors)
+ if ($errors.Count -gt 0) { $errors | Out-Host; throw 'Syntax validation failed.' }
+ if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -cne $expected) { throw 'Pre-execution checksum mismatch.' }
+ Write-Host 'Script integrity and syntax: PASS'
+ & $file
+} finally { Remove-Item -LiteralPath $dir -Recurse -Force }
+```
+
+Require RESET PASS before continuing.
+
+
+### Superseding reset procedure — permanent removal
+
+User elected permanent removal of failed disposable VM and OS disk, not archiving. Reset R02 bbb85349fe19b483a2e1a0d4a9eb46f3a6022d62, SHA256 13F71EFF546A2C723A7ED4323B9C4AEC09607CD0AF0AFC5872AA4EBD509E311E, supersedes Reset R01 only. Shut down VM first; verify displayed disk path; type DELETE followed by configured VM name. Preserves installation configuration and verification records; removes VM registration, verified OS disk and empty VM directory only. Stop on partial failure or nonempty directory; do not rerun blindly. R04 preparation and AWX-003 R02 unchanged. Runtime testing pending.
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$uri = 'https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/bbb85349fe19b483a2e1a0d4a9eb46f3a6022d62/documentation/installation/installation-runbook-scripts/AWX-003-Reset-R02.ps1'
+$expected = '13F71EFF546A2C723A7ED4323B9C4AEC09607CD0AF0AFC5872AA4EBD509E311E'
+$dir = Join-Path $env:TEMP ('AWX-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $dir | Out-Null
+$file = Join-Path $dir 'install.ps1'
+try {
+ Invoke-WebRequest -UseBasicParsing -Uri $uri -OutFile $file
+ if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -cne $expected) { throw 'Checksum mismatch.' }
+ $tokens=$null; $errors=$null
+ $null=[System.Management.Automation.Language.Parser]::ParseFile($file,[ref]$tokens,[ref]$errors)
+ if ($errors.Count -gt 0) { $errors | Out-Host; throw 'Syntax validation failed.' }
+ if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -cne $expected) { throw 'Pre-execution checksum mismatch.' }
+ & $file
+} finally { Remove-Item -LiteralPath $dir -Recurse -Force }
+```
+
+
