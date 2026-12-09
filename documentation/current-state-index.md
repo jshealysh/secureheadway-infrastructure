@@ -1332,3 +1332,8 @@ User authorized publication of successful corrected runtime evidence. TRUST-V01�
 ## 2026-12-09 — AWX-002.5 R01 delivery
 
 Implementation 504f064f222f738a869b992eca6c462c8b903b32, SHA256 3FC04823E8D3820DD7DF56E1172FFC1E6C68D776EE0EFB7B9A1409F687BDCF27; runbook fd37752c14ae10df1504e11f3835d61390490efd. Exact immutable/main comparisons passed. Windows syntax/runtime and recovery tests pending. No ISO acquisition or infrastructure changes by publication. Next execute pinned block and review ISO-V01–15.
+
+
+## 2026-12-09 — AWX-002.5 R01 lock constructor correction
+
+Initial execution integrity/syntax and ISO-V01–03 PASS; lock creation failed because File.Open has no six-argument overload. Corrected to FileStream constructor preserving exclusive access and DeleteOnClose. Implementation c7539dc963dff4d00c0847a33a65d484259ba541, SHA256 1B5D4EB343840F65B25AB5224D753DE29CEBC0C2D20F1EB3D31797A39369208E; runbook 01869733d0b3019a926253a9b0a10092a6901596. Exact immutable/main comparisons passed. No ISO download observed; retest pending.
