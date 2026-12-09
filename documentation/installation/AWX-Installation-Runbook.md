@@ -1213,6 +1213,74 @@ $env:COMPUTERNAME
 
 Expect PSVersion 5.1.x, PSEdition Desktop and True for the 64-bit process check. If incorrect, reopen the correct shell.
 
+
+###### B.1 Execution environment, working directory and file destinations
+
+| Requirement | Required value or behavior |
+|---|---|
+| Execution host | Intended physical Windows Hyper-V host |
+| Execution shell | Windows PowerShell 5.1 Desktop, 64-bit |
+| Execution privileges | Run as administrator |
+| Working directory | Any directory; no change of directory required |
+| Local Git repository | Not required |
+| Git for Windows | Not required to execute this verification procedure |
+| Download destination | Current execution account's Windows temporary directory, $env:TEMP |
+| Local permissions | Read and write temporary script files and execute them subject to Windows execution policy |
+| Downloaded script retention | Retained locally for verification and troubleshooting |
+
+The default elevated PowerShell prompt, for example `PS C:\WINDOWS\system32>`, is suitable. Do not navigate to a repository or installation directory solely to execute the customer caller. The caller and invocation construct absolute paths to uniquely named temporary script files and execute those paths.
+
+To display the current working directory and actual temporary directory:
+
+```powershell
+Get-Location
+$env:TEMP
+```
+
+An example temporary directory is `C:\Users\Administrator\AppData\Local\Temp`. The actual location depends on the execution account and environment. The directory must exist and be accessible to that account. Both downloaded paths are printed during execution. Retain downloaded files and execution evidence locally; do not publish machine-specific paths or other private evidence.
+
+###### B.2 GitHub access and authentication requirements
+
+The Secure Headway infrastructure repository is public. The customer caller retrieves scripts directly over HTTPS from GitHub using anonymous public read access. It does not use Git commands, a local clone, or GitHub credentials.
+
+| Access requirement | Required? |
+|---|---|
+| GitHub account or sign-in | No |
+| GitHub password, personal access token or SSH key | No |
+| Repository membership or write permissions | No |
+| Internet connectivity to GitHub | Yes, for the published caller |
+| DNS resolution of required endpoints | Yes |
+| Outbound HTTPS (TCP 443), directly or through an authorized proxy | Yes |
+| Valid TLS certificate trust | Yes |
+
+| Endpoint | Purpose |
+|---|---|
+| github.com | Read the published installation runbook and repository documentation online |
+| raw.githubusercontent.com | Retrieve the pinned invocation and implementation script bytes |
+
+Organizations with restrictive firewalls or proxies may need to authorize access to these endpoints. Follow organizational network and proxy policies; do not disable TLS certificate verification or bypass security controls. An authenticated organizational proxy may require its own credentials, even though GitHub itself does not. If the repository becomes private, this anonymous retrieval design must be revised.
+
+###### B.3 Verify network and anonymous download access
+
+From the same elevated Windows PowerShell window, optionally diagnose direct TCP connectivity:
+
+```powershell
+Test-NetConnection -ComputerName raw.githubusercontent.com -Port 443
+```
+
+Expected result for direct connectivity: `TcpTestSucceeded : True`. This does not prove HTTPS retrieval or file authenticity. A proxy-only environment may permit HTTPS retrieval even if the direct TCP test fails.
+
+Verify actual HTTPS access to the published implementation script without saving or executing it:
+
+```powershell
+$Url = 'https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/b0d2b2f9d61636d36bf270a25877b58b2454cd49/documentation/installation/installation-runbook-scripts/AWX-002.2.2-R01.ps1'
+
+$Response = Invoke-WebRequest -Uri $Url -UseBasicParsing -ErrorAction Stop
+$Response.StatusCode
+```
+
+Expected HTTP status: 200. The response is retrieved into memory; this command does not execute the script or save a script file. A successful response establishes access to that resource, not its integrity or authenticity. The published caller and invocation independently enforce their pinned SHA-256 and syntax checks. If retrieval fails, resolve DNS, firewall, proxy, TLS trust or repository access issues before proceeding. No GitHub credentials are required for the public repository.
+
 ##### C. Obtain and validate parameters
 
 | Parameter | Type | Acquisition | Purpose | Where supplied | Sensitivity |
