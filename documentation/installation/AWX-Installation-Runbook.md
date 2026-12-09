@@ -1913,3 +1913,50 @@ Review the active configuration, official HTTPS sources and destinations. Confir
 #### Expected results
 
 TRUST-V01 configuration, V02 directories, V03 tools, V04 keyring, V05 manifest, V06 signature, V07 approved key, V08 authentication, V09 signing identity, V10 exact ISO checksum, V11 evidence, V12 temporary cleanup: all PASS. Three trust files in Ubuntu/24.04.5/Trust and UbuntuTrustVerification.json in Ubuntu/24.04.5/Verification. Environment pointers reported and retained. Final marker: `=== END AWX-002.4 R01 | PASS ===`. Retain console output locally. AWX-002.5 must revalidate actual trust artifacts, not merely trust JSON. No VM or ISO creation. Windows runtime accepted for the demonstrated normal path; recovery and negative-path tests remain pending.
+
+
+### AWX-002.5 — Download and verify the original Ubuntu ISO
+
+Run on the physical Hyper-V host in elevated Windows PowerShell 5.1 x64 under the same account. Complete AWX-002.2–4 first. Use a private administrator-controlled NTFS workspace. No normal configuration inputs; missing/conflicting pointers or missing configuration file prompt for full path (Q cancels); invalid contents stop, see AWX-002.3. Multiple Git candidates require intended GitExecutablePath; see AWX-002.2.3.2. Review source, destination and authorization for replacement of invalid ISO/partial files. Do not run simultaneous installation activities. The ISO-specific exclusive lock protects cooperating ISO acquisitions, not other activities.
+
+The script independently authenticates snapshots of the existing trust artifacts, compares the evidence, and verifies permanent trust hashes again before completion. It reuses a valid final ISO, promotes a valid partial, or attempts resume then fresh acquisition. At least 20 GiB free for download; valid existing images/partials can be reused without that reserve. A corrupt final is preserved until a verified replacement is available. Failed fresh downloads or checksum mismatches retain the partial for later recovery. A fresh download can take several minutes or longer; native curl output is captured, not streamed. Timeout two hours per attempt, 10 GiB download ceiling. No ISO modification, VM creation or trust artifact replacement. Old ISO evidence removed before acquisition/reverification; do not proceed on failure even if older evidence exists.
+
+#### Execution
+
+```powershell
+& {
+    # Run on the physical Hyper-V host in elevated Windows PowerShell 5.1 x64.
+    $ErrorActionPreference = 'Stop'
+    if ($PSVersionTable.PSEdition -ne 'Desktop' -or
+        $PSVersionTable.PSVersion.Major -ne 5 -or
+        $PSVersionTable.PSVersion.Minor -ne 1 -or
+        -not [Environment]::Is64BitProcess) { throw 'Use Windows PowerShell 5.1 x64.' }
+    $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
+    try {
+        $principal = New-Object Security.Principal.WindowsPrincipal($identity)
+        if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw 'Elevation required.' }
+    } finally { $identity.Dispose() }
+    # Fixed release references; do not change the expected checksum.
+    $Commit = '504f064f222f738a869b992eca6c462c8b903b32'
+    $ExpectedSHA256 = '3FC04823E8D3820DD7DF56E1172FFC1E6C68D776EE0EFB7B9A1409F687BDCF27'
+    $RelativePath = 'documentation/installation/installation-runbook-scripts/AWX-002.5-R01.ps1'
+    $Url = "https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/$Commit/$RelativePath"
+    # Download exact bytes to a unique temporary file.
+    $ScriptPath = Join-Path $env:TEMP ('AWX-002.5-R01-' + [guid]::NewGuid().ToString() + '.ps1')
+    Invoke-WebRequest -Uri $Url -OutFile $ScriptPath -UseBasicParsing
+    if ((Get-FileHash -LiteralPath $ScriptPath -Algorithm SHA256).Hash -ne $ExpectedSHA256) { throw 'Checksum mismatch.' }
+    # Parse before execution; never bypass execution policy.
+    $tokens = $null
+    $errors = $null
+    $null = [System.Management.Automation.Language.Parser]::ParseFile($ScriptPath,[ref]$tokens,[ref]$errors)
+    if ($null -ne $errors -and $errors.Count -gt 0) { $errors | Out-Host; throw 'Syntax validation failed.' }
+    if ((Get-FileHash -LiteralPath $ScriptPath -Algorithm SHA256).Hash -ne $ExpectedSHA256) { throw 'Pre-execution checksum mismatch.' }
+    Write-Host 'Script integrity and syntax: PASS'
+    # No separate invocation script or preparation mode.
+    & $ScriptPath
+}
+```
+
+#### Expected results
+
+ISO-V01 configuration, V02 directories/tools, V03 trust artifacts, V04 approved key, V05 signature, V06 signing identity, V07 checksum extraction, V08 trust evidence, V09 storage, V10 existing state, V11 acquisition/reuse, V12 prepromotion hash, V13 permanent hash, V14 evidence, V15 cleanup: all PASS. Permanent ubuntu-24.04.5-live-server-amd64.iso in Ubuntu/24.04.5/Original; UbuntuISOVerification.json in Ubuntu/24.04.5/Verification. No partial or temporary trust snapshot on success. Final marker: `=== END AWX-002.5 R01 | PASS ===`. Retain console output locally. Windows syntax/runtime, resume, replacement and negative-path tests pending.
