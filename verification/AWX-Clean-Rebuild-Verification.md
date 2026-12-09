@@ -199,3 +199,8 @@ GIT-V07: READY
 ```
 
 First R02 attempt failed syntax validation before implementation execution; corrected revision subsequently executed successfully. Successful implementation output supplied; corrected caller output not separately supplied. Six verification groups passed and final determination READY. Existing administrator-trusted installation reused; no independent installed-file security audit claimed. Alternative outcome branches and independent customer-host validation remain open; actual Ubuntu signature verification remains later work. No clean rebuild closure. Skip AWX-002.2.3.3–.5 and conditional AWX-002.2.4 for this host. Next AWX-002.2.3.6.
+
+
+## 2026-12-09 — AWX-002.2 prerequisite consolidation
+
+Demonstrated host: AWX-002.2.2 WIN-V01–10 PASS (record commit 2b100d794dacd919ecb89130cb37e1cc6914c5a8); AWX-002.2.3.2 R02 READY (record commit 518b9cdea0813b3d1c48cafbaed073973d59d6d0). PRE-001–012 satisfied at prerequisite level. AWX-002.2.3.6, .2.5 and .2.6 satisfied by existing evidence; .2.3.3–.5 and .2.4 not required on demonstrated host. No new tests executed. Conditional acquisition/install documentation and alternative branch/customer-host validation remain open; actual signature verification, password generation and ISO creation later. Runbook consolidation de59e48cf8d696b57c698708b59ebb80ec15e08e. No clean rebuild closure.
