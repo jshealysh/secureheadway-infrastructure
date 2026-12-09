@@ -1760,6 +1760,27 @@ Reuse the successful Windows capability results from AWX-002.2.2 (PRE-001–005 
 
 Use elevated Windows PowerShell 5.1 x64 on the physical Hyper-V host. The inline invocation downloads the pinned implementation to a unique temporary file, verifies SHA256 and syntax, then executes it. No script edits required.
 
+#### Installation environment and continuation
+
+R02 preserves R01 directory and JSON behavior and establishes SECUREHEADWAY_INSTALLATION_CONFIG in Process and User scopes after verification. Process scope ends with the PowerShell process; User scope persists across shell closure and Windows restarts under the same account. Machine scope is not required or modified. Existing pointers are displayed; switching to a different path requires explicit confirmation. Deleting the artifact directory does not remove a persistent pointer. R02 can recreate the same selected path without clearing the pointer.
+
+| ID | Governing requirement for remaining manual installation scripts |
+|---|---|
+| ENV-001 | Consistent Secure Headway variable naming. |
+| ENV-002 | Configuration pointer in Process and User scopes. |
+| ENV-003 | Automatically recover across sessions. |
+| ENV-004 | Prompt for missing configuration only when necessary. |
+| ENV-005 | Validate recovered configuration before use. |
+| ENV-006 | Restore missing pointers after validation and authorization. |
+| ENV-007 | Report installation-specific variables and scopes only. |
+| ENV-008 | Document lifetime and recovery. |
+| ENV-009 | Verify actual preceding activity prerequisites. |
+| ENV-010 | Never store credentials or password hashes in environment variables. |
+| ENV-011 | Confirm active installation switching; resolve conflicting pointers explicitly. |
+| ENV-012 | Stop safely if configuration cannot be recovered. |
+
+Subsequent scripts must inspect both scopes, resolve conflicts before use, validate the JSON and its actual location, and restore missing pointers. If neither pointer is usable, request the full configuration path; if no valid configuration exists, direct the customer to AWX-002.3. A moved file is usable only if its location and contents satisfy the configuration layout; otherwise correct the configuration through the documented procedure. A pointer is not evidence of prior activity completion. These recovery requirements govern subsequent scripts, not yet delivered.
+
 #### Required customer inputs
 
 | Input | Purpose | How to obtain | Example |
@@ -1792,12 +1813,12 @@ Copy the entire block below. Enter the requested values; invalid interactive val
         if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw 'Elevation required.' }
     } finally { $identity.Dispose() }
     # Fixed release references; do not change the expected checksum.
-    $Commit = 'cd873813fa7455ee33ac16af383b41522a754156'
-    $ExpectedSHA256 = 'B0B3A326C20D40628066DD675B2354ADB82A461731227ED0F1DDEC01BB731243'
-    $RelativePath = 'documentation/installation/installation-runbook-scripts/AWX-002.3-R01.ps1'
+    $Commit = '8c84c735218ff05fc6f408694326521c1a00d29b'
+    $ExpectedSHA256 = 'E78C6AC8FA5F045767172AD707F5C1D4793BFBF2C59581309DA62AD1439976C6'
+    $RelativePath = 'documentation/installation/installation-runbook-scripts/AWX-002.3-R02.ps1'
     $Url = "https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/$Commit/$RelativePath"
     # Download exact bytes to a unique temporary file.
-    $ScriptPath = Join-Path $env:TEMP ('AWX-002.3-R01-' + [guid]::NewGuid().ToString() + '.ps1')
+    $ScriptPath = Join-Path $env:TEMP ('AWX-002.3-R02-' + [guid]::NewGuid().ToString() + '.ps1')
     Invoke-WebRequest -Uri $Url -OutFile $ScriptPath -UseBasicParsing
     if ((Get-FileHash -LiteralPath $ScriptPath -Algorithm SHA256).Hash -ne $ExpectedSHA256) { throw 'Checksum mismatch.' }
     # Parse before execution; never bypass execution policy.
@@ -1814,5 +1835,24 @@ Copy the entire block below. Enter the requested values; invalid interactive val
 
 #### Expected results
 
-Nine leaf directories: Ubuntu\24.04.5\Original, Trust, Verification; Tools\Installers, Verification; VirtualMachines\<VMName>\Configuration, Seed, Verification, Logs. The Configuration directory contains InstallationConfiguration.json with SchemaVersion, InstallationRoot, VMName and UbuntuVersion only. Retain the file locally and reuse validated values in subsequent activities. Never store passwords in this general configuration. Existing matching configuration is reused; conflicting configuration stops execution. Existing files are not overwritten. No VM or VHDX is created. Actual write access is established during creation, not guaranteed by preflight. On failure retain output; partial directories or a partial newly created configuration may remain; inspect before retrying, no automatic deletion. Expected END marker: `=== END AWX-002.3 R01 | PASS ===`. Retain output locally. Continue to AWX-002.4 only after PASS.
+Nine leaf directories: Ubuntu\24.04.5\Original, Trust, Verification; Tools\Installers, Verification; VirtualMachines\<VMName>\Configuration, Seed, Verification, Logs. The Configuration directory contains InstallationConfiguration.json with SchemaVersion, InstallationRoot, VMName and UbuntuVersion only. Retain the file locally and reuse validated values in subsequent activities. Never store passwords in this general configuration. Existing matching configuration is reused; conflicting configuration stops execution. Existing files are not overwritten. No VM or VHDX is created. Actual write access is established during creation, not guaranteed by preflight. On failure retain output; partial directories or a partial newly created configuration may remain; inspect before retrying, no automatic deletion. Expected END marker: `=== END AWX-002.3 R02 | PASS ===`. Retain output locally. Continue to AWX-002.4 only after PASS.
 
+
+
+#### Verify environment persistence
+
+After R02 reports PASS, close the elevated PowerShell window and reopen elevated Windows PowerShell 5.1 x64 under the same account. Run the read-only commands:
+
+```powershell
+$name = 'SECUREHEADWAY_INSTALLATION_CONFIG'
+$process = [Environment]::GetEnvironmentVariable($name,'Process')
+$user = [Environment]::GetEnvironmentVariable($name,'User')
+Write-Host "Process pointer: $process"
+Write-Host "User pointer: $user"
+if ([string]::IsNullOrWhiteSpace($user)) { throw 'Persistent pointer missing.' }
+if (-not (Test-Path -LiteralPath $user -PathType Leaf)) { throw 'Configuration file missing.' }
+if ($process -and $process -cne $user) { throw 'Pointer conflict; resolve before continuing.' }
+Write-Host 'User pointer and configuration existence: PASS'
+```
+
+Process scope may already be populated by the new shell's parent or may be absent; neither alone is a failure. User scope must contain the expected path. This read-only test checks persistence and file existence, not full configuration authentication. Subsequent activities perform full validation. If environment persistence fails after directory creation, inspect the reported pointers and rerun R02; no automatic deletion or rollback. R01 remains historical accepted evidence; R02 runtime and recovery validation pending.
