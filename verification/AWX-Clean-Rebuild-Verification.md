@@ -249,3 +249,26 @@ User authorized publication after successful corrected execution. Initial attemp
 | TRUST-V12 temporary cleanup | PASS |
 
 Final END marker PASS; 12/12 checks passed. Both environment scopes agreed and were retained; no repeated configuration input, acquisition explicitly authorized. Local paths and host identity omitted. Raw JSON not independently inspected. Missing/conflicting pointer recovery, corrupted configuration, failed signatures, existing-set replacement and independent customer-host tests remain open. No ISO acquisition or VM creation by this activity. Next AWX-002.5 must independently authenticate underlying trust artifacts. No clean rebuild closure.
+
+
+## 2026-12-09 — AWX-002.5 R01 accepted
+
+Administrator formally accepted corrected runtime: script integrity and syntax PASS; ISO-V01–15 all PASS; acquisition explicitly authorized; mode Downloaded; final size 4080486400 bytes. Implementation `c7539dc963dff4d00c0847a33a65d484259ba541`, SHA256 `1B5D4EB343840F65B25AB5224D753DE29CEBC0C2D20F1EB3D31797A39369208E`. Initial lock overload failure retained in prior checkpoint. Approved signing fingerprint 843938DF228D22F7B3742BC0D94AA3F0EFE21092; authenticated and permanent ISO SHA256 both 97F3D7FFB032C3EB3B23D2C8BE9CC76E60C2C1F2C0146BA5BA9FE01CAFAE0FD8. Process/User pointers agreed; machine scope unchanged. Final END marker PASS. Local paths, host identity and capacity omitted. Raw JSON not independently inspected; reuse, resume, replacement, negative paths and independent customer-host testing remain open. No VM creation or clean rebuild closure. Next AWX-002.6 — Collect and validate machine-specific parameters; design review only, execution not authorized.
+
+| Check | Observed result |
+|---|---|
+| ISO-V01 | PASS |
+| ISO-V02 | PASS |
+| ISO-V03 | PASS |
+| ISO-V04 | PASS |
+| ISO-V05 | PASS |
+| ISO-V06 | PASS |
+| ISO-V07 | PASS |
+| ISO-V08 | PASS |
+| ISO-V09 | PASS |
+| ISO-V10 | PASS |
+| ISO-V11 | PASS |
+| ISO-V12 | PASS |
+| ISO-V13 | PASS |
+| ISO-V14 | PASS |
+| ISO-V15 | PASS |
