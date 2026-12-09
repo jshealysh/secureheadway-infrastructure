@@ -4310,3 +4310,8 @@ R03 observed all preparation phases PASS; AWX-003 R01 reached Ubuntu 24.04.5 con
 ### Reset R03 — resume after empty directory failure
 
 Reset R02 removed VM registration and OS disk; read-only diagnostic confirmed database disk absent and only two nested empty directories remained. R03 supports resuming when both VM and OS disk are absent; refuses an orphan OS disk, files and reparse points. Removes empty directories bottom-up, preserves configuration and invalidates readiness. Requires DELETE followed by VM name. Supersedes Reset R02. Runtime verification pending. Commit 29dda396d557019b656c03181d6795444d29c73e; SHA256 FE5ED806BB16A9FC44ADECE7733822050E7021E6FE8A7F101C6F200943B59620.
+
+
+### Reset R03 runtime verification — PASS
+
+Observed customer execution: script integrity and syntax PASS, explicit DELETE confirmation, RESET PASS. Following R02 partial removal, R03 completed residual empty-directory cleanup and readiness invalidation according to its success path. Saved configuration retained. This validates the observed resume path, not every reset branch; raw local files not independently inspected. Next execute AWX-002.6–12 R04 from the runbook, require known-answer test and READY_FOR_INSTALLATION before AWX-003 R02. No private paths or credentials published.
