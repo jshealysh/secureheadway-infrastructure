@@ -1272,3 +1272,8 @@ Administrator accepted preparation validation (15/15 evidence review checks pass
 ## 2026-12-09 — Single-script Git readiness consolidation
 
 User directed consolidation into one GitHub-hosted implementation with automatic pinned download, SHA256, syntax validation and execution in one inline runbook block. R02 source published at `50afa38cb2989fe1ea512c9d64814e8c6f648871`; exact publication comparison passed. Runbook retired the separate R01 preparation procedure at `aed79c22b0d72f17370c0c9704dd381d9bac3115`; immutable and main content verified. Historical R01 scripts and accepted evidence retained. R02 is incomplete and not customer execution approved; trust, security suitability, functional checks and confirmed absence handling remain open. Final executable block pending. No software or infrastructure changes.
+
+
+## 2026-12-09 — Simplified Git readiness R02 executable procedure
+
+User approved practical prerequisite checks assuming administrator-trusted existing software; independent installed-file auditing and vulnerability evaluation deferred. Installer authentication retained. R02 implementation commit `88bdf6cf06d664e37193c75afa9ecca87cc78440`, SHA256 72150FCE8F266E3CA5FFD11D93A5743E87BC10EDB474351675531E44C984653B; runbook single-action execution block commit `72f2322112d9013b6285d37502b764afefe741d2`. Exact publication comparison passed. Functional checks include utility startup, SHA512 crypt output format and path conversion; full signature verification later. Runtime and negative-path validation pending. No software or infrastructure changes.
