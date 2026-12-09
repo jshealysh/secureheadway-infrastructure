@@ -173,3 +173,29 @@ Administrator accepted preparation validation based on observed Windows console 
 | Implementation R01 | f018a214907ab500aa3f4247ed95b2ede615b8eb | E3CAA9398095E1A27141061D3E343EFC261A0A64373FF4B48EA1830D7F685B38 |
 
 ExecutionApproved False; executable execution NOT PERFORMED. Private host identity and temporary paths omitted. Acceptance covers preparation only, not implementation runtime, installed software trust, functional capabilities, negative paths or clean rebuild closure. No software installation or infrastructure changes evidenced.
+
+
+## 2026-12-09 — AWX-002.2.3.2 R02 existing Git readiness — ACCEPTED
+
+User accepted the demonstrated existing-installation scenario. Corrected implementation commit `9c376380d9b4927431416f4a68b2570819e9adfa`; expected SHA256 `F35282BA34F6007486B24469B1C046AAD9855C2C1467107624C9A79CA8368C32`. Runbook pin commit `b1d7bab495636d14a3656b9a85d64bb4beacd737`.
+
+Sanitized observed implementation output (installation path omitted):
+
+```text
+=== BEGIN AWX-002.2.3.2 R02 ===
+GIT-V01: PASS
+GIT-V02: PASS - [installation path omitted]
+GIT-V03: PASS - 2.56.1.2
+GIT-V04: Minimum version PASS - 2.56.1.2; administrator-trusted installation assumed.
+GIT-V05: PASS - required files present
+usr\bin\gpg.exe: PASS
+usr\bin\gpgv.exe: PASS
+usr\bin\openssl.exe: PASS
+usr\bin\gpgconf.exe: PASS
+GIT-V06: PASS - utility startup, SHA512 crypt and path conversion
+Final determination: READY
+GIT-V07: READY
+=== END AWX-002.2.3.2 R02 | READY ===
+```
+
+First R02 attempt failed syntax validation before implementation execution; corrected revision subsequently executed successfully. Successful implementation output supplied; corrected caller output not separately supplied. Six verification groups passed and final determination READY. Existing administrator-trusted installation reused; no independent installed-file security audit claimed. Alternative outcome branches and independent customer-host validation remain open; actual Ubuntu signature verification remains later work. No clean rebuild closure. Skip AWX-002.2.3.3–.5 and conditional AWX-002.2.4 for this host. Next AWX-002.2.3.6.
