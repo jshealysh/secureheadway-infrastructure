@@ -1337,3 +1337,8 @@ Implementation 504f064f222f738a869b992eca6c462c8b903b32, SHA256 3FC04823E8D3820D
 ## 2026-12-09 — AWX-002.5 R01 lock constructor correction
 
 Initial execution integrity/syntax and ISO-V01–03 PASS; lock creation failed because File.Open has no six-argument overload. Corrected to FileStream constructor preserving exclusive access and DeleteOnClose. Implementation c7539dc963dff4d00c0847a33a65d484259ba541, SHA256 1B5D4EB343840F65B25AB5224D753DE29CEBC0C2D20F1EB3D31797A39369208E; runbook 01869733d0b3019a926253a9b0a10092a6901596. Exact immutable/main comparisons passed. No ISO download observed; retest pending.
+
+
+## 2026-12-09 — AWX-002.5 R01 accepted
+
+Administrator formally accepted corrected runtime: script integrity and syntax PASS; ISO-V01–15 all PASS; acquisition explicitly authorized; mode Downloaded; final size 4080486400 bytes. Implementation `c7539dc963dff4d00c0847a33a65d484259ba541`, SHA256 `1B5D4EB343840F65B25AB5224D753DE29CEBC0C2D20F1EB3D31797A39369208E`. Initial lock overload failure retained in prior checkpoint. Approved signing fingerprint 843938DF228D22F7B3742BC0D94AA3F0EFE21092; authenticated and permanent ISO SHA256 both 97F3D7FFB032C3EB3B23D2C8BE9CC76E60C2C1F2C0146BA5BA9FE01CAFAE0FD8. Process/User pointers agreed; machine scope unchanged. Final END marker PASS. Local paths, host identity and capacity omitted. Raw JSON not independently inspected; reuse, resume, replacement, negative paths and independent customer-host testing remain open. No VM creation or clean rebuild closure. Next AWX-002.6 — Collect and validate machine-specific parameters; design review only, execution not authorized.
