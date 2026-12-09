@@ -1287,3 +1287,8 @@ First Windows execution attempt passed download and SHA256 but parser rejected m
 ## 2026-12-09 — AWX-002.2.3.2 R02 accepted
 
 User accepted successful corrected R02 execution. Installed version 2.56.1.2 equals minimum; GIT-V01–06 PASS, GIT-V07 READY. Sanitized runtime evidence published at `518b9cdea0813b3d1c48cafbaed073973d59d6d0` and independently verified against immutable and main content. Corrected script `9c376380d9b4927431416f4a68b2570819e9adfa`. Prior syntax failure retained in history. No installation or upgrade required on demonstrated host. Skip AWX-002.2.3.3–.5; next AWX-002.2.3.6, then skip conditional AWX-002.2.4 and proceed to AWX-002.2.5. Alternative branches, independent customer-host validation and later signature verification remain open. No infrastructure changes or clean rebuild closure.
+
+
+## 2026-12-09 — AWX-002.2 consolidated completion (existing-installation path)
+
+User authorized publication of consolidated completion. Runbook de59e48cf8d696b57c698708b59ebb80ec15e08e; verification 299b19a1c4ad54d48439c15aa07f442d7655da66; both exact immutable/main comparisons passed. AWX-002.2.3.6, .2.5 and .2.6 satisfied by accepted Windows and Git readiness evidence; no repeated execution. Conditional acquisition and installation skipped on demonstrated host, not completed for other customers. Independent customer-host and alternative branch validation remain open. Next AWX-002.3 — Establish the installation directory structure. No infrastructure changes or clean rebuild closure.
