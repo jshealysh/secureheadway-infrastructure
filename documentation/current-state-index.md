@@ -1312,3 +1312,8 @@ User approved ENV-001–012 and requested clean-directory retest. R01 acceptance
 ## 2026-12-09 — AWX-002.3 R02 accepted and cleanup lifecycle approved
 
 User accepted demonstrated R02 runtime and fresh-shell persistence; sanitized evidence dbfe5254feec18417478fa80347b8cb2d0a63989; runbook ENV-013–020 update 9bc439ed4ceddeef7dd1e1e96578078d232c772e. Exact immutable/main comparisons passed. R01 retained; no R02 revision or retest required. Final cleanup implementation deferred until installation closure; preserve all artifacts. Full reboot and recovery branches remain open. Next AWX-002.4 — Acquire and authenticate Ubuntu release trust artifacts. No infrastructure changes by publication.
+
+
+## 2026-12-09 — AWX-002.4 R01 delivery
+
+Implementation b43a76c5a7c1e82e5b2e6e01ea7eda34f9eaa0eb, SHA256 CEAEF795CDD5B68B97CCBCEDEE6F69B1F1F4338B0053F1B5A93E0211E4B3C33E; runbook c244b42d2e346fc7d28637847f65cf9301f486db. Exact immutable/main comparisons passed. Windows syntax/runtime and recovery tests pending. No ISO acquisition or infrastructure changes by publication. Next execute pinned runbook block and review TRUST-V01–12.
