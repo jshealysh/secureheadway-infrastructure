@@ -1966,3 +1966,6 @@ ISO-V01 configuration, V02 directories/tools, V03 trust artifacts, V04 approved 
 ### AWX-002.6–12 — Prepare and verify machine-specific installation configuration and NoCloud seed
 
 One PowerShell procedure will collect and validate machine-specific settings, securely generate the Linux account password hash, generate and validate user-data and meta-data, create and verify the CIDATA seed ISO using Windows IMAPI, and verify installation readiness. The original authenticated Ubuntu ISO remains unchanged. The seven internal phases are not separate customer execution steps. Execution instructions are not yet available. Do not create or start a VM at this stage.
+
+
+The consolidated procedure will reuse the existing installation configuration and Seed directory, discover host information, request remaining required installation inputs, securely generate the password hash and NoCloud files, create and verify the seed ISO, and report readiness. Use documented defaults for virtual hardware policies. One execution block will be supplied after development and verification; no VM creation occurs here.
