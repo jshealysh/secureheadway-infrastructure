@@ -144,16 +144,7 @@ try {
         } finally { $process.Dispose() }
     }
     $gitVersion = Invoke-Probe 'cmd\git.exe' '--version'
-    if ($gitVersion -notmatch '^git version ([0-9]+\.[0-9]+\.[0-9]+)\.windows\.([0-9]+)
-} catch {
-    Write-Host "Verification issue: $($_.Exception.Message)"
-} finally {
-    Write-Host "Final determination: $Disposition"
-    Write-Host "GIT-V07: $Disposition"
-    Write-Host "=== END AWX-002.2.3.2 R02 | $Disposition ==="
-    if ($Disposition -eq 'VERIFICATION FAILED') { throw 'Git readiness not established.' }
-}
-) { throw 'Unexpected Git version output.' }
+    if ($gitVersion -notmatch '^git version ([0-9]+\.[0-9]+\.[0-9]+)\.windows\.([0-9]+)$') { throw 'Unexpected Git version output.' }
     if ([version]($Matches[1]+'.'+$Matches[2]) -ne $installed) { throw 'Runtime version differs from metadata.' }
     foreach ($probe in @(
         @{File='usr\bin\gpg.exe'; Args='--version'; Pattern='(?m)^gpg \(GnuPG\)'},
@@ -167,16 +158,7 @@ try {
     }
     # Use public test input only; never handle a real password here.
     $hash = Invoke-Probe 'usr\bin\openssl.exe' 'passwd -6 -salt AWXtest prerequisite-test'
-    if ($hash -cnotmatch '^\$6\$AWXtest\$[./0-9A-Za-z]{86}
-} catch {
-    Write-Host "Verification issue: $($_.Exception.Message)"
-} finally {
-    Write-Host "Final determination: $Disposition"
-    Write-Host "GIT-V07: $Disposition"
-    Write-Host "=== END AWX-002.2.3.2 R02 | $Disposition ==="
-    if ($Disposition -eq 'VERIFICATION FAILED') { throw 'Git readiness not established.' }
-}
-) { throw 'SHA512 crypt capability failed.' }
+    if ($hash -cnotmatch '^\$6\$AWXtest\$[./0-9A-Za-z]{86}$') { throw 'SHA512 crypt capability failed.' }
     $unixPath = Invoke-Probe 'usr\bin\cygpath.exe' '-u "C:\Windows"'
     if ($unixPath -ne '/c/Windows') { throw 'Path conversion failed.' }
     Write-Host 'GIT-V06: PASS - utility startup, SHA512 crypt and path conversion'
