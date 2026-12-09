@@ -1,0 +1,104 @@
+#requires -Version 5.1
+#requires -RunAsAdministrator
+<#
+.SYNOPSIS
+ Create a new Ubuntu Hyper-V VM from verified AWX-002.12 artifacts.
+.DESCRIPTION
+ Never overwrite a VM or disk. Attach only the OS disk and two ISO images.
+ Explicit customer confirmation precedes creation and a second confirmation
+ precedes boot. On failure retain partial resources for inspection.
+#>
+[CmdletBinding()]
+param([string]$ConfigurationPath)
+Set-StrictMode -Version Latest
+$ErrorActionPreference='Stop'
+$lock=$null
+$status='FAIL'
+function LocalPath([string]$p){
+ if($p -notmatch '^[A-Za-z]:\\' -or $p.Substring(2).Contains(':')){throw 'Local drive path required.'}
+ $p=[IO.Path]::GetFullPath($p);$q=$p
+ while($q){if(Test-Path -LiteralPath $q){if((Get-Item -LiteralPath $q -Force).Attributes -band [IO.FileAttributes]::ReparsePoint){throw 'Reparse point not supported.'}};$parent=Split-Path $q -Parent;if($parent -eq $q){break};$q=$parent}
+ return $p
+}
+function ReadJson([string]$p){Get-Content -LiteralPath (LocalPath $p) -Raw | ConvertFrom-Json}
+function Digest([string]$p){(Get-FileHash -LiteralPath (LocalPath $p) -Algorithm SHA256).Hash}
+function Confirm([string]$prompt){if((Read-Host "$prompt (Y/N)") -ine 'Y'){throw 'Cancelled by customer.'}}
+Write-Host '=== BEGIN AWX-003 R02 ==='
+try{
+ Import-Module Hyper-V
+ if(!$ConfigurationPath){
+  $p=[Environment]::GetEnvironmentVariable('SECUREHEADWAY_INSTALLATION_CONFIG','Process')
+  $u=[Environment]::GetEnvironmentVariable('SECUREHEADWAY_INSTALLATION_CONFIG','User')
+  if($p -and $u -and $p -ine $u){throw 'Conflicting configuration pointers.'}
+  $ConfigurationPath=if($p){$p}else{$u}
+ }
+ if(!$ConfigurationPath){$ConfigurationPath=Read-Host 'Full path to InstallationConfiguration.json'}
+ $base=ReadJson $ConfigurationPath
+ $vm=[string]$base.VMName
+ if($base.SchemaVersion -cne '1.0' -or $base.UbuntuVersion -cne '24.04.5' -or $vm -cnotmatch '^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$'){throw 'Invalid installation identity.'}
+ $root=LocalPath $base.InstallationRoot
+ $vroot=Join-Path $root "VirtualMachines\$vm"
+ $cfgdir=Join-Path $vroot 'Configuration'
+ if((LocalPath $ConfigurationPath) -ine (Join-Path $cfgdir 'InstallationConfiguration.json')){throw 'Configuration identity mismatch.'}
+ $lock=[IO.File]::Open((LocalPath (Join-Path $cfgdir '.prepare.lock')),'OpenOrCreate','ReadWrite','None')
+ $cfgpath=Join-Path $cfgdir 'VMConfiguration.json'
+ $verify=Join-Path $vroot 'Verification'
+ $ready=ReadJson (Join-Path $verify 'InstallationReadinessVerification.json')
+ $cfg=ReadJson $cfgpath
+ if($ready.Revision -cne 'R04'){throw 'Readiness revision must be R04.'}
+ if($ready.Status -cne 'READY_FOR_INSTALLATION'){throw 'Readiness status must be READY_FOR_INSTALLATION.'}
+ if($ready.VMName -cne $vm){throw 'Readiness VM identity mismatch.'}
+ if($cfg.VMName -cne $vm){throw 'Configuration VM identity mismatch.'}
+ if($cfg.UbuntuVersion -cne '24.04.5'){throw 'Configuration Ubuntu version mismatch.'}
+ $iso=Join-Path $root 'Ubuntu\24.04.5\Original\ubuntu-24.04.5-live-server-amd64.iso'
+ $seedDir=Join-Path $vroot 'Seed'
+ $seed=Join-Path $seedDir "seed-$vm.iso"
+ $expected='97F3D7FFB032C3EB3B23D2C8BE9CC76E60C2C1F2C0146BA5BA9FE01CAFAE0FD8'
+ if($ready.OriginalIsoSHA256 -cne $expected -or (Digest $iso) -cne $expected){throw 'Original ISO integrity failure.'}
+ foreach($pair in @(@($cfgpath,$ready.ConfigurationSHA256),@($seed,$ready.SeedIsoSHA256),@((Join-Path $seedDir 'user-data'),$ready.UserDataSHA256),@((Join-Path $seedDir 'meta-data'),$ready.MetaDataSHA256))){if((Digest $pair[0]) -cne $pair[1]){throw 'Prepared artifact changed; rerun preparation.'}}
+ $v=$cfg.VirtualMachine;$st=$cfg.Storage;$net=$cfg.Network
+ $os=LocalPath $st.OSDiskPath;$db=LocalPath $st.DatabaseDiskPath;$dir=LocalPath $v.ConfigurationDirectory
+ if($os -ieq $db -or (Test-Path -LiteralPath $os) -or (Test-Path -LiteralPath $db) -or (Test-Path -LiteralPath $dir)){throw 'Existing disk or VM directory; no overwrite permitted.'}
+ if(@(Get-VM | Where-Object Name -eq $vm).Count){throw 'VM already exists.'}
+ if($v.Generation -ne 2 -or $v.DynamicMemoryEnabled -ne $false -or $v.AutomaticCheckpointsEnabled -ne $false -or $v.SecureBootEnabled -ne $true -or $v.SecureBootTemplate -cne 'MicrosoftUEFICertificateAuthority' -or $st.Allocation -cne 'Dynamic'){throw 'Unsupported VM configuration.'}
+ $cpu=[int]$v.ProcessorCount;$ram=[long]$v.StartupMemoryGiB;$reserve=[long]$v.HostReserveGiB;$size=[long]$st.OSDiskCapacityGiB
+ if($cpu -lt 1 -or $cpu -gt [Environment]::ProcessorCount -or $ram -lt 4 -or $reserve -lt 0 -or $size -lt 20){throw 'Invalid resource allocation.'}
+ if((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory*1KB -lt ($ram+$reserve)*1GB){throw 'Insufficient available host memory.'}
+ foreach($p in @($os,$db,$dir)){if(!(Test-Path -LiteralPath (Split-Path $p -Parent) -PathType Container)){throw 'Destination parent directory missing.'}}
+ $drive=Get-PSDrive -Name $os.Substring(0,1)
+ if($drive.Free -lt $size*1GB){throw 'Insufficient OS disk capacity.'}
+ $sw=Get-VMSwitch -Name $net.VirtualSwitchName
+ if($sw.SwitchType -ne 'External'){throw 'External switch required.'}
+ $mac=[string]$net.MacAddress
+ if($mac -cnotmatch '^02[0-9A-Fa-f]{10}$' -or @((Get-VM | Get-VMNetworkAdapter) | Where-Object MacAddress -eq $mac).Count){throw 'Invalid or duplicate static MAC.'}
+ if($net.Mode -eq 'Static'){
+  if($net.IPv4Address -in @(Get-NetIPAddress -AddressFamily IPv4 | ForEach-Object IPAddress)){throw 'Guest IP matches host.'}
+  if(Test-Connection -ComputerName $net.IPv4Address -Count 1 -Quiet -ErrorAction SilentlyContinue){throw 'Guest IP responds to ping.'}
+  if(@(Get-NetNeighbor -AddressFamily IPv4 -ErrorAction SilentlyContinue | Where-Object {$_.IPAddress -eq $net.IPv4Address -and $_.State -in @('Reachable','Stale','Delay','Probe','Permanent')}).Count){throw 'Guest IP appears in neighbor inventory.'}
+ }
+ Write-Host "Preflight PASS: $vm; CPU $cpu; RAM $ram GiB; OS $size GiB; switch $($sw.Name)"
+ Confirm 'Confirm LAN MAC/IP uniqueness, DHCP exclusions, resources and creation of this new VM'
+ # Create a new VM only. A partial failure is intentionally not auto-deleted.
+ $new=New-VM -Name $vm -Generation 2 -MemoryStartupBytes ($ram*1GB) -NewVHDPath $os -NewVHDSizeBytes ($size*1GB) -Path $dir -SwitchName $sw.Name
+ Set-VMProcessor -VMName $vm -Count $cpu
+ Set-VMMemory -VMName $vm -DynamicMemoryEnabled $false
+ Set-VM -Name $vm -AutomaticCheckpointsEnabled $false
+ Set-VMNetworkAdapter -VMName $vm -StaticMacAddress $mac
+ Set-VMFirmware -VMName $vm -EnableSecureBoot On -SecureBootTemplate MicrosoftUEFICertificateAuthority
+ $dvd=Add-VMDvdDrive -VMName $vm -Path $iso -Passthru
+ $sd=Add-VMDvdDrive -VMName $vm -Path $seed -Passthru
+ $disk=Get-VMHardDiskDrive -VMName $vm
+ Set-VMFirmware -VMName $vm -BootOrder @($dvd,$disk,$sd)
+ $actual=Get-VM -Name $vm;$fw=Get-VMFirmware -VMName $vm;$nic=Get-VMNetworkAdapter -VMName $vm
+ if($actual.Generation -ne 2 -or $actual.ProcessorCount -ne $cpu -or $actual.MemoryStartup -ne $ram*1GB -or $actual.DynamicMemoryEnabled -or $actual.AutomaticCheckpointsEnabled -or $fw.SecureBoot -ne 'On' -or $nic.MacAddress -ine $mac -or @(Get-VMHardDiskDrive -VMName $vm).Count -ne 1 -or @(Get-VMDvdDrive -VMName $vm).Count -ne 2){throw 'VM configuration verification failed.'}
+ $report=[ordered]@{Revision='R02';VMName=$vm;VMId=$new.Id.ToString();ConfigurationSHA256=$ready.ConfigurationSHA256;OriginalIsoSHA256=$expected;SeedIsoSHA256=$ready.SeedIsoSHA256;TimestampUtc=[DateTime]::UtcNow.ToString('o');Status='VM_PREPARED';Installation='Not yet verified'}
+ $reportPath=Join-Path $verify 'VMPreparationVerification.json'
+ $report|ConvertTo-Json|Set-Content -LiteralPath $reportPath -Encoding UTF8
+ $status='VM_PREPARED'
+ Write-Host 'VM preparation: PASS. Open VMConnect before boot if desired.'
+ Confirm 'Start VM and initiate Ubuntu installation'
+ Start-VM -Name $vm
+ $status='INSTALLATION_STARTED'
+ $report.Status=$status;$report|ConvertTo-Json|Set-Content -LiteralPath $reportPath -Encoding UTF8
+ Write-Host 'Installation started; observe VMConnect. Do not certify installation until post-install checks pass.'
+}finally{if($lock){$lock.Dispose()};Write-Host "=== END AWX-003 R02 | $status ==="}
