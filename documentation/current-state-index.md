@@ -1267,3 +1267,8 @@ Implementation review draft published at `f018a214907ab500aa3f4247ed95b2ede615b8
 ## 2026-12-09 — AWX-002.2.3.2 R01 preparation accepted
 
 Administrator accepted preparation validation (15/15 evidence review checks passed). Sanitized verification evidence published at `ae01317329394eb4d82e20937d97df9b30e29a92`, independently retrieved at immutable commit and main with exact content matches. Both caller and invocation PREPARATION PASS; implementation not executed. Next: complete executable readiness implementation R02, including installed trust and required capability checks, then publish pinned invocation and caller and validate runtime. No Git readiness or clean rebuild acceptance. No infrastructure changes.
+
+
+## 2026-12-09 — Single-script Git readiness consolidation
+
+User directed consolidation into one GitHub-hosted implementation with automatic pinned download, SHA256, syntax validation and execution in one inline runbook block. R02 source published at `50afa38cb2989fe1ea512c9d64814e8c6f648871`; exact publication comparison passed. Runbook retired the separate R01 preparation procedure at `aed79c22b0d72f17370c0c9704dd381d9bac3115`; immutable and main content verified. Historical R01 scripts and accepted evidence retained. R02 is incomplete and not customer execution approved; trust, security suitability, functional checks and confirmed absence handling remain open. Final executable block pending. No software or infrastructure changes.
