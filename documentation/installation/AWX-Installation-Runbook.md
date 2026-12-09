@@ -1664,7 +1664,7 @@ Determine whether Git for Windows is ready for use or requires installation, upg
 
 ##### B. Evaluation
 
-The procedure discovers the intended installation, identifies its version, evaluates security suitability and trusted software evidence, checks required utilities and verifies required capabilities after trust is established. Do not execute unverified utilities. The procedure does not install, upgrade, repair or uninstall software.
+The procedure assumes an administrator-trusted existing installation, discovers it, checks the minimum version and probes required utilities. Do not run against suspect software. READY is functional prerequisite readiness, not independent security certification. The procedure does not install, upgrade, repair or uninstall software.
 
 ##### C. Results and continuation
 
@@ -1693,17 +1693,51 @@ Use elevated Windows PowerShell 5.1 Desktop x64 on the intended physical Hyper-V
 
 ##### E. Continue
 
-Detailed executable instructions will be provided here after verification criteria and scripts are established. This overview does not authorize executing unverified software. No formal customer acceptance is required.
+Execute the single block in section G. No formal customer acceptance is required.
 
 ##### F. Minimum supported Git for Windows version
 
-The minimum project-supported version is 2.56.1.2. Earlier versions require upgrade. Equal or later versions continue readiness verification; a newer version is not automatically downgraded. Unknown versions fail verification. This project baseline supersedes earlier version-selection language that did not specify a minimum. Meeting the minimum does not establish authenticity, integrity, security suitability or required capabilities. The customer does not configure the minimum version.
+The minimum project-supported version is 2.56.1.2. Earlier versions require upgrade. Equal or later versions continue readiness verification; a newer version is not automatically downgraded. Unknown versions fail verification. This project baseline supersedes earlier version-selection language that did not specify a minimum. Meeting the minimum alone does not establish required capabilities. The customer does not configure the minimum version.
 
 
-##### G. Single-script readiness procedure — development status
+##### G. Single-script readiness procedure — R02
 
-The separate R01 preparation caller and invocation are retired from the active procedure. Their accepted preparation evidence and immutable source history remain available in the verification record. Do not repeat preparation as a separate customer task.
+Use elevated Windows PowerShell 5.1 x64 on the intended physical Hyper-V host. Any working directory is acceptable. HTTPS access to raw.githubusercontent.com and read/write access to $env:TEMP are required. No manual download, GitHub account, separate invocation or preparation exercise. Run only if existing software was installed from a trusted source; otherwise stop and use authenticated acquisition instructions. This replaces independent installed-file auditing and vulnerability assessment for this manual prerequisite. Installer authentication remains required for new installation or upgrade.
 
-The replacement uses one GitHub-hosted PowerShell implementation and one inline runbook block that automatically downloads the pinned implementation, checks SHA256, parses syntax, rechecks integrity and executes it. No manual download, separate invocation file or ExecutionApproved parameter is required. Use elevated Windows PowerShell 5.1 x64 on the intended physical Hyper-V host, with HTTPS access to raw.githubusercontent.com and temporary file access.
+Copy the entire block below into the console. This is the first runtime validation of R02.
 
-The consolidated R02 source is available at commit 50afa38cb2989fe1ea512c9d64814e8c6f648871. It is not a complete readiness release: installed-file trust, security suitability, functional checks and confirmed absence handling remain unresolved. Do not execute it as the customer readiness procedure. The final pinned execution block will be provided when those checks are implemented. Do not infer READY from preparation success or minimum version alone.
+```powershell
+& {
+    # Run on the physical Hyper-V host in elevated Windows PowerShell 5.1 x64.
+    $ErrorActionPreference = 'Stop'
+    if ($PSVersionTable.PSEdition -ne 'Desktop' -or
+        $PSVersionTable.PSVersion.Major -ne 5 -or
+        $PSVersionTable.PSVersion.Minor -ne 1 -or
+        -not [Environment]::Is64BitProcess) { throw 'Use Windows PowerShell 5.1 x64.' }
+    $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
+    try {
+        $principal = New-Object Security.Principal.WindowsPrincipal($identity)
+        if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw 'Elevation required.' }
+    } finally { $identity.Dispose() }
+    # Fixed release references; do not change the expected checksum.
+    $Commit = '88bdf6cf06d664e37193c75afa9ecca87cc78440'
+    $ExpectedSHA256 = '72150FCE8F266E3CA5FFD11D93A5743E87BC10EDB474351675531E44C984653B'
+    $RelativePath = 'documentation/installation/installation-runbook-scripts/AWX-002.2.3.2-R02.ps1'
+    $Url = "https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/$Commit/$RelativePath"
+    # Download exact bytes to a unique temporary file.
+    $ScriptPath = Join-Path $env:TEMP ('AWX-002.2.3.2-R02-' + [guid]::NewGuid().ToString() + '.ps1')
+    Invoke-WebRequest -Uri $Url -OutFile $ScriptPath -UseBasicParsing
+    if ((Get-FileHash -LiteralPath $ScriptPath -Algorithm SHA256).Hash -ne $ExpectedSHA256) { throw 'Checksum mismatch.' }
+    # Parse before execution; never bypass execution policy.
+    $tokens = $null
+    $errors = $null
+    $null = [System.Management.Automation.Language.Parser]::ParseFile($ScriptPath,[ref]$tokens,[ref]$errors)
+    if ($null -ne $errors -and $errors.Count -gt 0) { $errors | Out-Host; throw 'Syntax validation failed.' }
+    if ((Get-FileHash -LiteralPath $ScriptPath -Algorithm SHA256).Hash -ne $ExpectedSHA256) { throw 'Pre-execution checksum mismatch.' }
+    Write-Host 'Script integrity and syntax: PASS'
+    # No separate invocation script or preparation mode.
+    & $ScriptPath
+}
+```
+
+Retain BEGIN/END output locally. READY means minimum version and utility startup probes, SHA512 crypt output format and path conversion passed. Full Ubuntu signature verification occurs later. INSTALLATION REQUIRED means no conventional candidate found; confirm no custom installation before installing. UPGRADE REQUIRED means below minimum. VERIFICATION FAILED means stop and investigate. If retrieval, checksum, syntax or execution policy fails, stop; do not bypass controls. No installation or upgrade is performed by this script. R01 preparation evidence is historical only.
