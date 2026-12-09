@@ -1778,6 +1778,16 @@ R02 preserves R01 directory and JSON behavior and establishes SECUREHEADWAY_INST
 | ENV-010 | Never store credentials or password hashes in environment variables. |
 | ENV-011 | Confirm active installation switching; resolve conflicting pointers explicitly. |
 | ENV-012 | Stop safely if configuration cannot be recovered. |
+| ENV-013 | Retain installation pointers until installation completion. |
+| ENV-014 | Provide documented cleanup at final installation closure. |
+| ENV-015 | Display exact installation variables, values and scopes before removal. |
+| ENV-016 | Require customer confirmation before removal. |
+| ENV-017 | Remove only explicitly identified installation variables. |
+| ENV-018 | Verify removal from current Process and persistent User scopes. |
+| ENV-019 | Preserve configuration, artifacts, logs and evidence. |
+| ENV-020 | Support validated reestablishment for subsequent activities. |
+
+Final installation closure must integrate cleanup after successful AWX verification and explicit confirmation. Do not remove pointers during installation. Other open processes may retain inherited copies until closed; cleanup does not modify Machine scope. Retain InstallationConfiguration.json for future recovery. Final cleanup implementation remains pending.
 
 Subsequent scripts must inspect both scopes, resolve conflicts before use, validate the JSON and its actual location, and restore missing pointers. If neither pointer is usable, request the full configuration path; if no valid configuration exists, direct the customer to AWX-002.3. A moved file is usable only if its location and contents satisfy the configuration layout; otherwise correct the configuration through the documented procedure. A pointer is not evidence of prior activity completion. These recovery requirements govern subsequent scripts, not yet delivered.
 
@@ -1855,4 +1865,4 @@ if ($process -and $process -cne $user) { throw 'Pointer conflict; resolve before
 Write-Host 'User pointer and configuration existence: PASS'
 ```
 
-Process scope may already be populated by the new shell's parent or may be absent; neither alone is a failure. User scope must contain the expected path. This read-only test checks persistence and file existence, not full configuration authentication. Subsequent activities perform full validation. If environment persistence fails after directory creation, inspect the reported pointers and rerun R02; no automatic deletion or rollback. R01 remains historical accepted evidence; R02 runtime and recovery validation pending.
+Process scope may already be populated by the new shell's parent or may be absent; neither alone is a failure. User scope must contain the expected path. This read-only test checks persistence and file existence, not full configuration authentication. Subsequent activities perform full validation. If environment persistence fails after directory creation, inspect the reported pointers and rerun R02; no automatic deletion or rollback. R01 remains historical accepted evidence; R02 runtime and fresh-shell persistence accepted on the demonstrated host; subsequent recovery validation pending.
