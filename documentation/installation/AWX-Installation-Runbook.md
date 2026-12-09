@@ -1467,3 +1467,188 @@ FAIL and NOT EXECUTED are distinct; later checks may not run after a failure. Do
 ##### I. Continue
 
 If Git is NOT DETECTED, check whether a nonstandard or portable installation exists before deciding acquisition is required. If absent, follow AWX-002.2.3 and AWX-002.2.4 when available. If a candidate is detected, identify the intended installation and evaluate authenticity and compatibility before reuse in AWX-002.2.5; if unsuitable, follow the conditional acquisition and installation procedures. Do not upgrade solely because a newer release exists. Continue only after mandatory Windows checks pass. Full prerequisite readiness is established in AWX-002.2.6.
+
+
+#### AWX-002.2.3.1 — Explain Git for Windows selection and reuse requirements
+
+##### A. Purpose
+
+Git for Windows provides several software utilities required to prepare, authenticate and configure Ubuntu Server installation media. Although primarily a source control application, this procedure uses its bundled utilities for cryptographic verification, Linux password hash generation and Windows-to-Unix path conversion. The customer is not required to use Git for source control, clone the Secure Headway repository or establish a GitHub account. An existing installation may be reused when authenticity, integrity, security suitability and required capabilities can be satisfactorily established.
+
+##### B. Relationship to the Ubuntu installation architecture
+
+```mermaid
+flowchart TD
+    G[Git for Windows] --> A[gpg, gpgv, cygpath, gpgconf]
+    G --> B[OpenSSL SHA-512 crypt password hash]
+    A --> C[Authenticated original Ubuntu Server ISO]
+    W[Windows curl and SHA-256] --> C
+    B --> D[NoCloud user-data and meta-data]
+    D --> E[NoCloud seed ISO]
+    I[Windows IMAPI 2.0] --> E
+    C --> F[Hyper-V Ubuntu Server installation]
+    E --> F
+```
+
+Git for Windows supplies supporting utilities; it does not create the seed ISO directly. Windows IMAPI 2.0 performs that operation through PowerShell. The original Ubuntu Server ISO remains unmodified.
+
+##### C. Required software components
+
+| Identifier | Executable | Required purpose |
+|---|---|---|
+| PRE-006 | git.exe | Identify the installed Git distribution and version |
+| PRE-007 | gpg.exe | Inspect OpenPGP public keys and validate fingerprints |
+| PRE-008 | gpgv.exe | Verify the digital signature of Ubuntu's published checksum file |
+| PRE-009 | openssl.exe | Generate Linux-compatible SHA-512 crypt password hashes |
+| PRE-010 | cygpath.exe | Convert Windows filesystem paths into paths understood by bundled utilities |
+| PRE-011 | gpgconf.exe | Manage isolated GnuPG configuration and terminate associated background processes when required |
+
+###### C.1 Typical installation directory structure
+
+```text
+C:\Program Files\Git
+  cmd\git.exe
+  usr\bin\gpg.exe
+  usr\bin\gpgv.exe
+  usr\bin\openssl.exe
+  usr\bin\cygpath.exe
+  usr\bin\gpgconf.exe
+```
+
+This is illustrative. Discover and validate actual paths on the customer's host. Installation in this particular directory is not required.
+
+##### D. Software version selection policy
+
+| Policy | Application |
+|---|---|
+| Capability-based selection | Existing Git for Windows installations |
+| Version-pinned selection | Newly acquired Git for Windows installers |
+
+###### D.1 Existing installations
+
+An existing installation is not automatically rejected because its version differs from the development reference version. Reuse is permitted when applicable trust, integrity, security and capability requirements are satisfied.
+
+###### D.2 New installations
+
+When acquisition is necessary, the procedure identifies a specific approved release. Authenticate and verify the selected installer before execution. Do not substitute an arbitrary newer or older installer without establishing suitability.
+
+###### D.3 Research reference versions
+
+| Software | Reference version |
+|---|---|
+| Git for Windows | 2.56.1.2 |
+| GnuPG | 2.4.9 |
+| OpenSSL | 4.1.0 |
+
+These are tested research reference versions, not mandatory minimum versions or evidence that other versions are incompatible. Formal compatibility is established through required capability verification.
+
+##### E. Existing installation reuse requirements
+
+| Identifier | Requirement |
+|---|---|
+| GIT-R01 | The intended Git installation can be uniquely identified. |
+| GIT-R02 | The installation directory and executable paths can be established. |
+| GIT-R03 | The installed software version can be determined. |
+| GIT-R04 | Sufficient trusted evidence of software origin and authenticity is available. |
+| GIT-R05 | Installed software integrity can be satisfactorily established. |
+| GIT-R06 | The installed software is suitable from a security perspective. |
+| GIT-R07 | All required bundled executables are available. |
+| GIT-R08 | The required software capabilities pass functional verification. |
+| GIT-R09 | The installed versions, verification results and reuse decision are recorded. |
+
+###### E.1 What does not establish suitability?
+
+| Observation | Limitation |
+|---|---|
+| Git appears in Windows installed applications | Does not establish installed file integrity. |
+| git.exe exists | Does not establish authenticity. |
+| Git is available through PATH | Does not establish which installation should be trusted. |
+| Git reports a version number | Does not establish security or compatibility. |
+| An executable has a SHA-256 checksum | Requires a trusted reference checksum for comparison. |
+| An installer has a valid digital signature | Does not independently establish integrity of previously installed files. |
+| All required utilities exist | Does not establish their functional capabilities. |
+
+The existing installation evaluation procedure will establish appropriate verification methods.
+
+##### F. New installation acquisition requirements
+
+If an existing installation cannot be approved for reuse, or Git for Windows is not installed, acquire an approved distribution.
+
+| Identifier | Requirement |
+|---|---|
+| GIT-A01 | Select an approved Git for Windows release. |
+| GIT-A02 | Establish the official distribution source. |
+| GIT-A03 | Identify the appropriate installer architecture. |
+| GIT-A04 | Establish the expected installer filename and version. |
+| GIT-A05 | Establish a trusted expected SHA-256 checksum. |
+| GIT-A06 | Download the installer through HTTPS. |
+| GIT-A07 | Verify the downloaded installer's SHA-256 checksum. |
+| GIT-A08 | Verify the installer's Authenticode signature. |
+| GIT-A09 | Verify the expected publisher identity. |
+| GIT-A10 | Evaluate certificate and timestamp information. |
+| GIT-A11 | Record the acquisition and authentication results. |
+| GIT-A12 | Prevent installer execution when mandatory verification fails. |
+
+Acquisition and authentication do not authorize execution. Installation is a separate conditional activity under AWX-002.2.4.
+
+##### G. Official distribution sources
+
+| Resource | Purpose |
+|---|---|
+| [Git for Windows](https://gitforwindows.org/) | Official project website |
+| [Git for Windows GitHub repository](https://github.com/git-for-windows/git) | Official project source repository |
+| [Git for Windows releases](https://github.com/git-for-windows/git/releases) | Published release information and installer assets |
+
+Do not obtain the installer from unrelated third-party download websites. The exact release, URL, expected checksum and publisher verification requirements will be established during acquisition.
+
+##### H. Customer selection and continuation process
+
+```mermaid
+flowchart TD
+    A[Review Git discovery results] --> B{Candidate available?}
+    B -->|No| C[Confirm absence or discover manually]
+    B -->|Yes| D[AWX-002.2.3.2 Evaluate existing Git]
+    C -->|Candidate found| D
+    C -->|Absent| F[AWX-002.2.3.3-6 Acquire and authenticate]
+    D --> E{Eligible for reuse?}
+    E -->|No| F
+    E -->|Yes| G[AWX-002.2.5 Verify bundled capabilities]
+    F --> H[AWX-002.2.4 Install Git]
+    H --> G
+```
+
+| Customer environment | Required action |
+|---|---|
+| One existing candidate discovered | Evaluate the existing installation. |
+| Multiple candidates discovered | Identify the intended installation before evaluation. |
+| No candidate discovered | Check for nonstandard installations before concluding Git is absent. |
+| Existing installation eligible for reuse | Skip acquisition and installation; verify bundled capabilities. |
+| Existing installation unsuitable | Resolve deficiencies or acquire an approved installer. |
+| No existing installation | Acquire and authenticate an approved installer. |
+| Installer authentication fails | Stop; investigate before installation. |
+| Bundled capability verification fails | Stop dependent activities and resolve the failure. |
+
+Final reuse requires successful bundled capability verification.
+
+##### I. Execution environment and access requirements
+
+This is an instructional activity; no PowerShell execution is required. Subsequent executable procedures use:
+
+| Requirement | Value |
+|---|---|
+| Execution host | Intended physical Windows Hyper-V host |
+| Execution shell | Windows PowerShell 5.1 Desktop x64 |
+| Execution privileges | Administrator |
+| Working directory | Any directory unless explicitly stated otherwise |
+| GitHub account | Not required for public script retrieval |
+| Repository permissions | Anonymous public read |
+| Network access | HTTPS to applicable official distribution endpoints |
+| Script download location | $env:TEMP |
+| Installer download location | Established during acquisition |
+| Evidence retention | Retain verification results locally |
+
+Each executable procedure identifies its specific network endpoints, input parameters, file destinations, required permissions, expected results and troubleshooting instructions.
+
+##### J. Completion and continuation
+
+Complete this activity by understanding the software selection and reuse requirements. No formal customer acceptance document, additional discovery script, software download or installation is required at this stage. Continue according to the Git discovery results obtained during AWX-002.2.2.
