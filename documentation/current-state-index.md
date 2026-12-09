@@ -1307,3 +1307,8 @@ User accepted interactive directory creation: 9/9 PASS, configuration PASS, fina
 ## 2026-12-09 — AWX-002.3 R02 delivery
 
 User approved ENV-001–012 and requested clean-directory retest. R01 acceptance retained historically. R02 8c84c735218ff05fc6f408694326521c1a00d29b, SHA256 E78C6AC8FA5F045767172AD707F5C1D4793BFBF2C59581309DA62AD1439976C6; runbook 7b9af7ca83608f9e40f72ccf0276a7d14024834d. Exact immutable/main comparisons passed. R02 adds verified Process/User configuration pointer, explicit switching confirmation and scope reporting. Windows execution and fresh-shell persistence pending. Subsequent recovery implementation deferred to AWX-002.4; no infrastructure changes by publication.
+
+
+## 2026-12-09 — AWX-002.3 R02 accepted and cleanup lifecycle approved
+
+User accepted demonstrated R02 runtime and fresh-shell persistence; sanitized evidence dbfe5254feec18417478fa80347b8cb2d0a63989; runbook ENV-013–020 update 9bc439ed4ceddeef7dd1e1e96578078d232c772e. Exact immutable/main comparisons passed. R01 retained; no R02 revision or retest required. Final cleanup implementation deferred until installation closure; preserve all artifacts. Full reboot and recovery branches remain open. Next AWX-002.4 — Acquire and authenticate Ubuntu release trust artifacts. No infrastructure changes by publication.
