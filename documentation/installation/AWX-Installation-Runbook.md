@@ -921,13 +921,14 @@ Prepare both required media from scratch using PowerShell-driven procedures. A v
 | AWX-002.3 | Establish installation directory structure |
 | AWX-002.4 | Acquire and authenticate Ubuntu release trust artifacts |
 | AWX-002.5 | Download and verify original Ubuntu ISO |
-| AWX-002.6 | Collect and validate machine-specific parameters |
-| AWX-002.7 | Generate Linux installation account password hash |
-| AWX-002.8 | Generate and validate user-data |
-| AWX-002.9 | Generate and validate meta-data |
-| AWX-002.10 | Generate NoCloud seed ISO using Windows IMAPI |
-| AWX-002.11 | Verify NoCloud seed ISO |
-| AWX-002.12 | Verify installation readiness |
+| AWX-002.6–12 | Prepare and verify machine-specific installation configuration and NoCloud seed (one customer execution; internal phases below) |
+| AWX-002.6 | Internal phase: collect and validate machine-specific parameters |
+| AWX-002.7 | Internal phase: Generate Linux installation account password hash |
+| AWX-002.8 | Internal phase: Generate and validate user-data |
+| AWX-002.9 | Internal phase: Generate and validate meta-data |
+| AWX-002.10 | Internal phase: Generate NoCloud seed ISO using Windows IMAPI |
+| AWX-002.11 | Internal phase: Verify NoCloud seed ISO |
+| AWX-002.12 | Internal phase: Verify installation readiness |
 
 Exact tool/release pins, executable procedures and formal runtime validation are established in subsequent steps.
 
@@ -1959,4 +1960,9 @@ The script independently authenticates snapshots of the existing trust artifacts
 
 #### Expected results
 
-ISO-V01 configuration, V02 directories/tools, V03 trust artifacts, V04 approved key, V05 signature, V06 signing identity, V07 checksum extraction, V08 trust evidence, V09 storage, V10 existing state, V11 acquisition/reuse, V12 prepromotion hash, V13 permanent hash, V14 evidence, V15 cleanup: all PASS. Permanent ubuntu-24.04.5-live-server-amd64.iso in Ubuntu/24.04.5/Original; UbuntuISOVerification.json in Ubuntu/24.04.5/Verification. No partial or temporary trust snapshot on success. Final marker: `=== END AWX-002.5 R01 | PASS ===`. Retain console output locally. Windows syntax/runtime validated on the demonstrated fresh-download path. Resume, reuse, replacement and negative-path tests remain pending. Continue to AWX-002.6 — Collect and validate machine-specific parameters when its instructions are available. Do not create or start the VM yet.
+ISO-V01 configuration, V02 directories/tools, V03 trust artifacts, V04 approved key, V05 signature, V06 signing identity, V07 checksum extraction, V08 trust evidence, V09 storage, V10 existing state, V11 acquisition/reuse, V12 prepromotion hash, V13 permanent hash, V14 evidence, V15 cleanup: all PASS. Permanent ubuntu-24.04.5-live-server-amd64.iso in Ubuntu/24.04.5/Original; UbuntuISOVerification.json in Ubuntu/24.04.5/Verification. No partial or temporary trust snapshot on success. Final marker: `=== END AWX-002.5 R01 | PASS ===`. Retain console output locally. Windows syntax/runtime validated on the demonstrated fresh-download path. Resume, reuse, replacement and negative-path tests remain pending. Continue to the consolidated AWX-002.6–12 procedure when its instructions are available. Do not create or start the VM yet.
+
+
+### AWX-002.6–12 — Prepare and verify machine-specific installation configuration and NoCloud seed
+
+One PowerShell procedure will collect and validate machine-specific settings, securely generate the Linux account password hash, generate and validate user-data and meta-data, create and verify the CIDATA seed ISO using Windows IMAPI, and verify installation readiness. The original authenticated Ubuntu ISO remains unchanged. The seven internal phases are not separate customer execution steps. Execution instructions are not yet available. Do not create or start a VM at this stage.
