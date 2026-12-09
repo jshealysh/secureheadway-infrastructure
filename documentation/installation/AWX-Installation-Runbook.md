@@ -2163,3 +2163,26 @@ try {
 ```
 
 Require INSTALLATION_STARTED. In VMConnect expect `Continue with autoinstall? (yes|no)` because kernel autoinstall authorization is not supplied. Verify new empty OS disk only, enter yes. Installation is automated with manual authorization, not unattended. Follow preceding post-install checks, including removing both ISO media, booting installed OS and verifying console and SSH login. Stop if authentication fails. Candidates require runtime testing; full interactive retry coverage remains incomplete.
+
+
+### Superseding reset procedure — permanent removal
+
+User elected permanent removal of failed disposable VM and OS disk, not archiving. Reset R02 bbb85349fe19b483a2e1a0d4a9eb46f3a6022d62, SHA256 13F71EFF546A2C723A7ED4323B9C4AEC09607CD0AF0AFC5872AA4EBD509E311E, supersedes Reset R01 only. Shut down VM first; verify displayed disk path; type DELETE followed by configured VM name. Preserves installation configuration and verification records; removes VM registration, verified OS disk and empty VM directory only. Stop on partial failure or nonempty directory; do not rerun blindly. R04 preparation and AWX-003 R02 unchanged. Runtime testing pending.
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$uri = 'https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/bbb85349fe19b483a2e1a0d4a9eb46f3a6022d62/documentation/installation/installation-runbook-scripts/AWX-003-Reset-R02.ps1'
+$expected = '13F71EFF546A2C723A7ED4323B9C4AEC09607CD0AF0AFC5872AA4EBD509E311E'
+$dir = Join-Path $env:TEMP ('AWX-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $dir | Out-Null
+$file = Join-Path $dir 'install.ps1'
+try {
+ Invoke-WebRequest -UseBasicParsing -Uri $uri -OutFile $file
+ if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -cne $expected) { throw 'Checksum mismatch.' }
+ $tokens=$null; $errors=$null
+ $null=[System.Management.Automation.Language.Parser]::ParseFile($file,[ref]$tokens,[ref]$errors)
+ if ($errors.Count -gt 0) { $errors | Out-Host; throw 'Syntax validation failed.' }
+ if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -cne $expected) { throw 'Pre-execution checksum mismatch.' }
+ & $file
+} finally { Remove-Item -LiteralPath $dir -Recurse -Force }
+```
