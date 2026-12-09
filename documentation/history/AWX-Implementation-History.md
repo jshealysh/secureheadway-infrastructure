@@ -4280,3 +4280,8 @@ Administrator formally accepted corrected runtime: script integrity and syntax P
 ## 2026-12-09 — Approved AWX-002.6–12 consolidation
 
 Administrator approved one PowerShell implementation and one customer-facing execution procedure for AWX-002.6 through AWX-002.12. Retain all seven identifiers as internal phases with individual verification and traceability. Preserve accepted AWX-002.1–5 and executable scripts. The consolidated procedure prepares machine configuration, password hash, user-data, meta-data, Windows IMAPI CIDATA seed ISO and installation readiness evidence; original authenticated ISO remains unchanged. No VM creation, VHDX creation, host networking changes, Ubuntu installation or Ansible implementation. Detailed design begins with CON-D01 (scope and architecture); parameter register, schema, security, artifact generation, verification and recovery design remain pending. No consolidated script released or executed; explicit execution authorization required. Existing acceptance qualifications and open rebuild requirements remain unchanged.
+
+
+## 2026-12-09 — CON-D01 R01 accepted
+
+Administrator formally accepted consolidated scope and architecture CON-ARCH-001–020 subject to outstanding detailed design decisions. Governing design publication f9b9198b27b436d479a04c8a692fbdd66eca011c. Next CON-D02 — complete machine-specific parameter register, reviewing accepted AWX-002.3 R02 schema, directories and prior architecture. CON-D03–08 detailed design pending; no script development, execution, VM creation or infrastructure changes authorized. Existing acceptance qualifications and open rebuild requirements unchanged.
