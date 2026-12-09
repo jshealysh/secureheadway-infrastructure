@@ -161,3 +161,15 @@ Execution evidence dated 2026-12-08 reviewed; administrator accepted the scoped 
 | WIN-V10 | One Git candidate discovered | PASS |
 
 Expected 10, passed 10, failed 0, not executed 0; COM cleanup PASS. Git status CANDIDATE DETECTED - COMPATIBILITY PENDING. Existing-host runtime acceptance only; Git authenticity and bundled utility compatibility, actual ISO generation, fresh-host and negative-path tests remain open. No clean-rebuild requirement closure or infrastructure changes. Private host identity and local paths omitted. Later PowerShell compatibility work deferred. Next: conditional Git acquisition decision; evaluate existing candidate before acquiring or installing replacement.
+
+
+## 2026-12-09 — AWX-002.2.3.2 R01 preparation validation accepted
+
+Administrator accepted preparation validation based on observed Windows console output. Review identifiers PV-01–PV-15 are evidence-review labels, not script-generated tests. All 15 passed: invocation commit and SHA256 match, invocation integrity and syntax, pre-invocation integrity, target/shell/elevation, implementation commit and SHA256 match, implementation integrity and syntax, expected host name, execution authorization disabled, implementation not executed, invocation and caller completion markers. Both END markers reported PREPARATION PASS; no implementation BEGIN marker appeared.
+
+| Artifact | Immutable commit | Observed SHA256 (matched expected) |
+|---|---|---|
+| Invocation R01 | 54733e9777a50d9c631202a7e34e1b77f28254ca | F047E600F84398897D8E4969813FAB2824BA29D2C71B8649617E1D2185F7064E |
+| Implementation R01 | f018a214907ab500aa3f4247ed95b2ede615b8eb | E3CAA9398095E1A27141061D3E343EFC261A0A64373FF4B48EA1830D7F685B38 |
+
+ExecutionApproved False; executable execution NOT PERFORMED. Private host identity and temporary paths omitted. Acceptance covers preparation only, not implementation runtime, installed software trust, functional capabilities, negative paths or clean rebuild closure. No software installation or infrastructure changes evidenced.
