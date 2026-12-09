@@ -1720,8 +1720,8 @@ Copy the entire block below into the console. This is the first runtime validati
         if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw 'Elevation required.' }
     } finally { $identity.Dispose() }
     # Fixed release references; do not change the expected checksum.
-    $Commit = '88bdf6cf06d664e37193c75afa9ecca87cc78440'
-    $ExpectedSHA256 = '72150FCE8F266E3CA5FFD11D93A5743E87BC10EDB474351675531E44C984653B'
+    $Commit = '9c376380d9b4927431416f4a68b2570819e9adfa'
+    $ExpectedSHA256 = 'F35282BA34F6007486B24469B1C046AAD9855C2C1467107624C9A79CA8368C32'
     $RelativePath = 'documentation/installation/installation-runbook-scripts/AWX-002.2.3.2-R02.ps1'
     $Url = "https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/$Commit/$RelativePath"
     # Download exact bytes to a unique temporary file.
