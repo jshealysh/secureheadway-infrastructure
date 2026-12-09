@@ -1257,3 +1257,8 @@ Administrator approved replacing five subordinate evaluation procedures with one
 ## 2026-12-09 — Minimum Git release accepted
 
 Administrator accepted Git for Windows 2.56.1.2 minimum for manual AWX. Design commit `9077ef188ebc33b6d749755b492e856da1ae11b2`, runbook commit `e21a0bb18c4dc9bd7832c4d416029f8bdcab627a`; independently retrieved at immutable commits and main, exact matches. Earlier releases require upgrade by project policy; equal/later releases require remaining verification. Existing trust mechanism and executable readiness script remain pending. No software execution or infrastructure changes.
+
+
+## 2026-12-09 — Git readiness R01 preparation delivery
+
+Implementation review draft published at `f018a214907ab500aa3f4247ed95b2ede615b8eb`, SHA256 E3CAA9398095E1A27141061D3E343EFC261A0A64373FF4B48EA1830D7F685B38. Preparation-only invocation published at `54733e9777a50d9c631202a7e34e1b77f28254ca`, SHA256 F047E600F84398897D8E4969813FAB2824BA29D2C71B8649617E1D2185F7064E. Both publication contents independently compared. Runbook preparation caller and instructions published at `bd86e55b50175ff57e9c59d178cb469c4d0468ac`, independently retrieved at immutable commit and main with exact matches and prior content preserved. ExecutionApproved false; invocation explicitly blocks implementation execution. Next validate preparation on Windows host, then complete trust and capability criteria and release executable revision. No runtime evidence, readiness acceptance, software installation or infrastructure changes.
