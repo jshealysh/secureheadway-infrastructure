@@ -1890,8 +1890,8 @@ Review the active configuration, official HTTPS sources and destinations. Confir
         if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw 'Elevation required.' }
     } finally { $identity.Dispose() }
     # Fixed release references; do not change the expected checksum.
-    $Commit = 'b43a76c5a7c1e82e5b2e6e01ea7eda34f9eaa0eb'
-    $ExpectedSHA256 = 'CEAEF795CDD5B68B97CCBCEDEE6F69B1F1F4338B0053F1B5A93E0211E4B3C33E'
+    $Commit = '35a073a82873439a436cddf1886bde230e8fb737'
+    $ExpectedSHA256 = '52A8093EFF372DC2E35F669DDA18B7C7EE0E230744C157DAAE6989196D29FD82'
     $RelativePath = 'documentation/installation/installation-runbook-scripts/AWX-002.4-R01.ps1'
     $Url = "https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/$Commit/$RelativePath"
     # Download exact bytes to a unique temporary file.
