@@ -5,8 +5,8 @@
 
 ## Current Ubuntu installation procedures
 
-- [AWX-002.6–12 R04 — Prepare installation artifacts](#awx-002612-r04--prepare-installation-artifacts)
-- [AWX-003 R02 — Create and install Ubuntu VM](#awx-003--create-and-install-ubuntu-vm-r02)
+- [AWX-002.6–12 R05 — Prepare installation artifacts](#awx-002612-r05--prepare-installation-artifacts)
+- [AWX-003 R03 — Create and install Ubuntu VM](#awx-003--create-and-install-ubuntu-vm-r03)
 - [AWX-003 Reset R03 — Failed installation recovery (only if needed)](#awx-003-reset-r03--failed-installation-recovery)
 
 Complete applicable prerequisites first. For a fresh installation, skip reset. Historical procedures are in [implementation history](../history/AWX-Implementation-History.md), not executable instructions here.
@@ -44,7 +44,7 @@ AWX-001.2 and AWX-001.3 current callers validated on existing host; AWX-001.4 ex
 | AWX-001.7 | [Cumulative independent verification](#awx-0017--cumulative-independent-verification) | Qualified PASS |
 | AWX-001.8 | [Final host preparation and configuration planning](#awx-0018--final-host-preparation-and-configuration-planning) | Follow instructions; verify readiness |
 | AWX-002 | [Original Ubuntu ISO and NoCloud seed](#awx-002--original-ubuntu-iso-and-nocloud-seed-preparation) | Source provenance, IMAPI seed, exact root filenames and CIDATA label; actual installer acceptance in AWX-003 |
-| AWX-003 | [Provision VM and install Ubuntu with OS disk only](#awx-003--create-and-install-ubuntu-vm-r02) | Preboot identity; OS boot, network, SSH |
+| AWX-003 | [Provision VM and install Ubuntu with OS disk only](#awx-003--create-and-install-ubuntu-vm-r03) | Preboot identity; OS boot, network, SSH |
 | AWX-004 | Attach dedicated database disk after OS boot; identify, partition, format, mount | Host/guest correlation, root exclusion, approved swap guards, actual UUID and persistence |
 | AWX-005 | Disable swap, configure persistent modules and sysctls | Independent checks after approved reboot |
 | AWX-006 | Acquire verified K3s, guarded installation without initial startup, configure mount dependency, then start | Provenance, mount identity, API/node readiness, persistence and safe negative tests |
@@ -882,7 +882,7 @@ Calculate estimated remaining available memory = currently available RAM minus p
 
 Use Get-Disk, Get-Partition and Get-Volume results already collected by AWX-001.6. Match DiskNumber to the partition DriveLetter and then the volume FreeGiB. Two drive letters do not necessarily represent separate physical disks. Select healthy online storage accessible to Hyper-V. Use 80 GiB OS and 40 GiB database VHDX as reference capacities. Allow for VM configuration, runtime files, installation media, checkpoints if any, growth and other workloads. Budget full configured disk capacity even for dynamically expanding VHDX. If both disks use one volume, budget at least 120 GiB plus overhead and reserve on that volume; if separate, budget 80 and 40 GiB plus respective overhead and reserve. Separate physical drives are optional and do not provide redundancy or backup.
 
-In File Explorer inspect the selected parent directories, existing VM folders and free space. In Hyper-V Manager inspect Hyper-V Settings > Virtual Hard Disks and Virtual Machines for defaults; you may choose other suitable locations. Example paths only: C:\Hyper-V\VMs\ubuntu-awx-02, C:\Hyper-V\Disks\ubuntu-awx-02-os.vhdx and E:\Hyper-V\Disks\ubuntu-awx-02-db.vhdx. Select distinct absolute paths, ensure intended parent storage is accessible to the host and Hyper-V service, and ensure no existing VM or VHDX will be overwritten. Do not create directories or change permissions here; actual access and collision checks belong to provisioning. If capacity or access is uncertain, choose another location or resolve the issue before provisioning. Attach only the OS disk during Ubuntu installation; the database disk is attached later in AWX-004.
+In File Explorer inspect the selected parent directories, existing VM folders and free space. In Hyper-V Manager inspect Hyper-V Settings > Virtual Hard Disks and Virtual Machines for defaults; you may choose other suitable locations. Example paths only: C:\Hyper-V\VMs\ubuntu-awx-02, C:\Hyper-V\Disks\ubuntu-awx-02-os.vhdx and E:\Hyper-V\Disks\ubuntu-awx-02-db.vhdx. Select distinct absolute paths, ensure intended parent storage is accessible to the host and Hyper-V service, and ensure no existing VM or VHDX will be overwritten. Do not create directories or change permissions here; R05 creates missing storage parents after confirmation, and actual access and collision checks belong to provisioning. If capacity or access is uncertain, choose another location or resolve the issue before provisioning. Attach only the OS disk during Ubuntu installation; the database disk is attached later in AWX-004.
 
 ### AWX-001.8.4 — Select the external virtual switch
 
@@ -1971,14 +1971,14 @@ The script independently authenticates snapshots of the existing trust artifacts
 ISO-V01 configuration, V02 directories/tools, V03 trust artifacts, V04 approved key, V05 signature, V06 signing identity, V07 checksum extraction, V08 trust evidence, V09 storage, V10 existing state, V11 acquisition/reuse, V12 prepromotion hash, V13 permanent hash, V14 evidence, V15 cleanup: all PASS. Permanent ubuntu-24.04.5-live-server-amd64.iso in Ubuntu/24.04.5/Original; UbuntuISOVerification.json in Ubuntu/24.04.5/Verification. No partial or temporary trust snapshot on success. Final marker: `=== END AWX-002.5 R01 | PASS ===`. Retain console output locally. Windows syntax/runtime validated on the demonstrated fresh-download path. Resume, reuse, replacement and negative-path tests remain pending. Continue to the consolidated AWX-002.6–12 procedure when its instructions are available. Do not create or start the VM yet.
 
 
-### AWX-002.6–12 R04 — Prepare installation artifacts
+### AWX-002.6–12 R05 — Prepare installation artifacts
 
-Run in elevated Windows PowerShell 5.1 x64 after AWX-002.1–5. One procedure collects configuration, generates the password hash and NoCloud files, creates and verifies the CIDATA ISO, and records readiness. No VM or VHDX creation. Review saved defaults, available resources, unused paths, external switch, unique IP/MAC and DHCP exclusions. Supply Linux identity, regional settings and SSH method. Key mode requires Ed25519 public key; password must be nonempty, matching, printable ASCII, at most 256 characters. Confirm replacement when prompted. R04 corrects LF transport and requires the public known-answer test. Keep seed and credentials private. Some cross-field, path, MAC and SSH key errors still terminate; stop on failure.
+Run in elevated Windows PowerShell 5.1 x64 after AWX-002.1–5. One procedure collects configuration, generates the password hash and NoCloud files, creates and verifies the CIDATA ISO, and records readiness. No VM or VHDX creation. Review saved defaults, available resources, unused paths, external switch, unique IP/MAC and DHCP exclusions. Supply Linux identity, regional settings and SSH method. Key mode requires Ed25519 public key; password must be nonempty, matching, printable ASCII, at most 256 characters. The script lists required storage parents and automatically creates missing directories only after overall configuration confirmation. Do not pre-create the final VM directory or VHDX files. Existing parents are reused; empty parents may remain if a later phase fails. Confirm replacement when prompted. R05 retains corrected LF transport and requires the public known-answer test. Keep seed and credentials private. Some cross-field, path, MAC and SSH key errors still terminate; stop on failure.
 
 ```powershell
 $ErrorActionPreference = 'Stop'
-$uri = 'https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/4538c0a374ba3151fe39aeb5fd1cda76c355adf1/documentation/installation/installation-runbook-scripts/AWX-002.6-12-R04.ps1'
-$expected = 'E08E6D194AC296539FD09B42ED2CDB65D4C8927166FF913A053492052023F534'
+$uri = 'https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/72bb38d0ae6b014d9e7a239f13fe42d2cee23a69/documentation/installation/installation-runbook-scripts/AWX-002.6-12-R05.ps1'
+$expected = '942A4248BD57BC979DB1A87811491D3540863B92CD98E406070E54C993893CB2'
 $dir = Join-Path $env:TEMP ('AWX-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $dir | Out-Null
 $file = Join-Path $dir 'install.ps1'
@@ -1996,14 +1996,14 @@ try {
 
 Require `PWD-V05: PASS` and `READY_FOR_INSTALLATION` before continuing. Actual installer acceptance is verified in AWX-003.
 
-## AWX-003 — Create and install Ubuntu VM (R02)
+## AWX-003 — Create and install Ubuntu VM (R03)
 
 Confirm destination paths unused, parents exist, LAN identity and resources available. Only OS disk created; database disk deferred. First confirmation authorizes creation, second authorizes boot. Stop on partial failure; no automatic overwrite.
 
 ```powershell
 $ErrorActionPreference = 'Stop'
-$uri = 'https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/fc11011efd1f7df33ef9c352bad221074553aa98/documentation/installation/installation-runbook-scripts/AWX-003-R02.ps1'
-$expected = '371BEBC919F587173EEFE69BADAB2AB7D781CB2F5F43B8BD8F83A835134B628D'
+$uri = 'https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/2e0b45e0e5c0b804afa62f440503b89a16051c1d/documentation/installation/installation-runbook-scripts/AWX-003-R03.ps1'
+$expected = 'FB1490F6B08B733D432988445AF3CC77FE34E7A0D3603350CD9FA643ABF9EC73'
 $dir = Join-Path $env:TEMP ('AWX-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $dir | Out-Null
 $file = Join-Path $dir 'install.ps1'
@@ -2069,7 +2069,7 @@ Either direct service activation (enabled and active service) or socket activati
 
 8. From the console obtain the ED25519 host key fingerprint with `sudo ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`. From Windows PowerShell connect using the configured username and guest IP: `ssh username@guest-ip` (replace both placeholders). For password mode use `ssh -o PreferredAuthentications=password -o PubkeyAuthentication=no username@guest-ip`; for key mode use the matching private key with `-i`. Compare the offered host fingerprint with the console fingerprint before trusting it. If a changed host key is reported, stop and verify the replacement VM identity before removing any stale known-host entry. Run `whoami` and `hostname` remotely and compare with configuration.
 9. From the authenticated session run `sudo reboot`. Expect disconnection; reconnect using the same SSH method after startup. Repeat identity, network, root filesystem, SSH activation and DNS checks above. Confirm successful restart and reconnection; boot IDs may be compared locally but need not be published.
-10. Continue to AWX-004 only after successful checks. Keep credentials, seed artifacts, host fingerprints, machine/boot IDs and raw installer logs private. Retain sanitized evidence locally. R04 uses explicit LF password transport and a public known-answer gate; do not substitute superseded preparation revisions.
+10. Continue to AWX-004 only after successful checks. Keep credentials, seed artifacts, host fingerprints, machine/boot IDs and raw installer logs private. Retain sanitized evidence locally. R05 uses explicit LF password transport and a public known-answer gate; do not substitute superseded preparation revisions.
 
 ## AWX-003 Reset R03 — Failed installation recovery
 
@@ -2093,5 +2093,5 @@ try {
  & $file
 } finally { Remove-Item -LiteralPath $dir -Recurse -Force }
 ```
-Require RESET PASS before R04 preparation.
+Require RESET PASS before R05 preparation.
 
