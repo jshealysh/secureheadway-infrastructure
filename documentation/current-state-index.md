@@ -1453,3 +1453,7 @@ User approved publication before final clean customer-workflow installation, fol
 - Runbook: 0e39fc1ae55ed286dc499bff8cf5b726784e35c0.
 
 Uploaded source digests verified locally; published text retrieved from immutable commits and main matched submitted text. Current runbook replaces R05/R03 installation instructions; reset R03 unchanged and revised-layout compatibility pending. Next: guarded local preparation reset preserving AWX-002.1–5 prerequisites and historical evidence, then execute published R08 and R06, verify console login, SSH and reboot. No infrastructure changes by assistant. Full clean rebuild and independent customer host validation remain open; AWX-004 deferred. Private paths, credentials and raw seed evidence excluded.
+
+## 2026-12-10 — Active installation script directory cleanup
+
+Removed 13 superseded scripts from main, preserving Git history. Compared all 32 prior filenames with current runbook and inspected 19 retained script sources for literal references to obsolete filenames; none found. Final deletion commit b25b57b8c56f1030767e333d88bf0955fd7eea25. Independently retrieved directory: 19 retained files, all blob SHAs unchanged from pre-cleanup checkpoint 5978a29e52e3c161afc628d491b6200252e11c19. No active runbook or script changes. Scope is current installation runbook and retained scripts, not a repository-wide dynamic dependency audit. Next: local preparation reset, published R08, then R06. No infrastructure changes.
