@@ -313,3 +313,16 @@ Status: PASS for the observed local manual installation; full clean rebuild rema
 The runbook now recognizes socket activation and includes detailed media removal, UEFI, network, host-key and restart checks: commit 8f0377ff9e63c65c0a1dea8a897e1714a109daec. No executable script changes. The observed authentication defect is closed for this installation; the exact failed account hash was not independently examined. Host-side R02 transcript, explicit boot-ID comparison, host-key comparison, exact remote authentication method, automatic checkpoint setting and raw installer logs were not supplied; do not claim independent verification of these items. HTTPS/package access, independent customer-host tests, full retry/negative/reset branch coverage and cumulative clean rebuild remain open. No credentials, private network identifiers, host fingerprints, machine/boot IDs or raw logs included in this entry. No infrastructure changes by assistant.
 
 Next: AWX-004 dedicated database disk configuration, pending design/development/verification; no disk creation or attachment authorized by this closure. Manual AWX scope remains in force; Ansible and reproducibility work deferred. Pause at this checkpoint.
+
+
+## 2026-12-09 — Alternative storage location regression and R05 correction
+
+Operator retest of R04 with alternative local storage locations and increased database capacity failed after parameter collection: "Select a path with an existing parent directory." Read-only diagnostic confirmed one required parent absent and another present. Root cause: R04 required all destination parents to exist and terminated instead of supporting new storage locations. User directed automatic parent creation, without separate per-directory prompts.
+
+R05 validates local fixed drives, unused targets, existing ancestor types, reparse points, parent/target overlap and capacity; lists distinct parents and creates missing ones only after overall confirmation. Rechecks parents and target absence; no VM/VHDX creation or existing data deletion by the new path logic. Empty parents may remain on later failure. Existing password transport retained. Other interactive validation limitations remain. AWX-003 R03 changes readiness revision gate to R05 and report revision to R03; reset unchanged. Current runbook replaces old executable pins.
+
+- Preparation R05: 72bb38d0ae6b014d9e7a239f13fe42d2cee23a69; SHA256 942A4248BD57BC979DB1A87811491D3540863B92CD98E406070E54C993893CB2.
+- VM creation R03: 2e0b45e0e5c0b804afa62f440503b89a16051c1d; SHA256 FB1490F6B08B733D432988445AF3CC77FE34E7A0D3603350CD9FA643ABF9EC73.
+- Runbook: b61491b57a533dfccfac7fd4bbf03a0442bf9440.
+
+Immutable/main content verified; Windows PowerShell runtime and syntax validation pending operator retest. Previous local installation PASS retained as historical evidence, not proof of R05. Next run R05 with missing parent intact, require PATH PASS and READY_FOR_INSTALLATION; then AWX-003 R03 and post-install verification. AWX-004 deferred. No private paths or credentials included in this entry.
