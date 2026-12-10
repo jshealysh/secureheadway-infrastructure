@@ -326,3 +326,13 @@ R05 validates local fixed drives, unused targets, existing ancestor types, repar
 - Runbook: b61491b57a533dfccfac7fd4bbf03a0442bf9440.
 
 Immutable/main content verified; Windows PowerShell runtime and syntax validation pending operator retest. Previous local installation PASS retained as historical evidence, not proof of R05. Next run R05 with missing parent intact, require PATH PASS and READY_FOR_INSTALLATION; then AWX-003 R03 and post-install verification. AWX-004 deferred. No private paths or credentials included in this entry.
+
+## 2026-12-10 — R08 preparation and R06 VM creation publication
+
+User approved publication before final clean customer-workflow installation, followed by reset to the end of AWX-002.5 and execution from the published runbook. R08 supports native folder selection, separate directory and filename input, existing empty VM directories, shared disk parents, collision retry and combined capacity checks. Targeted storage regression V01–V12 functional PASS, V13–V15 source PASS; R04 exercised 18 simulated capacity boundaries and three parent tests. Integrated R08 preparation READY_FOR_INSTALLATION; operator confirmed native picker use; invalid OS and DB directory retry and password mismatch retry observed. Duplicate filename retry verified in controlled regression only. Independent ART-V01–V12 PASS, actual configured disk paths absent, eight artifacts unchanged, seed mounted and dismounted, ACL allowlist inspected. Effective access audit and installer acceptance not established.
+
+- Preparation R08: 8a4b86e0b8dcbe3f75d05c601e958e6722c67359; SHA256 461FEC4BEF339E5918B85C3E5C2C206B064D2FC2A4D80DAD2A73CFAF9F23B1DF.
+- VM creation R06: d6984c040ded7d89f247c7659cf31095becb5eee; SHA256 05B82C99BF1D383870451EE5B4BABA464E63F7EF8872BBE722D5ADBDCA0BAD5D.
+- Runbook: 0e39fc1ae55ed286dc499bff8cf5b726784e35c0.
+
+Uploaded source digests verified locally; published text retrieved from immutable commits and main matched submitted text. Current runbook replaces R05/R03 installation instructions; reset R03 unchanged and revised-layout compatibility pending. Next: guarded local preparation reset preserving AWX-002.1–5 prerequisites and historical evidence, then execute published R08 and R06, verify console login, SSH and reboot. No infrastructure changes by assistant. Full clean rebuild and independent customer host validation remain open; AWX-004 deferred. Private paths, credentials and raw seed evidence excluded.
