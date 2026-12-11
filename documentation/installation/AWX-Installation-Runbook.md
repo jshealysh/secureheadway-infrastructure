@@ -200,7 +200,7 @@ A terminating error or missing summary is not readiness PASS. No formal customer
 
 ## AWX-001.3 — Host hardware health verification
 
-Status: corrected revisions pending runtime validation; prior revisions accepted with conditional hardware readiness; current read-only caller defaults to execution; runtime revalidation pending. Read-only processor, memory, disk, display, event and Hyper-V inventory. Reuse for AWX-001.1 planning; repeat after material maintenance. Collection PASS is not health certification. Disabled Hyper-V is valid; unexpected or pending feature states stop the procedure. No stress test, driver changes, restart or VM changes.
+Objective: assess reported host hardware health and identify outstanding findings. Read-only processor, memory, disk, display, event and Hyper-V inventory. Reuse for AWX-001.1 planning; repeat after material maintenance. Collection PASS is not health certification. Disabled Hyper-V is valid; unexpected or pending feature states stop the procedure. No stress test, driver changes, restart or VM changes.
 
 ### Parameter acquisition and approval
 
@@ -210,6 +210,8 @@ Target: intended physical Windows host, elevated Windows PowerShell 5.1, HTTPS a
 |---|---|---|
 | ComputerName | Automatically discovered | Caller reads $env:COMPUTERNAME; nonblank and matches local name in both associated scripts. |
 | ExecutionApproved | Read-only execution mode | Literal Boolean $true by default; $false optionally performs preparation only. Not a machine property. |
+| HostConfirmed | Customer confirmation | Boolean false until intended physical host independently confirmed. |
+| EventsResolved | Customer evidence | Boolean false by default; true only after all relevant events in the current interval have been investigated and no unresolved or recurring concern remains. Never use to bypass unexplained findings. |
 | EventLookbackDays | Customer-configured | Integer 1 through 30 days; default 7. Select based on required event review interval, not a discovered property. |
 
 To inspect the automatically discovered value manually, use `$env:COMPUTERNAME` on the physical host. Example output: HYPERV-HOST01. No need to copy this value into the caller. Name consistency is not independent target proof. Do not use an IP, FQDN or VM name. No host IP parameter is required. The interval determines how far back the System event log is queried; use an unquoted integer. Log retention may limit available records. Only edit the customer configuration values. Publisher-controlled commits, paths and digests must remain unchanged. Temporary filenames are generated automatically.
@@ -218,22 +220,22 @@ To inspect the automatically discovered value manually, use `$env:COMPUTERNAME` 
 
 | File | Commit | SHA-256 |
 |---|---|---|
-| [AWX-001.3.4 R04](https://github.com/jshealysh/secureheadway-infrastructure/blob/642f75eb5d0309a4f9c358d30c45aa9243ba345c/documentation/installation/installation-runbook-scripts/AWX-001.3.4-R04.ps1) | `642f75eb5d0309a4f9c358d30c45aa9243ba345c` | `6C51E14F13B627C45ACFBE2DFB7540BE7E12CFAB1A47E08A8477504C511E84DF` |
-| [AWX-001.3.3 R04](https://github.com/jshealysh/secureheadway-infrastructure/blob/c41cb93f534d70374bd3964bf54e77c2a8cf4e26/documentation/installation/installation-runbook-scripts/AWX-001.3.3-R04.ps1) | `c41cb93f534d70374bd3964bf54e77c2a8cf4e26` | `3367A57C4E50B42406EAA6889689C190726C233DEBE5E3A95A862F224D391C82` |
+| [AWX-001.3.4 R05](https://github.com/jshealysh/secureheadway-infrastructure/blob/20867b9719e208d1541e9580e16e2ce594eb338f/documentation/installation/installation-runbook-scripts/AWX-001.3.4-R05.ps1) | `20867b9719e208d1541e9580e16e2ce594eb338f` | `EFE60C48F50BF91611EA63C636317204A76AB1D618DEC3DEBE33E2FF13E26D0B` |
+| [AWX-001.3.3 R05](https://github.com/jshealysh/secureheadway-infrastructure/blob/a7be385801cdc5563ec97ab577ead3d7917cc82c/documentation/installation/installation-runbook-scripts/AWX-001.3.3-R05.ps1) | `a7be385801cdc5563ec97ab577ead3d7917cc82c` | `C6DC8EB8BCA031279D707A0A31D0E80C0D86ADCA5673A7929DFEF892D0508F54` |
 
-Historical source: [R02 procedures](https://github.com/jshealysh/secureheadway-infrastructure/blob/14b5da4b2e4bf604f574d4cb44fde9eaeea64ecc/documentation/installation/AWX-Installation-Runbook.md). Do not execute historical revisions. Exact downloaded bytes are verified; do not re-save.
+Exact downloaded bytes are verified; do not re-save.
 
-### AWX-001.3.5 R06 — Customer caller
+### AWX-001.3.5 R07 — Customer caller
 
-Review both associated files. Copy and run this complete block as published; no edits or separate preparation run are required. All prerequisite, checksum and syntax checks remain mandatory. Optionally set the Boolean to false for preparation-only troubleshooting. No interactive prompts.
+Review both associated files. Copy this complete block; set HostConfirmed to true after confirming the physical host. Leave EventsResolved false for initial execution. No separate preparation run is required. All prerequisite, checksum and syntax checks remain mandatory. Optionally set the Boolean to false for preparation-only troubleshooting. No interactive prompts.
 
 ```powershell
 & {
-    # AWX-001.3.5 R06 - Customer caller for the verified invocation.
+    # AWX-001.3.5 R07 - Customer caller for the verified invocation.
     # Run locally in elevated Windows PowerShell 5.1 on the physical host.
     $ErrorActionPreference = 'Stop'
     $status = 'FAIL'
-    Write-Host '=== BEGIN AWX-001.3.5 R06 | Windows host ==='
+    Write-Host '=== BEGIN AWX-001.3.5 R07 | Windows host ==='
     try {
         # 1. Automatically discover the local NetBIOS name; do not edit it.
         # This is an observation, not independent target proof.
@@ -242,6 +244,8 @@ Review both associated files. Copy and run this complete block as published; no 
         $ExecutionApproved = $true
         # Customer-selected integer event interval, 1 through 30 days.
         $EventLookbackDays = 7
+        $HostConfirmed = $false
+        $EventsResolved = $false
 
         # 2. Reject wrong target, shell, privilege or invalid approval before download.
         if ($PSVersionTable.PSEdition -ne 'Desktop' -or
@@ -257,6 +261,7 @@ Review both associated files. Copy and run this complete block as published; no 
             $ComputerName -ne $env:COMPUTERNAME) {
             throw 'Missing or inconsistent observed NetBIOS name.'
         }
+        if ($HostConfirmed -isnot [bool] -or $EventsResolved -isnot [bool]) { throw 'HostConfirmed and EventsResolved must be Boolean.' }
         if ($ExecutionApproved -isnot [bool]) { throw 'ExecutionApproved must be Boolean.' }
 
         if ($EventLookbackDays -isnot [int] -or $EventLookbackDays -lt 1 -or $EventLookbackDays -gt 30) {
@@ -265,14 +270,14 @@ Review both associated files. Copy and run this complete block as published; no 
         Write-Host "Event lookback days: $EventLookbackDays"
 
         # 3. RELEASE METADATA - fixed values; never substitute a moving branch.
-        $SourceCommit = 'c41cb93f534d70374bd3964bf54e77c2a8cf4e26'
-        $RelativePath = 'documentation/installation/installation-runbook-scripts/AWX-001.3.3-R04.ps1'
-        $ExpectedSHA256 = '3367A57C4E50B42406EAA6889689C190726C233DEBE5E3A95A862F224D391C82'
+        $SourceCommit = 'a7be385801cdc5563ec97ab577ead3d7917cc82c'
+        $RelativePath = 'documentation/installation/installation-runbook-scripts/AWX-001.3.3-R05.ps1'
+        $ExpectedSHA256 = 'C6DC8EB8BCA031279D707A0A31D0E80C0D86ADCA5673A7929DFEF892D0508F54'
         $Url = "https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/$SourceCommit/$RelativePath"
 
         # 4. Download exact bytes to a unique temporary file, without editing.
         $InvocationPath = Join-Path $env:TEMP (
-            'AWX-001.3.3-R04-' + [guid]::NewGuid().ToString() + '.ps1'
+            'AWX-001.3.3-R05-' + [guid]::NewGuid().ToString() + '.ps1'
         )
         Invoke-WebRequest -Uri $Url -OutFile $InvocationPath -UseBasicParsing
         Write-Host "Invocation commit: $SourceCommit"
@@ -294,7 +299,7 @@ Review both associated files. Copy and run this complete block as published; no 
         }
         Write-Host 'Invocation integrity and syntax: PASS'
 
-        # 6. Recheck immediately before invocation and pass all three values explicitly.
+        # 6. Recheck immediately before invocation and pass all five values explicitly.
         # The child performs its own executable integrity and approval checks.
         # Do not bypass execution policy; retain files for private evidence.
         if ((Get-FileHash -LiteralPath $InvocationPath -Algorithm SHA256).Hash -ne $ExpectedSHA256) {
@@ -302,42 +307,41 @@ Review both associated files. Copy and run this complete block as published; no 
         }
         Write-Host "Observed NetBIOS name: $ComputerName"
         Write-Host "Execution approved: $ExecutionApproved"
-        & $InvocationPath -ComputerName $ComputerName -ExecutionApproved $ExecutionApproved -EventLookbackDays $EventLookbackDays
+        & $InvocationPath -ComputerName $ComputerName -ExecutionApproved $ExecutionApproved -EventLookbackDays $EventLookbackDays -HostConfirmed $HostConfirmed -EventsResolved $EventsResolved
         if ($ExecutionApproved) { $status = 'EXECUTION PASS' }
         else { $status = 'PREPARATION PASS' }
     } finally {
-        Write-Host "=== END AWX-001.3.5 R06 | Windows host | $status ==="
+        Write-Host "=== END AWX-001.3.5 R07 | Windows host | $status ==="
     }
 }
 ```
 
 ### Expected results and verification
 
-Optional preparation: caller and invocation BEGIN/END PREPARATION PASS, both digests and syntax checks PASS, executable execution NOT PERFORMED, no AWX-001.3.4 R04 child BEGIN. Default execution: perform all checks; child BEGIN/END PASS, caller and invocation EXECUTION PASS. Review actual child outputs; outer markers alone do not establish acceptance. Stop on any failure, unexpected result or unresolved readiness concern. Keep actual outputs, discovered name, approved inputs and execution evidence private. Published revisions, source commits and digests are public metadata. No automatic remediation or execution policy bypass. Runtime, fresh-host and negative paths remain pending.
+Default execution displays inventory, HW-H01–08, six primary check counts, HOST READINESS, SCRIPT EXECUTION and outer execution markers. Optional preparation performs integrity and syntax checks without collecting inventory. Missing summary or terminating error is not readiness PASS. Keep actual output private.
 
 ### AWX-001.3.7 Independent verification
 
-| ID | Acceptance criterion |
+| ID | Verification criterion |
 |---|---|
-| HW-H01 | Intended physical host and elevation confirmed |
-| HW-H02 | Inventory collection completes successfully |
-| HW-H03 | Physical disk and volume reported health reviewed |
-| HW-H04 | Display device status reviewed |
-| HW-H05 | Available memory and storage headroom appropriate to planned workloads |
-| HW-H06 | Recent relevant System events reviewed in context, including recurrence after maintenance when applicable |
-| HW-H07 | No unresolved readiness-blocking issue, or explicitly documented conditional administrator acceptance with restrictions |
-| HW-H08 | Overall host readiness accepted by administrator |
+| HW-H01 | Intended physical host confirmed and elevation verified |
+| HW-H02 | Inventory queries complete |
+| HW-H03 | Reported disk and fixed volume health |
+| HW-H04 | Reported display device status |
+| HW-H05 | Memory and usable storage inventory available; actual workload sizing and placement verified at AWX-001.8 |
+| HW-H06 | Relevant System events absent or investigated and resolved in context |
+| HW-H07 | No unresolved required findings |
+| HW-H08 | Overall hardware prerequisite readiness |
 
-A collection PASS is not a health certification. Historical events alone do not establish current failure; no matching events do not prove stability. Stop on new unexplained critical hardware errors, unexpected restarts or inadequate resources pending review. Keep all actual outputs private. Current standalone scripts remain pending runtime validation. No separate execution authorization is required for this read-only procedure.
-
+PASS means the stated limited check passed, not comprehensive hardware certification. HW-H07 and HW-H08 are derived gates and excluded from the six primary check counts. Hypervisor-masked virtualization fields are handled at AWX-001.4. Capacity inventory is not proof of adequate workload headroom.
 
 ### AWX-001.3.8 Troubleshooting
 
-Review recent events in context; rolling counts alone do not prove absence of recurrence. Reported device health is not comprehensive testing. Active hypervisor may mask CIM capability fields; AWX-001.4 handles virtualization. Stop on unresolved blocking findings. Optional diagnostics: [hardware guide](AWX-Hardware-Verification.md). No automatic remediation. Preserve private outputs and review findings before any configuration-changing remediation.
+Follow REQUIRED CUSTOMER ACTIONS. For relevant events, open Event Viewer > Windows Logs > System, filter by the reported providers and IDs for the selected interval, and inspect all matching records, not only the latest 30 displayed. Investigate component identity, recurrence, unexpected shutdowns and any maintenance context. Corrected errors do not identify root cause by themselves. Leave EventsResolved false while any unexplained or recurring concern remains. After all findings are investigated and resolved, rerun with EventsResolved true only if the current interval's events are all accounted for; inspect the new output for any new findings before proceeding. This is a factual customer confirmation, not formal acceptance or automated diagnosis. Do not clear logs or shorten the interval merely to obtain PASS. No automatic remediation. Optional diagnostics: [hardware guide](AWX-Hardware-Verification.md). Authorize maintenance separately.
 
 ### AWX-001.3.9 Verify readiness and continue
 
-Require matching immutable source and both hashes, successful integrity and syntax checks and execution markers, independent HW-H01–08 review, resolve required hardware findings and review any restrictions before continuing to AWX-001.4. Keep actual host evidence private. No formal customer acceptance declaration is required.
+Require HOST READINESS: PASS and successful execution markers; otherwise resolve required findings and rerun AWX-001.3.5 R07. Proceed to AWX-001.4 only when ready. No formal customer acceptance declaration required.
 
 ## Governing requirements and historical traceability
 
