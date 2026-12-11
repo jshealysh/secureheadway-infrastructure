@@ -4,7 +4,8 @@ param (
     [string]$ComputerName = '',
     # Customer-selected bounded event review period, in days.
     $EventLookbackDays = 7,
-    $HostConfirmed = $false
+    $HostConfirmed = $false,
+    $EventsResolved = $false
 )
 
 & {
@@ -22,6 +23,7 @@ param (
         $checks[$id] = [pscustomobject]@{ State=$state; Detail=$detail }
     }
     try {
+        if ($EventsResolved -isnot [bool]) { throw 'EventsResolved must be Boolean.' }
         if ($HostConfirmed -isnot [bool]) { throw 'HostConfirmed must be Boolean.' }
         # 1. Confirm administrative privileges and target identity.
         # Elevation is needed for feature inventory and some event providers.
@@ -151,8 +153,10 @@ param (
 
         # Do not infer root cause from provider and event ID. All matched
         # warning/error/critical events require contextual review.
-        if ($relevant.Count -gt 0) {
-            Record-Check HW-H06 'REVIEW REQUIRED' "Relevant System events: $($relevant.Count). Review grouped providers/IDs above in Event Viewer > Windows Logs > System. Investigate recent or recurring hardware errors and unexpected shutdowns; resolve concerns before continuing."
+        if ($relevant.Count -gt 0 -and $EventsResolved) {
+            Record-Check HW-H06 PASS 'Customer confirms all displayed relevant events investigated, explained or resolved; no unresolved or recurring concern. This is customer evidence, not automated diagnosis.'
+        } elseif ($relevant.Count -gt 0) {
+            Record-Check HW-H06 'REVIEW REQUIRED' "Relevant System events: $($relevant.Count). Review grouped providers/IDs above in Event Viewer > Windows Logs > System. Investigate recent or recurring hardware errors and unexpected shutdowns; resolve concerns before continuing. Only set EventsResolved = true after reviewing all matching events, including those outside the displayed sample; do not use for unexplained or recurring issues."
         } else { Record-Check HW-H06 PASS 'No matching events in available log during selected interval; not proof of stability.' }
         $baseStates = @($checks.Values | ForEach-Object State)
         $gate = if ($baseStates -contains 'FAIL') { 'FAIL' } elseif ($baseStates -contains 'REVIEW REQUIRED') { 'REVIEW REQUIRED' } else { 'PASS' }
