@@ -188,3 +188,7 @@ Read-only local inventory uses observed NetBIOS name, not independent target pro
 | AWX-001.1.1.1 R01 | fe731a7cfc0b7cb17b057d8251b9c994d11c38a8 | 8A73F3BFC80BDF4B8FB3B0EDB50BB279A0C2334680F7BED5E4BADA017D49DBB3 |
 
 Caller revisions AWX-001.2.2 R02, AWX-001.3.5 R03, AWX-001.1.1.2 R01. Prior sources preserved in Git history. Validation sequence OS, inventory, optional diagnostic (included in planned validation), cumulative review, formal acceptance. Separate authorization for preparation and execution of each; no blanket approval. No scripts executed or Windows parser validation performed. No requirement closure. Historical cross-reference audit/private archive remain pending.
+
+## 2026-12-10 — Client-facing requirements carried forward
+
+[CLIENT-001–013](../SecureHeadway-Ansible-AWX-Implementation-Approach.md#2026-12-10--approved-client-facing-installation-and-agreement-maintenance-client-001013) govern the manual AWX phase and must inform future Ansible design. The recorded Secure Headway inventory in this handover is reference evidence, never a client default. Preserve client-specific discovery/configuration, standalone instructions, separation of internal evidence, actionable readiness gates, explicit safety authorization and prompt publication of approved agreements. Internal transition acceptance remains required; no formal customer milestone acceptance is required. No Ansible implementation or AWS provisioning authorized; transition remains blocked.
