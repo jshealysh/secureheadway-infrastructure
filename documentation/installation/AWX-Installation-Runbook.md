@@ -74,7 +74,7 @@ Current customer procedures appear below; remaining procedures will be added inc
 
 Review the proposed resource allocation above against actual concurrent workloads using AWX-001.3. Verify sufficient CPU, memory, disk capacity and network availability; approve unique identity and storage placement before provisioning. Existing-host planning accepted conditionally; final configuration values remain pending. Optional investigation is in the hardware guide.
 
-## AWX-001.2 R04 — Windows operating system prerequisites
+## AWX-001.2 R05 — Windows operating system prerequisites
 
 Status: existing-host accepted for prior caller R02, invocation R03 and executable R04; current read-only caller defaults to execution; runtime revalidation pending. Read-only OS checks for Windows 11 Pro/Enterprise x64. Review hardware planning and current Microsoft servicing lifecycle and Windows Update manually. Disabled Hyper-V is a valid fresh-host path; pending restart blocks progression. No update, restart or feature enablement. Verify OS-V01–11 below. Official references: https://learn.microsoft.com/en-us/windows/release-health/windows11-release-information and https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/host-hardware-requirements.
 
@@ -93,22 +93,22 @@ To inspect the automatically discovered value manually, use `$env:COMPUTERNAME` 
 
 | File | Commit | SHA-256 |
 |---|---|---|
-| [AWX-001.2 R04](https://github.com/jshealysh/secureheadway-infrastructure/blob/9a370e36aa160045bba3eb9fc23959a22aa34540/documentation/installation/installation-runbook-scripts/AWX-001.2-R04.ps1) | `9a370e36aa160045bba3eb9fc23959a22aa34540` | `1BBBB58F7010CAFE3C12FBC5AAB6DB2B6CC5DF1025F0BE015C13B839C163949B` |
-| [AWX-001.2.1 R03](https://github.com/jshealysh/secureheadway-infrastructure/blob/65e42b0362e280492b8a08fa03e216cb11a4b96b/documentation/installation/installation-runbook-scripts/AWX-001.2.1-R03.ps1) | `65e42b0362e280492b8a08fa03e216cb11a4b96b` | `7108EE058A0C0813E1D52A4273A35300361F395784671D5F76DFD0BDF231F7FA` |
+| [AWX-001.2 R05](https://github.com/jshealysh/secureheadway-infrastructure/blob/358aa9cb78be9102ab8d429d6dc347d76a370547/documentation/installation/installation-runbook-scripts/AWX-001.2-R05.ps1) | `358aa9cb78be9102ab8d429d6dc347d76a370547` | `401A27128E72F9B5302FAFB7AE23996E2F11799E9846A1EA3521AF9A2AC59E5F` |
+| [AWX-001.2.1 R04](https://github.com/jshealysh/secureheadway-infrastructure/blob/c6cabc68b2bb69bf3dc3af281f13fa85673806bb/documentation/installation/installation-runbook-scripts/AWX-001.2.1-R04.ps1) | `c6cabc68b2bb69bf3dc3af281f13fa85673806bb` | `564C6B0EFE0E09344E1FB10607E279BD09E0F97EAD543E4E33CC97DAEB964851` |
 
 Historical source: [R03 procedure](https://github.com/jshealysh/secureheadway-infrastructure/blob/14b5da4b2e4bf604f574d4cb44fde9eaeea64ecc/documentation/installation/AWX-Installation-Runbook.md); R01 acceptance preserved below. Do not execute historical revisions. Exact downloaded bytes are verified; do not re-save.
 
-### AWX-001.2.2 R03 — Customer caller
+### AWX-001.2.2 R04 — Customer caller
 
 Review both associated files. Copy and run this complete block as published; no edits or separate preparation run are required. All prerequisite, checksum and syntax checks remain mandatory. Optionally set the Boolean to false for preparation-only troubleshooting. No interactive prompts.
 
 ```powershell
 & {
-    # AWX-001.2.2 R03 - Customer caller for the verified invocation.
+    # AWX-001.2.2 R04 - Customer caller for the verified invocation.
     # Run locally in elevated Windows PowerShell 5.1 on the physical host.
     $ErrorActionPreference = 'Stop'
     $status = 'FAIL'
-    Write-Host '=== BEGIN AWX-001.2.2 R03 | Windows host ==='
+    Write-Host '=== BEGIN AWX-001.2.2 R04 | Windows host ==='
     try {
         # 1. Automatically discover the local NetBIOS name; do not edit it.
         # This is an observation, not independent target proof.
@@ -133,14 +133,14 @@ Review both associated files. Copy and run this complete block as published; no 
         if ($ExecutionApproved -isnot [bool]) { throw 'ExecutionApproved must be Boolean.' }
 
         # 3. RELEASE METADATA - fixed values; never substitute a moving branch.
-        $SourceCommit = '65e42b0362e280492b8a08fa03e216cb11a4b96b'
-        $RelativePath = 'documentation/installation/installation-runbook-scripts/AWX-001.2.1-R03.ps1'
-        $ExpectedSHA256 = '7108EE058A0C0813E1D52A4273A35300361F395784671D5F76DFD0BDF231F7FA'
+        $SourceCommit = 'c6cabc68b2bb69bf3dc3af281f13fa85673806bb'
+        $RelativePath = 'documentation/installation/installation-runbook-scripts/AWX-001.2.1-R04.ps1'
+        $ExpectedSHA256 = '564C6B0EFE0E09344E1FB10607E279BD09E0F97EAD543E4E33CC97DAEB964851'
         $Url = "https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/$SourceCommit/$RelativePath"
 
         # 4. Download exact bytes to a unique temporary file, without editing.
         $InvocationPath = Join-Path $env:TEMP (
-            'AWX-001.2.1-R03-' + [guid]::NewGuid().ToString() + '.ps1'
+            'AWX-001.2.1-R04-' + [guid]::NewGuid().ToString() + '.ps1'
         )
         Invoke-WebRequest -Uri $Url -OutFile $InvocationPath -UseBasicParsing
         Write-Host "Invocation commit: $SourceCommit"
@@ -174,32 +174,36 @@ Review both associated files. Copy and run this complete block as published; no 
         if ($ExecutionApproved) { $status = 'EXECUTION PASS' }
         else { $status = 'PREPARATION PASS' }
     } finally {
-        Write-Host "=== END AWX-001.2.2 R03 | Windows host | $status ==="
+        Write-Host "=== END AWX-001.2.2 R04 | Windows host | $status ==="
     }
 }
 ```
 
-### Expected results and verification
+### Customer verification instructions
 
-Optional preparation: caller and invocation BEGIN/END PREPARATION PASS, both digests and syntax checks PASS, executable execution NOT PERFORMED, no AWX-001.2 R04 child BEGIN. Default execution: perform all checks; child BEGIN/END PASS, caller and invocation EXECUTION PASS. Review actual child outputs; outer markers alone do not establish acceptance. Stop on any failure, unexpected result or unresolved readiness concern. Keep actual outputs, discovered name, approved inputs and execution evidence private. Published revisions, source commits and digests are public metadata. No automatic remediation or execution policy bypass. Prior existing-host runtime accepted; revised caller runtime, fresh-host and negative paths remain pending.
+Run the caller as published. The default execution must show invocation integrity and syntax PASS, executable integrity and syntax PASS, child END PASS and both outer END EXECUTION PASS. Preparation-only mode does not verify host readiness. The revised scripts are pending Windows runtime validation.
 
-### Customer acceptance criteria
+Compare the executable output to the following table. MANUAL and PENDING are expected, not failures.
 
-| ID | Required verification | Existing-host disposition |
+| ID | Expected output | Customer action |
 |---|---|---|
-| OS-V01 | Confirm intended physical host | PASS (administrator confirmation) |
-| OS-V02 | Administrative privileges | PASS |
-| OS-V03 | Windows PowerShell compatibility | PASS |
-| OS-V04 | Windows OS family | PASS |
-| OS-V05 | Edition within guide scope | PASS |
-| OS-V06 | Supported servicing lifecycle | Accepted (prior lifecycle review; customer must independently check current Microsoft information) |
-| OS-V07 | x86-64 architecture | PASS |
-| OS-V08 | Hyper-V feature state | PASS |
-| OS-V09 | Common servicing restart indicators | PASS |
-| OS-V10 | Windows Update status | PASS (administrator confirmation) |
-| OS-V11 | Overall existing-host prerequisite acceptance | Accepted |
+| OS-V01 | MANUAL | Open Settings > System > About. Match the reported computer name and confirm this is the intended physical host using your inventory. |
+| OS-V02 | PASS | Administrative privileges verified. |
+| OS-V03 | PASS | Windows PowerShell compatibility verified. |
+| OS-V04 | PASS | Windows 11 workstation family verified. |
+| OS-V05 | PASS | Professional or Enterprise edition verified. |
+| OS-V06 | MANUAL | Compare the reported edition and DisplayVersion with the applicable Microsoft lifecycle page below; confirm the release is still supported. |
+| OS-V07 | PASS | x86-64 architecture verified. |
+| OS-V08 | PASS | Enabled is an existing Hyper-V installation; Disabled is a valid fresh-host starting point. Follow the applicable later procedure. |
+| OS-V09 | PASS | Both checked restart indicators must be False. These are not exhaustive restart checks. |
+| OS-V10 | MANUAL | Open Settings > Windows Update, check for updates, review required updates and compare the reported build and UBR with Microsoft release information. Resolve required updates and restarts. |
+| OS-V11 | PENDING | Continue only after all automated checks pass and OS-V01, OS-V06 and OS-V10 are satisfied. |
 
-Customers must explicitly check Settings > Windows Update, review applicable updates, compare their installed build with Microsoft's current release information, and resolve outstanding required updates/restarts before acceptance. A false restart indicator does not establish patch currency. Review driver applicability separately; maintenance and restarts require separate authorization. After maintenance repeat the approved prerequisite checks. A restore point is not a VM/data backup. Use https://learn.microsoft.com/en-us/windows/release-health/windows11-release-information and https://learn.microsoft.com/en-us/lifecycle/products/windows-11-home-and-pro for current lifecycle information. Do not hardcode lifecycle dates. Record private evidence locally. Existing 28 rebuild requirements remain unchanged.
+Microsoft references: [Windows 11 release information](https://learn.microsoft.com/en-us/windows/release-health/windows11-release-information), [Home and Pro lifecycle](https://learn.microsoft.com/en-us/lifecycle/products/windows-11-home-and-pro), [Enterprise and Education lifecycle](https://learn.microsoft.com/en-us/lifecycle/products/windows-11-enterprise-and-education).
+
+Expected final executable messages: `SCRIPT EXECUTION: PASS` and `HOST READINESS: MANUAL VERIFICATION REQUIRED`. These do not certify patch currency or physical identity. No formal customer acceptance declaration is required.
+
+If a check fails or a terminating error appears, stop and resolve the reported issue before continuing. Use elevated Windows PowerShell 5.1 for shell/privilege failures; use a supported in-scope host for OS/architecture failures; investigate unexpected Hyper-V states or pending restarts before proceeding. Review driver applicability separately. Maintenance and restarts require separate authorization; repeat the prerequisite checks after maintenance. A restore point is not a VM/data backup. Keep actual output private. Existing 28 rebuild requirements remain unchanged.
 
 ## AWX-001.3 — Host hardware health verification
 
