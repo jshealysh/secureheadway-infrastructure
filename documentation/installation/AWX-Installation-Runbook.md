@@ -1,7 +1,7 @@
 # Secure Headway — AWX Installation Runbook
 
-**Target:** ubuntu-awx-02 (new Hyper-V VM)  
-**Status:** Incremental implementation — partially validated. Current prerequisite procedures below; complete installation pending. Read-only procedures execute after automated checks; configuration-changing procedures require separate authorization.
+**Target:** A new, client-configured local Hyper-V AWX VM. Choose a unique hostname and configuration for your environment.  
+**Availability:** This guide currently provides procedures through Ubuntu VM installation; later AWX installation procedures are not yet complete. Read-only procedures execute after automated checks; configuration-changing procedures require separate authorization.
 
 ## Current Ubuntu installation procedures
 
@@ -13,13 +13,13 @@ Complete applicable prerequisites first. For a fresh installation, skip reset. H
 
 ## 1. Installation controls
 
-Protect ubuntu-awx-01 and the existing Kubernetes cluster. AWX remains local, outside the target cluster; no OPNsense involvement. No cloning, Ansible provisioning or AWS-hosted AWX. Confirm intended target, selected configuration and impact before infrastructure creation, configuration changes, destructive actions and restarts. Customer milestone acceptance and internal publication verification are not required. Read-only verification and diagnostics may execute directly after prerequisite and integrity checks. Each procedure must contain a stable ID/revision, target/account, prerequisites, purpose, expected outcome, complete commented script or manual instructions, BEGIN/END markers, independent PASS/FAIL gates, stop conditions and acceptance criteria. Stop dependent work on failure. Record actual sanitized evidence separately; never publish secrets. Only one approved current revision per step. Pending validation is not verified. Corrected scripts must explain relevant correction rationale in comments and reference history; never edit historical executed bytes.
+Protect all existing VMs, clusters and workloads on the client host. AWX remains local, outside the target cluster; no OPNsense involvement. No cloning, Ansible provisioning or AWS-hosted AWX. Confirm intended target, selected configuration and impact before infrastructure creation, configuration changes, destructive actions and restarts. Customer milestone acceptance and internal publication verification are not required. Read-only verification and diagnostics may execute directly after prerequisite and integrity checks. Each procedure must contain a stable ID/revision, target/account, prerequisites, purpose, expected outcome, complete commented script or manual instructions, BEGIN/END markers, independent PASS/FAIL gates, stop conditions and acceptance criteria. Stop dependent work on failure. Record actual sanitized evidence separately; never publish secrets. Only one approved current revision per step. Pending validation is not verified. Corrected scripts must explain relevant correction rationale in comments and reference history; never edit historical executed bytes.
 
 ## 2. Required installation inputs
 
 | Input | Status |
 |---|---|
-| Hostname | ubuntu-awx-02 |
+| Hostname | Choose a unique client VM hostname |
 | Hyper-V host and external switch | Verify and approve |
 | Gen2, 4 vCPU, 12 GiB static memory, 80 GiB OS and 40 GiB database disk | Proposed reference configuration; approve before provisioning |
 | IPv4, gateway, DNS, MAC, disk paths, SSH public key | Approve unique target-specific values |
@@ -27,21 +27,21 @@ Protect ubuntu-awx-01 and the existing Kubernetes cluster. AWX remains local, ou
 | K3s release, immutable installer and binary hashes | Pending provenance acceptance |
 | AWX Operator, AWX, PostgreSQL and image references | Pending compatibility and manifest review |
 
-Never reuse ubuntu-awx-01 addresses, UUIDs, device names or credentials as new VM constants.
+Never reuse another VM's addresses, UUIDs, device names or credentials as new VM constants.
 
 ## 3. Installation sequence
 
-AWX-001.2 and AWX-001.3 current callers validated on existing host; AWX-001.4 existing-host runtime verified; AWX-001.5 existing-host runtime verified; AWX-001.6 existing-host runtime verified; AWX-001.7 cumulative review complete subject to stated limitations. Remaining milestones pending.
+Complete each applicable procedure on your own host and resolve its required verification checks before proceeding. Later milestones without complete procedures are not ready for execution.
 
 | ID | Required procedure | Independent gate |
 |---|---|---|
-| AWX-001.1 | Hardware and infrastructure planning | Existing-host planning accepted conditionally; final values pending |
-| AWX-001.2 | Windows OS prerequisites | Existing-host accepted |
-| AWX-001.3 | Host hardware health verification | Existing-host runtime verified; conditional readiness retained |
-| AWX-001.4 | [Hardware virtualization verification](#awx-0014-r01--hardware-virtualization-verification) | Existing-host runtime verified |
-| AWX-001.5 | [Hyper-V installation or verification](#awx-0015-r01--hyper-v-installation-or-verification) | Existing-host runtime verified |
-| AWX-001.6 | [Hyper-V host configuration verification](#awx-0016-r01--hyper-v-host-configuration-verification) | Existing-host runtime verified; final placement pending |
-| AWX-001.7 | [Cumulative independent verification](#awx-0017--cumulative-independent-verification) | Qualified PASS |
+| AWX-001.1 | Hardware and infrastructure planning | Determine client hardware and configuration requirements |
+| AWX-001.2 | Windows OS prerequisites | HOST READINESS: PASS |
+| AWX-001.3 | Host hardware health verification | Resolve required hardware checks and review restrictions |
+| AWX-001.4 | [Hardware virtualization verification](#awx-0014-r01--hardware-virtualization-verification) | Complete the procedure and verify required checks |
+| AWX-001.5 | [Hyper-V installation or verification](#awx-0015-r01--hyper-v-installation-or-verification) | Complete the procedure and verify required checks |
+| AWX-001.6 | [Hyper-V host configuration verification](#awx-0016-r01--hyper-v-host-configuration-verification) | Verify host configuration and selected placement |
+| AWX-001.7 | [Cumulative independent verification](#awx-0017--cumulative-independent-verification) | Resolve applicable prerequisite checks |
 | AWX-001.8 | [Final host preparation and configuration planning](#awx-0018--final-host-preparation-and-configuration-planning) | Follow instructions; verify readiness |
 | AWX-002 | [Original Ubuntu ISO and NoCloud seed](#awx-002--original-ubuntu-iso-and-nocloud-seed-preparation) | Source provenance, IMAPI seed, exact root filenames and CIDATA label; actual installer acceptance in AWX-003 |
 | AWX-003 | [Provision VM and install Ubuntu with OS disk only](#awx-003--create-and-install-ubuntu-vm-r06) | Preboot identity; OS boot, network, SSH |
@@ -53,7 +53,7 @@ AWX-001.2 and AWX-001.3 current callers validated on existing host; AWX-001.4 ex
 | AWX-008 | Deploy AWX and PostgreSQL; configure administrative access | Workloads ready, PV/PVC Bound, application conditions, authenticated access |
 | AWX-009 | Controlled restart and recovery | Mount and database persistence; approved recovery tests |
 | AWX-010 | Configure controller and isolated localhost smoke test | Reviewed SCM revision, successful job and sanitized output |
-| AWX-011/012 | Final independent verification and acceptance | All applicable requirements dispositioned and explicit acceptance |
+| AWX-011/012 | Final independent verification and acceptance | All applicable required checks resolved |
 
 ## 4. Installation safety requirements
 
@@ -63,9 +63,9 @@ AWX-001.2 and AWX-001.3 current callers validated on existing host; AWX-001.4 ex
 - Verify immutable K3s installer and binary provenance, architecture, checksum and trust limitations; no mutable curl-to-shell installation. Preserve all approved F.5 P01–P08 gates.
 - Dedicated PostgreSQL storage must precede AWX application deployment. Retain is not backup.
 - Use discovered service address and loopback administrative forwarding; protect credentials and verify host identity.
-- No procedure may require access to ubuntu-awx-01 at installation time.
+- No procedure may require access to a reference or previously installed AWX VM.
 
-## 5. Procedure readiness and acceptance
+## 5. Procedure readiness
 
 Current customer procedures appear below; remaining procedures will be added incrementally after research and review. Do not use historical scripts as installation instructions. Record actual rebuild results in [clean-rebuild verification](../../verification/AWX-Clean-Rebuild-Verification.md). Track requirements in [validation register](../../verification/Clean-Rebuild-Validation-Register.md). Operational recovery procedures belong in [recovery runbook](../operations/AWX-Recovery-Runbook.md).
 
@@ -76,7 +76,7 @@ Review the proposed resource allocation above against actual concurrent workload
 
 ## AWX-001.2 R07 — Windows operating system prerequisites
 
-Status: existing-host accepted for prior caller R02, invocation R03 and executable R04; current read-only caller defaults to execution; runtime revalidation pending. Read-only OS checks for Windows 11 Pro/Enterprise x64. Review hardware planning; lifecycle and Windows Update are checked online, with manual review if inconclusive. Disabled Hyper-V is a valid fresh-host path; pending restart blocks progression. No update, restart or feature enablement. Verify OS-V01–11 below. Official references: https://learn.microsoft.com/en-us/windows/release-health/windows11-release-information and https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/host-hardware-requirements.
+Objective: perform read-only OS checks for Windows 11 Pro/Enterprise x64. Review hardware planning; lifecycle and Windows Update are checked online, with manual review if inconclusive. Disabled Hyper-V is a valid fresh-host path; pending restart blocks progression. No update, restart or feature enablement. Verify OS-V01–11 below. Official references: https://learn.microsoft.com/en-us/windows/release-health/windows11-release-information and https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/host-hardware-requirements.
 
 ### Parameter acquisition and approval
 
@@ -97,7 +97,7 @@ To inspect the automatically discovered value manually, use `$env:COMPUTERNAME` 
 | [AWX-001.2 R07](https://github.com/jshealysh/secureheadway-infrastructure/blob/fa37bb678ca4fa9342342faea418a23ccbdcc7c2/documentation/installation/installation-runbook-scripts/AWX-001.2-R07.ps1) | `fa37bb678ca4fa9342342faea418a23ccbdcc7c2` | `B16EE71E4C67D15D4C9F7B60CBD39E3CB363A65F72A7DDF82F5C74C1B22EC3EC` |
 | [AWX-001.2.1 R06](https://github.com/jshealysh/secureheadway-infrastructure/blob/5be77c4de56fe836ac6fefd2f59b3fc81c08a988/documentation/installation/installation-runbook-scripts/AWX-001.2.1-R06.ps1) | `5be77c4de56fe836ac6fefd2f59b3fc81c08a988` | `82E6DF91741B3AA45989B1E87B54823ECD80E555E5789583E9384FCF2A3DED26` |
 
-Historical source: [R03 procedure](https://github.com/jshealysh/secureheadway-infrastructure/blob/14b5da4b2e4bf604f574d4cb44fde9eaeea64ecc/documentation/installation/AWX-Installation-Runbook.md); R01 acceptance preserved below. Do not execute historical revisions. Exact downloaded bytes are verified; do not re-save.
+Exact downloaded bytes are verified; do not re-save.
 
 ### AWX-001.2.2 R06 — Customer caller
 
@@ -196,7 +196,7 @@ OS-V01 requires customer confirmation of the intended physical host before setti
 
 For OS-V06 REVIEW REQUIRED, check the reported edition and release against the applicable [Home and Pro lifecycle](https://learn.microsoft.com/en-us/lifecycle/products/windows-11-home-and-pro) or [Enterprise and Education lifecycle](https://learn.microsoft.com/en-us/lifecycle/products/windows-11-enterprise-and-education). For OS-V10 REVIEW REQUIRED, check Settings > Windows Update and [Windows 11 release information](https://learn.microsoft.com/en-us/windows/release-health/windows11-release-information), distinguish required updates from optional previews, and resolve required updates and restarts. If the automated result remains REVIEW REQUIRED after these checks, do not treat it as automated PASS; obtain a documented resolution before proceeding. No override is implemented in R07.
 
-A terminating error or missing summary is not readiness PASS. No formal customer acceptance declaration is required. Maintenance and restarts require separate authorization; rerun after maintenance. Keep actual output private. Existing 28 rebuild requirements remain unchanged. R06 executable demonstrated lifecycle parsing and online update searching on an existing host. R07 executable and R06 invocation runtime validation remain pending. The final required customer actions section lists outstanding checks and the rerun instruction; counts exclude aggregate OS-V11.
+A terminating error or missing summary is not readiness PASS. No formal customer acceptance declaration is required. Maintenance and restarts require separate authorization; rerun after maintenance. Keep actual output private. The final required customer actions section lists outstanding checks and the rerun instruction; counts exclude aggregate OS-V11.
 
 ## AWX-001.3 — Host hardware health verification
 
@@ -335,9 +335,9 @@ A collection PASS is not a health certification. Historical events alone do not 
 
 Review recent events in context; rolling counts alone do not prove absence of recurrence. Reported device health is not comprehensive testing. Active hypervisor may mask CIM capability fields; AWX-001.4 handles virtualization. Stop on unresolved blocking findings. Optional diagnostics: [hardware guide](AWX-Hardware-Verification.md). No automatic remediation. Preserve private outputs and review findings before any configuration-changing remediation.
 
-### AWX-001.3.9 Formal acceptance
+### AWX-001.3.9 Verify readiness and continue
 
-Require matching immutable source and both hashes, successful integrity and syntax checks and execution markers, independent HW-H01–08 review, documented restrictions for conditional acceptance and administrator approval. Record private evidence locally; publish only generic criteria and sanitized disposition. Fresh-host and negative paths pending. No clean rebuild acceptance implied.
+Require matching immutable source and both hashes, successful integrity and syntax checks and execution markers, independent HW-H01–08 review, resolve required hardware findings and review any restrictions before continuing to AWX-001.4. Keep actual host evidence private. No formal customer acceptance declaration is required.
 
 ## Governing requirements and historical traceability
 
