@@ -937,3 +937,25 @@ Inputs: accepted installation configuration, tools, authenticated Ubuntu trust a
 ## 2026-12-09 — Simplified consolidated AWX-002.6–12 development
 
 Administrator approved simplifying the remaining work to three activities: design (required inputs, configuration format, processing and expected results), development (one extensively commented PowerShell script and one customer-facing procedure), and verification (review, publication, independent verification and separately authorized execution). This supersedes the CON-D02–11 development sequence; the unaccepted 122-parameter proposal is discarded. Preserve accepted CON-D01 architecture where applicable, AWX-002.1–5 scripts, existing Seed directory and all seven internal AWX-002.6–12 identifiers. Discover reliable values, request only necessary customer inputs, use documented defaults, retain essential security, validation and safe failure handling. Defer advanced automation and lifecycle management to Ansible. Next: review one practical consolidated design. No script development or execution, VM/VHDX creation or infrastructure changes authorized by this checkpoint. Prior runtime qualifications and open rebuild requirements remain unchanged.
+
+## 2026-12-10 — Approved client-facing installation and agreement maintenance (CLIENT-001–013)
+
+These requirements supplement DOC-SEP-001–074 and the approved manual AWX scope. They supersede conflicting customer-facing acceptance and reference-host assumptions, not internal safety or verification gates.
+
+| ID | Governing requirement |
+|---|---|
+| CLIENT-001 | Design the manual AWX installation for independent clients on supported infrastructure. |
+| CLIENT-002 | Secure Headway is a reference test environment, not the client configuration baseline. |
+| CLIENT-003 | Discover reliable safe values automatically; parameterize client-specific values and document acquisition. |
+| CLIENT-004 | Do not hardcode Secure Headway hostnames, addresses, paths or credentials in client procedures; clearly label configurable examples. |
+| CLIENT-005 | Provide standalone client instructions: objective, prerequisites, inputs, execution, expected results, corrective actions and next step. |
+| CLIENT-006 | Keep research, internal acceptance, development history and sanitized test evidence outside the customer runbook. |
+| CLIENT-007 | No formal customer milestone acceptance; retain explicit authorization for configuration changes, restarts and destructive operations. |
+| CLIENT-008 | Report clear PASS, FAIL or REVIEW REQUIRED readiness; distinguish execution success from readiness. |
+| CLIENT-009 | Identify outstanding checks and actionable corrective instructions; do not silently pass uncertainty. |
+| CLIENT-010 | Identify the next installation step when required verification passes. |
+| CLIENT-011 | Record test scope and untested paths internally; one successful host does not prove universal compatibility. |
+| CLIENT-012 | After replacement validation and dependency review, remove superseded active installation scripts while preserving immutable Git history. |
+| CLIENT-013 | Record approved agreements promptly, identify affected artifacts, reconcile, publish, independently verify and update the continuation checkpoint. GitHub is authoritative. |
+
+Retain manual local AWX scope, pinned scripts and SHA-256 checks, non-interactive caller parameters, documentation-first delivery, and existing safety requirements. Ansible/AWS provisioning and generalized lifecycle automation remain deferred. Carry these principles into future Ansible design without authorizing its implementation. Client-facing cleanup is incremental; incomplete procedures must not be represented as supported or validated. No infrastructure changes authorized by this record.
