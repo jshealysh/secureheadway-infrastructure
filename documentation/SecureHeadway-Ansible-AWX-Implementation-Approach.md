@@ -959,3 +959,19 @@ These requirements supplement DOC-SEP-001–074 and the approved manual AWX scop
 | CLIENT-013 | Record approved agreements promptly, identify affected artifacts, reconcile, publish, independently verify and update the continuation checkpoint. GitHub is authoritative. |
 
 Retain manual local AWX scope, pinned scripts and SHA-256 checks, non-interactive caller parameters, documentation-first delivery, and existing safety requirements. Ansible/AWS provisioning and generalized lifecycle automation remain deferred. Carry these principles into future Ansible design without authorizing its implementation. Client-facing cleanup is incremental; incomplete procedures must not be represented as supported or validated. No infrastructure changes authorized by this record.
+
+
+## 2026-12-13 — Approved conditional reference workstation continuation (HW-CONT-001–006)
+
+Administrator approved the limited reference-environment exception on 2026-12-13.
+
+| ID | Governing requirement |
+|---|---|
+| HW-CONT-001 | Permit conditional continuation of manual AWX implementation on the Secure Headway reference workstation only. |
+| HW-CONT-002 | Retain unresolved hardware findings in the separate hardware investigation workstream. |
+| HW-CONT-003 | Do not represent conditional continuation as hardware readiness PASS or hardware certification. |
+| HW-CONT-004 | Suspend infrastructure execution if significant hardware errors, unexpected shutdowns, cooling abnormalities or instability recur. |
+| HW-CONT-005 | Preserve existing customer-facing hardware readiness requirements and installation scripts without weakening them. |
+| HW-CONT-006 | Record the reference-environment exception in the Implementation Approach and Current State Index. |
+
+This limited exception supersedes the requirement to obtain hardware readiness PASS before dependent work on the reference workstation only; customer gates remain unchanged. HW-H06–08 remain REVIEW REQUIRED; do not assert EventsResolved merely to bypass them. Conditional continuation does not authorize destructive operations, configuration changes or restarts without their required authorization. Manual local AWX scope remains in force; Ansible and AWS work remain deferred. No private host details or raw hardware evidence published.
