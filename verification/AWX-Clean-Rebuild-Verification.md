@@ -336,3 +336,8 @@ User approved publication before final clean customer-workflow installation, fol
 - Runbook: 0e39fc1ae55ed286dc499bff8cf5b726784e35c0.
 
 Uploaded source digests verified locally; published text retrieved from immutable commits and main matched submitted text. Current runbook replaces R05/R03 installation instructions; reset R03 unchanged and revised-layout compatibility pending. Next: guarded local preparation reset preserving AWX-002.1–5 prerequisites and historical evidence, then execute published R08 and R06, verify console login, SSH and reboot. No infrastructure changes by assistant. Full clean rebuild and independent customer host validation remain open; AWX-004 deferred. Private paths, credentials and raw seed evidence excluded.
+
+
+## 2026-12-13 — AWX-003V R03 reference evidence
+
+Published script ce5d82d929cf8b29b326c1d7a175a50c8061d83f; runbook 27651b24173b66f8fe3c1a2d85c140cb60c01206. Operator console evidence: all VM-V01–13 and OS-V01–16 PASS; 29 passed, 0 failed, 0 unresolved; final marker AWX-003V R03 PASS. Static IPv4/password path; customer confirmed restart after media removal. Incorrect dependent-count output absent. R02 powered-off and changed-host-key behavior previously observed; R03 negative branches, DHCP and key authentication not retested. JSON content not independently inspected. Sanitized summary only; no private values or credentials. Reference running verification PASS, not universal customer compatibility.
