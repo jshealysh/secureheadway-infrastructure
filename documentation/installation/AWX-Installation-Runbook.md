@@ -2098,17 +2098,17 @@ Require RESET PASS before R08 preparation. Reset R03 is unchanged; compatibility
 
 
 
-## AWX-003V R01 — Verify Ubuntu VM installation (reference test)
+## AWX-003V R02 — Verify Ubuntu VM installation (reference test)
 
 After detaching both installation ISOs and restarting, establish SSH trust using the console fingerprint procedure above. Run on the Hyper-V host in elevated Windows PowerShell 5.1. This candidate replaces manual interpretation of the checks for reference testing; runtime acceptance is pending. Native SSH may prompt twice, plus sudo. Key mode requires the matching private key path. Never bypass host-key verification. Confirm the historical restart only if performed. No VM configuration changes or automatic reboot. Local JSON evidence contains private configuration; do not publish it unredacted. Continue only on PASS after reference acceptance.
 
 ```powershell
 $ErrorActionPreference = 'Stop'
-$uri = 'https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/60aec4c4ef869b8417e1ade848b2afc73e1d337c/documentation/installation/installation-runbook-scripts/AWX-003V-R01.ps1'
-$expected = 'F76DF90E39EFC161704E019A6D454FA15D8FED062A7D0F5EF49F92A3CE7D3FC1'
+$uri = 'https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/fd7adee2e45a92722f59f86b8291cc9f49424406/documentation/installation/installation-runbook-scripts/AWX-003V-R02.ps1'
+$expected = '0A59BD4F5A97018045CF9EA8951C6597F4F84695F5B74DE4B5FFC9F2B1ED1E8A'
 $dir = Join-Path $env:TEMP ('AWX-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $dir | Out-Null
-$file = Join-Path $dir 'AWX-003V-R01.ps1'
+$file = Join-Path $dir 'AWX-003V-R02.ps1'
 try {
  Invoke-WebRequest -UseBasicParsing -Uri $uri -OutFile $file
  if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -cne $expected) { throw 'Checksum mismatch.' }
@@ -2121,4 +2121,6 @@ try {
 } finally { Remove-Item -LiteralPath $dir -Recurse -Force }
 ```
 
-Expected final marker: `=== END AWX-003V R01 | PASS ===`. FAIL or REVIEW REQUIRED blocks AWX-004. Evidence: `Verification/VMInstallationVerification.json`. Retain console output locally. R01 covers 29 host/guest checks; historical restart is customer-confirmed, not independently measured. Cloud-init marker state is observed, not proof of historical installer execution. Windows runtime, DHCP and key paths remain untested.
+Expected final marker: `=== END AWX-003V R02 | PASS ===`. FAIL or REVIEW REQUIRED blocks AWX-004. Evidence: `Verification/VMInstallationVerification.json`. Retain console output locally. R02 covers 29 host/guest checks; historical restart is customer-confirmed, not independently measured. Cloud-init marker state is observed, not proof of historical installer execution. Windows runtime, DHCP and key paths remain untested.
+
+R02 supersedes R01 for reference testing. The powered-off VM test should report REVIEW REQUIRED, 12 host checks passed, one host prerequisite unresolved and 16 guest checks not tested, assuming all host probes succeed. Start the VM only after reviewing that result. Probe exceptions are retained in local JSON; ordinary non-PASS outcomes do not throw a stack trace. Inspect the final status, not merely PowerShell command completion. R02 runtime acceptance remains pending.
