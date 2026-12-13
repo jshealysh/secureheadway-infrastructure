@@ -2096,3 +2096,29 @@ try {
 ```
 Require RESET PASS before R08 preparation. Reset R03 is unchanged; compatibility with the revised storage layout remains pending.
 
+
+
+## AWX-003V R01 — Verify Ubuntu VM installation (reference test)
+
+After detaching both installation ISOs and restarting, establish SSH trust using the console fingerprint procedure above. Run on the Hyper-V host in elevated Windows PowerShell 5.1. This candidate replaces manual interpretation of the checks for reference testing; runtime acceptance is pending. Native SSH may prompt twice, plus sudo. Key mode requires the matching private key path. Never bypass host-key verification. Confirm the historical restart only if performed. No VM configuration changes or automatic reboot. Local JSON evidence contains private configuration; do not publish it unredacted. Continue only on PASS after reference acceptance.
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$uri = 'https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/60aec4c4ef869b8417e1ade848b2afc73e1d337c/documentation/installation/installation-runbook-scripts/AWX-003V-R01.ps1'
+$expected = 'F76DF90E39EFC161704E019A6D454FA15D8FED062A7D0F5EF49F92A3CE7D3FC1'
+$dir = Join-Path $env:TEMP ('AWX-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $dir | Out-Null
+$file = Join-Path $dir 'AWX-003V-R01.ps1'
+try {
+ Invoke-WebRequest -UseBasicParsing -Uri $uri -OutFile $file
+ if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -cne $expected) { throw 'Checksum mismatch.' }
+ $tokens=$null; $errors=$null
+ $null=[System.Management.Automation.Language.Parser]::ParseFile($file,[ref]$tokens,[ref]$errors)
+ if ($errors.Count -gt 0) { $errors | Out-Host; throw 'Syntax validation failed.' }
+ if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -cne $expected) { throw 'Pre-execution checksum mismatch.' }
+ Write-Host 'Script integrity and syntax: PASS'
+ & $file
+} finally { Remove-Item -LiteralPath $dir -Recurse -Force }
+```
+
+Expected final marker: `=== END AWX-003V R01 | PASS ===`. FAIL or REVIEW REQUIRED blocks AWX-004. Evidence: `Verification/VMInstallationVerification.json`. Retain console output locally. R01 covers 29 host/guest checks; historical restart is customer-confirmed, not independently measured. Cloud-init marker state is observed, not proof of historical installer execution. Windows runtime, DHCP and key paths remain untested.
