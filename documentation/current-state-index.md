@@ -1486,3 +1486,8 @@ Administrator approved HW-CONT-001–006, published in [Implementation Approach]
 ## 2026-12-13 — AWX-003V R03 reference running verification PASS
 
 Operator supplied complete R03 console output: VM-V01–13 PASS, OS-V01–16 PASS, 29 passed, zero failed or unresolved, final PASS. No erroneous dependent-count message. Static IPv4/password reference path verified; restart customer-confirmed. R03 new SSH failure classification and powered-off branch not independently retested; DHCP/key paths untested. Local JSON content not independently inspected. AWX-003 reference running verification complete; next review AWX-004 database storage procedure before execution. HW-CONT-001–006 remain applicable; no hardware readiness certification. No infrastructure changes by assistant.
+
+
+## 2026-12-13 — R04 SSH trust improvement
+
+Approved revised SSH-TRUST-001–012; R04 script f34506a9c72f1205da2de244f01f9dcaf1a7aa6d SHA256 9588673714A864205F5028B47CCDA41C754429DA3E8217A07648A6E6095A1F37. Normal first use/recreation uses explicitly authorized scoped trust; unexpected same-ID changes require independent fingerprint verification. R03 29/29 reference PASS retained. R04 runtime pending; AWX-004 deferred. No infrastructure changes.
