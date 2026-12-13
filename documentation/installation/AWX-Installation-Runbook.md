@@ -2098,17 +2098,17 @@ Require RESET PASS before R08 preparation. Reset R03 is unchanged; compatibility
 
 
 
-## AWX-003V R03 — Verify Ubuntu VM installation (reference test)
+## AWX-003V R04 — Verify Ubuntu VM installation (reference test)
 
 After detaching both installation ISOs and restarting, establish SSH trust using the console fingerprint procedure above. Run on the Hyper-V host in elevated Windows PowerShell 5.1. This candidate replaces manual interpretation of the checks for reference testing; runtime acceptance is pending. Native SSH may prompt twice, plus sudo. Key mode requires the matching private key path. Never bypass host-key verification. Confirm the historical restart only if performed. No VM configuration changes or automatic reboot. Local JSON evidence contains private configuration; do not publish it unredacted. Continue only on PASS after reference acceptance.
 
 ```powershell
 $ErrorActionPreference = 'Stop'
-$uri = 'https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/ce5d82d929cf8b29b326c1d7a175a50c8061d83f/documentation/installation/installation-runbook-scripts/AWX-003V-R03.ps1'
-$expected = '81B89A1BD8F13B62B04C8152793CDCACD3AE48D0CDA6B88C0EF7355F0198613F'
+$uri = 'https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/f34506a9c72f1205da2de244f01f9dcaf1a7aa6d/documentation/installation/installation-runbook-scripts/AWX-003V-R04.ps1'
+$expected = '9588673714A864205F5028B47CCDA41C754429DA3E8217A07648A6E6095A1F37'
 $dir = Join-Path $env:TEMP ('AWX-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $dir | Out-Null
-$file = Join-Path $dir 'AWX-003V-R03.ps1'
+$file = Join-Path $dir 'AWX-003V-R04.ps1'
 try {
  Invoke-WebRequest -UseBasicParsing -Uri $uri -OutFile $file
  if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -cne $expected) { throw 'Checksum mismatch.' }
@@ -2121,13 +2121,10 @@ try {
 } finally { Remove-Item -LiteralPath $dir -Recurse -Force }
 ```
 
-Expected final marker: `=== END AWX-003V R03 | PASS ===`. FAIL or REVIEW REQUIRED blocks AWX-004. Evidence: `Verification/VMInstallationVerification.json`. Retain console output locally. R03 covers 29 host/guest checks; historical restart is customer-confirmed, not independently measured. Cloud-init marker state is observed, not proof of historical installer execution. Windows runtime, DHCP and key paths remain untested.
+Expected final marker: `=== END AWX-003V R04 | PASS ===`. FAIL or REVIEW REQUIRED blocks AWX-004. Evidence: `Verification/VMInstallationVerification.json`. Retain console output locally. R03 covers 29 host/guest checks; historical restart is customer-confirmed, not independently measured. Cloud-init marker state is observed, not proof of historical installer execution. Windows runtime, DHCP and key paths remain untested.
 
 
-### SSH server identity and password authentication
 
-Server host keys authenticate the server even when the user selects password authentication. A personal SSH key is not required in password mode. Reinstallation can change the server host key. On an unknown or changed host key, use Hyper-V console login and run `sudo ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`. Compare the SHA256 fingerprint with the SSH warning or prompt. If it differs, stop. Only after independently confirming the new identity, remove the obsolete entry using `ssh-keygen -R <guest-ip>` on Windows (replace the placeholder with the configured address). Connect using `ssh -o StrictHostKeyChecking=ask -o PreferredAuthentications=password -o PubkeyAuthentication=no <username>@<guest-ip>` for password mode; for key mode use the configured private key instead. Verify the displayed fingerprint before accepting. Exit and rerun the verifier. Never disable strict checking or automatically remove host entries. Authentication failures require checking credentials; timeouts/refusals require checking network and SSH service.
+### SSH trust during installation verification
 
-### Reference acceptance
-
-R02 reference evidence: powered-off test 12 PASS, 0 FAIL, 17 unresolved; changed host key correctly blocked access; running test after verified trust remediation 29 PASS, 0 FAIL, 0 unresolved. R02 dependent count was incorrect due to Boolean coercion. R03 fixes the counter and adds SSH diagnostics. Earlier manual guest checks are diagnostic reference only; the automated verifier is the normal acceptance procedure. Retain console fingerprint and media removal/restart steps. R03 runtime acceptance is pending, including the new native SSH stderr handling. Expected running result: 29 passed, zero failed or unresolved, no dependent count. Expected powered-off result: 12 passed, zero failed, 17 unresolved, 16 dependent checks not tested. DHCP and key authentication paths remain untested.
+On first use or guarded VM recreation, review the displayed installation context and accept the presented server identity only on a trusted local network when expected. No console fingerprint copying, general known_hosts removal or separate SSH session is required. This is trust on first use, not independent authentication. Existing scoped trust is reused automatically. An unexpected change for the same VM ID requires independent console fingerprint verification (`sudo ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`) and explicit replacement approval. Preserve the VM-ID-specific known_hosts file in the local Verification directory. Earlier manual SSH trust instructions are troubleshooting only, not normal prerequisites. Password authentication is unchanged. R04 runtime tests pending; first use, repeat, declined trust, unexpected change, recreation and Windows native argument handling must be tested. R03 reference running verification passed 29/29.
