@@ -1496,3 +1496,7 @@ Approved revised SSH-TRUST-001–012; R04 script f34506a9c72f1205da2de244f01f9dc
 ## 2026-12-13 — R05 native SSH trust correction
 
 R04 runtime: 13 host checks PASS, 16 guest checks blocked. D01 TCP 22 reachable; Windows ssh-keyscan failed unsupported sntrup761x25519-sha512@openssh.com KEX, exit 1. D02 native ssh supports Curve25519, R03 previously connected. Authorized R05 removes keyscan; first use native ask, existing strict yes, scoped trust retained. Unexpected change stops; controlled replacement not automated in R05. Native diagnostics visible, JSON exit code. Script 33b141308c2a209cfc737a9992f7a74d4db7e6d7 SHA256 A4FD4AEF9800AE81CFB43BA2E166B1CECE2E428486E5E4AA657E06EB64D4A518. Runtime pending, AWX-004 deferred. No infrastructure changes.
+
+
+## 2026-12-14 — SSH key usability scope
+R05 first-use password verification 29 PASS. R08 key path missing caused preparation failure; user approved SSH-KEY-R01–R12 and suspended key test. Published candidate R09 preparation dfaca783f74515d96dc066ac40c75cfb0c34e8ba, R07 installer 2f25636155d168d6667485c80b007e440249c5b4 (readiness revision compatibility), R06 verifier bcd72b9d87cc7e6f89230acc94ed8f2ba87f4b9d. Pending source review, SHA256 pins, Windows syntax and runtime verification. AWX-004 deferred. No infrastructure changes.
