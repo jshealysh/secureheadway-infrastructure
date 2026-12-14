@@ -5,8 +5,8 @@
 
 ## Current Ubuntu installation procedures
 
-- [AWX-002.6–12 R08 — Prepare installation artifacts](#awx-002612-r08--prepare-installation-artifacts)
-- [AWX-003 R06 — Create and install Ubuntu VM](#awx-003--create-and-install-ubuntu-vm-r06)
+- [AWX-002.6–12 R09 — Prepare installation artifacts](#awx-002612-r08--prepare-installation-artifacts)
+- [AWX-003 R07 — Create and install Ubuntu VM](#awx-003--create-and-install-ubuntu-vm-r06)
 - [AWX-003 Reset R03 — Failed installation recovery (only if needed)](#awx-003-reset-r03--failed-installation-recovery)
 
 Complete applicable prerequisites first. For a fresh installation, skip reset. Historical procedures are in [implementation history](../history/AWX-Implementation-History.md), not executable instructions here.
@@ -883,7 +883,7 @@ Calculate estimated remaining available memory = currently available RAM minus p
 
 Use Get-Disk, Get-Partition and Get-Volume results already collected by AWX-001.6. Match DiskNumber to the partition DriveLetter and then the volume FreeGiB. Two drive letters do not necessarily represent separate physical disks. Select healthy online storage accessible to Hyper-V. Use 80 GiB OS and 40 GiB database VHDX as reference capacities. Allow for VM configuration, runtime files, installation media, checkpoints if any, growth and other workloads. Budget full configured disk capacity even for dynamically expanding VHDX. If both disks use one volume, budget at least 120 GiB plus overhead and reserve on that volume; if separate, budget 80 and 40 GiB plus respective overhead and reserve. Separate physical drives are optional and do not provide redundancy or backup.
 
-In File Explorer inspect the selected parent directories, existing VM folders and free space. In Hyper-V Manager inspect Hyper-V Settings > Virtual Hard Disks and Virtual Machines for defaults; you may choose other suitable locations. Example paths only: C:\Hyper-V\VMs\ubuntu-awx-02, C:\Hyper-V\Disks\ubuntu-awx-02-os.vhdx and E:\Hyper-V\Disks\ubuntu-awx-02-db.vhdx. Select distinct absolute paths, ensure intended parent storage is accessible to the host and Hyper-V service, and ensure no existing VM or VHDX will be overwritten. Do not create directories or change permissions here; R08 creates missing storage parents after confirmation, and actual access and collision checks belong to provisioning. If capacity or access is uncertain, choose another location or resolve the issue before provisioning. Attach only the OS disk during Ubuntu installation; the database disk is attached later in AWX-004.
+In File Explorer inspect the selected parent directories, existing VM folders and free space. In Hyper-V Manager inspect Hyper-V Settings > Virtual Hard Disks and Virtual Machines for defaults; you may choose other suitable locations. Example paths only: C:\Hyper-V\VMs\ubuntu-awx-02, C:\Hyper-V\Disks\ubuntu-awx-02-os.vhdx and E:\Hyper-V\Disks\ubuntu-awx-02-db.vhdx. Select distinct absolute paths, ensure intended parent storage is accessible to the host and Hyper-V service, and ensure no existing VM or VHDX will be overwritten. Do not create directories or change permissions here; R09 creates missing storage parents after confirmation, and actual access and collision checks belong to provisioning. If capacity or access is uncertain, choose another location or resolve the issue before provisioning. Attach only the OS disk during Ubuntu installation; the database disk is attached later in AWX-004.
 
 ### AWX-001.8.4 — Select the external virtual switch
 
@@ -1563,7 +1563,7 @@ These are tested research reference versions. Git for Windows 2.56.1.2 is also t
 | GIT-R05 | Independent installed-file integrity auditing deferred for manual prerequisite checks. |
 | GIT-R06 | Minimum supported version enforced; independent vulnerability evaluation deferred. |
 | GIT-R07 | All required bundled executables are available. |
-| GIT-R08 | The required software capabilities pass functional verification. |
+| GIT-R09 | The required software capabilities pass functional verification. |
 | GIT-R09 | The installed versions, verification results and reuse decision are recorded. |
 
 ###### E.1 What does not establish suitability?
@@ -1972,14 +1972,14 @@ The script independently authenticates snapshots of the existing trust artifacts
 ISO-V01 configuration, V02 directories/tools, V03 trust artifacts, V04 approved key, V05 signature, V06 signing identity, V07 checksum extraction, V08 trust evidence, V09 storage, V10 existing state, V11 acquisition/reuse, V12 prepromotion hash, V13 permanent hash, V14 evidence, V15 cleanup: all PASS. Permanent ubuntu-24.04.5-live-server-amd64.iso in Ubuntu/24.04.5/Original; UbuntuISOVerification.json in Ubuntu/24.04.5/Verification. No partial or temporary trust snapshot on success. Final marker: `=== END AWX-002.5 R01 | PASS ===`. Retain console output locally. Windows syntax/runtime validated on the demonstrated fresh-download path. Resume, reuse, replacement and negative-path tests remain pending. Continue to the consolidated AWX-002.6–12 procedure when its instructions are available. Do not create or start the VM yet.
 
 
-### AWX-002.6–12 R08 — Prepare installation artifacts
+### AWX-002.6–12 R09 — Prepare installation artifacts
 
-Run in elevated Windows PowerShell 5.1 x64 after AWX-002.1–5. One procedure collects configuration, generates the password hash and NoCloud files, creates and verifies the CIDATA ISO, and records readiness. No VM or VHDX creation. Review saved defaults, available resources, unused paths, external switch, unique IP/MAC and DHCP exclusions. Supply Linux identity, regional settings and SSH method. Key mode requires Ed25519 public key; password must be nonempty, matching, printable ASCII, at most 256 characters. The script lists required storage parents and automatically creates missing directories only after overall configuration confirmation. Use the clickable Select Folder option in a compatible classic Windows PowerShell console, or edit the directory text and press Enter. The native picker can create a folder immediately; cancelling later does not undo that creation. Enter directories separately from VHDX filenames. Existing empty VM directories are accepted; nonempty VM directories and existing disk destinations are rejected. OS and database disks may share a directory but must have distinct filenames. Missing storage parents are created after overall confirmation; empty parents may remain after failure. Do not create VHDX files manually. Confirm replacement when prompted. R08 retains corrected LF transport and requires the public known-answer test. Keep seed and credentials private. Some cross-field, path, MAC and SSH key errors still terminate; stop on failure.
+Run in elevated Windows PowerShell 5.1 x64 after AWX-002.1–5. One procedure collects configuration, generates the password hash and NoCloud files, creates and verifies the CIDATA ISO, and records readiness. No VM or VHDX creation. Review saved defaults, available resources, unused paths, external switch, unique IP/MAC and DHCP exclusions. Supply Linux identity, regional settings and SSH method. Key mode requires Ed25519 public key; password must be nonempty, matching, printable ASCII, at most 256 characters. The script lists required storage parents and automatically creates missing directories only after overall configuration confirmation. Use the clickable Select Folder option in a compatible classic Windows PowerShell console, or edit the directory text and press Enter. The native picker can create a folder immediately; cancelling later does not undo that creation. Enter directories separately from VHDX filenames. Existing empty VM directories are accepted; nonempty VM directories and existing disk destinations are rejected. OS and database disks may share a directory but must have distinct filenames. Missing storage parents are created after overall confirmation; empty parents may remain after failure. Do not create VHDX files manually. Confirm replacement when prompted. R09 retains corrected LF transport and requires the public known-answer test. Keep seed and credentials private. Some cross-field, path, MAC and SSH key errors still terminate; stop on failure.
 
 ```powershell
 $ErrorActionPreference = 'Stop'
-$uri = 'https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/8a4b86e0b8dcbe3f75d05c601e958e6722c67359/documentation/installation/installation-runbook-scripts/AWX-002.6-12-R08.ps1'
-$expected = '461FEC4BEF339E5918B85C3E5C2C206B064D2FC2A4D80DAD2A73CFAF9F23B1DF'
+$uri = 'https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/34d96792bbc775d4afbfa7cf41b668d5d43b82cd/documentation/installation/installation-runbook-scripts/AWX-002.6-12-R09.ps1'
+$expected = 'EC07B3109F78FE0769113CF988A2F3B18B4C4B887D3567EB9FB1256B48A83DCC'
 $dir = Join-Path $env:TEMP ('AWX-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $dir | Out-Null
 $file = Join-Path $dir 'install.ps1'
@@ -1999,12 +1999,12 @@ Require `PWD-V05: PASS` and `READY_FOR_INSTALLATION` before continuing. Actual i
 
 ## AWX-003 — Create and install Ubuntu VM (R06)
 
-Require R08 readiness. Confirm the VM directory is absent or empty, both disk destinations are unused, parents exist, and LAN identity and resources are available. R06 actual VM creation remains pending clean customer-workflow testing. Only OS disk created; database disk deferred. First confirmation authorizes creation, second authorizes boot. Stop on partial failure; no automatic overwrite.
+Require R09 readiness. Confirm the VM directory is absent or empty, both disk destinations are unused, parents exist, and LAN identity and resources are available. R06 actual VM creation remains pending clean customer-workflow testing. Only OS disk created; database disk deferred. First confirmation authorizes creation, second authorizes boot. Stop on partial failure; no automatic overwrite.
 
 ```powershell
 $ErrorActionPreference = 'Stop'
-$uri = 'https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/d6984c040ded7d89f247c7659cf31095becb5eee/documentation/installation/installation-runbook-scripts/AWX-003-R06.ps1'
-$expected = '05B82C99BF1D383870451EE5B4BABA464E63F7EF8872BBE722D5ADBDCA0BAD5D'
+$uri = 'https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/2f25636155d168d6667485c80b007e440249c5b4/documentation/installation/installation-runbook-scripts/AWX-003-R07.ps1'
+$expected = '0F6F2F3D5C4EF3D6A1862163FB4B77566BE3B30FEAC28DE5A46BC3CE13B56F61'
 $dir = Join-Path $env:TEMP ('AWX-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $dir | Out-Null
 $file = Join-Path $dir 'install.ps1'
@@ -2070,7 +2070,7 @@ Either direct service activation (enabled and active service) or socket activati
 
 8. From the console obtain the ED25519 host key fingerprint with `sudo ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`. From Windows PowerShell connect using the configured username and guest IP: `ssh username@guest-ip` (replace both placeholders). For password mode use `ssh -o PreferredAuthentications=password -o PubkeyAuthentication=no username@guest-ip`; for key mode use the matching private key with `-i`. Compare the offered host fingerprint with the console fingerprint before trusting it. If a changed host key is reported, stop and verify the replacement VM identity before removing any stale known-host entry. Run `whoami` and `hostname` remotely and compare with configuration.
 9. From the authenticated session run `sudo reboot`. Expect disconnection; reconnect using the same SSH method after startup. Repeat identity, network, root filesystem, SSH activation and DNS checks above. Confirm successful restart and reconnection; boot IDs may be compared locally but need not be published.
-10. Continue to AWX-004 only after successful checks. Keep credentials, seed artifacts, host fingerprints, machine/boot IDs and raw installer logs private. Retain sanitized evidence locally. R08 uses explicit LF password transport and a public known-answer gate; do not substitute superseded preparation revisions.
+10. Continue to AWX-004 only after successful checks. Keep credentials, seed artifacts, host fingerprints, machine/boot IDs and raw installer logs private. Retain sanitized evidence locally. R09 uses explicit LF password transport and a public known-answer gate; do not substitute superseded preparation revisions.
 
 ## AWX-003 Reset R03 — Failed installation recovery
 
@@ -2094,21 +2094,21 @@ try {
  & $file
 } finally { Remove-Item -LiteralPath $dir -Recurse -Force }
 ```
-Require RESET PASS before R08 preparation. Reset R03 is unchanged; compatibility with the revised storage layout remains pending.
+Require RESET PASS before R09 preparation. Reset R03 is unchanged; compatibility with the revised storage layout remains pending.
 
 
 
-## AWX-003V R05 — Verify Ubuntu VM installation (reference test)
+## AWX-003V R06 — Verify Ubuntu VM installation (reference test)
 
-After detaching both installation ISOs and restarting, establish SSH trust using the console fingerprint procedure above. Run on the Hyper-V host in elevated Windows PowerShell 5.1. This candidate replaces manual interpretation of the checks for reference testing; runtime acceptance is pending. Native SSH may prompt twice, plus sudo. Key mode requires the matching private key path. Never bypass host-key verification. Confirm the historical restart only if performed. No VM configuration changes or automatic reboot. Local JSON evidence contains private configuration; do not publish it unredacted. Continue only on PASS after reference acceptance.
+After detaching both installation ISOs and restarting, run the verifier below; native SSH establishes installation-scoped trust. Run on the Hyper-V host in elevated Windows PowerShell 5.1. This candidate replaces manual interpretation of the checks for reference testing; runtime acceptance is pending. Native SSH may prompt twice, plus sudo. Key mode uses the saved private key path automatically for R09 configurations. Never bypass host-key verification. Confirm the historical restart only if performed. No VM configuration changes or automatic reboot. Local JSON evidence contains private configuration; do not publish it unredacted. Continue only on PASS after reference acceptance.
 
 ```powershell
 $ErrorActionPreference = 'Stop'
-$uri = 'https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/33b141308c2a209cfc737a9992f7a74d4db7e6d7/documentation/installation/installation-runbook-scripts/AWX-003V-R05.ps1'
-$expected = 'A4FD4AEF9800AE81CFB43BA2E166B1CECE2E428486E5E4AA657E06EB64D4A518'
+$uri = 'https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/bcd72b9d87cc7e6f89230acc94ed8f2ba87f4b9d/documentation/installation/installation-runbook-scripts/AWX-003V-R06.ps1'
+$expected = '4CEA93F41A0444FF1BC23A553E2C4637E4F687614F17412759E8403ED5D9AC08'
 $dir = Join-Path $env:TEMP ('AWX-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $dir | Out-Null
-$file = Join-Path $dir 'AWX-003V-R05.ps1'
+$file = Join-Path $dir 'AWX-003V-R06.ps1'
 try {
  Invoke-WebRequest -UseBasicParsing -Uri $uri -OutFile $file
  if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -cne $expected) { throw 'Checksum mismatch.' }
@@ -2121,22 +2121,16 @@ try {
 } finally { Remove-Item -LiteralPath $dir -Recurse -Force }
 ```
 
-Expected final marker: `=== END AWX-003V R05 | PASS ===`. FAIL or REVIEW REQUIRED blocks AWX-004. Evidence: `Verification/VMInstallationVerification.json`. Retain console output locally. R03 covers 29 host/guest checks; historical restart is customer-confirmed, not independently measured. Cloud-init marker state is observed, not proof of historical installer execution. Windows runtime, DHCP and key paths remain untested.
+Expected final marker: `=== END AWX-003V R06 | PASS ===`. FAIL or REVIEW REQUIRED blocks AWX-004. Evidence: `Verification/VMInstallationVerification.json`. Retain console output locally. R03 covers 29 host/guest checks; historical restart is customer-confirmed, not independently measured. Cloud-init marker state is observed, not proof of historical installer execution. Windows runtime, DHCP and key paths remain untested.
 
 
 
 
 ### SSH trust during installation verification
 
-R05 uses native ssh.exe, not ssh-keyscan. On first use or guarded recreation, answer yes at the native SSH identity prompt only when the installation is expected and the local network trusted. This is trust on first use, not independent authentication. Then enter credentials at native prompts. Existing VM-ID-scoped trust uses StrictHostKeyChecking=yes. General known_hosts is untouched. Preserve the scoped record in Verification. If the same VM identity changes unexpectedly, stop; independently compare the console fingerprint (`sudo ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`) with the new fingerprint. R05 does not automate replacement of an existing scoped key; seek support for controlled replacement after independent verification. Never delete the record to bypass trust. Native diagnostics appear on console; JSON records exit code and trust outcome. Earlier manual trust instructions are troubleshooting only. R05 runtime pending; expected 29 PASS, 0 failed, 0 unresolved.
+R06 uses native ssh.exe, not ssh-keyscan. On first use or guarded recreation, answer yes at the native SSH identity prompt only when the installation is expected and the local network trusted. This is trust on first use, not independent authentication. Then enter credentials at native prompts. Existing VM-ID-scoped trust uses StrictHostKeyChecking=yes. General known_hosts is untouched. Preserve the scoped record in Verification. If the same VM identity changes unexpectedly, stop; independently compare the console fingerprint (`sudo ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`) with the new fingerprint. R06 does not automate replacement of an existing scoped key; seek support for controlled replacement after independent verification. Never delete the record to bypass trust. Native diagnostics appear on console; JSON records exit code and trust outcome. Earlier manual trust instructions are troubleshooting only. R06 runtime pending; expected 29 PASS, 0 failed, 0 unresolved.
 
 
-## Pending SSH key workflow — R09 / R07 / R06
-Candidate revisions are published for review, not yet the active executable instructions:
-- AWX-002.6-12-R09.ps1: dfaca783f74515d96dc066ac40c75cfb0c34e8ba
-- AWX-003-R07.ps1: 2f25636155d168d6667485c80b007e440249c5b4
-- AWX-003V-R06.ps1: bcd72b9d87cc7e6f89230acc94ed8f2ba87f4b9d
 
-Choose Key, then Generate or Existing. Generate defaults to the current Windows profile .ssh directory and VM name; authorize creation and enter a passphrase at native prompts (recommended). Existing opens a public-key file picker and finds the corresponding private key, with manual path fallback. Invalid selections can be retried. Keep the private key and passphrase secure. Linux account password remains necessary for sudo. Verification uses the saved local private key path and native passphrase prompts. No private key bytes or passphrase enter seed data. Existing keys are not overwritten or permission-modified. Generated keys remain if preparation is cancelled later.
-
-Do not execute these candidates until pinned SHA256 invocation and review are complete. Prior password verification remains valid. SSH key runtime testing suspended.
+## SSH key workflow — reference testing
+Select Key, then Generate or Existing. Generate defaults to the current Windows profile .ssh directory and VM name. Authorize creation and enter a passphrase at native prompts (recommended). Existing opens a public-key picker and finds the corresponding private key, with manual path fallback. Invalid selections can be retried. Keep the Linux account password for sudo. R06 verification uses the saved private key path. No private key contents or passphrase enter seed data. Existing keys are not overwritten or permission-modified. Generated keys remain after cancellation. Start at R09 if the previous reset completed and no VM or disks remain. Do not reset again solely because a key path was invalid. The three pinned wrappers check SHA256 and Windows PowerShell syntax before execution. Reference runtime acceptance pending; stop on failure. Earlier manual SSH instructions are troubleshooting only.
