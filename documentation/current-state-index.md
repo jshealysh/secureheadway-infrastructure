@@ -1508,3 +1508,7 @@ Runbook dabeb37f2f28346d32d35a995af0465e45edc29c contains SHA256-pinned invocati
 - AWX-003-R07.ps1 | 2f25636155d168d6667485c80b007e440249c5b4 | 0F6F2F3D5C4EF3D6A1862163FB4B77566BE3B30FEAC28DE5A46BC3CE13B56F61
 - AWX-003V-R06.ps1 | bcd72b9d87cc7e6f89230acc94ed8f2ba87f4b9d | 4CEA93F41A0444FF1BC23A553E2C4637E4F687614F17412759E8403ED5D9AC08
 Immutable and main source content matched; SHA256 known-answer check passed. Runbook readback matched. Windows syntax checked by wrapper on target; runtime acceptance pending. Start R09 after completed reset; R07 install; R06 verify. AWX-004 remains deferred.
+
+
+## 2026-12-14 — Guarded automated completion reference test
+R09 key generation passed; R06 verification stopped at VM-V13 (one ISO attached). AWX-003C R01 published at 7787028358fed7c44c753365f3eb491976492347, SHA256 C0908149A846E158BF1D55A076BE03B9CDF965799CE96854CF2EB45CEE674782; runbook 240e8387607d12d9155dc10e93acf92b91b37cce. Source and runbook readback verified. Single installer completion confirmation retained; automatic detection deferred. Runtime pending. Existing VM can be completed without reset. AWX-004 blocked pending verification.
