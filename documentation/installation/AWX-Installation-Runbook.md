@@ -2129,3 +2129,14 @@ Expected final marker: `=== END AWX-003V R05 | PASS ===`. FAIL or REVIEW REQUIRE
 ### SSH trust during installation verification
 
 R05 uses native ssh.exe, not ssh-keyscan. On first use or guarded recreation, answer yes at the native SSH identity prompt only when the installation is expected and the local network trusted. This is trust on first use, not independent authentication. Then enter credentials at native prompts. Existing VM-ID-scoped trust uses StrictHostKeyChecking=yes. General known_hosts is untouched. Preserve the scoped record in Verification. If the same VM identity changes unexpectedly, stop; independently compare the console fingerprint (`sudo ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`) with the new fingerprint. R05 does not automate replacement of an existing scoped key; seek support for controlled replacement after independent verification. Never delete the record to bypass trust. Native diagnostics appear on console; JSON records exit code and trust outcome. Earlier manual trust instructions are troubleshooting only. R05 runtime pending; expected 29 PASS, 0 failed, 0 unresolved.
+
+
+## Pending SSH key workflow — R09 / R07 / R06
+Candidate revisions are published for review, not yet the active executable instructions:
+- AWX-002.6-12-R09.ps1: dfaca783f74515d96dc066ac40c75cfb0c34e8ba
+- AWX-003-R07.ps1: 2f25636155d168d6667485c80b007e440249c5b4
+- AWX-003V-R06.ps1: bcd72b9d87cc7e6f89230acc94ed8f2ba87f4b9d
+
+Choose Key, then Generate or Existing. Generate defaults to the current Windows profile .ssh directory and VM name; authorize creation and enter a passphrase at native prompts (recommended). Existing opens a public-key file picker and finds the corresponding private key, with manual path fallback. Invalid selections can be retried. Keep the private key and passphrase secure. Linux account password remains necessary for sudo. Verification uses the saved local private key path and native passphrase prompts. No private key bytes or passphrase enter seed data. Existing keys are not overwritten or permission-modified. Generated keys remain if preparation is cancelled later.
+
+Do not execute these candidates until pinned SHA256 invocation and review are complete. Prior password verification remains valid. SSH key runtime testing suspended.
