@@ -11,7 +11,7 @@
  Password input is interactive; never pass credentials as script arguments.
  A failed or interrupted run must not be treated as installation readiness.
 .NOTES
- R09: accept safe empty VM directories and shared disk parents.
+ R09: integrated SSH key generation, selection and validation.
 #>
 [CmdletBinding()]
 param([string]$ConfigurationPath)
@@ -632,6 +632,8 @@ try {
     if($ssh -eq 'Key'){
         $keyDir=Assert-LocalPath (Join-Path $env:USERPROFILE '.ssh')
         $suggested=Join-Path $keyDir $vm
+        $null=Get-Command ssh-keygen.exe -CommandType Application
+        $null=Get-Command ssh.exe -CommandType Application
         while($true){
             $choice=Ask-Choice 'SSH key setup (Generate/Existing)' $(if(Test-Path -LiteralPath ($suggested+'.pub')){'Existing'}else{'Generate'}) @('Generate','Existing')
             try{
@@ -643,11 +645,15 @@ try {
                     if((Test-Path -LiteralPath $privateKeyPath) -or (Test-Path -LiteralPath $pub)){throw 'Key already exists. Choose Existing or a different name.'}
                     Write-Host "New key location: $privateKeyPath"
                     if((Ask-Choice 'Authorize creation of local SSH key pair (Y/N)' 'N' @('Y','N')) -ne 'Y'){continue}
-                    $null=[IO.Directory]::CreateDirectory($keyDir)
+                    if(!(Test-Path -LiteralPath $keyDir)){
+                        $null=[IO.Directory]::CreateDirectory($keyDir)
+                        Protect-Directory $keyDir
+                    }
+                    $null=Assert-LocalPath $keyDir
                     $kg=(Get-Command ssh-keygen.exe -CommandType Application).Source
                     Write-Host 'Use a strong passphrase at the native prompts (recommended). Never share it.'
                     $saved=$ErrorActionPreference
-                    try{$ErrorActionPreference='Continue';& $kg -t ed25519 -f $privateKeyPath -C $vm | Out-Host;$code=$LASTEXITCODE}finally{$ErrorActionPreference=$saved}
+                    try{$ErrorActionPreference='Continue';& $kg -t ed25519 -f $privateKeyPath -C $vm;$code=$LASTEXITCODE}finally{$ErrorActionPreference=$saved}
                     if($code -ne 0){throw 'Key generation failed. Existing or partial files are preserved.'}
                 }else{
                     $pub=Select-KeyPublicFile $keyDir
