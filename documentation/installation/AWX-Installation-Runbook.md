@@ -1997,7 +1997,7 @@ try {
 
 Require `PWD-V05: PASS` and `READY_FOR_INSTALLATION` before continuing. Actual installer acceptance is verified in AWX-003.
 
-## AWX-003 — Create and install Ubuntu VM (R06)
+## AWX-003 — Create and install Ubuntu VM (R07)
 
 Require R09 readiness. Confirm the VM directory is absent or empty, both disk destinations are unused, parents exist, and LAN identity and resources are available. R06 actual VM creation remains pending clean customer-workflow testing. Only OS disk created; database disk deferred. First confirmation authorizes creation, second authorizes boot. Stop on partial failure; no automatic overwrite.
 
