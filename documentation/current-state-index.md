@@ -1500,3 +1500,11 @@ R04 runtime: 13 host checks PASS, 16 guest checks blocked. D01 TCP 22 reachable;
 
 ## 2026-12-14 — SSH key usability scope
 R05 first-use password verification 29 PASS. R08 key path missing caused preparation failure; user approved SSH-KEY-R01–R12 and suspended key test. Published candidate R09 preparation dfaca783f74515d96dc066ac40c75cfb0c34e8ba, R07 installer 2f25636155d168d6667485c80b007e440249c5b4 (readiness revision compatibility), R06 verifier bcd72b9d87cc7e6f89230acc94ed8f2ba87f4b9d. Pending source review, SHA256 pins, Windows syntax and runtime verification. AWX-004 deferred. No infrastructure changes.
+
+
+## 2026-12-14 — SSH key reference test invocation publication
+Runbook dabeb37f2f28346d32d35a995af0465e45edc29c contains SHA256-pinned invocation instructions for:
+- AWX-002.6-12-R09.ps1 | 34d96792bbc775d4afbfa7cf41b668d5d43b82cd | EC07B3109F78FE0769113CF988A2F3B18B4C4B887D3567EB9FB1256B48A83DCC
+- AWX-003-R07.ps1 | 2f25636155d168d6667485c80b007e440249c5b4 | 0F6F2F3D5C4EF3D6A1862163FB4B77566BE3B30FEAC28DE5A46BC3CE13B56F61
+- AWX-003V-R06.ps1 | bcd72b9d87cc7e6f89230acc94ed8f2ba87f4b9d | 4CEA93F41A0444FF1BC23A553E2C4637E4F687614F17412759E8403ED5D9AC08
+Immutable and main source content matched; SHA256 known-answer check passed. Runbook readback matched. Windows syntax checked by wrapper on target; runtime acceptance pending. Start R09 after completed reset; R07 install; R06 verify. AWX-004 remains deferred.
