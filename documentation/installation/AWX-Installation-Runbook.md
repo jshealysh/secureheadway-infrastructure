@@ -1999,7 +1999,7 @@ Require `PWD-V05: PASS` and `READY_FOR_INSTALLATION` before continuing. Actual i
 
 ## AWX-003 — Create and install Ubuntu VM (R07)
 
-Require R09 readiness. Confirm the VM directory is absent or empty, both disk destinations are unused, parents exist, and LAN identity and resources are available. R06 actual VM creation remains pending clean customer-workflow testing. Only OS disk created; database disk deferred. First confirmation authorizes creation, second authorizes boot. Stop on partial failure; no automatic overwrite.
+Require R09 readiness. Confirm the VM directory is absent or empty, both disk destinations are unused, parents exist, and LAN identity and resources are available. R07 actual VM creation remains pending clean customer-workflow testing. Only OS disk created; database disk deferred. First confirmation authorizes creation, second authorizes boot. Stop on partial failure; no automatic overwrite.
 
 ```powershell
 $ErrorActionPreference = 'Stop'
@@ -2022,7 +2022,32 @@ try {
 
 Require `INSTALLATION_STARTED`.
 
-### Observe and verify installation
+## AWX-003C R01 — Complete Ubuntu VM installation
+
+After the installer has successfully completed, run this on the Hyper-V host in elevated Windows PowerShell 5.1. This also supports an existing R07 installation with one or both ISOs still attached. Confirm successful installation and authorize graceful shutdown, media detachment, disk boot and restart at the single prompt. Do not confirm if installation is still running or failed. No forced shutdown, disk deletion or reset. If shutdown fails, stop and investigate. The timeout applies to polling after the Hyper-V shutdown command returns. Runtime acceptance pending.
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$uri = 'https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/7787028358fed7c44c753365f3eb491976492347/documentation/installation/installation-runbook-scripts/AWX-003C-R01.ps1'
+$expected = 'C0908149A846E158BF1D55A076BE03B9CDF965799CE96854CF2EB45CEE674782'
+$dir = Join-Path $env:TEMP ('AWX-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $dir | Out-Null
+$file = Join-Path $dir 'AWX-003C-R01.ps1'
+try {
+ Invoke-WebRequest -UseBasicParsing -Uri $uri -OutFile $file
+ if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -cne $expected) { throw 'Checksum mismatch.' }
+ $tokens=$null; $errors=$null
+ $null=[System.Management.Automation.Language.Parser]::ParseFile($file,[ref]$tokens,[ref]$errors)
+ if ($errors.Count -gt 0) { $errors | Out-Host; throw 'Syntax validation failed.' }
+ if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -cne $expected) { throw 'Pre-execution checksum mismatch.' }
+ Write-Host 'Script integrity and syntax: PASS'
+ & $file
+} finally { Remove-Item -LiteralPath $dir -Recurse -Force }
+```
+
+Require `READY_FOR_VERIFICATION`. Then run AWX-003V R06. Its SSH checks establish successful installed guest boot; answer the restart confirmation only if completion succeeded and SSH reconnected. No manual DVD or firmware operations are required in the normal path.
+
+### Manual completion and troubleshooting (fallback only)
 
 1. Open Hyper-V Manager and Connect to the configured VM. In VMConnect expect `Continue with autoinstall? (yes|no)`. Verify only the new empty OS disk is attached before entering `yes`. Installation is automated with manual authorization, not unattended. Observe completion; stop on installer errors.
 2. Use the installer shutdown option if available; otherwise boot the installed OS and sign in, then run `sudo shutdown -h now`. Confirm the VM is Off (not Saved).
