@@ -1512,3 +1512,7 @@ Immutable and main source content matched; SHA256 known-answer check passed. Run
 
 ## 2026-12-14 — Guarded automated completion reference test
 R09 key generation passed; R06 verification stopped at VM-V13 (one ISO attached). AWX-003C R01 published at 7787028358fed7c44c753365f3eb491976492347, SHA256 C0908149A846E158BF1D55A076BE03B9CDF965799CE96854CF2EB45CEE674782; runbook 240e8387607d12d9155dc10e93acf92b91b37cce. Source and runbook readback verified. Single installer completion confirmation retained; automatic detection deferred. Runtime pending. Existing VM can be completed without reset. AWX-004 blocked pending verification.
+
+
+## 2026-12-14 — SSH key reference installation verified
+AWX-003V R06: 29 PASS, 0 failed, 0 unresolved following AWX-003C R01 recovery. Sanitized evidence commit 1f5f03449b00e1e1f990687691c9dabedda5b25a. Reference VM installation verified; R02 completion correction still requires pinned invocation and runtime test. AWX-004 not executed. No claim of full negative-path coverage.
