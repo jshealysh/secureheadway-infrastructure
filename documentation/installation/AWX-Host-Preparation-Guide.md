@@ -1,0 +1,864 @@
+# Secure Headway — AWX Host Preparation Guide
+
+This supporting guide is optional for administrators with an existing, verified Hyper-V host. Follow the applicable procedures if preparing a new host or if host readiness is uncertain.
+
+Existing, applicable verification results may be reused. References below to completing host checks can be satisfied by current, applicable results; repeat checks when relevant host conditions change or results are uncertain. Required prerequisites, unresolved blocking hardware findings and installation safety checks must still be addressed. Configuration-changing actions require separate authorization.
+
+All administrators must determine the virtual machine configuration values needed for AWX-002 and AWX-003. See [Section 3 of the AWX Installation Runbook](AWX-Installation-Runbook.md#3-prepare-the-hyper-v-host-awx-001) and [AWX-001.8](#awx-0018--final-host-preparation-and-configuration-planning) for planning assistance.
+
+## Host preparation procedures
+
+## AWX-001.1 — Hardware and infrastructure planning
+
+Review the [proposed resource allocation](AWX-Installation-Runbook.md#2-required-installation-inputs) against actual concurrent workloads using AWX-001.3. Verify sufficient CPU, memory, disk capacity and network availability; approve unique identity and storage placement before provisioning. Existing-host planning accepted conditionally; final configuration values remain pending. Optional investigation is in the hardware guide.
+
+## AWX-001.2 R07 — Windows operating system prerequisites
+
+Objective: perform read-only OS checks for Windows 11 Pro/Enterprise x64. Review hardware planning; lifecycle and Windows Update are checked online, with manual review if inconclusive. Disabled Hyper-V is a valid fresh-host path; pending restart blocks progression. No update, restart or feature enablement. Verify OS-V01–11 below. Official references: https://learn.microsoft.com/en-us/windows/release-health/windows11-release-information and https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/host-hardware-requirements.
+
+### Parameter acquisition and approval
+
+Target: intended physical Windows host, elevated Windows PowerShell 5.1, HTTPS access to GitHub and writable temporary directory. Independently confirm the physical machine using approved inventory and Windows Settings > System > About before running the caller. No existing AWX VM required.
+
+| Parameter | Classification | Acquisition and validation |
+|---|---|---|
+| ComputerName | Automatically discovered | Caller reads $env:COMPUTERNAME; nonblank and matches local name in both associated scripts. |
+| ExecutionApproved | Read-only execution mode | Literal Boolean $true by default; $false optionally performs preparation only. Not a machine property. |
+| HostConfirmed | Customer confirmation | Set $true only after independently confirming the intended physical host; defaults to $false. |
+
+To inspect the automatically discovered value manually, use `$env:COMPUTERNAME` on the physical host. Example output: HYPERV-HOST01. No need to copy this value into the caller. Name consistency is not independent target proof. Do not use an IP, FQDN or VM name. No host IP parameter is required. Only edit the customer configuration values. Publisher-controlled commits, paths and digests must remain unchanged. Temporary filenames are generated automatically.
+
+### Immutable associated files
+
+| File | Commit | SHA-256 |
+|---|---|---|
+| [AWX-001.2 R07](https://github.com/jshealysh/secureheadway-infrastructure/blob/fa37bb678ca4fa9342342faea418a23ccbdcc7c2/documentation/installation/installation-runbook-scripts/AWX-001.2-R07.ps1) | `fa37bb678ca4fa9342342faea418a23ccbdcc7c2` | `B16EE71E4C67D15D4C9F7B60CBD39E3CB363A65F72A7DDF82F5C74C1B22EC3EC` |
+| [AWX-001.2.1 R06](https://github.com/jshealysh/secureheadway-infrastructure/blob/5be77c4de56fe836ac6fefd2f59b3fc81c08a988/documentation/installation/installation-runbook-scripts/AWX-001.2.1-R06.ps1) | `5be77c4de56fe836ac6fefd2f59b3fc81c08a988` | `82E6DF91741B3AA45989B1E87B54823ECD80E555E5789583E9384FCF2A3DED26` |
+
+Exact downloaded bytes are verified; do not re-save.
+
+### AWX-001.2.2 R06 — Customer caller
+
+Review both associated files. Copy and run this complete block as published; no edits or separate preparation run are required. All prerequisite, checksum and syntax checks remain mandatory. Optionally set the Boolean to false for preparation-only troubleshooting. No interactive prompts. Before running, confirm the intended physical host using Settings > System > About and your inventory, then set HostConfirmed to $true in the caller. Leave it false if uncertain. Online update scanning can refresh local scan metadata; no update payload download, installation or restart is requested.
+
+```powershell
+& {
+    # AWX-001.2.2 R06 - Customer caller for the verified invocation.
+    # Run locally in elevated Windows PowerShell 5.1 on the physical host.
+    $ErrorActionPreference = 'Stop'
+    $status = 'FAIL'
+    Write-Host '=== BEGIN AWX-001.2.2 R06 | Windows host ==='
+    try {
+        # 1. Automatically discover the local NetBIOS name; do not edit it.
+        # This is an observation, not independent target proof.
+        $ComputerName = $env:COMPUTERNAME
+        # Read-only procedure: true executes after all checks; false optionally prepares only.
+        $ExecutionApproved = $true
+        # Set true only after independently confirming the intended physical host.
+        $HostConfirmed = $false
+
+        # 2. Reject wrong target, shell, privilege or invalid approval before download.
+        if ($PSVersionTable.PSEdition -ne 'Desktop' -or
+            $PSVersionTable.PSVersion -lt [version]'5.1') {
+            throw 'Use Windows PowerShell 5.1.'
+        }
+        $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
+        $principal = New-Object Security.Principal.WindowsPrincipal($identity)
+        if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+            throw 'Elevated PowerShell required.'
+        }
+        if ([string]::IsNullOrWhiteSpace($ComputerName) -or
+            $ComputerName -ne $env:COMPUTERNAME) {
+            throw 'Missing or inconsistent observed NetBIOS name.'
+        }
+        if ($ExecutionApproved -isnot [bool]) { throw 'ExecutionApproved must be Boolean.' }
+
+        # 3. RELEASE METADATA - fixed values; never substitute a moving branch.
+        $SourceCommit = '5be77c4de56fe836ac6fefd2f59b3fc81c08a988'
+        $RelativePath = 'documentation/installation/installation-runbook-scripts/AWX-001.2.1-R06.ps1'
+        $ExpectedSHA256 = '82E6DF91741B3AA45989B1E87B54823ECD80E555E5789583E9384FCF2A3DED26'
+        $Url = "https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/$SourceCommit/$RelativePath"
+
+        # 4. Download exact bytes to a unique temporary file, without editing.
+        $InvocationPath = Join-Path $env:TEMP (
+            'AWX-001.2.1-R06-' + [guid]::NewGuid().ToString() + '.ps1'
+        )
+        Invoke-WebRequest -Uri $Url -OutFile $InvocationPath -UseBasicParsing
+        Write-Host "Invocation commit: $SourceCommit"
+        Write-Host "Invocation source: $RelativePath"
+        Write-Host "Invocation local path: $InvocationPath"
+        $actual = (Get-FileHash -LiteralPath $InvocationPath -Algorithm SHA256).Hash
+        Write-Host "Invocation SHA256: $actual"
+        if ($actual -ne $ExpectedSHA256) { throw 'Invocation checksum mismatch.' }
+
+        # 5. Parse without executing; reject any syntax errors.
+        $tokens = $null
+        $errors = $null
+        $null = [System.Management.Automation.Language.Parser]::ParseFile(
+            $InvocationPath, [ref]$tokens, [ref]$errors
+        )
+        if (@($errors).Count -gt 0) {
+            $errors | Out-Host
+            throw 'Invocation syntax validation failed.'
+        }
+        Write-Host 'Invocation integrity and syntax: PASS'
+
+        # 6. Recheck immediately before invocation and pass both values explicitly.
+        # The child performs its own executable integrity and approval checks.
+        # Do not bypass execution policy; retain files for private evidence.
+        if ((Get-FileHash -LiteralPath $InvocationPath -Algorithm SHA256).Hash -ne $ExpectedSHA256) {
+            throw 'Pre-invocation checksum mismatch.'
+        }
+        Write-Host "Observed NetBIOS name: $ComputerName"
+        Write-Host "Execution approved: $ExecutionApproved"
+        & $InvocationPath -ComputerName $ComputerName -ExecutionApproved $ExecutionApproved -HostConfirmed $HostConfirmed
+        if ($ExecutionApproved) { $status = 'EXECUTION PASS' }
+        else { $status = 'PREPARATION PASS' }
+    } finally {
+        Write-Host "=== END AWX-001.2.2 R06 | Windows host | $status ==="
+    }
+}
+```
+
+### Customer verification instructions
+
+The executable displays OS-V01 through OS-V11 in a consolidated summary. Read HOST READINESS, not merely the outer EXECUTION PASS markers.
+
+| Readiness | Customer action |
+|---|---|
+| PASS | Proceed to AWX-001.3. |
+| FAIL | Correct the reported failed prerequisite and rerun. |
+| REVIEW REQUIRED | Resolve the reported uncertainty before continuing. |
+
+OS-V01 requires customer confirmation of the intended physical host before setting HostConfirmed to true. OS-V02–05 and OS-V07–09 check local prerequisites. Disabled Hyper-V is a valid fresh-host starting state. OS-V06 attempts to read the applicable Microsoft lifecycle HTML table and verify the reported release retirement date. OS-V10 searches the configured Windows Update service online for visible applicable software updates and compares the installed build revision against the highest matching build found on the Microsoft release information page. The scan excludes hidden updates and drivers and does not establish unrestricted Microsoft-wide patch currency. Defender intelligence updates identified by KB2267602 and matching title are advisory. Explicit BrowseOnly optional updates are advisory unless classified as security or servicing. Security, critical, and unclassified updates require review. Advisory updates do not by themselves block readiness, but build comparison still applies. Classification is conservative and depends on WUA metadata. HTML parsing is best-effort and may fail if Microsoft changes its pages; it is not a supported structured lifecycle API.
+
+For OS-V06 REVIEW REQUIRED, check the reported edition and release against the applicable [Home and Pro lifecycle](https://learn.microsoft.com/en-us/lifecycle/products/windows-11-home-and-pro) or [Enterprise and Education lifecycle](https://learn.microsoft.com/en-us/lifecycle/products/windows-11-enterprise-and-education). For OS-V10 REVIEW REQUIRED, check Settings > Windows Update and [Windows 11 release information](https://learn.microsoft.com/en-us/windows/release-health/windows11-release-information), distinguish required updates from optional previews, and resolve required updates and restarts. If the automated result remains REVIEW REQUIRED after these checks, do not treat it as automated PASS; obtain a documented resolution before proceeding. No override is implemented in R07.
+
+A terminating error or missing summary is not readiness PASS. No formal customer acceptance declaration is required. Maintenance and restarts require separate authorization; rerun after maintenance. Keep actual output private. The final required customer actions section lists outstanding checks and the rerun instruction; counts exclude aggregate OS-V11.
+
+## AWX-001.3 — Host hardware health verification
+
+Objective: assess reported host hardware health and identify outstanding findings. Read-only processor, memory, disk, display, event and Hyper-V inventory. Reuse for AWX-001.1 planning; repeat after material maintenance. Collection PASS is not health certification. Disabled Hyper-V is valid; unexpected or pending feature states stop the procedure. No stress test, driver changes, restart or VM changes.
+
+### Parameter acquisition and approval
+
+Target: intended physical Windows host, elevated Windows PowerShell 5.1, HTTPS access to GitHub and writable temporary directory. Independently confirm the physical machine using approved inventory and Windows Settings > System > About before running the caller. No existing AWX VM required.
+
+| Parameter | Classification | Acquisition and validation |
+|---|---|---|
+| ComputerName | Automatically discovered | Caller reads $env:COMPUTERNAME; nonblank and matches local name in both associated scripts. |
+| ExecutionApproved | Read-only execution mode | Literal Boolean $true by default; $false optionally performs preparation only. Not a machine property. |
+| HostConfirmed | Customer confirmation | Boolean false until intended physical host independently confirmed. |
+| EventsResolved | Customer evidence | Boolean false by default; true only after all relevant events in the current interval have been investigated and no unresolved or recurring concern remains. Never use to bypass unexplained findings. |
+| EventLookbackDays | Customer-configured | Integer 1 through 30 days; default 7. Select based on required event review interval, not a discovered property. |
+
+To inspect the automatically discovered value manually, use `$env:COMPUTERNAME` on the physical host. Example output: HYPERV-HOST01. No need to copy this value into the caller. Name consistency is not independent target proof. Do not use an IP, FQDN or VM name. No host IP parameter is required. The interval determines how far back the System event log is queried; use an unquoted integer. Log retention may limit available records. Only edit the customer configuration values. Publisher-controlled commits, paths and digests must remain unchanged. Temporary filenames are generated automatically.
+
+### Immutable associated files
+
+| File | Commit | SHA-256 |
+|---|---|---|
+| [AWX-001.3.4 R05](https://github.com/jshealysh/secureheadway-infrastructure/blob/20867b9719e208d1541e9580e16e2ce594eb338f/documentation/installation/installation-runbook-scripts/AWX-001.3.4-R05.ps1) | `20867b9719e208d1541e9580e16e2ce594eb338f` | `EFE60C48F50BF91611EA63C636317204A76AB1D618DEC3DEBE33E2FF13E26D0B` |
+| [AWX-001.3.3 R05](https://github.com/jshealysh/secureheadway-infrastructure/blob/a7be385801cdc5563ec97ab577ead3d7917cc82c/documentation/installation/installation-runbook-scripts/AWX-001.3.3-R05.ps1) | `a7be385801cdc5563ec97ab577ead3d7917cc82c` | `C6DC8EB8BCA031279D707A0A31D0E80C0D86ADCA5673A7929DFEF892D0508F54` |
+
+Exact downloaded bytes are verified; do not re-save.
+
+### AWX-001.3.5 R07 — Customer caller
+
+Review both associated files. Copy this complete block; set HostConfirmed to true after confirming the physical host. Leave EventsResolved false for initial execution. No separate preparation run is required. All prerequisite, checksum and syntax checks remain mandatory. Optionally set the Boolean to false for preparation-only troubleshooting. No interactive prompts.
+
+```powershell
+& {
+    # AWX-001.3.5 R07 - Customer caller for the verified invocation.
+    # Run locally in elevated Windows PowerShell 5.1 on the physical host.
+    $ErrorActionPreference = 'Stop'
+    $status = 'FAIL'
+    Write-Host '=== BEGIN AWX-001.3.5 R07 | Windows host ==='
+    try {
+        # 1. Automatically discover the local NetBIOS name; do not edit it.
+        # This is an observation, not independent target proof.
+        $ComputerName = $env:COMPUTERNAME
+        # Read-only procedure: true executes after all checks; false optionally prepares only.
+        $ExecutionApproved = $true
+        # Customer-selected integer event interval, 1 through 30 days.
+        $EventLookbackDays = 7
+        $HostConfirmed = $false
+        $EventsResolved = $false
+
+        # 2. Reject wrong target, shell, privilege or invalid approval before download.
+        if ($PSVersionTable.PSEdition -ne 'Desktop' -or
+            $PSVersionTable.PSVersion -lt [version]'5.1') {
+            throw 'Use Windows PowerShell 5.1.'
+        }
+        $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
+        $principal = New-Object Security.Principal.WindowsPrincipal($identity)
+        if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+            throw 'Elevated PowerShell required.'
+        }
+        if ([string]::IsNullOrWhiteSpace($ComputerName) -or
+            $ComputerName -ne $env:COMPUTERNAME) {
+            throw 'Missing or inconsistent observed NetBIOS name.'
+        }
+        if ($HostConfirmed -isnot [bool] -or $EventsResolved -isnot [bool]) { throw 'HostConfirmed and EventsResolved must be Boolean.' }
+        if ($ExecutionApproved -isnot [bool]) { throw 'ExecutionApproved must be Boolean.' }
+
+        if ($EventLookbackDays -isnot [int] -or $EventLookbackDays -lt 1 -or $EventLookbackDays -gt 30) {
+            throw 'Lookback must be an integer from 1 through 30 days.'
+        }
+        Write-Host "Event lookback days: $EventLookbackDays"
+
+        # 3. RELEASE METADATA - fixed values; never substitute a moving branch.
+        $SourceCommit = 'a7be385801cdc5563ec97ab577ead3d7917cc82c'
+        $RelativePath = 'documentation/installation/installation-runbook-scripts/AWX-001.3.3-R05.ps1'
+        $ExpectedSHA256 = 'C6DC8EB8BCA031279D707A0A31D0E80C0D86ADCA5673A7929DFEF892D0508F54'
+        $Url = "https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/$SourceCommit/$RelativePath"
+
+        # 4. Download exact bytes to a unique temporary file, without editing.
+        $InvocationPath = Join-Path $env:TEMP (
+            'AWX-001.3.3-R05-' + [guid]::NewGuid().ToString() + '.ps1'
+        )
+        Invoke-WebRequest -Uri $Url -OutFile $InvocationPath -UseBasicParsing
+        Write-Host "Invocation commit: $SourceCommit"
+        Write-Host "Invocation source: $RelativePath"
+        Write-Host "Invocation local path: $InvocationPath"
+        $actual = (Get-FileHash -LiteralPath $InvocationPath -Algorithm SHA256).Hash
+        Write-Host "Invocation SHA256: $actual"
+        if ($actual -ne $ExpectedSHA256) { throw 'Invocation checksum mismatch.' }
+
+        # 5. Parse without executing; reject any syntax errors.
+        $tokens = $null
+        $errors = $null
+        $null = [System.Management.Automation.Language.Parser]::ParseFile(
+            $InvocationPath, [ref]$tokens, [ref]$errors
+        )
+        if (@($errors).Count -gt 0) {
+            $errors | Out-Host
+            throw 'Invocation syntax validation failed.'
+        }
+        Write-Host 'Invocation integrity and syntax: PASS'
+
+        # 6. Recheck immediately before invocation and pass all five values explicitly.
+        # The child performs its own executable integrity and approval checks.
+        # Do not bypass execution policy; retain files for private evidence.
+        if ((Get-FileHash -LiteralPath $InvocationPath -Algorithm SHA256).Hash -ne $ExpectedSHA256) {
+            throw 'Pre-invocation checksum mismatch.'
+        }
+        Write-Host "Observed NetBIOS name: $ComputerName"
+        Write-Host "Execution approved: $ExecutionApproved"
+        & $InvocationPath -ComputerName $ComputerName -ExecutionApproved $ExecutionApproved -EventLookbackDays $EventLookbackDays -HostConfirmed $HostConfirmed -EventsResolved $EventsResolved
+        if ($ExecutionApproved) { $status = 'EXECUTION PASS' }
+        else { $status = 'PREPARATION PASS' }
+    } finally {
+        Write-Host "=== END AWX-001.3.5 R07 | Windows host | $status ==="
+    }
+}
+```
+
+### Expected results and verification
+
+Default execution displays inventory, HW-H01–08, six primary check counts, HOST READINESS, SCRIPT EXECUTION and outer execution markers. Optional preparation performs integrity and syntax checks without collecting inventory. Missing summary or terminating error is not readiness PASS. Keep actual output private.
+
+### AWX-001.3.7 Independent verification
+
+| ID | Verification criterion |
+|---|---|
+| HW-H01 | Intended physical host confirmed and elevation verified |
+| HW-H02 | Inventory queries complete |
+| HW-H03 | Reported disk and fixed volume health |
+| HW-H04 | Reported display device status |
+| HW-H05 | Memory and usable storage inventory available; actual workload sizing and placement verified at AWX-001.8 |
+| HW-H06 | Relevant System events absent or investigated and resolved in context |
+| HW-H07 | No unresolved required findings |
+| HW-H08 | Overall hardware prerequisite readiness |
+
+PASS means the stated limited check passed, not comprehensive hardware certification. HW-H07 and HW-H08 are derived gates and excluded from the six primary check counts. Hypervisor-masked virtualization fields are handled at AWX-001.4. Capacity inventory is not proof of adequate workload headroom.
+
+### AWX-001.3.8 Troubleshooting
+
+Follow REQUIRED CUSTOMER ACTIONS. For relevant events, open Event Viewer > Windows Logs > System, filter by the reported providers and IDs for the selected interval, and inspect all matching records, not only the latest 30 displayed. Investigate component identity, recurrence, unexpected shutdowns and any maintenance context. Corrected errors do not identify root cause by themselves. Leave EventsResolved false while any unexplained or recurring concern remains. After all findings are investigated and resolved, rerun with EventsResolved true only if the current interval's events are all accounted for; inspect the new output for any new findings before proceeding. This is a factual customer confirmation, not formal acceptance or automated diagnosis. Do not clear logs or shorten the interval merely to obtain PASS. No automatic remediation. Optional diagnostics: [hardware guide](AWX-Hardware-Verification.md). Authorize maintenance separately.
+
+### AWX-001.3.9 Verify readiness and continue
+
+Require HOST READINESS: PASS and successful execution markers; otherwise resolve required findings and rerun AWX-001.3.5 R07. Proceed to AWX-001.4 only when ready. No formal customer acceptance declaration required.
+
+## AWX-001.4 R01 — Hardware virtualization verification
+
+Purpose: verify x64 processor, hardware DEP and virtualization prerequisites on the intended physical Windows host. Read-only; no BIOS changes, feature enablement, VM startup or restart. Complete AWX-001.2 and AWX-001.3 first and resolve blocking findings. Independently confirm physical host identity. Elevated Windows PowerShell 5.1, HTTPS access to GitHub and writable temporary directory required. Microsoft reference: https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/host-hardware-requirements.
+
+Existing active Hyper-V: require enabled full feature, active hypervisor, running vmms and successful local Get-VMHost query. Processor virtualization flags may be masked; report them without claiming independent firmware/SLAT verification. Fresh host: disabled full feature and no active hypervisor; require affirmative firmware virtualization, SLAT and VM monitor extensions on every processor. Both paths require x64 and DEP. Other states stop for manual review (including active hypervisor from VBS without full Hyper-V). No automatic remediation. This is not a guest boot test or overall host readiness acceptance.
+
+ComputerName is automatically discovered from the local environment; name consistency is not independent physical identity proof. ExecutionApproved is Boolean true by default for this read-only procedure; false optionally prepares only. No customer edits required. Keep immutable source metadata unchanged.
+
+| Associated file | Immutable commit | SHA-256 |
+|---|---|---|
+| AWX-001.4-R01.ps1 | `fc9cc381c2b5263a4bd5f81bae0d7b621f9c8903` | `E633119B8C0520D09F61ED06183D6FA8C8FD39D708A5562605EB9E3DBD62197D` |
+| AWX-001.4.1-R01.ps1 | `4c9e7ad19838b758278efa5a1a27e9937cce2af2` | `A01DB562B1C793A7483FD80DFC09B7DE8B706BFEBF14E742D7FCD4F590DC9A38` |
+
+### AWX-001.4.2 R01 — Customer caller
+
+Copy and execute the complete block as published. No separate preparation run required.
+
+```powershell
+& {
+    # AWX-001.4.2 R01 - Customer caller for the verified invocation.
+    # Run locally in elevated Windows PowerShell 5.1 on the physical host.
+    $ErrorActionPreference = 'Stop'
+    $status = 'FAIL'
+    Write-Host '=== BEGIN AWX-001.4.2 R01 | Windows host ==='
+    try {
+        # 1. Automatically discover the local NetBIOS name; do not edit it.
+        # This is an observation, not independent target proof.
+        $ComputerName = $env:COMPUTERNAME
+        # Read-only procedure: true executes after all checks; false optionally prepares only.
+        $ExecutionApproved = $true
+
+        # 2. Reject wrong target, shell, privilege or invalid approval before download.
+        if ($PSVersionTable.PSEdition -ne 'Desktop' -or
+            $PSVersionTable.PSVersion -lt [version]'5.1') {
+            throw 'Use Windows PowerShell 5.1.'
+        }
+        $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
+        $principal = New-Object Security.Principal.WindowsPrincipal($identity)
+        if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+            throw 'Elevated PowerShell required.'
+        }
+        if ([string]::IsNullOrWhiteSpace($ComputerName) -or
+            $ComputerName -ne $env:COMPUTERNAME) {
+            throw 'Missing or inconsistent observed NetBIOS name.'
+        }
+        if ($ExecutionApproved -isnot [bool]) { throw 'ExecutionApproved must be Boolean.' }
+
+        # 3. RELEASE METADATA - fixed values; never substitute a moving branch.
+        $SourceCommit = '4c9e7ad19838b758278efa5a1a27e9937cce2af2'
+        $RelativePath = 'documentation/installation/installation-runbook-scripts/AWX-001.4.1-R01.ps1'
+        $ExpectedSHA256 = 'A01DB562B1C793A7483FD80DFC09B7DE8B706BFEBF14E742D7FCD4F590DC9A38'
+        $Url = "https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/$SourceCommit/$RelativePath"
+
+        # 4. Download exact bytes to a unique temporary file, without editing.
+        $InvocationPath = Join-Path $env:TEMP (
+            'AWX-001.4.1-R01-' + [guid]::NewGuid().ToString() + '.ps1'
+        )
+        Invoke-WebRequest -Uri $Url -OutFile $InvocationPath -UseBasicParsing
+        Write-Host "Invocation commit: $SourceCommit"
+        Write-Host "Invocation source: $RelativePath"
+        Write-Host "Invocation local path: $InvocationPath"
+        $actual = (Get-FileHash -LiteralPath $InvocationPath -Algorithm SHA256).Hash
+        Write-Host "Invocation SHA256: $actual"
+        if ($actual -ne $ExpectedSHA256) { throw 'Invocation checksum mismatch.' }
+
+        # 5. Parse without executing; reject any syntax errors.
+        $tokens = $null
+        $errors = $null
+        $null = [System.Management.Automation.Language.Parser]::ParseFile(
+            $InvocationPath, [ref]$tokens, [ref]$errors
+        )
+        if (@($errors).Count -gt 0) {
+            $errors | Out-Host
+            throw 'Invocation syntax validation failed.'
+        }
+        Write-Host 'Invocation integrity and syntax: PASS'
+
+        # 6. Recheck immediately before invocation and pass both values explicitly.
+        # The child performs its own executable integrity and approval checks.
+        # Do not bypass execution policy; retain files for private evidence.
+        if ((Get-FileHash -LiteralPath $InvocationPath -Algorithm SHA256).Hash -ne $ExpectedSHA256) {
+            throw 'Pre-invocation checksum mismatch.'
+        }
+        Write-Host "Observed NetBIOS name: $ComputerName"
+        Write-Host "Execution approved: $ExecutionApproved"
+        & $InvocationPath -ComputerName $ComputerName -ExecutionApproved $ExecutionApproved
+        if ($ExecutionApproved) { $status = 'EXECUTION PASS' }
+        else { $status = 'PREPARATION PASS' }
+    } finally {
+        Write-Host "=== END AWX-001.4.2 R01 | Windows host | $status ==="
+    }
+}
+```
+
+### Expected results
+
+Both integrity and syntax checks PASS, pre-execution integrity PASS, executable AWX-001.4 R01 PASS and both outer EXECUTION PASS markers. Review actual selected path and evidence. Optional preparation reports NOT PERFORMED and PREPARATION PASS. Stop on failure; do not change firmware, features or services automatically. Keep actual host details private.
+
+| ID | Verification |
+|---|---|
+| VT-V01 | Physical identity confirmed, shell and elevation valid |
+| VT-V02 | Immutable source, digests, syntax and execution markers match |
+| VT-V03 | x64 processor and DEP availability established |
+| VT-V04 | Hypervisor and feature state determine appropriate path |
+| VT-V05 | Existing host: vmms running and local Get-VMHost succeeds; fresh host: all three processor capability flags true |
+| VT-V06 | Review path limitations and readiness before dependent work |
+
+Status: existing-host runtime verified; fresh-host and negative-path verification pending. No infrastructure changes authorized.
+
+
+## AWX-001.5 R01 — Hyper-V installation or verification
+
+Target: intended physical Windows host, elevated Windows PowerShell 5.1. Complete AWX-001.2–4 and resolve blocking findings. Confirm physical identity, HTTPS access to GitHub and writable temporary directory. Purpose: establish installed Hyper-V platform and PowerShell management readiness. Official reference: https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/get-started/install-hyper-v.
+
+### Installation path selection
+
+Existing installed host: run the read-only caller below directly. Fresh host with Hyper-V disabled: after successful fresh-host AWX-001.4 checks, review Windows Update, restart requirements and workload impact. Obtain explicit authorization for feature installation and separately for restart. Do not use the following command on an existing enabled or pending installation. On the independently confirmed physical host in elevated Windows PowerShell 5.1, only after authorization, run:
+
+```powershell
+# Install full Hyper-V and management components without automatic restart.
+Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V -All -NoRestart -ErrorAction Stop
+```
+
+Review the returned state and RestartNeeded value. Stop on failure or ambiguous state; do not automatically retry. If restart required, save work, shut down affected workloads safely and obtain explicit restart authorization before restarting through Windows. After restart, rerun the OS and virtualization checks and then the caller below. This manual installation path is not runtime validated; do not execute it on the existing reference host. Pending or partially installed features require manual review, not automatic remediation.
+
+### Immutable associated files
+
+| File | Commit | SHA-256 |
+|---|---|---|
+| AWX-001.5-R01.ps1 | `fdcb7127b46191b16a5b5faeb1842dcab816c3f2` | `EF3F4F704D8E6773A56AF21033F05EF2798804680815F8CD4AB388F013E344C3` |
+| AWX-001.5.1-R01.ps1 | `83db302e687e1877ace092b5874f661787154f2b` | `535B825458CA40B1537D0BC5E989D5709AC36EBB30E8061042967C1380B79D3D` |
+
+### AWX-001.5.2 R01 — Customer caller
+
+Copy and execute as published. ComputerName is automatically discovered; independently confirm physical identity. ExecutionApproved defaults to true for read-only verification; false optionally prepares only. No edits required. Keep release metadata unchanged.
+
+```powershell
+& {
+    # AWX-001.5.2 R01 - Customer caller for the verified invocation.
+    # Run locally in elevated Windows PowerShell 5.1 on the physical host.
+    $ErrorActionPreference = 'Stop'
+    $status = 'FAIL'
+    Write-Host '=== BEGIN AWX-001.5.2 R01 | Windows host ==='
+    try {
+        # 1. Automatically discover the local NetBIOS name; do not edit it.
+        # This is an observation, not independent target proof.
+        $ComputerName = $env:COMPUTERNAME
+        # Read-only procedure: true executes after all checks; false optionally prepares only.
+        $ExecutionApproved = $true
+
+        # 2. Reject wrong target, shell, privilege or invalid approval before download.
+        if ($PSVersionTable.PSEdition -ne 'Desktop' -or
+            $PSVersionTable.PSVersion -lt [version]'5.1') {
+            throw 'Use Windows PowerShell 5.1.'
+        }
+        $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
+        $principal = New-Object Security.Principal.WindowsPrincipal($identity)
+        if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+            throw 'Elevated PowerShell required.'
+        }
+        if ([string]::IsNullOrWhiteSpace($ComputerName) -or
+            $ComputerName -ne $env:COMPUTERNAME) {
+            throw 'Missing or inconsistent observed NetBIOS name.'
+        }
+        if ($ExecutionApproved -isnot [bool]) { throw 'ExecutionApproved must be Boolean.' }
+
+        # 3. RELEASE METADATA - fixed values; never substitute a moving branch.
+        $SourceCommit = '83db302e687e1877ace092b5874f661787154f2b'
+        $RelativePath = 'documentation/installation/installation-runbook-scripts/AWX-001.5.1-R01.ps1'
+        $ExpectedSHA256 = '535B825458CA40B1537D0BC5E989D5709AC36EBB30E8061042967C1380B79D3D'
+        $Url = "https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/$SourceCommit/$RelativePath"
+
+        # 4. Download exact bytes to a unique temporary file, without editing.
+        $InvocationPath = Join-Path $env:TEMP (
+            'AWX-001.5.1-R01-' + [guid]::NewGuid().ToString() + '.ps1'
+        )
+        Invoke-WebRequest -Uri $Url -OutFile $InvocationPath -UseBasicParsing
+        Write-Host "Invocation commit: $SourceCommit"
+        Write-Host "Invocation source: $RelativePath"
+        Write-Host "Invocation local path: $InvocationPath"
+        $actual = (Get-FileHash -LiteralPath $InvocationPath -Algorithm SHA256).Hash
+        Write-Host "Invocation SHA256: $actual"
+        if ($actual -ne $ExpectedSHA256) { throw 'Invocation checksum mismatch.' }
+
+        # 5. Parse without executing; reject any syntax errors.
+        $tokens = $null
+        $errors = $null
+        $null = [System.Management.Automation.Language.Parser]::ParseFile(
+            $InvocationPath, [ref]$tokens, [ref]$errors
+        )
+        if (@($errors).Count -gt 0) {
+            $errors | Out-Host
+            throw 'Invocation syntax validation failed.'
+        }
+        Write-Host 'Invocation integrity and syntax: PASS'
+
+        # 6. Recheck immediately before invocation and pass both values explicitly.
+        # The child performs its own executable integrity and approval checks.
+        # Do not bypass execution policy; retain files for private evidence.
+        if ((Get-FileHash -LiteralPath $InvocationPath -Algorithm SHA256).Hash -ne $ExpectedSHA256) {
+            throw 'Pre-invocation checksum mismatch.'
+        }
+        Write-Host "Observed NetBIOS name: $ComputerName"
+        Write-Host "Execution approved: $ExecutionApproved"
+        & $InvocationPath -ComputerName $ComputerName -ExecutionApproved $ExecutionApproved
+        if ($ExecutionApproved) { $status = 'EXECUTION PASS' }
+        else { $status = 'PREPARATION PASS' }
+    } finally {
+        Write-Host "=== END AWX-001.5.2 R01 | Windows host | $status ==="
+    }
+}
+```
+
+### Expected results and verification
+
+| ID | Verification |
+|---|---|
+| HV-V01 | Target, shell, elevation, source integrity and syntax |
+| HV-V02 | CBS and Windows Update restart indicators absent |
+| HV-V03 | Required platform, services and PowerShell features enabled |
+| HV-V04 | Active hypervisor and running VM management service |
+| HV-V05 | Required Hyper-V cmdlets available; local host, VM and switch queries succeed |
+| HV-V06 | Executable PASS and both outer EXECUTION PASS markers; review limitations |
+
+GUI management client reported but not separately required. Empty VM/switch inventories are valid. Cmdlet discovery does not test creation operations. Restart indicators are not exhaustive. No configuration changes or VM startup by caller. Stop on failure and review. Status: existing-host runtime verified; fresh-host installation and negative-path testing pending.
+
+
+## AWX-001.6 R01 — Hyper-V host configuration verification
+
+Target: independently confirmed physical Windows Hyper-V host, elevated Windows PowerShell 5.1. Complete AWX-001.2–5 and resolve blocking findings. HTTPS access to GitHub and writable temporary directory required. Read-only discovery; no creation, changes or restarts. ComputerName is automatically discovered; ExecutionApproved defaults true, false optionally prepares only. Proposed planning values in executable: ubuntu-awx-02, 4 vCPU, 12 GiB RAM, 80 GiB OS and 40 GiB database disk. These are reference planning values, not approved provisioning inputs.
+
+Review default VM/VHD paths and existence, disk/partition/volume mapping, free capacity on each selected volume with overhead, external switch and physical adapter association, MAC allocation range and existing VM adapter MACs, name availability and memory/CPU snapshot. Default paths need not be selected; missing defaults require review. Do not pool free space across volumes. A separate virtual disk does not imply separate physical media. Confirm selected storage paths and permissions before provisioning. External switch must exist for this gate; if absent, stop and obtain separate authorization for network configuration. Adapter status, teaming and actual LAN connectivity require manual review. Local VM MAC inventory does not establish LAN-wide uniqueness; check router reservations and approved inventory before selecting IP/MAC. Startup memory sum is not maximum dynamic memory usage; preserve host overhead and concurrent workload restrictions. No final placement or network identity approval implied by collection PASS.
+
+### Immutable associated files
+
+| File | Commit | SHA-256 |
+|---|---|---|
+| AWX-001.6-R01.ps1 | `50e930ad1a7c42e362369d2322121c184bf81334` | `41AC5039E7C6902E72C8A116BC7132C6C6F288F2765ED69C417217DB7B325AF7` |
+| AWX-001.6.1-R01.ps1 | `0c9b55f5f872e874631dfbaf26b057afc9c219cf` | `9F8FA0DD926B3DDE6094823112EB8AC73303B1BDFF139E88D9D3D16C54EEF5D4` |
+
+### AWX-001.6.2 R01 — Customer caller
+
+Copy and execute the complete block as published; no edits or separate preparation run required. Keep release metadata unchanged.
+
+```powershell
+& {
+    # AWX-001.6.2 R01 - Customer caller for the verified invocation.
+    # Run locally in elevated Windows PowerShell 5.1 on the physical host.
+    $ErrorActionPreference = 'Stop'
+    $status = 'FAIL'
+    Write-Host '=== BEGIN AWX-001.6.2 R01 | Windows host ==='
+    try {
+        # 1. Automatically discover the local NetBIOS name; do not edit it.
+        # This is an observation, not independent target proof.
+        $ComputerName = $env:COMPUTERNAME
+        # Read-only procedure: true executes after all checks; false optionally prepares only.
+        $ExecutionApproved = $true
+
+        # 2. Reject wrong target, shell, privilege or invalid approval before download.
+        if ($PSVersionTable.PSEdition -ne 'Desktop' -or
+            $PSVersionTable.PSVersion -lt [version]'5.1') {
+            throw 'Use Windows PowerShell 5.1.'
+        }
+        $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
+        $principal = New-Object Security.Principal.WindowsPrincipal($identity)
+        if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+            throw 'Elevated PowerShell required.'
+        }
+        if ([string]::IsNullOrWhiteSpace($ComputerName) -or
+            $ComputerName -ne $env:COMPUTERNAME) {
+            throw 'Missing or inconsistent observed NetBIOS name.'
+        }
+        if ($ExecutionApproved -isnot [bool]) { throw 'ExecutionApproved must be Boolean.' }
+
+        # 3. RELEASE METADATA - fixed values; never substitute a moving branch.
+        $SourceCommit = '0c9b55f5f872e874631dfbaf26b057afc9c219cf'
+        $RelativePath = 'documentation/installation/installation-runbook-scripts/AWX-001.6.1-R01.ps1'
+        $ExpectedSHA256 = '9F8FA0DD926B3DDE6094823112EB8AC73303B1BDFF139E88D9D3D16C54EEF5D4'
+        $Url = "https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/$SourceCommit/$RelativePath"
+
+        # 4. Download exact bytes to a unique temporary file, without editing.
+        $InvocationPath = Join-Path $env:TEMP (
+            'AWX-001.6.1-R01-' + [guid]::NewGuid().ToString() + '.ps1'
+        )
+        Invoke-WebRequest -Uri $Url -OutFile $InvocationPath -UseBasicParsing
+        Write-Host "Invocation commit: $SourceCommit"
+        Write-Host "Invocation source: $RelativePath"
+        Write-Host "Invocation local path: $InvocationPath"
+        $actual = (Get-FileHash -LiteralPath $InvocationPath -Algorithm SHA256).Hash
+        Write-Host "Invocation SHA256: $actual"
+        if ($actual -ne $ExpectedSHA256) { throw 'Invocation checksum mismatch.' }
+
+        # 5. Parse without executing; reject any syntax errors.
+        $tokens = $null
+        $errors = $null
+        $null = [System.Management.Automation.Language.Parser]::ParseFile(
+            $InvocationPath, [ref]$tokens, [ref]$errors
+        )
+        if (@($errors).Count -gt 0) {
+            $errors | Out-Host
+            throw 'Invocation syntax validation failed.'
+        }
+        Write-Host 'Invocation integrity and syntax: PASS'
+
+        # 6. Recheck immediately before invocation and pass both values explicitly.
+        # The child performs its own executable integrity and approval checks.
+        # Do not bypass execution policy; retain files for private evidence.
+        if ((Get-FileHash -LiteralPath $InvocationPath -Algorithm SHA256).Hash -ne $ExpectedSHA256) {
+            throw 'Pre-invocation checksum mismatch.'
+        }
+        Write-Host "Observed NetBIOS name: $ComputerName"
+        Write-Host "Execution approved: $ExecutionApproved"
+        & $InvocationPath -ComputerName $ComputerName -ExecutionApproved $ExecutionApproved
+        if ($ExecutionApproved) { $status = 'EXECUTION PASS' }
+        else { $status = 'PREPARATION PASS' }
+    } finally {
+        Write-Host "=== END AWX-001.6.2 R01 | Windows host | $status ==="
+    }
+}
+```
+
+### Expected results and verification
+
+| ID | Verification |
+|---|---|
+| HC-V01 | Target, shell, elevation, immutable source, syntax and completion markers |
+| HC-V02 | Default paths and MAC range discovered; review path existence |
+| HC-V03 | Disk/partition/volume mapping and capacity reviewed; final placement pending approval |
+| HC-V04 | External switch present; physical adapter association reviewed |
+| HC-V05 | Proposed VM name absent; existing VM adapter MAC inventory reviewed |
+| HC-V06 | Current CPU/RAM snapshot and concurrent workload restrictions reviewed |
+| HC-V07 | Final placement, network identity and resource approval explicitly tracked before provisioning |
+
+Expected executable PASS and both outer EXECUTION PASS markers; review all actual observations. Collection PASS is not final provisioning readiness. Stop on failure. Keep actual inventory private. Status: existing-host runtime verified; final placement approval and negative-path validation pending.
+
+
+## AWX-001.8 — Final host preparation and configuration planning
+
+**Target:** Intended physical Windows Hyper-V host. **Purpose:** Prepare the values needed for the Ubuntu installation media and new AWX VM. No VM, directory, virtual disk, switch or network reservation is created by this procedure. Use your own environment; examples are illustrative, not values to copy. No formal customer acceptance record is required.
+
+
+### AWX-001.8.0 — Installation objective, architecture and parameter overview
+
+The objective is to create a new Generation 2 Hyper-V VM and install Ubuntu Server using Ubuntu Autoinstall, without manually entering every installation setting. This is the foundation for the local AWX controller; K3s, dedicated PostgreSQL storage and AWX are installed in later procedures.
+
+#### How the two ISO images work together
+
+Use Windows PowerShell-driven automation with two ISO images. Download and authenticate the original Ubuntu Server ISO from Canonical and retain it unchanged. Generate a new machine-specific NoCloud seed ISO on Windows using IMAPI 2.0. The original ISO is reusable; the seed is not. No customized Ubuntu ISO is required.
+
+| Artifact | Example filename | Creation and use |
+|---|---|---|
+| Original Ubuntu Server ISO | ubuntu-24.04.5-live-server-amd64.iso | Authenticate upstream release manifest and verify ISO bytes; attach as boot DVD. |
+| NoCloud seed ISO | seed-ubuntu-awx-02.iso | Generate exact root user-data and meta-data files; attach as configuration DVD. |
+
+Release and filenames are illustrative until selected in the acquisition procedure. Duplicate-download suffixes do not establish identity.
+
+```mermaid
+flowchart TD
+    A[Windows PowerShell] --> B[Acquire original Ubuntu ISO]
+    A --> C[Collect VM configuration]
+    B --> D[Authenticate and verify ISO]
+    C --> E[Generate user-data]
+    C --> F[Generate meta-data]
+    E --> G[Windows IMAPI]
+    F --> G
+    G --> H[Generate CIDATA seed ISO]
+    H --> I[Verify seed ISO]
+    C --> J[Create Hyper-V VM]
+    D --> K[Attach original Ubuntu ISO]
+    I --> L[Attach NoCloud seed ISO]
+    J --> K
+    K --> L
+    L --> M[Start virtual machine]
+    M --> N[cloud-init discovers NoCloud]
+    N --> O[Subiquity installs Ubuntu]
+    O --> P[Boot installed Ubuntu]
+    P --> Q[Verify installed OS]
+    Q --> R[Ubuntu VM ready for AWX]
+```
+
+#### Required Windows capabilities
+
+Use 64-bit Windows PowerShell 5.1, Hyper-V management cmdlets, Windows-native curl.exe, Windows IMAPI 2.0 and Git for Windows (bundled GnuPG for signature verification and OpenSSL for Linux password hash generation). No WSL, standalone MSYS2, xorriso or genisoimage is required. AWX-002.2 establishes the exact prerequisites.
+
+#### Seed creation and media lifecycle
+
+Generate UTF-8 configuration files with exact root filenames user-data and meta-data. Use IMAPI to create an ISO9660/Joliet image labeled CIDATA. Verify the label, effective filenames, root placement and file bytes before attachment. Protect seed files and ISO as sensitive configuration; never reuse another VM's identity or credentials.
+
+| Activity | Original ISO | Seed ISO |
+|---|---|---|
+| Upstream download | Yes | No |
+| Contains Ubuntu installer | Yes | No |
+| Machine-specific | No | Yes |
+| Attached during installation | Boot DVD | Configuration DVD |
+| Required for normal installed OS | No | No |
+
+Hyper-V creates the virtual hardware; cloud-init discovers NoCloud and Subiquity installs Ubuntu. Attach only the OS VHDX during installation. Monitor the installer and handle any confirmation required by the selected release as directed in AWX-003. Fully unattended behavior is not guaranteed. Verify installed OS boot and remove installation media as directed in AWX-003. Attach the dedicated database disk in AWX-004.
+
+#### What NoCloud contains
+
+NoCloud is a cloud-init datasource that works without a cloud provider or remote metadata service. Our local seed ISO uses the volume label `cidata` and exact root filenames:
+
+| File | Purpose |
+|---|---|
+| `user-data` | Cloud-config containing the Autoinstall mapping: identity, networking, storage, SSH and other installation settings. |
+| `meta-data` | Instance ID and local hostname; use a unique instance ID for each new instance. |
+| `network-config` | Optional separate NoCloud network definition; not planned here because installation networking is defined in Autoinstall user-data. |
+
+Do not append .yaml or .txt to the required filenames. Protect the seed ISO and source files because they can contain password hashes and private network details. Never include SSH private keys or plaintext passwords. The seed is not a backup and is not a general-purpose VM image.
+
+#### Parameter overview and usage matrix
+
+The following tables explain what each value does, where it is consumed and when to obtain it. Customer-selected values depend on the environment; reference defaults are supplied by the runbook; generated values are produced by the later procedure. Examples are illustrative, not approved values or executable configuration. Hyper-V VM name and Linux hostname are distinct fields even when deliberately set to the same value.
+
+| Hyper-V parameter | Purpose and destination | Acquisition / timing |
+|---|---|---|
+| VM name | Hyper-V inventory identity | Choose unused name; reference ubuntu-awx-02; 8.1/8.6 |
+| Generation | UEFI virtual firmware | Reference Gen2; 8.6 |
+| vCPU count | Guest processing capacity | Reference 4; calculate in 8.2 |
+| Startup RAM | Guest memory capacity | Reference 12 GiB; calculate in 8.2 |
+| Dynamic memory | Controls changing guest allocation | Reference disabled; 8.2 |
+| VM configuration directory | Stores VM configuration | Select in 8.3 |
+| OS VHDX path and capacity | Ubuntu system disk | Select path; reference 80 GiB; 8.3 |
+| Database VHDX path and capacity | Dedicated PostgreSQL disk, not attached during OS installation | Select path; reference 40 GiB; 8.3; attach AWX-004 |
+| External switch | Connects guest to intended LAN | Exact switch name; 8.4 |
+| Static MAC | Stable NIC identity; also used in user-data network match | Select and validate in 8.5 |
+| Automatic checkpoints | Controls automatic checkpoint creation | Reference disabled; 8.6 |
+| Secure Boot settings | UEFI boot security and media compatibility | Determine in AWX-002/003; do not assume disabled |
+
+| Ubuntu identity parameter | Purpose and destination | Acquisition / timing |
+|---|---|---|
+| Linux hostname | OS identity; user-data identity.hostname and meta-data local-hostname | Choose valid unique name; 8.6 |
+| Instance ID | cloud-init instance identity; meta-data instance-id | Generate unique value in AWX-002 |
+| Installation username | Initial administrative account; user-data identity.username | Choose in AWX-002 |
+| Password hash | Initial account password verifier; user-data identity.password | Generate securely in AWX-002 |
+| SSH public key | Authorized remote login; user-data ssh.authorized-keys | Required for key-only access; verify matching private key access in AWX-002 |
+| Locale | Language/regional settings; user-data locale | Reference en_US.UTF-8; select in AWX-002 |
+| Keyboard layout | Console input layout; user-data keyboard | Reference us; select in AWX-002 |
+| Time zone | Local OS time; user-data timezone | Example America/New_York; select in AWX-002 |
+
+| Network parameter | Purpose and destination | Acquisition / timing |
+|---|---|---|
+| MAC address | Match correct guest NIC; Hyper-V and user-data network | 8.5; same address in both |
+| IPv4 address | Stable guest address; user-data network addresses | Select unique address in 8.5 |
+| Subnet prefix | Defines local subnet; user-data CIDR address | Confirm in 8.5 |
+| Default gateway | Default route; user-data network routes | Confirm in 8.5 |
+| DNS servers | Name resolution; user-data nameservers | Confirm in 8.5 |
+| DNS search domain | Optional local name suffix; user-data nameservers search | Obtain if needed in 8.5 |
+| DHCPv4 setting | Static versus automatic IPv4; user-data dhcp4 | Configurable DHCP or static; reference static; validate in AWX-002 |
+
+| Installation setting | Purpose and destination | Acquisition / timing |
+|---|---|---|
+| Autoinstall schema version | user-data autoinstall.version | Reference 1; validate against selected installer in AWX-002 |
+| Storage layout and target selection | user-data storage; partition OS VHDX only | Runbook-controlled safe design; AWX-002/003 |
+| SSH server installation | user-data ssh.install-server | Reference true; AWX-002 |
+| SSH password authentication | user-data ssh.allow-pw | Configurable; require usable authentication method; AWX-002 |
+| Packages, updates and installation source | Installer profile and package/update behavior | Runbook-controlled settings established in AWX-002 |
+
+| Media parameter | Purpose and destination | Acquisition / timing |
+|---|---|---|
+| Ubuntu release | OS version and compatibility | Select and verify in AWX-002 |
+| Original Ubuntu ISO filename and absolute path | Verified unmodified boot DVD | Obtain in AWX-002 |
+| Ubuntu ISO SHA-256 | Integrity check against trusted release metadata | Obtain and verify in AWX-002 |
+| Seed ISO filename and absolute path | Hyper-V configuration DVD media | Generate in AWX-002 |
+| Seed ISO volume label | NoCloud discovery | Reference cidata; verify in AWX-002 |
+| Seed ISO contents | Exact root files and validated configuration | Generate and independently inspect in AWX-002 |
+
+#### Illustrative seed data — not executable installation instructions
+
+This excerpt shows how selected parameters map into YAML. It deliberately omits the storage layout and other final settings; do not use it to boot an installer. AWX-002 will provide complete validated files and generation instructions.
+
+```yaml
+#cloud-config
+autoinstall:
+  version: 1
+  identity:
+    hostname: ubuntu-awx-02
+    username: awxadmin
+    password: "<generated-password-hash>"
+  locale: en_US.UTF-8
+  keyboard:
+    layout: us
+  timezone: America/New_York
+  ssh:
+    install-server: true
+    allow-pw: false
+    authorized-keys:
+      - "<customer-ssh-public-key>"
+  network:
+    version: 2
+    ethernets:
+      awx-network:
+        match:
+          macaddress: "02:00:00:00:50:25"
+        dhcp4: false
+        addresses:
+          - 192.168.50.25/24
+        routes:
+          - to: default
+            via: 192.168.50.1
+        nameservers:
+          addresses:
+            - 192.168.50.1
+```
+
+Illustrative meta-data:
+
+```yaml
+instance-id: ubuntu-awx-02-001
+local-hostname: ubuntu-awx-02
+```
+
+#### What happens next
+
+AWX-001.8 collects host and network planning values using the following instructions. AWX-002 covers the two-ISO lifecycle using the planned sequence below. AWX-003 creates the VM, configures virtual hardware, attaches only the OS disk, original Ubuntu ISO and per-VM seed ISO, initiates Autoinstall and verifies the installed OS. AWX-004 attaches and prepares the dedicated database disk. No media acquisition, seed generation or VM creation occurs in AWX-001.8.
+
+### AWX-001.8.1 — Review prerequisite verification results
+
+Complete AWX-001.1–001.6 using the applicable host paths. Review the actual outputs, not just the outer PASS markers. Confirm the intended physical host, supported Windows edition, active Hyper-V and management tools, absence of reported pending restart indicators, healthy reported storage, adequate resources, available external switch and unused proposed VM name. Review hardware event findings if applicable. AWX-001.7 is internal publication/evidence review; customers need not reproduce it. If a required check fails, return to that procedure and resolve the cause before continuing. A successful inventory query is not proof of hardware stability. Unresolved instability or unexplained recurring critical errors that could affect installation require investigation; do not proceed with a known blocking issue. Refresh AWX-001.6 if hardware, VM inventory or workload state changes.
+
+### AWX-001.8.2 — Determine CPU and memory allocation
+
+Use Logical processors, Installed RAM GiB, Available RAM GiB and the existing VM inventory from AWX-001.6. The reference starting configuration for a small local AWX controller is 4 vCPU and 12 GiB static memory, not a universal minimum or production sizing guarantee. Select resources based on expected concurrent jobs, execution environments, database activity and other host workloads. Do not allocate more vCPUs to the new VM than available logical processors; assess concurrent CPU demand separately because logical processor count alone does not guarantee performance.
+
+Calculate estimated remaining available memory = currently available RAM minus proposed AWX startup RAM. Example: 48 GiB available minus 12 GiB = 36 GiB before additional VM overhead and future workload growth. Choose a reserve for Windows, Hyper-V overhead and expected workload growth; for illustration, a further 8 GiB reserve leaves 28 GiB for additional demand. This reserve is an example, not a prescribed minimum. For a separate concurrent-startup budget, add the startup memory of all VMs you intend to run together (including AWX) and allow for host memory and overhead; account for dynamic-memory maximums or realistic peak demand. Do not subtract already running VM allocations twice from current available memory. If the combined budget exceeds installed memory or the current available memory cannot accommodate AWX plus reserve, reduce concurrency, free resources or increase capacity before provisioning. Record practical workload restrictions in your local notes. Recheck capacity immediately before starting the new VM.
+
+### AWX-001.8.3 — Determine storage capacity and placement
+
+Use Get-Disk, Get-Partition and Get-Volume results already collected by AWX-001.6. Match DiskNumber to the partition DriveLetter and then the volume FreeGiB. Two drive letters do not necessarily represent separate physical disks. Select healthy online storage accessible to Hyper-V. Use 80 GiB OS and 40 GiB database VHDX as reference capacities. Allow for VM configuration, runtime files, installation media, checkpoints if any, growth and other workloads. Budget full configured disk capacity even for dynamically expanding VHDX. If both disks use one volume, budget at least 120 GiB plus overhead and reserve on that volume; if separate, budget 80 and 40 GiB plus respective overhead and reserve. Separate physical drives are optional and do not provide redundancy or backup.
+
+In File Explorer inspect the selected parent directories, existing VM folders and free space. In Hyper-V Manager inspect Hyper-V Settings > Virtual Hard Disks and Virtual Machines for defaults; you may choose other suitable locations. Example paths only: C:\Hyper-V\VMs\ubuntu-awx-02, C:\Hyper-V\Disks\ubuntu-awx-02-os.vhdx and E:\Hyper-V\Disks\ubuntu-awx-02-db.vhdx. Select distinct absolute paths, ensure intended parent storage is accessible to the host and Hyper-V service, and ensure no existing VM or VHDX will be overwritten. Do not create directories or change permissions here; R09 creates missing storage parents after confirmation, and actual access and collision checks belong to provisioning. If capacity or access is uncertain, choose another location or resolve the issue before provisioning. Attach only the OS disk during Ubuntu installation; the database disk is attached later in AWX-004.
+
+### AWX-001.8.4 — Select the external virtual switch
+
+Review the switch and physical adapter inventory from AWX-001.6. In Hyper-V Manager select the host > Virtual Switch Manager, inspect the existing external switch and its bound physical adapter. Select an external switch connected to the intended local network, with an active physical link and appropriate network access. Do not select Default Switch, private or internal switches for this reference direct-LAN design. Verify the intended LAN/VLAN with the network administrator or router configuration; adapter link status alone does not establish LAN reachability. If no suitable external switch exists, stop and arrange its configuration before continuing; changing a switch may interrupt host and guest connectivity. Do not modify an existing switch merely to install AWX. The AWX controller is local and does not require OPNsense or membership in the target Kubernetes cluster.
+
+### AWX-001.8.5 — Determine network configuration values
+
+On a Windows machine connected to the intended LAN, open Settings > Network & internet > the active Ethernet connection, or run the read-only command `ipconfig /all`. Identify the adapter serving that LAN (on a Hyper-V host this may be the management vEthernet adapter). Record the IPv4 subnet, subnet mask/prefix, gateway and DNS servers; confirm these with the router or network administrator rather than blindly copying another machine's configuration. Example only: subnet 192.168.50.0/24, gateway 192.168.50.1, DNS 192.168.50.1, candidate guest 192.168.50.25. A /24 mask is 255.255.255.0; other networks may differ.
+
+Inspect the router's LAN, DHCP pool, leases and reservations and the network's static address inventory. Select a usable address within the intended subnet, excluding network/broadcast addresses, gateway, existing assignments and DHCP pool unless explicitly excluded/reserved for this guest. Confirm no other device or offline VM owns the address. Ping and ARP/neighbor checks can reveal conflicts but silence is not proof of availability. If inventory is incomplete, obtain confirmation from the network administrator before using the address. Do not reuse the reference VM's address.
+
+For a static MAC, review the Hyper-V dynamic allocation range and all existing VM adapter MACs from AWX-001.6. Select a unique locally administered unicast MAC outside managed dynamic pools, following local network policy. Example format 02:00:00:00:50:25 (12 hexadecimal digits without separators in Hyper-V); this is illustrative only. Check other hypervisors, offline VMs, router reservations and managed network inventory; local Hyper-V inventory alone is insufficient. If network policy requires a specific allocation, obtain one from the administrator. Record the selected MAC and static IP together. Do not configure the router or VM in this step. Arrange any necessary DHCP exclusion/reservation before using the address. Verify again before provisioning.
+
+### AWX-001.8.6 — Prepare VM configuration values
+
+Keep the following values in local working notes for use in AWX-002 and AWX-003. No signature, acceptance form or public evidence upload is needed. The reference values are recommendations for this local design; use the selection instructions above and retain the separate database disk.
+
+| Value | Reference or acquisition |
+|---|---|
+| VM hostname | ubuntu-awx-02; choose unused valid hostname, use consistently |
+| Generation | 2 (UEFI) |
+| vCPU / startup RAM | 4 / 12 GiB static; section 8.2 |
+| OS / database disk | 80 / 40 GiB VHDX; section 8.3 |
+| VM directory / OS VHDX / database VHDX | Distinct absolute paths; section 8.3 |
+| Automatic checkpoints | Disabled for reference design; not a backup substitute |
+| External switch | Exact selected switch name; section 8.4 |
+| IPv4 / prefix / gateway / DNS | Section 8.5 |
+| Static MAC | Section 8.5 |
+| Ubuntu media / installation account / SSH public key | Determine in AWX-002; never publish passwords or private keys |
+
+### AWX-001.8.7 — Verify readiness and continue
+
+Continue to AWX-002 when required host checks pass, no unresolved blocking hardware issue exists, CPU/memory/storage planning is feasible, a suitable external switch is identified, and network configuration values can be established safely. Complete and verify IP, prefix, gateway, DNS and any other seed inputs before generating the NoCloud seed; confirm MAC, final paths, capacity, target identity and collision checks before VM provisioning. If a required value is unknown, resolve it before the dependent task. If host configuration changes, repeat the relevant read-only verification. No formal customer milestone acceptance is required. Next: AWX-002 — Ubuntu ISO and NoCloud seed. Do not create or start the VM yet.
+
+
+
+## Internal verification and historical records
+
+These records preserve the implementation and publication history. They are not additional customer execution or approval requirements.
+
+## Governing requirements and historical traceability
+
+Use the complete current read-only caller as published, with Boolean true. Preparation-only mode (false) is optional; no separate preparation run or execution authorization is required. Configuration-changing procedures retain explicit authorization. Standalone invocation and executable files are pinned and verified; do not edit downloaded bytes. Automatically discovered values are consistency checks, not independent target proof. No common execution framework or Ansible dependency. See [Implementation Approach](../SecureHeadway-Ansible-AWX-Implementation-Approach.md), [Documentation Framework](../framework/Documentation-Framework-Design.md), [verification](../../verification/AWX-Clean-Rebuild-Verification.md) and [validation register](../../verification/Clean-Rebuild-Validation-Register.md). DOC-SEP-001–074 remain traceable; standalone architecture supersedes embedded executable extraction. [Historical document at accepted baseline](https://github.com/jshealysh/secureheadway-infrastructure/blob/38d071e922dd8a7edafca481faa732640535e962/documentation/installation/AWX-Installation-Runbook.md) preserves prior decisions and acceptance records; do not execute historical procedures. Fresh-host and negative-path coverage remain outstanding. No private host details belong in public evidence.
+
+
+## AWX-001.7 — Cumulative independent verification
+
+2026-12-07: six current customer callers and twelve associated standalone scripts reviewed. All twelve current standalone files matched their immutable pinned versions in content and Git blob; SHA-256 recalculated from ASCII content and matched all twelve pins. Six caller defaults true and BEGIN identifiers reviewed. Existing-host runtime evidence previously reviewed and recorded in Current State Index. No repeat execution required for this scoped review. CIV-01–03 PASS; CIV-04 current status reconciliation; CIV-05 qualified PASS subject to conditional hardware readiness and concurrent workload restrictions; CIV-06 outstanding requirements tracked; CIV-07 qualified (new records sanitized, historical disclosure/private archive review outstanding); CIV-08 ready for formal conditional host acceptance review, not provisioning approval. Fresh-host and negative-path testing, final storage/network/resource decisions, physical identity and LAN uniqueness confirmation before provisioning remain required as applicable. No clean rebuild requirement closed. Internal project AWX-001 accepted on 2026-12-07 for the existing host and customer documentation, subject to conditional readiness and workload restrictions; customers follow AWX-001.8 without formal milestone acceptance. No infrastructure changes.
+
+
