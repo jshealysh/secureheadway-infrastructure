@@ -211,7 +211,7 @@ Proceed to **AWX-002 — Prepare Ubuntu Installation Artifacts** after the requi
 | Document | Description |
 |---|---|
 | [AWX Host Preparation Guide](AWX-Host-Preparation-Guide.md) | Detailed execution instructions and verification procedures for AWX-001. |
-| [AWX Hardware Verification](AWX-Hardware-Verification.md) | Additional hardware verification and troubleshooting information. |
+| [Optional Hardware Troubleshooting](AWX-Host-Preparation-Guide.md#optional-hardware-troubleshooting) | Additional hardware verification and troubleshooting information. |
 | [AWX Architecture](../architecture/AWX-Architecture.md) | Detailed AWX architecture and infrastructure requirements. |
 | [AWX Configuration Baseline](../configuration/AWX-Configuration-Baseline.md) | Reference virtual machine configuration. |
 
