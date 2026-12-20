@@ -1,5 +1,76 @@
 # Secure Headway — AWX Installation Runbook
 
+## 1. Overview
+
+This runbook provides step-by-step instructions for installing, configuring and verifying AWX on a Windows Hyper-V host.
+
+AWX provides a centralized platform for managing and executing Ansible automation. It enables administrators to manage infrastructure, execute playbooks, schedule automation tasks and monitor execution results through a web-based interface.
+
+Upon completion, the administrator will have a fully operational AWX environment ready to support future infrastructure automation.
+
+### 1.1 Target architecture
+
+AWX will operate within a dedicated Ubuntu virtual machine hosted on Windows Hyper-V. The virtual machine will contain a single-node Kubernetes environment using K3s, the AWX Operator, AWX and a dedicated PostgreSQL database.
+
+```mermaid
+flowchart TD
+    A[Administrator / Development Workstation] --> H
+
+    subgraph H[Windows Hyper-V Host]
+        subgraph U[Ubuntu Virtual Machine]
+            subgraph K[Single-node K3s Kubernetes]
+                O[AWX Operator] --> W[AWX Web]
+                O --> T[AWX Task]
+                W --> P[PostgreSQL]
+                T --> P
+            end
+            D1[Operating System Disk]
+            D2[Dedicated Database Disk]
+            K --- D1
+            P --- D2
+        end
+    end
+
+    T -. Future Ansible Automation .-> M[Managed Infrastructure]
+```
+
+AWX is installed independently of the infrastructure it will eventually manage.
+
+### 1.2 Implementation objectives
+
+The installation process will establish:
+
+- A verified Windows Hyper-V host.
+- A dedicated Ubuntu virtual machine.
+- Remote access using SSH with password or SSH key authentication.
+- Dedicated persistent database storage.
+- A single-node K3s Kubernetes environment.
+- An operational AWX Operator.
+- An operational AWX application and PostgreSQL database.
+- Administrative access to the AWX web interface.
+- Verified application and database persistence following a restart.
+- Successful execution of an initial AWX test job.
+
+### 1.3 Implementation scope
+
+This runbook focuses on establishing a local AWX environment for development and testing.
+
+The development and implementation of Ansible automation, management of additional infrastructure and cloud deployment are outside the scope of this runbook.
+
+### 1.4 Supporting documentation
+
+The following documents provide additional information about the architecture, configuration and implementation approach.
+
+| Document | Description |
+|---|---|
+| [Secure Headway Infrastructure Architecture](../architecture/SecureHeadway-Infrastructure-Architecture.md) | Overall infrastructure architecture and component relationships. |
+| [AWX Architecture](../architecture/AWX-Architecture.md) | Detailed AWX architecture, networking and storage. |
+| [AWX Configuration Baseline](../configuration/AWX-Configuration-Baseline.md) | Reference environment configuration. |
+| [Implementation Approach](../SecureHeadway-Ansible-AWX-Implementation-Approach.md) | Implementation strategy and governing requirements. |
+| [Ansible Target Infrastructure Architecture](../architecture/Ansible-Target-Infrastructure-Architecture.md) | Infrastructure intended for future Ansible automation. |
+
+The configuration baseline provides a reference for planning. Installation parameters will be determined by the administrator's environment.
+
 **Target:** A new, client-configured local Hyper-V AWX VM. Choose a unique hostname and configuration for your environment.  
 **Availability:** This guide currently provides procedures through Ubuntu VM installation; later AWX installation procedures are not yet complete. Read-only procedures execute after automated checks; configuration-changing procedures require separate authorization.
 
@@ -12,7 +83,9 @@
 
 Complete applicable prerequisites first. For a fresh installation, skip reset. Historical procedures are in [implementation history](../history/AWX-Implementation-History.md), not executable instructions here.
 
-## 1. Installation controls
+<a id="1-installation-controls"></a>
+
+## Installation controls
 
 Protect all existing VMs, clusters and workloads on the client host. AWX remains local, outside the target cluster; no OPNsense involvement. No cloning, Ansible provisioning or AWS-hosted AWX. Confirm intended target, selected configuration and impact before infrastructure creation, configuration changes, destructive actions and restarts. Customer milestone acceptance and internal publication verification are not required. Read-only verification and diagnostics may execute directly after prerequisite and integrity checks. Each procedure must contain a stable ID/revision, target/account, prerequisites, purpose, expected outcome, complete commented script or manual instructions, BEGIN/END markers, independent PASS/FAIL gates, stop conditions and acceptance criteria. Stop dependent work on failure. Record actual sanitized evidence separately; never publish secrets. Only one approved current revision per step. Pending validation is not verified. Corrected scripts must explain relevant correction rationale in comments and reference history; never edit historical executed bytes.
 
