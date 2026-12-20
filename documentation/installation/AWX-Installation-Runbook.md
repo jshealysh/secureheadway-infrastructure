@@ -71,6 +71,62 @@ The following documents provide additional information about the architecture, c
 
 The configuration baseline provides a reference for planning. Installation parameters will be determined by the administrator's environment.
 
+## 2. Installation Roadmap
+
+The installation of AWX is divided into a series of activities, beginning with preparation of the Hyper-V host and concluding with verification of the operational AWX environment.
+
+Each activity provides instructions for completing and verifying its associated tasks. Complete the applicable activities in the order presented.
+
+### 2.1 Installation activities
+
+| Step | Activity | Objective |
+|---|---|---|
+| AWX-001 | [Prepare the Hyper-V host](#awx-0011--hardware-and-infrastructure-planning) | Verify hardware, operating system and Hyper-V readiness. |
+| AWX-002 | [Prepare Ubuntu installation artifacts](#awx-002--original-ubuntu-iso-and-nocloud-seed-preparation) | Collect installation parameters and prepare the Ubuntu installation media. |
+| AWX-003 | [Create and install the Ubuntu virtual machine](#awx-003--create-and-install-ubuntu-vm-r07) | Create the virtual machine and install Ubuntu. |
+| AWX-003V | [Verify the Ubuntu installation](#awx-003v-r06--verify-ubuntu-vm-installation-reference-test) | Verify the virtual machine, operating system, networking and SSH connectivity. |
+| SSH-KEY | [Configure additional SSH key access — optional](#ssh-key-workflow--reference-testing) | Authorize and configure SSH key access from separate development workstations. |
+| AWX-004 | Configure dedicated database storage | Create, attach and configure persistent database storage. |
+| AWX-005 | Prepare Ubuntu for Kubernetes | Configure the operating system prerequisites for Kubernetes. |
+| AWX-006 | Install and configure K3s | Establish a single-node Kubernetes environment and configure persistent storage for PostgreSQL. |
+| AWX-007 | Install the AWX Operator | Establish the operator responsible for deploying and managing AWX. |
+| AWX-008 | Deploy AWX | Deploy AWX and PostgreSQL, and establish administrative access. |
+| AWX-009 | Verify restart and recovery | Verify that AWX and its database remain operational following a restart. |
+| AWX-010 | Configure and test AWX | Perform initial AWX configuration and execute a test job. |
+| AWX-011/012 | Perform final verification | Verify the completed AWX environment. |
+
+### 2.2 Installation workflow
+
+```mermaid
+flowchart TD
+    A[Prepare Hyper-V Host] --> B[Prepare Ubuntu Installation Artifacts]
+    B --> C[Create and Install Ubuntu VM]
+    C --> D[Verify Ubuntu Installation]
+    D --> E{Additional SSH Key Access Required?}
+    E -->|Yes| F[Configure Workstation SSH Keys]
+    E -->|No| G[Configure Database Storage]
+    F --> G
+    G --> H[Prepare Ubuntu for Kubernetes]
+    H --> I[Install and Configure K3s]
+    I --> J[Install AWX Operator]
+    J --> K[Deploy AWX and PostgreSQL]
+    K --> L[Verify Restart and Recovery]
+    L --> M[Configure and Test AWX]
+    M --> N[Final Verification]
+    N --> O[Operational AWX Environment]
+    class O green
+```
+
+### 2.3 Installation verification
+
+Each installation activity includes verification procedures to confirm successful completion before proceeding to the next activity.
+
+| Result | Action |
+|---|---|
+| PASS | Proceed to the next applicable activity. |
+| FAIL | Resolve the identified issue before proceeding. |
+| REVIEW REQUIRED | Review and resolve the reported findings before proceeding. |
+
 **Target:** A new, client-configured local Hyper-V AWX VM. Choose a unique hostname and configuration for your environment.  
 **Availability:** This guide currently provides procedures through Ubuntu VM installation; later AWX installation procedures are not yet complete. Read-only procedures execute after automated checks; configuration-changing procedures require separate authorization.
 
@@ -89,7 +145,9 @@ Complete applicable prerequisites first. For a fresh installation, skip reset. H
 
 Protect all existing VMs, clusters and workloads on the client host. AWX remains local, outside the target cluster; no OPNsense involvement. No cloning, Ansible provisioning or AWS-hosted AWX. Confirm intended target, selected configuration and impact before infrastructure creation, configuration changes, destructive actions and restarts. Customer milestone acceptance and internal publication verification are not required. Read-only verification and diagnostics may execute directly after prerequisite and integrity checks. Each procedure must contain a stable ID/revision, target/account, prerequisites, purpose, expected outcome, complete commented script or manual instructions, BEGIN/END markers, independent PASS/FAIL gates, stop conditions and acceptance criteria. Stop dependent work on failure. Record actual sanitized evidence separately; never publish secrets. Only one approved current revision per step. Pending validation is not verified. Corrected scripts must explain relevant correction rationale in comments and reference history; never edit historical executed bytes.
 
-## 2. Required installation inputs
+<a id="2-required-installation-inputs"></a>
+
+## Required installation inputs
 
 | Input | Status |
 |---|---|
