@@ -4549,3 +4549,12 @@ Uploaded source digests verified locally; published text retrieved from immutabl
 ## 2026-12-10 — Active installation script directory cleanup
 
 Removed 13 superseded scripts from main, preserving Git history. Compared all 32 prior filenames with current runbook and inspected 19 retained script sources for literal references to obsolete filenames; none found. Final deletion commit b25b57b8c56f1030767e333d88bf0955fd7eea25. Independently retrieved directory: 19 retained files, all blob SHAs unchanged from pre-cleanup checkpoint 5978a29e52e3c161afc628d491b6200252e11c19. No active runbook or script changes. Scope is current installation runbook and retained scripts, not a repository-wide dynamic dependency audit. Next: local preparation reset, published R08, then R06. No infrastructure changes.
+
+## 2026-12-22 — AWX-001.2 R08 Windows Update advisory
+
+Customer approved Windows Update decisions as optional for AWX installation. R07 could block host readiness when the configured update service returned no visible updates but Microsoft listed a newer build. R08 records available updates, build comparison and incomplete update queries as OS-V10 ADVISORY; only OS-V01–09 determine OS-V11 readiness. Pending servicing restarts, supported OS lifecycle and remaining prerequisites retain their previous gates. No update installation, payload download, automatic restart or update-policy change is requested. Security and critical update findings remain visible for customer review.
+
+- Executable R08: 3f980b15c83af9a882b1e3fb59fa5d66605431a5; SHA256 8C9C64A9C29ECD2DE9A4A79A36C28DC3906637C4DC52BCF07A7E5C330985962F.
+- Invocation R07: 56dde3e7784a1b8ea4b2bd084ab9e63bc0a32291; SHA256 DA049A4FA22AC452EBD6EDF8D9ED7CFDFA88EBA9C4001D1E3638D1127A5E4685.
+- Customer caller R07 is in AWX-Host-Preparation-Guide.md; old R07/R06/R06 chain superseded for current use, historical bytes retained.
+- Exact published executable and invocation bytes retrieved and SHA256 checked. Windows PowerShell 5.1 parsing and execution on the intended host remain pending customer validation. User-authored architecture and installation runbook changes in 4fdded3e518838bf754dab1b61a7203ead6cde9a are preserved. No infrastructure changes.
