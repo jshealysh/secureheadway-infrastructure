@@ -13,8 +13,9 @@ All administrators must determine the virtual machine configuration values neede
 Review the [proposed resource allocation](AWX-Installation-Runbook.md#2-required-installation-inputs) against actual concurrent workloads using AWX-001.3. Verify sufficient CPU, memory, disk capacity and network availability; approve unique identity and storage placement before provisioning. Existing-host planning accepted conditionally; final configuration values remain pending. Optional investigation is in [Optional Hardware Troubleshooting](#optional-hardware-troubleshooting).
 
 <a id="awx-0012-r07--windows-operating-system-prerequisites"></a>
+<a id="awx-0012-r08--windows-operating-system-prerequisites"></a>
 
-## AWX-001.2 R08 — Windows operating system prerequisites
+## AWX-001.2 R09 — Windows operating system prerequisites
 
 Objective: perform read-only OS checks for Windows 11 Pro/Enterprise x64. Review hardware planning. Windows lifecycle verification remains required; Windows Update results are advisory only. The customer decides whether and when to install updates. Disabled Hyper-V is a valid fresh-host path; pending restart blocks progression. No update, restart or feature enablement. Verify OS-V01–11 below. Official references: https://learn.microsoft.com/en-us/windows/release-health/windows11-release-information and https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/host-hardware-requirements.
 
@@ -26,40 +27,38 @@ Target: intended physical Windows host, elevated Windows PowerShell 5.1, HTTPS a
 |---|---|---|
 | ComputerName | Automatically discovered | Caller reads $env:COMPUTERNAME; nonblank and matches local name in both associated scripts. |
 | ExecutionApproved | Read-only execution mode | Literal Boolean $true by default; $false optionally performs preparation only. Not a machine property. |
-| HostConfirmed | Customer confirmation | Set $true only after independently confirming the intended physical host; defaults to $false. |
 
-To inspect the automatically discovered value manually, use `$env:COMPUTERNAME` on the physical host. Example output: HYPERV-HOST01. No need to copy this value into the caller. Name consistency is not independent target proof. Do not use an IP, FQDN or VM name. No host IP parameter is required. Only edit the customer configuration values. Publisher-controlled commits, paths and digests must remain unchanged. Temporary filenames are generated automatically.
+To inspect the automatically discovered value manually, use `$env:COMPUTERNAME` on the physical host. Example output: HYPERV-HOST01. No need to copy this value into the caller. Name consistency is not independent target proof. Do not use an IP, FQDN or VM name. No host IP parameter is required. No edits are required for normal execution. Publisher-controlled commits, paths and digests must remain unchanged. Temporary filenames are generated automatically.
 
 ### Immutable associated files
 
 | File | Commit | SHA-256 |
 |---|---|---|
-| [AWX-001.2 R08](https://github.com/jshealysh/secureheadway-infrastructure/blob/3f980b15c83af9a882b1e3fb59fa5d66605431a5/documentation/installation/installation-runbook-scripts/AWX-001.2-R08.ps1) | `3f980b15c83af9a882b1e3fb59fa5d66605431a5` | `8C9C64A9C29ECD2DE9A4A79A36C28DC3906637C4DC52BCF07A7E5C330985962F` |
-| [AWX-001.2.1 R07](https://github.com/jshealysh/secureheadway-infrastructure/blob/56dde3e7784a1b8ea4b2bd084ab9e63bc0a32291/documentation/installation/installation-runbook-scripts/AWX-001.2.1-R07.ps1) | `56dde3e7784a1b8ea4b2bd084ab9e63bc0a32291` | `DA049A4FA22AC452EBD6EDF8D9ED7CFDFA88EBA9C4001D1E3638D1127A5E4685` |
+| [AWX-001.2 R09](https://github.com/jshealysh/secureheadway-infrastructure/blob/0110402e084d7f4d007a3da61bf2f8ad9c789286/documentation/installation/installation-runbook-scripts/AWX-001.2-R09.ps1) | `0110402e084d7f4d007a3da61bf2f8ad9c789286` | `2D35AFEBAFD1FA411396493E2630D3076B569D85C90A9A23DF4671769AF3D38E` |
+| [AWX-001.2.1 R08](https://github.com/jshealysh/secureheadway-infrastructure/blob/9886a0c2a6f478a2ee2077f4ac89534ab4225999/documentation/installation/installation-runbook-scripts/AWX-001.2.1-R08.ps1) | `9886a0c2a6f478a2ee2077f4ac89534ab4225999` | `91E05EF47CC77E04263F80B0F7F0112792508CF6FF7CBDBC011757A3D2762DC9` |
 
 Exact downloaded bytes are verified; do not re-save.
 
 <a id="awx-00122-r06--customer-caller"></a>
+<a id="awx-00122-r07--customer-caller"></a>
 
-### AWX-001.2.2 R07 — Customer caller
+### AWX-001.2.2 R08 — Customer caller
 
-Review both associated files. Copy and run this complete block as published; no edits or separate preparation run are required. Required prerequisite, checksum and syntax checks remain mandatory. Windows Update reporting is non-blocking. Optionally set the Boolean to false for preparation-only troubleshooting. No interactive prompts. Before running, confirm the intended physical host using Settings > System > About and your inventory, then set HostConfirmed to $true in the caller. Leave it false if uncertain. Online update scanning can refresh local scan metadata; no update payload download, installation or restart is requested.
+Review both associated files. Copy and run this complete block as published; no edits or separate preparation run are required. Required prerequisite, checksum and syntax checks remain mandatory. Windows Update reporting is non-blocking. Optionally set the Boolean to false for preparation-only troubleshooting. No interactive prompts. The output displays the observed NetBIOS name and where to verify the intended physical host. No confirmation flag or rerun is required. Online update scanning can refresh local scan metadata; no update payload download, installation or restart is requested.
 
 ```powershell
 & {
-    # AWX-001.2.2 R07 - Customer caller for the verified invocation.
+    # AWX-001.2.2 R08 - Customer caller for the verified invocation.
     # Run locally in elevated Windows PowerShell 5.1 on the physical host.
     $ErrorActionPreference = 'Stop'
     $status = 'FAIL'
-    Write-Host '=== BEGIN AWX-001.2.2 R07 | Windows host ==='
+    Write-Host '=== BEGIN AWX-001.2.2 R08 | Windows host ==='
     try {
         # 1. Automatically discover the local NetBIOS name; do not edit it.
         # This is an observation, not independent target proof.
         $ComputerName = $env:COMPUTERNAME
         # Read-only procedure: true executes after all checks; false optionally prepares only.
         $ExecutionApproved = $true
-        # Set true only after independently confirming the intended physical host.
-        $HostConfirmed = $false
 
         # 2. Reject wrong target, shell, privilege or invalid approval before download.
         if ($PSVersionTable.PSEdition -ne 'Desktop' -or
@@ -78,14 +77,14 @@ Review both associated files. Copy and run this complete block as published; no 
         if ($ExecutionApproved -isnot [bool]) { throw 'ExecutionApproved must be Boolean.' }
 
         # 3. RELEASE METADATA - fixed values; never substitute a moving branch.
-        $SourceCommit = '56dde3e7784a1b8ea4b2bd084ab9e63bc0a32291'
-        $RelativePath = 'documentation/installation/installation-runbook-scripts/AWX-001.2.1-R07.ps1'
-        $ExpectedSHA256 = 'DA049A4FA22AC452EBD6EDF8D9ED7CFDFA88EBA9C4001D1E3638D1127A5E4685'
+        $SourceCommit = '9886a0c2a6f478a2ee2077f4ac89534ab4225999'
+        $RelativePath = 'documentation/installation/installation-runbook-scripts/AWX-001.2.1-R08.ps1'
+        $ExpectedSHA256 = '91E05EF47CC77E04263F80B0F7F0112792508CF6FF7CBDBC011757A3D2762DC9'
         $Url = "https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/$SourceCommit/$RelativePath"
 
         # 4. Download exact bytes to a unique temporary file, without editing.
         $InvocationPath = Join-Path $env:TEMP (
-            'AWX-001.2.1-R07-' + [guid]::NewGuid().ToString() + '.ps1'
+            'AWX-001.2.1-R08-' + [guid]::NewGuid().ToString() + '.ps1'
         )
         Invoke-WebRequest -Uri $Url -OutFile $InvocationPath -UseBasicParsing
         Write-Host "Invocation commit: $SourceCommit"
@@ -107,7 +106,7 @@ Review both associated files. Copy and run this complete block as published; no 
         }
         Write-Host 'Invocation integrity and syntax: PASS'
 
-        # 6. Recheck immediately before invocation and pass both values explicitly.
+        # 6. Recheck immediately before invocation and pass the local name and execution mode explicitly.
         # The child performs its own executable integrity and approval checks.
         # Do not bypass execution policy; retain files for private evidence.
         if ((Get-FileHash -LiteralPath $InvocationPath -Algorithm SHA256).Hash -ne $ExpectedSHA256) {
@@ -115,11 +114,11 @@ Review both associated files. Copy and run this complete block as published; no 
         }
         Write-Host "Observed NetBIOS name: $ComputerName"
         Write-Host "Execution approved: $ExecutionApproved"
-        & $InvocationPath -ComputerName $ComputerName -ExecutionApproved $ExecutionApproved -HostConfirmed $HostConfirmed
+        & $InvocationPath -ComputerName $ComputerName -ExecutionApproved $ExecutionApproved
         if ($ExecutionApproved) { $status = 'EXECUTION PASS' }
         else { $status = 'PREPARATION PASS' }
     } finally {
-        Write-Host "=== END AWX-001.2.2 R07 | Windows host | $status ==="
+        Write-Host "=== END AWX-001.2.2 R08 | Windows host | $status ==="
     }
 }
 ```
@@ -134,13 +133,13 @@ The executable displays OS-V01 through OS-V11 in a consolidated summary. Read HO
 | FAIL | Correct the reported failed prerequisite and rerun. |
 | REVIEW REQUIRED | Resolve the reported uncertainty before continuing. |
 
-OS-V01 requires customer confirmation of the intended physical host. OS-V02–09 verify required operating system prerequisites. Disabled Hyper-V is a valid fresh-host starting state. A pending servicing restart remains a blocking condition.
+OS-V01 verifies local NetBIOS name consistency, not independent physical host identity. The informational message directs the customer to Settings > System > About > Device name to check the intended computer. If it is not the intended host, stop before continuing. No script edit or acknowledgment is required. OS-V02–09 verify required operating system prerequisites. Disabled Hyper-V is a valid fresh-host starting state. A pending servicing restart remains a blocking condition.
 
 **Windows Update (OS-V10):** Advisory only. The script reports visible software updates from the configured update service and attempts to compare the installed build with the highest matching published build. Neither available updates, a newer published build nor an incomplete update query prevents readiness PASS. The scan excludes hidden updates and drivers; it does not establish patch currency or applicability. The customer decides whether and when to install updates using Settings > Windows Update and [Windows 11 release information](https://learn.microsoft.com/en-us/windows/release-health/windows11-release-information). Review security and critical updates promptly under the customer's maintenance policy. No updates are downloaded or installed by this procedure.
 
 For OS-V06 REVIEW REQUIRED, review the applicable [Home and Pro lifecycle](https://learn.microsoft.com/en-us/lifecycle/products/windows-11-home-and-pro) or [Enterprise and Education lifecycle](https://learn.microsoft.com/en-us/lifecycle/products/windows-11-enterprise-and-education). Resolve required findings before continuing. Lifecycle and build HTML parsing are best-effort. Counts distinguish nine required checks and one advisory; OS-V11 is the aggregate of required checks only.
 
-A terminating error or missing summary is not readiness PASS. No formal customer acceptance declaration is required. Maintenance and restarts require separate authorization; rerun after maintenance. Keep actual output private. The final required customer actions section lists only blocking findings and the rerun instruction. See [implementation history](../history/AWX-Implementation-History.md#2026-12-22--awx-0012-r08-windows-update-advisory) for the revision rationale.
+A terminating error or missing summary is not readiness PASS. No formal customer acceptance declaration is required. Maintenance and restarts require separate authorization; rerun after maintenance. Keep actual output private. The final required customer actions section lists only blocking findings and the rerun instruction. See [implementation history](../history/AWX-Implementation-History.md#2026-12-22--awx-0012-r09-physical-host-review) for the revision rationale.
 
 ## AWX-001.3 — Host hardware health verification
 
