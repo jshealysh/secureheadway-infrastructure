@@ -10,16 +10,16 @@ AWX is a persistent management platform, separate from the disposable Ansible-ma
 
 ## 2. Physical and network architecture
 
-| Component | Recorded configuration | State |
-|---|---|---|
-| Development workstation | Windows 11, 172.16.0.14 | Existing |
-| Hyper-V host | 172.16.0.11/24 | Verified after restart |
-| LAN gateway | 172.16.0.1 | Verified |
-| Public Virtual Switch | External, Marvell AQtion 10Gbit Network Adapter, AllowManagementOS=True | Verified |
-| AWX VM | ubuntu-awx-01, 172.16.0.17/24, Gen2, 4 vCPU, 12 GB RAM | Installed |
-| Reference cluster | 172.16.0.40–42, selected VIP 172.16.0.200 | Existing; VIP live state not rechecked |
-| Ansible target | 172.16.0.50–52, selected VIP 172.16.0.201 | Planned |
-| PKI VM | ubuntu-pki-01, 172.16.0.16 | Persistent Ansible-managed target; excluded from routine destructive rebuild |
+| Component               | Recorded configuration                                                  | State                                                                        |
+| ----------------------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Development workstation | Windows 11, 172.16.0.14                                                 | Existing                                                                     |
+| Hyper-V host            | 172.16.0.11/24                                                          | Verified after restart                                                       |
+| LAN gateway             | 172.16.0.1                                                              | Verified                                                                     |
+| Public Virtual Switch   | External, Marvell AQtion 10Gbit Network Adapter, AllowManagementOS=True | Verified                                                                     |
+| AWX VM                  | ubuntu-awx-01, 172.16.0.17/24, Gen2, 4 vCPU, 12 GB RAM                  | Installed                                                                    |
+| Reference cluster       | 172.16.0.40–42, selected VIP 172.16.0.200                               | Existing; VIP live state not rechecked                                       |
+| Ansible target          | 172.16.0.50–52, selected VIP 172.16.0.201                               | Planned                                                                      |
+| PKI VM                  | ubuntu-pki-01, 172.16.0.16                                              | Persistent Ansible-managed target; excluded from routine destructive rebuild |
 
 AWX uses the main LAN directly; OPNsense is not in its communication path. Existing APP, DB and MGMT switches remain separate. The external switch was rebound from Intel to Marvell without changing its identity or the 15 VM adapter assignments. Post-restart host DNS was 8.8.8.8; the route metric was 256, accepted as informational under revised single-uplink criteria.
 
@@ -43,21 +43,23 @@ Selected MetalLB VIPs must be excluded from DHCP allocations; L2 announcements u
 
 ## 3. AWX internal architecture
 
-| Component | Recorded baseline |
-|---|---|
-| Ubuntu | 24.04.5 LTS; installation kernel 6.8.0-151-generic |
-| K3s | v1.37.2+k3s1; containerd 2.3.7-k3s1 |
-| K3s options | --disable traefik --disable servicelb --node-ip 172.16.0.17 --write-kubeconfig-mode 600 |
-| Namespace | awx |
-| AWX Operator | 2.19.1 |
-| AWX | 24.6.1; one replica |
-| PostgreSQL | 15; 15.19 observed during earlier verification |
-| Service | awx-service, ClusterIP 10.43.152.163:80 observed |
-| Execution environment | AWX EE (24.6.1); Ansible Core 2.15.12, Python 3.9.19 observed in smoke test |
+| Component             | Recorded baseline                                                                       |
+| --------------------- | --------------------------------------------------------------------------------------- |
+| Ubuntu                | 24.04.5 LTS; installation kernel 6.8.0-151-generic                                      |
+| K3s                   | v1.37.2+k3s1; containerd 2.3.7-k3s1                                                     |
+| K3s options           | --disable traefik --disable servicelb --node-ip 172.16.0.17 --write-kubeconfig-mode 600 |
+| Namespace             | awx                                                                                     |
+| AWX Operator          | 2.19.1                                                                                  |
+| AWX                   | 24.6.1; one replica                                                                     |
+| PostgreSQL            | 15; 15.19 observed during earlier verification                                          |
+| Service               | awx-service, ClusterIP 10.43.152.163:80 observed                                        |
+| Execution environment | AWX EE (24.6.1); Ansible Core 2.15.12, Python 3.9.19 observed in smoke test             |
 
 ```mermaid
+%%{init: {"flowchart": {"rankSpacing": 120, "subGraphTitleMargin": {"top": 10, "bottom": -10}}}}%%
 flowchart TD
     subgraph VM["ubuntu-awx-01"]
+        direction TB
         subgraph K["Single-node K3s"]
             subgraph NS["Namespace awx"]
                 OP["AWX Operator"] --> CR["AWX custom resource reconciliation"]
@@ -79,18 +81,18 @@ The operator reconciles application resources; the HTTP service routes to the we
 
 ## 4. Storage and startup dependencies
 
-| Property | Recorded baseline |
-|---|---|
-| OS disk | 80 GB; Ubuntu, K3s, images and logs |
-| PostgreSQL disk | 40 GB dynamic VHDX, SCSI 0:3 |
-| Guest device | /dev/sdb1 observed; do not assume on rebuild |
-| Mount | /var/lib/awx-postgresql, ext4, UUID-based fstab |
-| Local PV path | /var/lib/awx-postgresql/data |
-| StorageClass | awx-postgresql, kubernetes.io/no-provisioner, WaitForFirstConsumer |
-| PV | awx-postgresql-pv, 30Gi, RWO, Filesystem, Retain |
-| Node affinity | kubernetes.io/hostname=ubuntu-awx-01 |
-| PVC | awx/postgres-15-awx-postgres-15-0 |
-| Startup dependency | K3s RequiresMountsFor=/var/lib/awx-postgresql |
+| Property           | Recorded baseline                                                  |
+| ------------------ | ------------------------------------------------------------------ |
+| OS disk            | 80 GB; Ubuntu, K3s, images and logs                                |
+| PostgreSQL disk    | 40 GB dynamic VHDX, SCSI 0:3                                       |
+| Guest device       | /dev/sdb1 observed; do not assume on rebuild                       |
+| Mount              | /var/lib/awx-postgresql, ext4, UUID-based fstab                    |
+| Local PV path      | /var/lib/awx-postgresql/data                                       |
+| StorageClass       | awx-postgresql, kubernetes.io/no-provisioner, WaitForFirstConsumer |
+| PV                 | awx-postgresql-pv, 30Gi, RWO, Filesystem, Retain                   |
+| Node affinity      | kubernetes.io/hostname=ubuntu-awx-01                               |
+| PVC                | awx/postgres-15-awx-postgres-15-0                                  |
+| Startup dependency | K3s RequiresMountsFor=/var/lib/awx-postgresql                      |
 
 ```mermaid
 flowchart TD
@@ -139,34 +141,34 @@ Dashed workflow stages are planned, not implemented. Future gates must stop depe
 
 Identifiers introduced for this document; not historical IDs.
 
-| ID | Decision and rationale | Status |
-|---|---|---|
-| ADR-AWX-001 | Dedicated persistent VM preserves management plane during target rebuilds | Implemented |
-| ADR-AWX-002 | Main LAN avoids OPNsense dependency | Implemented |
-| ADR-AWX-003 | Single-node K3s simplifies local management | Implemented; not HA |
-| ADR-AWX-004 | Operator reconciles AWX application resources | Implemented |
-| ADR-AWX-005 | Separate PostgreSQL disk isolates database storage | Implemented |
-| ADR-AWX-006 | Static local PV explicitly maps storage to the dedicated disk | Implemented |
-| ADR-AWX-007 | ClusterIP and SSH forwarding avoid direct external service exposure | Implemented; listener isolation deferred |
-| ADR-AWX-008 | Public GitHub stores automation and sanitized documentation | Implemented for source/manual documentation |
-| ADR-AWX-009 | Preserve reference cluster; separate disposable target | Approved design |
-| ADR-AWX-010 | Automated evidence, documentation and acceptance gates | Approved; pending |
-| ADR-AWX-011 | Explicit authorization for destructive rebuilds | Approved constraint |
-| ARCH-AWX-001 | Independent manual deployment and recovery; no Ansible bootstrap | Approved 2026-12-03 |
-| ADR-AWX-012 | Document portability and cloud migration deltas | Approved constraint |
+| ID           | Decision and rationale                                                    | Status                                      |
+| ------------ | ------------------------------------------------------------------------- | ------------------------------------------- |
+| ADR-AWX-001  | Dedicated persistent VM preserves management plane during target rebuilds | Implemented                                 |
+| ADR-AWX-002  | Main LAN avoids OPNsense dependency                                       | Implemented                                 |
+| ADR-AWX-003  | Single-node K3s simplifies local management                               | Implemented; not HA                         |
+| ADR-AWX-004  | Operator reconciles AWX application resources                             | Implemented                                 |
+| ADR-AWX-005  | Separate PostgreSQL disk isolates database storage                        | Implemented                                 |
+| ADR-AWX-006  | Static local PV explicitly maps storage to the dedicated disk             | Implemented                                 |
+| ADR-AWX-007  | ClusterIP and SSH forwarding avoid direct external service exposure       | Implemented; listener isolation deferred    |
+| ADR-AWX-008  | Public GitHub stores automation and sanitized documentation               | Implemented for source/manual documentation |
+| ADR-AWX-009  | Preserve reference cluster; separate disposable target                    | Approved design                             |
+| ADR-AWX-010  | Automated evidence, documentation and acceptance gates                    | Approved; pending                           |
+| ADR-AWX-011  | Explicit authorization for destructive rebuilds                           | Approved constraint                         |
+| ARCH-AWX-001 | Independent manual deployment and recovery; no Ansible bootstrap          | Approved 2026-12-03                         |
+| ADR-AWX-012  | Document portability and cloud migration deltas                           | Approved constraint                         |
 
 ## 8. Portability
 
-| Component | Kubernetes-portable aspects | EKS/GKE migration considerations |
-|---|---|---|
-| AWX Operator and CR | Declarative resources | Validate supported Kubernetes versions and operator dependencies |
-| Execution environments | OCI images and playbooks | Registry access, architecture, image lifecycle and credentials |
-| K3s | Kubernetes API usage | Replace distribution-specific installation and runtime settings |
-| Local PV | PVC interface | Choose supported CSI storage or external PostgreSQL; migrate and test data |
-| Hyper-V provisioning | None directly | Replace with cloud provisioning and IAM |
-| Main LAN and switches | Service/network intent | VPC networking, routing, security groups/firewall and private access |
-| SSH tunnel | Administrative access pattern | Evaluate private endpoints, bastion or approved access mechanisms |
-| GitHub | Versioned source | Least-privilege authentication and publication controls |
+| Component              | Kubernetes-portable aspects   | EKS/GKE migration considerations                                           |
+| ---------------------- | ----------------------------- | -------------------------------------------------------------------------- |
+| AWX Operator and CR    | Declarative resources         | Validate supported Kubernetes versions and operator dependencies           |
+| Execution environments | OCI images and playbooks      | Registry access, architecture, image lifecycle and credentials             |
+| K3s                    | Kubernetes API usage          | Replace distribution-specific installation and runtime settings            |
+| Local PV               | PVC interface                 | Choose supported CSI storage or external PostgreSQL; migrate and test data |
+| Hyper-V provisioning   | None directly                 | Replace with cloud provisioning and IAM                                    |
+| Main LAN and switches  | Service/network intent        | VPC networking, routing, security groups/firewall and private access       |
+| SSH tunnel             | Administrative access pattern | Evaluate private endpoints, bastion or approved access mechanisms          |
+| GitHub                 | Versioned source              | Least-privilege authentication and publication controls                    |
 
 These are design considerations, not tested cloud deployments. Local simulation is not live production.
 
@@ -205,7 +207,6 @@ SW-VERSION-001–014 formally accepted by user; governing design acceptance comm
 
 Current priority: independent manual AWX creation, operational verification, recovery and complete accepted manual runbook under ARCH-AWX-001 and DOC-RUNBOOK-001. SV-D01 remains COMPLETE; R02 and SW-VERSION-001–014 remain approved design, 14 requirements unimplemented. SV-D02–14 DEFERRED UNTIL ANSIBLE PHASE; no lifecycle framework implementation prerequisite for manual AWX completion. Reproducible infrastructure framework and proposed INFRA-CONFIG-001–010 deferred, not accepted design. Automated disposable provisioning, centralized registry, portable schemas, automated regression library and lifecycle orchestration deferred. Ordinary manual exact release selection, upstream provenance, checksum/trust checks, guarded installation, independent verification, recovery and documentation retained; no safety waiver. Manual evidence may later inform Ansible but does not complete lifecycle milestones. Existing 28 OPEN rebuild requirements, seven remaining Appendix F findings and two scoped closures unchanged. Separate Documentation Framework Design phase and final handover gates retained; no Ansible transition authorized. This decision supersedes earlier sequencing statements requiring lifecycle implementation before manual AWX. AWX-012C.3.6.4.1 manual source/compatibility research NOT AUTHORIZED until separate approval. No infrastructure changes, downloads or research authorized by this reconciliation.
 
-
 ## Local-only AWX and AWS automation direction — 2026-12-04
 
 User direction: complete the manual AWX Installation Runbook, then independently recreate AWX as ubuntu-awx-02 from a new VM, preserving ubuntu-awx-01 as the reference. Manual rebuild, independent verification, recovery and formal acceptance remain required; no cloning or dependency on Ansible. New hostname-specific network, MAC, disk and filesystem inputs require separate approval; do not reuse historical identifiers blindly.
@@ -215,7 +216,6 @@ AWX shall be hosted exclusively on local Hyper-V, not AWS. Intended future role 
 Future design direction, not implementation approval: provision AWS validation resources on demand, verify, preserve evidence and tear down with independent cleanup checks; distinguish persistent artifacts/backups from disposable resources. Separate validation and production accounts/permissions, explicit target identity checks, production approval gates and teardown protection are proposed safeguards requiring design approval. Real production is persistent, not a disposable validation target. AWS resource charges can persist after compute stops; actual cost and resource inventory require later review. Repository layout, exact collections/versions, AWS services, authentication, connectivity, account design and controller retention decisions remain pending. No AWS artifact storage is required for Ansible source.
 
 Phase boundary: no Ansible/AWS implementation, lifecycle framework, infrastructure changes, downloads or K3s research authorized. Existing 28 open rebuild requirements, seven remaining Appendix F findings, two scoped closures and approved SW-VERSION-001–014 design remain unchanged. SV-D02–14 and reproducible infrastructure framework remain deferred. Next step AWX-012C.3.6.4.1 remains NOT AUTHORIZED pending separate approval.
-
 
 ## AWX documentation separation — approved 2026-12-05
 
