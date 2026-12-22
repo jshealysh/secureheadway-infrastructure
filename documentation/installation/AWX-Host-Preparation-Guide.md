@@ -12,9 +12,11 @@ All administrators must determine the virtual machine configuration values neede
 
 Review the [proposed resource allocation](AWX-Installation-Runbook.md#2-required-installation-inputs) against actual concurrent workloads using AWX-001.3. Verify sufficient CPU, memory, disk capacity and network availability; approve unique identity and storage placement before provisioning. Existing-host planning accepted conditionally; final configuration values remain pending. Optional investigation is in [Optional Hardware Troubleshooting](#optional-hardware-troubleshooting).
 
-## AWX-001.2 R07 — Windows operating system prerequisites
+<a id="awx-0012-r07--windows-operating-system-prerequisites"></a>
 
-Objective: perform read-only OS checks for Windows 11 Pro/Enterprise x64. Review hardware planning; lifecycle and Windows Update are checked online, with manual review if inconclusive. Disabled Hyper-V is a valid fresh-host path; pending restart blocks progression. No update, restart or feature enablement. Verify OS-V01–11 below. Official references: https://learn.microsoft.com/en-us/windows/release-health/windows11-release-information and https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/host-hardware-requirements.
+## AWX-001.2 R08 — Windows operating system prerequisites
+
+Objective: perform read-only OS checks for Windows 11 Pro/Enterprise x64. Review hardware planning. Windows lifecycle verification remains required; Windows Update results are advisory only. The customer decides whether and when to install updates. Disabled Hyper-V is a valid fresh-host path; pending restart blocks progression. No update, restart or feature enablement. Verify OS-V01–11 below. Official references: https://learn.microsoft.com/en-us/windows/release-health/windows11-release-information and https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/host-hardware-requirements.
 
 ### Parameter acquisition and approval
 
@@ -32,22 +34,24 @@ To inspect the automatically discovered value manually, use `$env:COMPUTERNAME` 
 
 | File | Commit | SHA-256 |
 |---|---|---|
-| [AWX-001.2 R07](https://github.com/jshealysh/secureheadway-infrastructure/blob/fa37bb678ca4fa9342342faea418a23ccbdcc7c2/documentation/installation/installation-runbook-scripts/AWX-001.2-R07.ps1) | `fa37bb678ca4fa9342342faea418a23ccbdcc7c2` | `B16EE71E4C67D15D4C9F7B60CBD39E3CB363A65F72A7DDF82F5C74C1B22EC3EC` |
-| [AWX-001.2.1 R06](https://github.com/jshealysh/secureheadway-infrastructure/blob/5be77c4de56fe836ac6fefd2f59b3fc81c08a988/documentation/installation/installation-runbook-scripts/AWX-001.2.1-R06.ps1) | `5be77c4de56fe836ac6fefd2f59b3fc81c08a988` | `82E6DF91741B3AA45989B1E87B54823ECD80E555E5789583E9384FCF2A3DED26` |
+| [AWX-001.2 R08](https://github.com/jshealysh/secureheadway-infrastructure/blob/3f980b15c83af9a882b1e3fb59fa5d66605431a5/documentation/installation/installation-runbook-scripts/AWX-001.2-R08.ps1) | `3f980b15c83af9a882b1e3fb59fa5d66605431a5` | `8C9C64A9C29ECD2DE9A4A79A36C28DC3906637C4DC52BCF07A7E5C330985962F` |
+| [AWX-001.2.1 R07](https://github.com/jshealysh/secureheadway-infrastructure/blob/56dde3e7784a1b8ea4b2bd084ab9e63bc0a32291/documentation/installation/installation-runbook-scripts/AWX-001.2.1-R07.ps1) | `56dde3e7784a1b8ea4b2bd084ab9e63bc0a32291` | `DA049A4FA22AC452EBD6EDF8D9ED7CFDFA88EBA9C4001D1E3638D1127A5E4685` |
 
 Exact downloaded bytes are verified; do not re-save.
 
-### AWX-001.2.2 R06 — Customer caller
+<a id="awx-00122-r06--customer-caller"></a>
 
-Review both associated files. Copy and run this complete block as published; no edits or separate preparation run are required. All prerequisite, checksum and syntax checks remain mandatory. Optionally set the Boolean to false for preparation-only troubleshooting. No interactive prompts. Before running, confirm the intended physical host using Settings > System > About and your inventory, then set HostConfirmed to $true in the caller. Leave it false if uncertain. Online update scanning can refresh local scan metadata; no update payload download, installation or restart is requested.
+### AWX-001.2.2 R07 — Customer caller
+
+Review both associated files. Copy and run this complete block as published; no edits or separate preparation run are required. Required prerequisite, checksum and syntax checks remain mandatory. Windows Update reporting is non-blocking. Optionally set the Boolean to false for preparation-only troubleshooting. No interactive prompts. Before running, confirm the intended physical host using Settings > System > About and your inventory, then set HostConfirmed to $true in the caller. Leave it false if uncertain. Online update scanning can refresh local scan metadata; no update payload download, installation or restart is requested.
 
 ```powershell
 & {
-    # AWX-001.2.2 R06 - Customer caller for the verified invocation.
+    # AWX-001.2.2 R07 - Customer caller for the verified invocation.
     # Run locally in elevated Windows PowerShell 5.1 on the physical host.
     $ErrorActionPreference = 'Stop'
     $status = 'FAIL'
-    Write-Host '=== BEGIN AWX-001.2.2 R06 | Windows host ==='
+    Write-Host '=== BEGIN AWX-001.2.2 R07 | Windows host ==='
     try {
         # 1. Automatically discover the local NetBIOS name; do not edit it.
         # This is an observation, not independent target proof.
@@ -74,14 +78,14 @@ Review both associated files. Copy and run this complete block as published; no 
         if ($ExecutionApproved -isnot [bool]) { throw 'ExecutionApproved must be Boolean.' }
 
         # 3. RELEASE METADATA - fixed values; never substitute a moving branch.
-        $SourceCommit = '5be77c4de56fe836ac6fefd2f59b3fc81c08a988'
-        $RelativePath = 'documentation/installation/installation-runbook-scripts/AWX-001.2.1-R06.ps1'
-        $ExpectedSHA256 = '82E6DF91741B3AA45989B1E87B54823ECD80E555E5789583E9384FCF2A3DED26'
+        $SourceCommit = '56dde3e7784a1b8ea4b2bd084ab9e63bc0a32291'
+        $RelativePath = 'documentation/installation/installation-runbook-scripts/AWX-001.2.1-R07.ps1'
+        $ExpectedSHA256 = 'DA049A4FA22AC452EBD6EDF8D9ED7CFDFA88EBA9C4001D1E3638D1127A5E4685'
         $Url = "https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/$SourceCommit/$RelativePath"
 
         # 4. Download exact bytes to a unique temporary file, without editing.
         $InvocationPath = Join-Path $env:TEMP (
-            'AWX-001.2.1-R06-' + [guid]::NewGuid().ToString() + '.ps1'
+            'AWX-001.2.1-R07-' + [guid]::NewGuid().ToString() + '.ps1'
         )
         Invoke-WebRequest -Uri $Url -OutFile $InvocationPath -UseBasicParsing
         Write-Host "Invocation commit: $SourceCommit"
@@ -115,7 +119,7 @@ Review both associated files. Copy and run this complete block as published; no 
         if ($ExecutionApproved) { $status = 'EXECUTION PASS' }
         else { $status = 'PREPARATION PASS' }
     } finally {
-        Write-Host "=== END AWX-001.2.2 R06 | Windows host | $status ==="
+        Write-Host "=== END AWX-001.2.2 R07 | Windows host | $status ==="
     }
 }
 ```
@@ -130,11 +134,13 @@ The executable displays OS-V01 through OS-V11 in a consolidated summary. Read HO
 | FAIL | Correct the reported failed prerequisite and rerun. |
 | REVIEW REQUIRED | Resolve the reported uncertainty before continuing. |
 
-OS-V01 requires customer confirmation of the intended physical host before setting HostConfirmed to true. OS-V02–05 and OS-V07–09 check local prerequisites. Disabled Hyper-V is a valid fresh-host starting state. OS-V06 attempts to read the applicable Microsoft lifecycle HTML table and verify the reported release retirement date. OS-V10 searches the configured Windows Update service online for visible applicable software updates and compares the installed build revision against the highest matching build found on the Microsoft release information page. The scan excludes hidden updates and drivers and does not establish unrestricted Microsoft-wide patch currency. Defender intelligence updates identified by KB2267602 and matching title are advisory. Explicit BrowseOnly optional updates are advisory unless classified as security or servicing. Security, critical, and unclassified updates require review. Advisory updates do not by themselves block readiness, but build comparison still applies. Classification is conservative and depends on WUA metadata. HTML parsing is best-effort and may fail if Microsoft changes its pages; it is not a supported structured lifecycle API.
+OS-V01 requires customer confirmation of the intended physical host. OS-V02–09 verify required operating system prerequisites. Disabled Hyper-V is a valid fresh-host starting state. A pending servicing restart remains a blocking condition.
 
-For OS-V06 REVIEW REQUIRED, check the reported edition and release against the applicable [Home and Pro lifecycle](https://learn.microsoft.com/en-us/lifecycle/products/windows-11-home-and-pro) or [Enterprise and Education lifecycle](https://learn.microsoft.com/en-us/lifecycle/products/windows-11-enterprise-and-education). For OS-V10 REVIEW REQUIRED, check Settings > Windows Update and [Windows 11 release information](https://learn.microsoft.com/en-us/windows/release-health/windows11-release-information), distinguish required updates from optional previews, and resolve required updates and restarts. If the automated result remains REVIEW REQUIRED after these checks, do not treat it as automated PASS; obtain a documented resolution before proceeding. No override is implemented in R07.
+**Windows Update (OS-V10):** Advisory only. The script reports visible software updates from the configured update service and attempts to compare the installed build with the highest matching published build. Neither available updates, a newer published build nor an incomplete update query prevents readiness PASS. The scan excludes hidden updates and drivers; it does not establish patch currency or applicability. The customer decides whether and when to install updates using Settings > Windows Update and [Windows 11 release information](https://learn.microsoft.com/en-us/windows/release-health/windows11-release-information). Review security and critical updates promptly under the customer's maintenance policy. No updates are downloaded or installed by this procedure.
 
-A terminating error or missing summary is not readiness PASS. No formal customer acceptance declaration is required. Maintenance and restarts require separate authorization; rerun after maintenance. Keep actual output private. The final required customer actions section lists outstanding checks and the rerun instruction; counts exclude aggregate OS-V11.
+For OS-V06 REVIEW REQUIRED, review the applicable [Home and Pro lifecycle](https://learn.microsoft.com/en-us/lifecycle/products/windows-11-home-and-pro) or [Enterprise and Education lifecycle](https://learn.microsoft.com/en-us/lifecycle/products/windows-11-enterprise-and-education). Resolve required findings before continuing. Lifecycle and build HTML parsing are best-effort. Counts distinguish nine required checks and one advisory; OS-V11 is the aggregate of required checks only.
+
+A terminating error or missing summary is not readiness PASS. No formal customer acceptance declaration is required. Maintenance and restarts require separate authorization; rerun after maintenance. Keep actual output private. The final required customer actions section lists only blocking findings and the rerun instruction. See [implementation history](../history/AWX-Implementation-History.md#2026-12-22--awx-0012-r08-windows-update-advisory) for the revision rationale.
 
 ## AWX-001.3 — Host hardware health verification
 
