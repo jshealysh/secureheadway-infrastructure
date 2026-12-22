@@ -4558,3 +4558,12 @@ Customer approved Windows Update decisions as optional for AWX installation. R07
 - Invocation R07: 56dde3e7784a1b8ea4b2bd084ab9e63bc0a32291; SHA256 DA049A4FA22AC452EBD6EDF8D9ED7CFDFA88EBA9C4001D1E3638D1127A5E4685.
 - Customer caller R07 is in AWX-Host-Preparation-Guide.md; old R07/R06/R06 chain superseded for current use, historical bytes retained.
 - Exact published executable and invocation bytes retrieved and SHA256 checked. Windows PowerShell 5.1 parsing and execution on the intended host remain pending customer validation. User-authored architecture and installation runbook changes in 4fdded3e518838bf754dab1b61a7203ead6cde9a are preserved. No infrastructure changes.
+
+## 2026-12-22 — AWX-001.2 R09 physical host review
+
+Customer directed that normal execution must not require editing the caller to clear host identity review. R09 removes HostConfirmed from the executable, invocation and caller. OS-V01 PASS describes observed local NetBIOS name consistency only; mismatched or missing name still terminates execution. Independent physical host verification remains an informational customer review (Settings > System > About > Device name and local inventory); stop if the host is not the intended computer. No user acknowledgment or script edit is required. R08 Windows Update advisory behavior and all other required checks are unchanged.
+
+- Executable R09: 0110402e084d7f4d007a3da61bf2f8ad9c789286; SHA256 2D35AFEBAFD1FA411396493E2630D3076B569D85C90A9A23DF4671769AF3D38E.
+- Invocation R08: 9886a0c2a6f478a2ee2077f4ac89534ab4225999; SHA256 91E05EF47CC77E04263F80B0F7F0112792508CF6FF7CBDBC011757A3D2762DC9.
+- Customer caller R08 is in AWX-Host-Preparation-Guide.md; previous R08/R07/R07 chain superseded for current use. Historical bytes retained.
+- Published script bytes independently retrieved and matched to local SHA256. Windows PowerShell 5.1 syntax/runtime validation pending on customer host. Only AWX-001.2 procedure changed; later host procedures retain their existing requirements. No infrastructure changes.
