@@ -4567,3 +4567,12 @@ Customer directed that normal execution must not require editing the caller to c
 - Invocation R08: 9886a0c2a6f478a2ee2077f4ac89534ab4225999; SHA256 91E05EF47CC77E04263F80B0F7F0112792508CF6FF7CBDBC011757A3D2762DC9.
 - Customer caller R08 is in AWX-Host-Preparation-Guide.md; previous R08/R07/R07 chain superseded for current use. Historical bytes retained.
 - Published script bytes independently retrieved and matched to local SHA256. Windows PowerShell 5.1 syntax/runtime validation pending on customer host. Only AWX-001.2 procedure changed; later host procedures retain their existing requirements. No infrastructure changes.
+
+## 2026-12-22 — AWX-001.3 hardware verification without caller edits
+
+Customer directed that the hardware verification caller must not require script changes to clear HW-H01. Executable R06 removes the host confirmation flag; HW-H01 PASS describes local NetBIOS name consistency and elevation only. Independent intended-host review is informational (Settings > System > About > Device name; stop if wrong host). Missing/mismatched local name still terminates. Removed the event resolution flag as well: only if relevant events exist, the script asks whether all matching events in the reported interval have been investigated and explained or resolved without outstanding or recurring concerns. Explicit Y confirms customer evidence; N, blank or unavailable prompt retains REVIEW REQUIRED. Genuine hardware findings remain blocking. No script edits, automatic remediation, log clearing or new infrastructure changes.
+
+- Executable AWX-001.3.4 R06: cd19d9debebd239a93d658ccdc38add9f9cf7c4b; SHA256 1612F8CE38F95A85369A9C159C35542E9B128D975AFDEF83CCF0341E9770B23A.
+- Invocation AWX-001.3.3 R06: 00b29db66bc50403111c6b147d718fc1ed3e9eb2; SHA256 AD5BD05DA1D919997F1B2FB9C38C3AE7DAC9568A10334E64E40A03384A899FA0.
+- Caller AWX-001.3.5 R08: AWX-Host-Preparation-Guide.md. Previous R05/R05/R07 chain superseded for current use; historical bytes retained.
+- Published script bytes independently retrieved and SHA256 verified. PowerShell 5.1 syntax and Windows runtime testing pending customer execution. Main installation runbook unchanged.
