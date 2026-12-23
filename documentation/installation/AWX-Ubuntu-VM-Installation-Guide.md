@@ -29,17 +29,19 @@ try {
 
 Require `INSTALLATION_STARTED`.
 
-## AWX-003C R01 — Complete Ubuntu VM installation
+<a id="awx-003c-r01--complete-ubuntu-vm-installation"></a>
 
-After the installer has successfully completed, run this on the Hyper-V host in elevated Windows PowerShell 5.1. This also supports an existing R07 installation with one or both ISOs still attached. Confirm successful installation and authorize graceful shutdown, media detachment, disk boot and restart at the single prompt. Do not confirm if installation is still running or failed. No forced shutdown, disk deletion or reset. If shutdown fails, stop and investigate. The timeout applies to polling after the Hyper-V shutdown command returns. Runtime acceptance pending.
+## AWX-003C R02 — Complete Ubuntu VM installation
+
+After the installer has successfully completed, run this on the Hyper-V host in elevated Windows PowerShell 5.1. This also supports an existing R07 installation with one or both ISOs already detached. Confirm successful installation and authorize graceful shutdown, media detachment, disk boot and restart at the single prompt. Do not confirm if installation is still running or failed. No forced shutdown, disk deletion or reset. If shutdown fails, stop and investigate. The shutdown timeout applies to polling after the Hyper-V shutdown command returns. R02 waits up to 60 seconds for both DVD paths to be empty and both media types to report None before setting disk boot and restarting. If detachment is not verified, the VM remains off; investigate before rerunning the unchanged caller. R02 runtime acceptance pending.
 
 ```powershell
 $ErrorActionPreference = 'Stop'
-$uri = 'https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/7787028358fed7c44c753365f3eb491976492347/documentation/installation/installation-runbook-scripts/AWX-003C-R01.ps1'
-$expected = 'C0908149A846E158BF1D55A076BE03B9CDF965799CE96854CF2EB45CEE674782'
+$uri = 'https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/4a48ff765be3690c5d32b6a3440b42e3210955bb/documentation/installation/installation-runbook-scripts/AWX-003C-R02.ps1'
+$expected = 'ECF6C90458370D19FD00968B604D81E1678CA933776C26AF89B2AB55B413A4C9'
 $dir = Join-Path $env:TEMP ('AWX-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $dir | Out-Null
-$file = Join-Path $dir 'AWX-003C-R01.ps1'
+$file = Join-Path $dir 'AWX-003C-R02.ps1'
 try {
  Invoke-WebRequest -UseBasicParsing -Uri $uri -OutFile $file
  if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -cne $expected) { throw 'Checksum mismatch.' }
