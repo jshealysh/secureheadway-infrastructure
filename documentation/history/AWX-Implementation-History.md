@@ -4576,3 +4576,11 @@ Customer directed that the hardware verification caller must not require script 
 - Invocation AWX-001.3.3 R06: 00b29db66bc50403111c6b147d718fc1ed3e9eb2; SHA256 AD5BD05DA1D919997F1B2FB9C38C3AE7DAC9568A10334E64E40A03384A899FA0.
 - Caller AWX-001.3.5 R08: AWX-Host-Preparation-Guide.md. Previous R05/R05/R07 chain superseded for current use; historical bytes retained.
 - Published script bytes independently retrieved and SHA256 verified. PowerShell 5.1 syntax and Windows runtime testing pending customer execution. Main installation runbook unchanged.
+
+## 2026-12-22 — AWX-003C R02 guide publication correction
+
+During the clean-installation retest the R01 completion caller failed at immediate media verification. Subsequent read-only inventory showed the VM Off, operating normally, with both DVD paths empty and both media types None. This supports a transient media-state reporting explanation but does not establish its exact cause. The repository already contained R02 with bounded 60-second polling for two empty DVD drives and media type None; the supporting guide still pinned R01. Updated the guide to select R02 rather than create another script revision. Preserved historical bytes and original runbook anchor. No VM reset, infrastructure changes or manual media change performed by the assistant.
+
+- R02 pinned commit: 4a48ff765be3690c5d32b6a3440b42e3210955bb; SHA256 ECF6C90458370D19FD00968B604D81E1678CA933776C26AF89B2AB55B413A4C9 (retrieved exact bytes from immutable reference).
+- Updated supporting guide commit: 225a5cf857e847d6a98e6324a54d04234be026a1.
+- Next: rerun R02 on the recorded VM; already detached media is supported. Require READY_FOR_VERIFICATION and then AWX-003V. Recovery-path runtime and fresh detachment timing validation remain pending.
