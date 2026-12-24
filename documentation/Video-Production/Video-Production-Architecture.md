@@ -1,6 +1,6 @@
 # Secure Headway — Video Production Architecture
 
-**R02 · 2026-12-24**
+**R03 · 2026-12-24**
 
 ## Baseline design
 
@@ -12,7 +12,8 @@ flowchart TD
   H --> C[ChatGPT desktop / Codex]
   C -->|local MCP| M[Blackmagic ResolveMCP.exe]
   M --> R[Resolve Studio]
-  H --> O[OBS and media workflow - proposed]
+  W --> O[User screen capture with OBS - proposed]
+  O -->|approved local file transfer| S
   R --> S[Local project and media storage]
   W --> G[GitHub documentation]
   C --> G
@@ -47,7 +48,11 @@ E:\VideoProduction\Research\SH-VIDEO-MCP-001\
     └── Rendered\
 ```
 
-Resolve manages project metadata in the library, independently of media locations. Imported sources stay in Assets; project-generated media uses ResolveMedia, proxies use ProxyMedia, processed cache uses CacheClip, and stills use Gallery. ProjectBackups is reserved for explicit exports (not yet tested); Rendered is for final output. The three supported setting values matched exactly via MCP; ProxyMedia was configured and saved by the user in the GUI but not independently retrieved or visually reconfirmed at the new path. Directory creation is user-reported; filesystem permissions, free space and actual write operation remain .11.1 preflight items. This isolates configured research paths, not all application-level caches or host state. No permanent production library design is approved yet. Keep database, media, backups, raw evidence and renders out of Git.
+Resolve manages project metadata in the library, independently of media locations. Imported sources stay in Assets; project-generated media uses ResolveMedia, proxies use ProxyMedia, processed cache uses CacheClip, and stills use Gallery. ProjectBackups is reserved for explicit exports (not yet tested); Rendered is for final output. The three supported setting values matched exactly via MCP; ProxyMedia was configured and saved by the user in the GUI but not independently retrieved or visually reconfirmed at the new path. Subsequent .11.1 local PowerShell verified all 11 directories and 9 media/output directories using unique temporary write/read/cleanup probes; 3.754 TB available. Library/Evidence write probes excluded; Resolve-generated writes and render performance remain untested. This isolates configured research paths, not all application-level caches or host state. No permanent production library design is approved yet. Keep database, media, backups, raw evidence and renders out of Git.
+
+## Proposed screen recording and collaborative narration workflow
+
+The user records actual technical procedures personally; AI assists with storyboard, narration script, graphics, editing, alignment and review. Record short segments based on authoritative documentation step IDs (e.g. SSH-KEY-001/002/000/003/004/005), without requiring live narration. Propose recording on the development workstation using OBS (including approved RDP windows if appropriate), then transfer sanitized footage through existing authorized local file sharing to the editing host. Record only authorized windows; avoid private keys, credentials, confidential infrastructure and notifications. Review recordings against pinned documentation and build narration from the observed actions. Preserve raw authorized media locally; trim waits, synchronize narration, add captions and verify technical accuracy. Resolve Studio 21.2.2 has documented voiceover/audio recording but no verified Windows desktop recording feature; do not assume it can replace OBS. OBS setup, display/window/RDP capture behavior, codecs, transfer, synchronization and privacy review remain proposed for SH-VIDEO-REC-001 after the current proof of concept. No OBS install or production recording authorized by this milestone.
 
 ## Controls
 

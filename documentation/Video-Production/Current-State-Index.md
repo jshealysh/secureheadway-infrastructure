@@ -1,8 +1,8 @@
 # Secure Headway — Video Production Current State Index
 
-**Checkpoint:** 2026-12-24 · R04  
+**Checkpoint:** 2026-12-24 · R05  
 **Scope:** Separate research workstream; AWX installation work remains unchanged.  
-**Current activity:** SH-VIDEO-MCP-001.11 — prepare and import research media, authorized; .11.1 folder/access preflight remains, .11.2 storyboard proposed for review.
+**Current activity:** SH-VIDEO-MCP-001.12 — assemble and inspect the sample timeline; user authorized 2026-12-24.
 
 ## Governing references
 
@@ -28,9 +28,12 @@
 | .8 capability inventory | COMPLETE | 19 tools discovered, 6 exercised; reconciled R01 |
 | .9 virtual desktop verification | COMPLETE | Native status/getter calls returned matching state; user confirmed separate virtual desktops and supplied Resolve screenshot |
 | .10 research project creation | COMPLETE | Created and saved `SH-VIDEO-MCP-001-POC` in Local Database; matching identity, list entry, empty project; visual confirmation supplied |
-| .10 follow-up: research library and storage | COMPLETE within configuration scope | Dedicated local library, active copy, empty baseline; 13 PASS, 0 FAIL, 1 automated UNVERIFIED (proxy GUI-configured); filesystem access not tested |
-| .11 media preparation and import | NEXT — AUTHORIZED | Directory structure created by user; finish free-space/write preflight, then storyboard, approved assets and narration before import |
-| .12–.13 timeline, rendering | NOT STARTED | Separate authorization required |
+| .10 follow-up: research library and storage | COMPLETE within configuration scope | Dedicated local library, active copy, empty baseline; 13 PASS, 0 FAIL, 1 automated UNVERIFIED (proxy GUI-configured); later filesystem preflight passed |
+| .11.1–.11.4 | COMPLETE | 11 directories present, 9 write/read/cleanup tests passed; 3.754 TB reported available; approved storyboard and user-approved narration, four PNGs and four WAVs transferred |
+| .11.5–.11.6 | COMPLETE (reported) | 8/8 checksum/size/property/path matches, two bins (Visuals/Narration), project saved and separate post-save getter pass; zero timelines; Resolve playback/reopen not tested |
+| .12 timeline | NEXT — AUTHORIZED | One 1920×1080, 30 fps, 900-frame timeline; native preflight, assembly, save, separate getter/readback and user playback validation |
+| .13 rendering | NOT STARTED | Separate authorization required |
+| SH-VIDEO-REC-001 | PROPOSED | User records screens; collaborative narration and sync; test OBS after current proof of concept |
 | SH-VIDEO-001 instructional video | PLANNING | Source references identified, not yet pinned for production |
 
 ## Constraints
@@ -39,4 +42,4 @@ Existing Hyper-V workflows must remain operational. Native local MCP only; no pu
 
 ## Continuation
 
-Review the linked research documents. The reference research root is `E:\VideoProduction\Research\SH-VIDEO-MCP-001` (user-selected, not a customer requirement). The dedicated local library `SecureHeadway-Research` resides in `ProjectLibrary` under that root (user-confirmed physical location). The original `Local Database` remains registered; the original project was preserved by copying rather than moving. All further research operates on the copy in `SecureHeadway-Research` only. The project-relative folders are under `SH-VIDEO-MCP-001-POC`. Finish the .11.1 non-destructive filesystem preflight (existence, free space and write access in approved research folders only), then review the .11.2 storyboard. Use sanitized assets and approved narration before bounded native MCP import. Verify target library AND project name on every operation; the two libraries contain identically named projects. Timeline construction, rendering and unrestricted scripting remain deferred. Do not claim completion without evidence.
+Review the linked research documents. The reference research root is `E:\VideoProduction\Research\SH-VIDEO-MCP-001` (user-selected, not a customer requirement). The dedicated local library `SecureHeadway-Research` resides in `ProjectLibrary` under that root (user-confirmed physical location). The original `Local Database` remains registered; the original project was preserved by copying rather than moving. All further research operates on the copy in `SecureHeadway-Research` only. The project-relative folders are under `SH-VIDEO-MCP-001-POC`. Continue .12 using the [runbook](Research/SH-VIDEO-MCP-001/Implementation-Runbook.md#12--construct-and-inspect-sample-timeline-authorized). Eight assets already imported and saved; do not repeat import or create additional bins. Check both active library AND project before each write. Verify declared/native method support and exact resolution/frame-rate, track counts, source identity, start-relative frame offsets and durations. No rendering until separately authorized. Verify user playback and legibility after assembly; reopen/restore not performed. Do not claim completion without evidence.

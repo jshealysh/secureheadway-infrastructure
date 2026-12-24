@@ -1,6 +1,6 @@
 # SH-VIDEO-MCP-001 — Verification Results
 
-**R04 · 2026-12-24**  
+**R05 · 2026-12-24**  
 Evidence was received from user-provided PowerShell output, screenshots and local Codex inventory. This document records observations; repository review did not re-run the host tests.
 
 | ID | Observation | Result |
@@ -16,8 +16,10 @@ Evidence was received from user-provided PowerShell output, screenshots and loca
 | .9 | Native MCP status and project getters successful while on separate virtual desktops (user confirmed); Resolve Cut workspace visually observed | PASS (bounded scope; see evidence below) |
 | .10 | Disposable project creation and save | PASS — native create/save/list/identity results and user screenshot |
 | .10 follow-up | Research library and project working folders | PASS within configuration scope — 13 PASS, 0 FAIL, 1 automated UNVERIFIED |
-| .11 | Media preparation and import | AUTHORIZED — NOT TESTED |
-| .12–.13 | Timeline and rendered output | NOT TESTED |
+| .11.1–.11.4 | Directory readiness and approved media | PASS — 11 directories, 9 write/read/cleanup; 3.754 TB free; 4 graphics and 4 narration files transferred, user listening acceptance |
+| .11.5–.11.6 | Media preparation and import | PASS — 8/8 hashes, sizes, properties and source paths; 2 bins, save and separate post-save getters |
+| .12 | Timeline | AUTHORIZED — NOT TESTED |
+| .13 | Rendered output | NOT TESTED |
 
 Reported memory configuration: system 127.3 GB; Resolve limit 95.5 GB; Fusion cache limit 71.6 GB, included within Resolve allowance. These are limits not reservations or observed usage. Proposed lower test limits (64/32 GB) were not applied. Actual resource contention and hardware stability remain unverified.
 
@@ -129,4 +131,56 @@ Final tools: native `get_resolve_status` and `run_script` only. Reported respons
 }
 ```
 
-Configuration verification only: the local client did not test physical directory existence, available capacity, write access, project backup/restore, actual proxy/cache generation or rendering. No claim of full application-level isolation. User approved reconciliation/publication and proceeding to .11 on 2026-12-24. Next: .11.1 bounded filesystem preflight, .11.2 storyboard review; no actual media imported yet.
+Configuration verification only: the local client did not test physical directory existence, available capacity, write access, project backup/restore, actual proxy/cache generation or rendering. No claim of full application-level isolation. User approved reconciliation/publication and proceeding to .11 on 2026-12-24. At this checkpoint .11 preflight and media import had not begun; subsequent .11 evidence follows.
+
+## .11.1 — Directory readiness (2026-12-24)
+
+Authorized local PowerShell verified 11/11 required directories, 9/9 media/output write/read tests and 9/9 cleanup checks, zero remaining temporary files, exit code 0. Unique GUID names with CreateNew, one byte written/flushed/read back, DeleteOnClose and absence verification. ProjectLibrary excluded from writes, Evidence existence only. 3,754,220,040,192 of 4,000,768,323,584 bytes available (93.84%, decimal 3.754 TB). Tests establish executing user's filesystem access, not Resolve background-process writes. No unrelated directory or asset modifications.
+
+## .11.2–.11.4 — Storyboard and generated assets (2026-12-24)
+
+Approved research storyboard: **Secure Headway — AI-Assisted Video Production**. Four static original 1080p graphics, provisional navy/cyan/Inter styling (not approved brand identity), one AI-generated English narrator, no background music or real infrastructure data. User approved storyboard and subsequently accepted narration by listening. The original narration manifest's pending listening-review flag is historical; preserve it and record user acceptance separately. 
+
+| Scene | Visual | Narration (approved script) | Duration | Offset (frames at 30 fps) |
+|---|---|---|---:|---:|
+| S01 | Introduction | Welcome to Secure Headway's AI-assisted video production research. | 5 s | 0 |
+| S02 | Architecture | Using ChatGPT and Codex, we connect to DaVinci Resolve Studio through its native Model Context Protocol integration. | 10 s | 150 |
+| S03 | Workflow | Our process combines media preparation, timeline assembly, rendering and output verification. | 10 s | 450 |
+| S04 | Conclusion | Secure Headway. Technical education and training. | 5 s | 750 |
+
+Asset packages R01 contained PNG RGB/sRGB 1920×1080 and 48 kHz/16-bit/stereo PCM WAV. Narration generated as one 30-second take, +6 dB gain and split at quiet scene boundaries; no independent auditory review by the generating assistant. User accepted voice and delivery. On host, all eight source file sizes, SHA-256 values, technical properties and native Resolve source paths matched, as reported below. Files retained outside Git.
+
+Screenshots show four PNG files and manifest in Visuals, four WAV files and manifest in Narration. Original R01 manifests archived locally; the audio manifest says listening review pending at creation, but user separately listened and replied that it was fine. This supersedes pending review for user acceptance, not a comprehensive independent speech transcription test. No approved corporate logo or final brand style. No music, no actual infrastructure details. 
+
+## .11.5–.11.6 — Native media import and verification (2026-12-24)
+
+Source report supplied by the user as Markdown. Host read-only PowerShell compared the two R01 manifests with actual files: 8/8 SHA-256, exact size and file property checks; 4 PNG RGB/sRGB 1920×1080; 4 PCM WAV 48 kHz, 16-bit, two channels, 5/10/10/5 seconds, 30 seconds total. Expected SHA-256 below from the generated manifests; supplied host report confirms matches (did not return raw computed hash values). Combined size 6,178,012 bytes.
+
+| File | Bytes | Expected SHA-256 (manifest) | Host match |
+|---|---:|---|---|
+| SH-VIDEO-MCP-001-S01-Introduction.png | 107127 | `0dc6ee73263a983f4308b01093cc0569bfb8d0d8442f484a5b36b4ce81d5d6d3` | PASS |
+| SH-VIDEO-MCP-001-S02-Architecture.png | 111468 | `d83dc04ae680b23ae46b51aaf055fe7f6d8015e5d743b5533a4e9a59d76450f1` | PASS |
+| SH-VIDEO-MCP-001-S03-Workflow.png | 110374 | `9cd50041f4c2fe7d17d9228dd710cf8a8e7f6ca2ba912286cd5b84102f5b9a3b` | PASS |
+| SH-VIDEO-MCP-001-S04-Conclusion.png | 88867 | `d1567f8234cf680ba75feebf8018f570f5ea43286992f5531466c16425530ea5` | PASS |
+| SH-VIDEO-MCP-001-S01-Introduction-Narration.wav | 960044 | `4edbed0cf2615d4106b494dd39c244b29fdd97bffc5794f4c8fcafc44d55de4f` | PASS |
+| SH-VIDEO-MCP-001-S02-Architecture-Narration.wav | 1920044 | `f0a0fc369c42cd6d27aaa30fc94e059e4da746476272a72a0c9c0955b74944bb` | PASS |
+| SH-VIDEO-MCP-001-S03-Workflow-Narration.wav | 1920044 | `3b449a45b3abfb735d15bbf30d01509239518233d9af83b982d4a2a7c68e18a0` | PASS |
+| SH-VIDEO-MCP-001-S04-Conclusion-Narration.wav | 960044 | `9079aed9d46fe218d77fe4b736636b29a5f48692c5da06daf9fbd40b3515ac8d` | PASS |
+
+Native preflight returned running/21.2.2 and build 21.2.2.9, Local/SecureHeadway-Research, SH-VIDEO-MCP-001-POC, 0 timelines/clips/bins. Created Visuals and Narration only, selected each by identity, imported explicit four-file path lists from E:\VideoProduction\Research\SH-VIDEO-MCP-001\SH-VIDEO-MCP-001-POC\Assets. Source path comparisons used GetClipProperty("File Path"); no wildcard, JSON, ZIP or other source imports.
+
+Actual reported import response:
+```json
+{"result":{"Visuals":{"created":true,"selected":true,"returned":4,"matched":true},"Narration":{"created":true,"selected":true,"returned":4,"matched":true}}}
+```
+
+Actual reported verification/save and separate post-save read-only response (identical fields except save/verified flag):
+```json
+{"result":{"version":"21.2.2.9","library":{"ProjectLibraryType":"Local","ProjectLibraryName":"SecureHeadway-Research"},"project":"SH-VIDEO-MCP-001-POC","timelines":0,"root_clips":0,"bins":2,"nested":0,"counts":{"Visuals":4,"Narration":4},"exact_paths":{"Visuals":true,"Narration":true},"saved":true}}
+```
+
+```json
+{"result":{"version":"21.2.2.9","library":{"ProjectLibraryType":"Local","ProjectLibraryName":"SecureHeadway-Research"},"project":"SH-VIDEO-MCP-001-POC","timelines":0,"root_clips":0,"bins":2,"nested":0,"counts":{"Visuals":4,"Narration":4},"exact_paths":{"Visuals":true,"Narration":true},"verified":true}}
+```
+
+Tools: native get_resolve_status, search_scripting_api, get_scripting_api, get_docs, run_script. Four script invocations: read-only preflight, authorized bin/import, separate getter verification and conditional save, separate post-save getter. Source check via read-only PowerShell only; no unsafe script, library switch, timeline setting change, render or unrelated modification reported. 8/8 source integrity and 8/8 exact Resolve paths, 2/2 bins, save and post-save PASS, 0 unexpected errors. Resolve-decoded appearance, actual timeline playback, independently computed checksum inside Resolve, restart/reopen persistence and rendering remain not tested. User approved cumulative publication and .12 timeline assembly on 2026-12-24. No actual .12 timeline created yet in the supplied evidence.

@@ -4,7 +4,7 @@
 **Target** Locally registered `davinci_resolve` server · DaVinci Resolve Studio 21.2.2 (build 9; executable version 21.2.2.9)  
 **Scope** Initial read-only discovery and subsequent bounded project creation/save and research storage verification in the local Codex conversation
 
-**Revision:** R03 · 2026-12-24 · Updated with .10 method results and subsequent library/storage getter evidence; initially reconciled from the locally generated inventory. Original source SHA-256: `9c9e4d9c3beca3e52d1a44938ea48e656c51feb5eb616ceb1aae16c6370f7b41`. The original remains in local/user storage; this public edition summarizes vendor descriptions and retains tool names, parameter types, method identifiers and reported observations. Evidence was supplied by the local Codex session; the repository reviewer did not independently repeat the MCP calls.
+**Revision:** R04 · 2026-12-24 · Updated with .10 method results, library/storage getters and .11 bin/import verification; initially reconciled from the locally generated inventory. Original source SHA-256: `9c9e4d9c3beca3e52d1a44938ea48e656c51feb5eb616ceb1aae16c6370f7b41`. The original remains in local/user storage; this public edition summarizes vendor descriptions and retains tool names, parameter types, method identifiers and reported observations. Evidence was supplied by the local Codex session; the repository reviewer did not independently repeat the MCP calls.
 
 ## Findings
 
@@ -89,6 +89,10 @@ Native `get_resolve_status`, documentation and search tools, and sandboxed `run_
 ### Subsequent verification — research library and storage (E14–E15)
 
 The user created a separate local project library and copied the disposable project using Resolve's GUI. Read-only native tools (already exercised in earlier phases) confirmed continued connectivity and the active copy. `ProjectManager.GetCurrentProjectLibrary`, `GetProjectLibraryList`, `GetCurrentProject` and `GetProjectListInCurrentFolder` returned the expected library and project; recursive media pool inspection yielded zero clips and bins. `Project.GetSettings()` produced `projectMediaLocation`, `perfCacheClipsLocation` and `colorGalleryStillsLocation`; final exact-path comparisons all returned true. The proxy directory was not exposed in the inspected ProjectSettings declaration or live snapshot (only `perfProxyMediaMode`, `perfProxyResolutionRatio`); it was set by the user in the GUI, not independently retrieved at the final location. No inference, configuration write via MCP or alternative mechanism. 14 PASS/0 FAIL/1 UNVERIFIED in initial verification; 13 PASS/0 FAIL/1 UNVERIFIED in final verification. These are configuration observations, not filesystem tests. See [Verification-Results.md](Verification-Results.md). Direct tool count remains six exercised of 19.
+
+### Subsequent verification — media preparation/import (E16)
+
+Five already exercised native tools (status, search/API/docs, sandboxed run_script) supported .11.5–.11.6. Verified methods: MediaPool.GetRootFolder, Folder.GetSubFolderList, MediaPool.AddSubFolder, SetCurrentFolder, GetCurrentFolder, Folder.GetUniqueId, MediaPool.ImportMedia (explicit file list), Folder.GetClipList, MediaPoolItem.GetClipProperty("File Path"), ProjectManager.SaveProject. Created/selected two bins, four returned items per bin, exact source paths; separate pre-save and post-save getter inspections matched. No timelines created, decoded image/audio playback or reopen tested. Read-only PowerShell was separately authorized for source file properties/checksums; not an MCP substitute. Direct tool count remains six of 19. See [Verification-Results.md](Verification-Results.md).
 
 ## Native tool register
 
