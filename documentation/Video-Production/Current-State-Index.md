@@ -1,8 +1,8 @@
 # Secure Headway — Video Production Current State Index
 
-**Checkpoint:** 2026-12-23 · R02  
+**Checkpoint:** 2026-12-23 · R03  
 **Scope:** Separate research workstream; AWX installation work remains unchanged.  
-**Current activity:** SH-VIDEO-MCP-001.10 — disposable research project creation, authorized; execution and verification pending.
+**Current activity:** SH-VIDEO-MCP-001.11 — prepare and import research media, authorized; .11.1 local research media directory is next.
 
 ## Governing references
 
@@ -27,8 +27,9 @@
 | .6/.7 live connectivity | COMPLETE (reported) | Getter result from local Codex; physical host identity not independently authenticated |
 | .8 capability inventory | COMPLETE | 19 tools discovered, 6 exercised; reconciled R01 |
 | .9 virtual desktop verification | COMPLETE | Native status/getter calls returned matching state; user confirmed separate virtual desktops and supplied Resolve screenshot |
-| .10 research project creation | NEXT — AUTHORIZED | Create and save only `SH-VIDEO-MCP-001-POC`; preserve existing projects; execution pending |
-| .11–.13 import, timeline, rendering | NOT STARTED | Requires disposable project and approved test media |
+| .10 research project creation | COMPLETE | Created and saved `SH-VIDEO-MCP-001-POC` in Local Database; matching identity, list entry, empty project; visual confirmation supplied |
+| .11 media preparation and import | NEXT — AUTHORIZED | Start with .11.1 approved local research media directory; then storyboard, approved assets and narration before import |
+| .12–.13 timeline, rendering | NOT STARTED | Separate authorization required |
 | SH-VIDEO-001 instructional video | PLANNING | Source references identified, not yet pinned for production |
 
 ## Constraints
@@ -37,4 +38,4 @@ Existing Hyper-V workflows must remain operational. Native local MCP only; no pu
 
 ## Continuation
 
-Review the linked research documents and execute .10 in the local Codex environment only, within the approved scope. Verify the intended local project library, check for name collision and unsaved existing work, create and save only `SH-VIDEO-MCP-001-POC`, and independently inspect its existence. Stop for unexpected state. Media import, timeline construction, rendering, unrestricted scripting and configuration changes remain deferred. Do not claim completion until evidence is supplied.
+Review the linked research documents. Start .11.1 on the Hyper-V host: establish a user-selected local media directory, check free storage and permissions, and verify the folder structure without overwriting files. Use sanitized media only. Review storyboard, assets and narration before the bounded import into `SH-VIDEO-MCP-001-POC`. Verify each step before proceeding. Timeline construction, rendering, unrestricted scripting and configuration changes remain deferred. Do not claim completion without evidence.

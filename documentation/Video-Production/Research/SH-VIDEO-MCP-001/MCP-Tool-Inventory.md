@@ -2,15 +2,15 @@
 
 **Secure Headway · SH-VIDEO-MCP-001.8**  
 **Target** Locally registered `davinci_resolve` server · DaVinci Resolve Studio 21.2.2 (build 9; executable version 21.2.2.9)  
-**Scope** Read-only discovery in the existing Codex conversation
+**Scope** Initial read-only discovery and subsequent bounded project creation/save verification in the local Codex conversation
 
-**Revision:** R01 · 2026-12-23 · Reconciled from the locally generated inventory. Original source SHA-256: `9c9e4d9c3beca3e52d1a44938ea48e656c51feb5eb616ceb1aae16c6370f7b41`. The original remains in local/user storage; this public edition summarizes vendor descriptions and retains tool names, parameter types, method identifiers and reported observations. Evidence was supplied by the local Codex session; the repository reviewer did not independently repeat the MCP calls.
+**Revision:** R02 · 2026-12-23 · Updated with .10 method results; initially reconciled from the locally generated inventory. Original source SHA-256: `9c9e4d9c3beca3e52d1a44938ea48e656c51feb5eb616ceb1aae16c6370f7b41`. The original remains in local/user storage; this public edition summarizes vendor descriptions and retains tool names, parameter types, method identifiers and reported observations. Evidence was supplied by the local Codex session; the repository reviewer did not independently repeat the MCP calls.
 
 ## Findings
 
 The conversation exposed **19 native MCP tools**. Six returned successful read-only results during this activity. The server provides searchable developer documentation and a Python interface to Resolve, Fusion and UI APIs. Six of 19 tools were exercised; the remaining 13 were discovered, not tested. The scripting interface reaches project deletion, media replacement, timeline editing and rendering even inside the Python sandbox.
 
-The active project contained no timelines or media. No editing, rendering, backup or recovery workflow was exercised. The connection establishes access to the registered instance. Host identity on Hyper-V was not independently authenticated.
+At discovery, the active project contained no timelines or media. During .10, a new disposable project was created and saved, with no timelines or media. No timeline editing, rendering, backup or recovery workflow was exercised. The connection establishes access to the registered instance. Host identity on Hyper-V was not independently authenticated.
 
 - [Evidence and environment](#evidence-and-environment)
 - [Native tool register](#native-tool-register)
@@ -24,7 +24,7 @@ The active project contained no timelines or media. No editing, rendering, backu
 
 | Classification | Interpretation |
 |---|---|
-| VERIFIED | A read-only call returned supporting evidence. Applies only to the tested operation. |
+| VERIFIED | An authorized call returned supporting evidence. Applies only to the tested operation; .8 was read-only and .10 included bounded creation/save. |
 | DOCUMENTED | The native documentation or API stub describes the capability. |
 | DISCOVERED | The server advertised the tool. Its execution was not tested. |
 | NOT AVAILABLE IN INSPECTED SCOPE | Explicitly unsupported or absent within the stated inspection scope. Absence does not exclude other workflows. |
@@ -66,6 +66,26 @@ Zero Fairlight presets describes this session. It does not establish lack of Fai
 
 E04 listed project creation or replacement, media import, timeline assembly, transcription, transcript editing, silence removal, timeline settings, highlight assembly, multi-master rendering, timeline summaries and camera-based bin organisation. Only the recipe index was checked. E01 also advertised DCTLReadme.txt, FusionTools.md and FusionToolReference.md.
 
+### Subsequent verification — SH-VIDEO-MCP-001.10 (E13)
+
+Native `get_resolve_status`, documentation and search tools, and sandboxed `run_script` were used. Creation/save operated only on the authorized disposable project. Unique identity matched; save returned true; folder listing included the new project; media and timeline counts were zero. User screenshot corroborated title and empty workspace. Full reported evidence: [Verification-Results.md](Verification-Results.md). The number of directly exercised MCP tools remains six of 19; no additional direct tool was exercised.
+
+| Method | Classification and observed result |
+|---|---|
+| ProjectManager.GetCurrentProjectLibrary | VERIFIED — local library |
+| ProjectManager.GetProjectLibraryList | VERIFIED — target registered |
+| ProjectManager.GetProjectListInCurrentFolder | VERIFIED — no collision, then new project listed |
+| ProjectManager.CreateProject | VERIFIED — authorized project object returned |
+| ProjectManager.GetCurrentProject | VERIFIED — active project returned |
+| Project.GetUniqueId | VERIFIED — matching identities |
+| ProjectManager.SaveProject | VERIFIED — true |
+| Project.GetTimelineCount | VERIFIED — zero |
+| Folder.GetClipList | VERIFIED — empty |
+| Folder.GetSubFolderList | VERIFIED — empty |
+| Project.GetPhotoAlbumCount | VERIFIED — zero |
+
+**Limitation:** No unsaved-state detection method was found in the searched native scripting declarations. Empty media and timelines do not establish unsaved status. Stop for user confirmation before changing projects if existing work cannot be protected; this control was successfully exercised in .10. Persistence evidence is save plus listing, not reopen or restore verification.
+
 ## Native tool register
 
 All names below use the prefix `mcp__davinci_resolve__`. For example, the project inspection used `mcp__davinci_resolve__run_script`. The register covers every tool visible in the inspected conversation. Risk judgements are Secure Headway research assessments based on E01.
@@ -87,7 +107,7 @@ All names below use the prefix `mcp__davinci_resolve__`. For example, the projec
 | `list_extras_packages` | DISCOVERED | Discover optional packages and status | Read. Reveals optional components. |
 | `list_luts` | DISCOVERED | Find LUTs and DCTLs | Read. Reveals transform inventory. |
 | `read_dctl` | DISCOVERED | Inspect DCTL source | Read. May disclose proprietary source. |
-| `run_script` | VERIFIED E11–E12 | Run sandboxed Python with Resolve access | Critical. Resolve methods can change or delete project data. |
+| `run_script` | VERIFIED E11–E13 | Run sandboxed Python with Resolve access | Critical. Resolve methods can change or delete project data. |
 | `run_script_unsafe` | DISCOVERED | Run unrestricted Python | Critical. Also exposes host filesystem, network and processes. |
 | `search_scripting_api` | VERIFIED E10 | Find types and methods by pattern | Read. Searches API declarations. |
 | `write_dctl` | DISCOVERED | Compile and save DCTL source | High. Writes or overwrites a transform and may affect existing grades. |
@@ -145,7 +165,7 @@ RestoreProject(filePath: str, projectName: str | None = None) -> bool
 3. Review scripts for application-level writes even in the sandbox. Getter-only use in this activity was a procedural constraint.
 4. Reserve destructive changes, package installation and transform replacement for separately authorized work. Disable `run_script_unsafe` by default where client configuration supports it; do not treat the sandboxed `run_script` as a read-only boundary. Tool restrictions and approval enforcement still require verification. Test recovery on disposable material before relying on it.
 
-The live inspection used only the registered native MCP server. No project edits, configuration changes, render submissions, third-party servers or GitHub publication occurred. This Markdown report is a separate local deliverable.
+The initial .8 live inspection used only the registered native MCP server with no project edits, configuration changes, render submissions or third-party servers. The subsequent authorized .10 created and saved only the disposable project; no unrestricted Python, media import, timeline or render was reported. The public reconciled report is maintained separately from the original local evidence.
 
 ## Native parameter reference
 
