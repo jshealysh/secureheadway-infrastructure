@@ -1,8 +1,8 @@
 # Secure Headway — Video Production Current State Index
 
-**Checkpoint:** 2026-12-23 · R01  
+**Checkpoint:** 2026-12-23 · R02  
 **Scope:** Separate research workstream; AWX installation work remains unchanged.  
-**Current activity:** SH-VIDEO-MCP-001.9 — virtual desktop switching verification, ready for planning/execution; no project modifications authorized.
+**Current activity:** SH-VIDEO-MCP-001.10 — disposable research project creation, authorized; execution and verification pending.
 
 ## Governing references
 
@@ -26,8 +26,8 @@
 | Native MCP setup | COMPLETE | Valid Blackmagic signature and automatic registration; backup user-confirmed |
 | .6/.7 live connectivity | COMPLETE (reported) | Getter result from local Codex; physical host identity not independently authenticated |
 | .8 capability inventory | COMPLETE | 19 tools discovered, 6 exercised; reconciled R01 |
-| .9 virtual desktop verification | NEXT | Read-only; compare active project and page before and after switch |
-| .10 research project creation | DEFERRED | Requires separate authorization |
+| .9 virtual desktop verification | COMPLETE | Native status/getter calls returned matching state; user confirmed separate virtual desktops and supplied Resolve screenshot |
+| .10 research project creation | NEXT — AUTHORIZED | Create and save only `SH-VIDEO-MCP-001-POC`; preserve existing projects; execution pending |
 | .11–.13 import, timeline, rendering | NOT STARTED | Requires disposable project and approved test media |
 | SH-VIDEO-001 instructional video | PLANNING | Source references identified, not yet pinned for production |
 
@@ -37,4 +37,4 @@ Existing Hyper-V workflows must remain operational. Native local MCP only; no pu
 
 ## Continuation
 
-Review the linked research documents and propose/execute .9 only within read-only scope. Preserve the existing project. Confirm the physical host and visible project independently as part of the next verification. Do not begin project modification until explicitly authorized.
+Review the linked research documents and execute .10 in the local Codex environment only, within the approved scope. Verify the intended local project library, check for name collision and unsaved existing work, create and save only `SH-VIDEO-MCP-001-POC`, and independently inspect its existence. Stop for unexpected state. Media import, timeline construction, rendering, unrestricted scripting and configuration changes remain deferred. Do not claim completion until evidence is supplied.
