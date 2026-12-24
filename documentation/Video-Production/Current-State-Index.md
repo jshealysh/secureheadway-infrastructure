@@ -1,8 +1,8 @@
 # Secure Headway — Video Production Current State Index
 
-**Checkpoint:** 2026-12-24 · R06  
+**Checkpoint:** 2026-12-24 · R07  
 **Scope:** Separate research workstream; AWX installation work remains unchanged.  
-**Current activity:** SH-VIDEO-MCP-001.13 — render and verify the sample MP4; user authorized 2026-12-24.
+**Current activity:** SH-VIDEO-MCP-001.13.2 — configure and execute one research render; .13.1 preflight passed and Option B approved 2026-12-24.
 
 ## Governing references
 
@@ -32,7 +32,8 @@
 | .11.1–.11.4 | COMPLETE | 11 directories present, 9 write/read/cleanup tests passed; 3.754 TB reported available; approved storyboard and user-approved narration, four PNGs and four WAVs transferred |
 | .11.5–.11.6 | COMPLETE (reported) | 8/8 checksum/size/property/path matches, two bins (Visuals/Narration), project saved and separate post-save getter pass; zero timelines; Resolve playback/reopen not tested |
 | .12 timeline and playback | COMPLETE — PASS | Native 24/24 structural checks, save and separate post-save getters; one 1920×1080, 30 fps, 900-frame timeline, four clips each on V1/A1; user confirmed combined playback over RDP after saving audio preferences |
-| .13 rendering | NEXT — AUTHORIZED | New MP4/H.264/AAC output; discover live codec/settings support, render only the target job, inspect file independently and obtain user playback acceptance |
+| .13.1 render preflight | COMPLETE — PASS WITH LIMITATIONS | Original timeline identity and 900 frames verified, empty queue, output absent, 3.754 TB free; MP4/H264_NVIDIA/AAC discovered; numeric video bitrate units unverified, AAC bitrate control not found; independent inspector not found in checked locations |
+| .13.2–.13.3 rendering and review | NEXT — AUTHORIZED (Option B) | Automatic video quality, native AAC bitrate default; all other research targets retained. One explicit native render job, then independent file inspection and user playback. No render job or output yet. |
 | SH-VIDEO-REC-001 | PROPOSED | User records screens; collaborative narration and sync; test OBS after current proof of concept |
 | SH-VIDEO-001 instructional video | PLANNING | Source references identified, not yet pinned for production |
 
@@ -42,4 +43,4 @@ Existing Hyper-V workflows must remain operational. Native local MCP only; no pu
 
 ## Continuation
 
-Review the linked research documents. The reference research root is `E:\VideoProduction\Research\SH-VIDEO-MCP-001` (user-selected, not a customer requirement). The dedicated local library `SecureHeadway-Research` resides in `ProjectLibrary` under that root (user-confirmed physical location). The original `Local Database` remains registered; the original project was preserved by copying rather than moving. All further research operates on the copy in `SecureHeadway-Research` only. The project-relative folders are under `SH-VIDEO-MCP-001-POC`. Continue .13 using the [runbook](Research/SH-VIDEO-MCP-001/Implementation-Runbook.md#13--render-and-verify-sample-video-authorized). Eight assets and one verified timeline already saved; do not repeat earlier writes. Check both active library AND project before each write, including timeline identity and actual 900-frame coverage. Use native MCP for Resolve operations, approved read-only local file inspection for output verification. Target new `Rendered/SH-VIDEO-MCP-001-POC-R01.mp4`. No guessing codec/setting keys, overwriting files, clearing queues or rendering unrelated jobs. RDP combined playback user-confirmed; original audio error cause not established. Project reopen/restore and actual rendering not yet tested.
+Review the linked research documents. The reference research root is `E:\VideoProduction\Research\SH-VIDEO-MCP-001` (user-selected, not a customer requirement). The dedicated local library `SecureHeadway-Research` resides in `ProjectLibrary` under that root (user-confirmed physical location). The original `Local Database` remains registered; the original project was preserved by copying rather than moving. All further research operates on the copy in `SecureHeadway-Research` only. The project-relative folders are under `SH-VIDEO-MCP-001-POC`. Continue .13 using the [runbook](Research/SH-VIDEO-MCP-001/Implementation-Runbook.md#13--render-and-verify-sample-video-authorized). Eight assets and one verified timeline already saved; do not repeat earlier writes. Check both active library AND project before each write, including timeline identity and actual 900-frame coverage. Use native MCP for Resolve operations, approved read-only local file inspection for output verification. Target new `Rendered/SH-VIDEO-MCP-001-POC-R01.mp4`. Option B is a research-only exception: documented VideoQuality=0 (automatic), leave AAC bitrate at native default, then measure actual rates if independently inspectable; exact bitrate targets deferred. Existing read-only local metadata alternative authorized, no install or upload. If no suitable inspector report UNVERIFIED after render rather than treating extension/size as stream evidence. No guessing codec/setting keys, overwriting files, clearing queues or rendering unrelated jobs. RDP combined playback user-confirmed; original audio error cause not established. Project reopen/restore and actual rendering not yet tested.

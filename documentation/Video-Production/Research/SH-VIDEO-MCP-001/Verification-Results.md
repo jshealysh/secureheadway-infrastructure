@@ -1,6 +1,6 @@
 # SH-VIDEO-MCP-001 — Verification Results
 
-**R06 · 2026-12-24**  
+**R07 · 2026-12-24**  
 Evidence was received from user-provided PowerShell output, screenshots and local Codex inventory. This document records observations; repository review did not re-run the host tests.
 
 | ID | Observation | Result |
@@ -19,7 +19,8 @@ Evidence was received from user-provided PowerShell output, screenshots and loca
 | .11.1–.11.4 | Directory readiness and approved media | PASS — 11 directories, 9 write/read/cleanup; 3.754 TB free; 4 graphics and 4 narration files transferred, user listening acceptance |
 | .11.5–.11.6 | Media preparation and import | PASS — 8/8 hashes, sizes, properties and source paths; 2 bins, save and separate post-save getters |
 | .12 | Timeline and combined playback | PASS — 24/24 structural checks, save and post-save getters; user screenshot and playback confirmation |
-| .13 | Rendered output | AUTHORIZED — NOT TESTED |
+| .13.1 | Render preflight and native capability discovery | PASS WITH LIMITATIONS — same timeline/source identities, output absent and queue empty; codec discovery passed; bitrate controls and independent metadata inspector limited |
+| .13.2–.13.3 | Rendered output | OPTION B AUTHORIZED — NOT TESTED |
 
 Reported memory configuration: system 127.3 GB; Resolve limit 95.5 GB; Fusion cache limit 71.6 GB, included within Resolve allowance. These are limits not reservations or observed usage. Proposed lower test limits (64/32 GB) were not applied. Actual resource contention and hardware stability remain unverified.
 
@@ -222,3 +223,31 @@ Guarded ProjectManager.SaveProject returned {"result":{"saved":true}}. The scree
 | Persistence following project reopen / restart | NOT TESTED |
 
 No change to RDP settings or Windows audio configuration reported. No claim of independent listening by the repository reviewer. .12 COMPLETE — PASS within structural and user-playback scope. User authorized reconciliation/publication and .13 render and verification on 2026-12-24. No actual render job or MP4 evidence yet. The output remains pending.
+
+
+## .13.1 — Render preflight, discovery and Option B decision (2026-12-24)
+
+Source: user-supplied local Codex Markdown report; no host test repeated by the repository reviewer. R06 runbook retrieved with blob SHA eebf12c17ec73362cd6eeb4a3f2c1cd2f98ff517. Preflight returned build 21.2.2.9, Local/SecureHeadway-Research, SH-VIDEO-MCP-001-POC, one matching timeline SH-VIDEO-MCP-001-POC-T01, same identity, project default 24 fps, timeline 1920×1080/30 fps, start 108000/end exclusive 108900, two bins/four clips each, eight exact paths and source identities, four contiguous clips each on V1/A1, no gaps/overlaps, stereo source audio track, empty render queue and no active rendering. Output directory exists, filename absent, no collisions, 3,754,207,526,912 bytes free. No project or render writes performed.
+
+```json
+{"result":{"pass_all":true,"configuration":["SH-VIDEO-MCP-001-POC-T01",108000,"01:00:00:00","1920","1080",30.0,1,1,0],"tracks":[[4,900.0],[4,900.0]],"end":108900,"project_fps":24.0,"library":{"ProjectLibraryType":"Local","ProjectLibraryName":"SecureHeadway-Research"},"project":"SH-VIDEO-MCP-001-POC","timelines":1,"ready":true,"jobs":0,"running":false,"bins":{"Visuals":4,"Narration":4},"version":"21.2.2.9"}}
+```
+
+GPU baseline: NVIDIA GeForce RTX 5070 Ti, 0% GPU utilization, 0% encoder utilization, 1893/16303 MiB GPU memory, 24 logical processors. CPU/memory utilization unavailable via attempted CIM access. No render-time measurement; not encoder execution evidence.
+
+| Capability | Observed result | Classification |
+|---|---|---|
+| MP4 and H.264 | mp4 / H264 / H264_NVIDIA among returned options | DISCOVERED LIVE |
+| AAC | aac (FLAC also enumerated) | DISCOVERED LIVE |
+| Resolution | GetRenderResolutions returned 1920×1080 | PASS availability |
+| Single clip/full timeline | Mode 1, SelectAllFrames documented | DOCUMENTED; mode getter 1 |
+| Current format/codec | unknown / empty | OBSERVED before writes |
+| VideoQuality | 0 automatic, positive integer bitrate, named quality levels; numeric bitrate units unspecified | DOCUMENTED automatic; numeric units UNVERIFIED |
+| Audio bitrate | No equivalent AAC rate field in inspected RenderSettings/RenderJobInfo | NOT SUPPORTED IN INSPECTED SCOPE |
+| Explicit stereo output selection | No documented setting identified; source track stereo | UNVERIFIED output |
+| Job submission and explicit-ID start | AddRenderJob, StartRendering(jobIds), GetRenderJobStatus | DOCUMENTED only |
+| Independent inspection | ffprobe/MediaInfo absent in searched locations, ffmpeg absent on PATH | UNVERIFIED availability elsewhere |
+
+Native tools: get_resolve_status, get_docs, get_scripting_api, search_scripting_api, run_script (getter only); ordinary read-only PowerShell and NVIDIA baseline inspection. No render settings changed, no job created, no MP4, no installation or GitHub writes from host. Pause enforced R06 control against undocumented bitrate units; not a rendering failure.
+
+User approved Option B: research-only automatic video quality (documented VideoQuality=0) and native default AAC bitrate, replacing the earlier 15 Mbps/320 kbps targets. Retain MP4/H264_NVIDIA, 1920×1080, 30 fps/900 frames, AAC stereo at 48 kHz, one guarded native job and independent file review. Existing read-only local metadata alternatives authorized; no software download/install or upload. Actual rate/channel data must be measured if possible; unknown fields remain UNVERIFIED. Final production targets deferred. .13.1 COMPLETE WITH LIMITATIONS; .13.2 authorized and pending; no render or MP4 generated yet.

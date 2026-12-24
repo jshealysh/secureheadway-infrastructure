@@ -1,11 +1,11 @@
 # Secure Headway — Video Production Roadmap
 
-**R04 · 2026-12-24**
+**R05 · 2026-12-24**
 
 | ID | Phase | State |
 |---|---|---|
 | SH-VIDEO-ENV-001 / SH-VIDEO-RES-001 | Workstation readiness and pre-purchase/remote feasibility | Partially verified; Studio installed, remote launch and GPU selection observed; sustained rendering not verified |
-| SH-VIDEO-MCP-001 | Native integration proof of concept | In progress; .11 media import complete; .12 timeline assembly, save, post-save verification and user-confirmed RDP playback complete; .13 authorized, rendering not yet executed |
+| SH-VIDEO-MCP-001 | Native integration proof of concept | In progress; .11 media import complete; .12 timeline assembly, save, post-save verification and user-confirmed RDP playback complete; .13.1 preflight passed with bitrate/metadata-inspection limitations; user approved research-only Option B (automatic video quality, default AAC bitrate); .13.2 authorized, rendering not yet executed |
 | SH-VIDEO-REC-001 | User screen recording, AI narration and synchronization | Proposed after .13; validate OBS capture on development workstation (including approved RDP windows), privacy, local transfer, import, timing and playback; no install authorized |
 | SH-VIDEO-STD-001 | Production standards and reusable templates | Proposed |
 | SH-VIDEO-001 | Separate-workstation SSH instruction | Planning |
