@@ -2,9 +2,9 @@
 
 **Secure Headway · SH-VIDEO-MCP-001.8**  
 **Target** Locally registered `davinci_resolve` server · DaVinci Resolve Studio 21.2.2 (build 9; executable version 21.2.2.9)  
-**Scope** Initial read-only discovery and subsequent bounded project creation/save verification in the local Codex conversation
+**Scope** Initial read-only discovery and subsequent bounded project creation/save and research storage verification in the local Codex conversation
 
-**Revision:** R02 · 2026-12-23 · Updated with .10 method results; initially reconciled from the locally generated inventory. Original source SHA-256: `9c9e4d9c3beca3e52d1a44938ea48e656c51feb5eb616ceb1aae16c6370f7b41`. The original remains in local/user storage; this public edition summarizes vendor descriptions and retains tool names, parameter types, method identifiers and reported observations. Evidence was supplied by the local Codex session; the repository reviewer did not independently repeat the MCP calls.
+**Revision:** R03 · 2026-12-24 · Updated with .10 method results and subsequent library/storage getter evidence; initially reconciled from the locally generated inventory. Original source SHA-256: `9c9e4d9c3beca3e52d1a44938ea48e656c51feb5eb616ceb1aae16c6370f7b41`. The original remains in local/user storage; this public edition summarizes vendor descriptions and retains tool names, parameter types, method identifiers and reported observations. Evidence was supplied by the local Codex session; the repository reviewer did not independently repeat the MCP calls.
 
 ## Findings
 
@@ -86,6 +86,10 @@ Native `get_resolve_status`, documentation and search tools, and sandboxed `run_
 
 **Limitation:** No unsaved-state detection method was found in the searched native scripting declarations. Empty media and timelines do not establish unsaved status. Stop for user confirmation before changing projects if existing work cannot be protected; this control was successfully exercised in .10. Persistence evidence is save plus listing, not reopen or restore verification.
 
+### Subsequent verification — research library and storage (E14–E15)
+
+The user created a separate local project library and copied the disposable project using Resolve's GUI. Read-only native tools (already exercised in earlier phases) confirmed continued connectivity and the active copy. `ProjectManager.GetCurrentProjectLibrary`, `GetProjectLibraryList`, `GetCurrentProject` and `GetProjectListInCurrentFolder` returned the expected library and project; recursive media pool inspection yielded zero clips and bins. `Project.GetSettings()` produced `projectMediaLocation`, `perfCacheClipsLocation` and `colorGalleryStillsLocation`; final exact-path comparisons all returned true. The proxy directory was not exposed in the inspected ProjectSettings declaration or live snapshot (only `perfProxyMediaMode`, `perfProxyResolutionRatio`); it was set by the user in the GUI, not independently retrieved at the final location. No inference, configuration write via MCP or alternative mechanism. 14 PASS/0 FAIL/1 UNVERIFIED in initial verification; 13 PASS/0 FAIL/1 UNVERIFIED in final verification. These are configuration observations, not filesystem tests. See [Verification-Results.md](Verification-Results.md). Direct tool count remains six exercised of 19.
+
 ## Native tool register
 
 All names below use the prefix `mcp__davinci_resolve__`. For example, the project inspection used `mcp__davinci_resolve__run_script`. The register covers every tool visible in the inspected conversation. Risk judgements are Secure Headway research assessments based on E01.
@@ -156,6 +160,7 @@ RestoreProject(filePath: str, projectName: str | None = None) -> bool
 | Dedicated blade, subtitle text setter or colour graph node creation method | NOT AVAILABLE IN INSPECTED SCOPE | No matching dedicated method in the inspected main classes (E07). Other workflows remain unverified. |
 | Timeline, grade, frame and thumbnail retrieval | DISCOVERED | No populated source was available for testing (E11–E12). |
 | AI models, titles, effects, encoding and recovery | DOCUMENTED | Entry points exist. Installed assets, output quality, codec compatibility, archive completeness and restore integrity remain untested. |
+| Proxy generation directory retrieval | NOT AVAILABLE IN INSPECTED SCOPE | E14: documented declaration/live snapshot did not expose directory; use GUI verification. |
 | Unrestricted Python | DISCOVERED | Deliberately excluded from execution. Host access was not tested. |
 
 ## Operational controls

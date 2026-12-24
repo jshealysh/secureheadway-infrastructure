@@ -1,8 +1,8 @@
 # SH-VIDEO-MCP-001 — Implementation Runbook
 
-**R03 · 2026-12-23**
+**R04 · 2026-12-24**
 
-This runbook captures completed steps and the proposed next research workflow. The bounded .10 creation/save activity is complete. User authorized .11 media preparation/import; execute incrementally, with approved location, storyboard and assets. No timeline construction, rendering, destructive or unrelated host changes are authorized. Use live verification and report PASS/FAIL/NOT SUPPORTED/NOT TESTED.
+This runbook captures completed steps and the proposed next research workflow. The bounded .10 creation/save activity and subsequent research library/storage configuration are complete within verification scope. User authorized .11 media preparation/import; execute incrementally, with approved location, storyboard and assets. No timeline construction, rendering, destructive or unrelated host changes are authorized. Use live verification and report PASS/FAIL/NOT SUPPORTED/NOT TESTED.
 
 | Step | Activity | Evidence/state |
 |---|---|---|
@@ -16,7 +16,8 @@ This runbook captures completed steps and the proposed next research workflow. T
 | .8 | Discover tool inventory | Complete: 19 tools, six exercised; [inventory](MCP-Tool-Inventory.md) |
 | .9 | Verify Windows virtual desktop switching | COMPLETE; user confirmed separation, native read-only calls passed |
 | .10 | Create disposable research project | COMPLETE; created and saved, active identity/list entry verified, user screenshot confirms title |
-| .11 | Prepare and import approved sample media and narration | NEXT; authorized, .11.1 first |
+| .10 follow-up | Dedicated research library and working folders | COMPLETE (configuration scope); proxy GUI-configured, MCP retrieval unavailable in inspected scope |
+| .11 | Prepare and import approved sample media and narration | NEXT; authorized, finish .11.1 filesystem preflight before asset work |
 | .12 | Construct and inspect sample timeline | Deferred |
 | .13 | Render and verify playback | Deferred |
 
@@ -35,9 +36,20 @@ Target: `SH-VIDEO-MCP-001-POC`, existing local project library, current approved
 
 Acceptance: intended local library confirmed, no collision/unsaved-work conflict, creation and save succeeded, project list and active-project inspection agree, no other modifications, user visual confirmation. Failure blocks .11. User reviewed and accepted the evidence; .11 subsequently authorized.
 
+## .10 follow-up — Research library and working folders (completed)
+
+The reference research root is `E:\VideoProduction\Research\SH-VIDEO-MCP-001` (user-selected, not a customer requirement). The dedicated local library `SecureHeadway-Research` resides in `ProjectLibrary` under that root (user-confirmed physical location). The original `Local Database` remains registered; the original project was preserved by copying rather than moving. All further research operates on the copy in `SecureHeadway-Research` only. The project-relative folders are under `SH-VIDEO-MCP-001-POC`.
+
+1. Create missing research directory structure under the selected root, without deleting existing files. In Resolve Project Manager > Local > Add Project Library > Create, name the library SecureHeadway-Research and choose the ProjectLibrary directory. Confirm both libraries remain registered and physical location is as intended.
+2. In Local Database select the existing disposable project, Ctrl+C, select SecureHeadway-Research and Ctrl+V in the project pane. Open the copy. Preserve the original; if asked to save existing work, inspect and protect it before switching. Do not manually relocate database files. User confirmed copying and physical directory location.
+3. In the copied project's Project Settings > Master Settings > Working Folders, choose ResolveMedia, ProxyMedia, CacheClip and Gallery under the project directory for media, proxy generation, cache and gallery stills respectively. Save project settings and project, reopen settings to check persistence. No global preferences changed.
+4. Local Codex: use native read-only status and script getters for build, current library/type, both registrations, project name, recursive clip/bin counts and timeline count. Use the documented Project.GetSettings() keys to compare the full expected paths exactly. Proxy directory not exposed in inspected native API; manually configure and confirm visually; final GUI value user-reported, not independently retrieved. Do not guess settings or use unsafe scripts. See [results](Verification-Results.md).
+
+Acceptance: 13 PASS, 0 FAIL, one automated UNVERIFIED (proxy). Configuration scope accepted; physical directory accessibility, write permissions, free space and render behavior remain untested. No production storage design approved. No .11 media import occurred during this step.
+
 ## .11 — Prepare and import research media (authorized)
 
-Target project: `SH-VIDEO-MCP-001-POC` in Local Database. Keep original source assets intact. Native MCP only for Resolve operations; ordinary approved local file operations may be used by the host client for media directory preparation, not as a substitute for MCP. No unrestricted scripting, network bridge, third-party install or access to unrelated files.
+Target project: `SH-VIDEO-MCP-001-POC` in `SecureHeadway-Research` (not the preserved original in Local Database). Keep original source assets intact. Native MCP only for Resolve operations; ordinary approved local file operations may be used by the host client for media directory preparation, not as a substitute for MCP. No unrestricted scripting, network bridge, third-party install or access to unrelated files.
 
 | Step | Activity | Acceptance |
 |---|---|---|
@@ -50,7 +62,7 @@ Target project: `SH-VIDEO-MCP-001-POC` in Local Database. Keep original source a
 
 ### .11.1 — Local directory preparation
 
-Proposed reference root: `E:\SecureHeadway\VideoProduction\Research\SH-VIDEO-MCP-001` on host. This is a proposal, not a hardcoded requirement. Confirm where the user wants assets before creating anything. Create only missing folders under that root: `Assets/Visuals`, `Assets/Narration`, `Assets/ScreenRecordings`, `Rendered`, `Evidence`. Check free space, access and whether any existing paths conflict; stop rather than overwrite or delete. Use ordinary Windows file operations for this filesystem-only activity. Return sanitized PASS/FAIL and actual local path privately to user; keep large media and raw evidence outside Git. No Resolve modification during .11.1. Wait for review before storyboard/asset work.
+Reference root: `E:\VideoProduction\Research\SH-VIDEO-MCP-001`. User reports the research directory structure created; Resolve configuration verified separately. Before asset creation, check the actual directory structure (ProjectLibrary, Evidence and project-relative Assets/Visuals, Assets/Narration, Assets/ScreenRecordings, ResolveMedia, ProxyMedia, CacheClip, Gallery, ProjectBackups, Rendered), available volume space and write access to intended media/output directories using bounded local filesystem operations. Do not write probes inside the database/library, overwrite files or delete existing data. If a probe is needed, use a unique temporary file and remove only that file. Return actual path results privately; no source media or raw evidence in Git. No Resolve changes in this preflight. If any path or access check fails, stop and resolve before asset work. Storyboard review can be prepared in parallel; no generation/import until approved and preflight passed.
 
 ## .12–.13 (later, separately authorized)
 

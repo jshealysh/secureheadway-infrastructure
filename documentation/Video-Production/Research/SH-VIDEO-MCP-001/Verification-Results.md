@@ -1,6 +1,6 @@
 # SH-VIDEO-MCP-001 — Verification Results
 
-**R03 · 2026-12-23**  
+**R04 · 2026-12-24**  
 Evidence was received from user-provided PowerShell output, screenshots and local Codex inventory. This document records observations; repository review did not re-run the host tests.
 
 | ID | Observation | Result |
@@ -15,6 +15,7 @@ Evidence was received from user-provided PowerShell output, screenshots and loca
 | MCP .8 E01–E12 | 19 tools advertised, six successful read-only tools; version, empty project and status reported | COMPLETE (reported); see inventory |
 | .9 | Native MCP status and project getters successful while on separate virtual desktops (user confirmed); Resolve Cut workspace visually observed | PASS (bounded scope; see evidence below) |
 | .10 | Disposable project creation and save | PASS — native create/save/list/identity results and user screenshot |
+| .10 follow-up | Research library and project working folders | PASS within configuration scope — 13 PASS, 0 FAIL, 1 automated UNVERIFIED |
 | .11 | Media preparation and import | AUTHORIZED — NOT TESTED |
 | .12–.13 | Timeline and rendered output | NOT TESTED |
 
@@ -73,4 +74,59 @@ Tools: `get_resolve_status`, `get_scripting_api`, `search_scripting_api`, `run_s
 | PROJ-V08 | Other projects preserved | REPORTED PASS; not a comprehensive before/after library audit |
 | PROJ-V09 | Visual project title and empty workspace | PASS |
 
-Overall .10 COMPLETE — PASS within bounded scope. The user approved documentation publication and incremental .11 media preparation/import. Media directory and files are not yet established; .11.1 next. No timeline construction or render authorized.
+Overall .10 COMPLETE — PASS within bounded scope. The user approved documentation publication and incremental .11 media preparation/import. At the .10 checkpoint media directory and files were not yet established. The subsequent configuration evidence below supersedes storage proposals; .11.1 filesystem preflight remains. No timeline construction or render authorized.
+
+## .10 follow-up — Research library and storage (2026-12-24)
+
+The user created the directory structure and dedicated local library in the GUI. Screenshot shows both Local Database and SecureHeadway-Research and the empty new library. User confirmed physical location, copied and opened the disposable project, and saved working folder changes. Original project preservation is user-reported; both library registrations verified by native MCP. The initial screenshot of working folders showed the previous proxy/cache/gallery paths; the final ProxyMedia location was subsequently configured as reported by user, with no independent final screenshot. No deletion, unsafe scripting, import, timeline construction or rendering reported.
+
+The reference research root is `E:\VideoProduction\Research\SH-VIDEO-MCP-001` (user-selected, not a customer requirement). The dedicated local library `SecureHeadway-Research` resides in `ProjectLibrary` under that root (user-confirmed physical location). The original `Local Database` remains registered; the original project was preserved by copying rather than moving. All further research operates on the copy in `SecureHeadway-Research` only. The project-relative folders are under `SH-VIDEO-MCP-001-POC`.
+
+Initial native inspection: **14 PASS, 0 FAIL, 1 UNVERIFIED**. Library and project list entry, recursive empty media pool and exact media path verified; cache/gallery returned prior configured values. The inspected ProjectSettings declaration and live snapshot returned proxy mode and resolution keys only, not the proxy directory. After GUI changes, final read-only native inspection: **13 PASS, 0 FAIL, 1 UNVERIFIED** (proxy excluded from automated scope).
+
+| Final criterion | Observed result |
+|---|---|
+| Status | Running (21.2.2) — PASS |
+| Application build | 21.2.2.9 — PASS |
+| Current library and type | SecureHeadway-Research, Local — 2 PASS |
+| Active project | SH-VIDEO-MCP-001-POC — PASS |
+| Timeline, recursive clip and bin counts | 0, 0, 0 — 3 PASS |
+| Both libraries registered | SecureHeadway-Research and Local Database — 2 PASS |
+| projectMediaLocation | E:\VideoProduction\Research\SH-VIDEO-MCP-001\SH-VIDEO-MCP-001-POC\ResolveMedia — exact match PASS |
+| perfCacheClipsLocation | E:\VideoProduction\Research\SH-VIDEO-MCP-001\SH-VIDEO-MCP-001-POC\CacheClip — exact match PASS |
+| colorGalleryStillsLocation | E:\VideoProduction\Research\SH-VIDEO-MCP-001\SH-VIDEO-MCP-001-POC\Gallery — exact match PASS |
+| Proxy generation location | GUI-configured ProxyMedia — UNVERIFIED via MCP; final path not independently observed |
+
+Final tools: native `get_resolve_status` and `run_script` only. Reported response (project storage path fields use the reference environment; no user identifiers or raw screenshots):
+
+```json
+{
+  "result": {
+    "version": "21.2.2.9",
+    "library": {
+      "ProjectLibraryType": "Local",
+      "ProjectLibraryName": "SecureHeadway-Research"
+    },
+    "registered_matches": [
+      "SecureHeadway-Research",
+      "Local Database"
+    ],
+    "active": "SH-VIDEO-MCP-001-POC",
+    "timelines": 0,
+    "clips": 0,
+    "bins": 0,
+    "settings": {
+      "projectMediaLocation": "E:\\VideoProduction\\Research\\SH-VIDEO-MCP-001\\SH-VIDEO-MCP-001-POC\\ResolveMedia",
+      "perfCacheClipsLocation": "E:\\VideoProduction\\Research\\SH-VIDEO-MCP-001\\SH-VIDEO-MCP-001-POC\\CacheClip",
+      "colorGalleryStillsLocation": "E:\\VideoProduction\\Research\\SH-VIDEO-MCP-001\\SH-VIDEO-MCP-001-POC\\Gallery"
+    },
+    "exact_matches": {
+      "projectMediaLocation": true,
+      "perfCacheClipsLocation": true,
+      "colorGalleryStillsLocation": true
+    }
+  }
+}
+```
+
+Configuration verification only: the local client did not test physical directory existence, available capacity, write access, project backup/restore, actual proxy/cache generation or rendering. No claim of full application-level isolation. User approved reconciliation/publication and proceeding to .11 on 2026-12-24. Next: .11.1 bounded filesystem preflight, .11.2 storyboard review; no actual media imported yet.

@@ -1,8 +1,8 @@
 # Secure Headway — Video Production Current State Index
 
-**Checkpoint:** 2026-12-23 · R03  
+**Checkpoint:** 2026-12-24 · R04  
 **Scope:** Separate research workstream; AWX installation work remains unchanged.  
-**Current activity:** SH-VIDEO-MCP-001.11 — prepare and import research media, authorized; .11.1 local research media directory is next.
+**Current activity:** SH-VIDEO-MCP-001.11 — prepare and import research media, authorized; .11.1 folder/access preflight remains, .11.2 storyboard proposed for review.
 
 ## Governing references
 
@@ -28,7 +28,8 @@
 | .8 capability inventory | COMPLETE | 19 tools discovered, 6 exercised; reconciled R01 |
 | .9 virtual desktop verification | COMPLETE | Native status/getter calls returned matching state; user confirmed separate virtual desktops and supplied Resolve screenshot |
 | .10 research project creation | COMPLETE | Created and saved `SH-VIDEO-MCP-001-POC` in Local Database; matching identity, list entry, empty project; visual confirmation supplied |
-| .11 media preparation and import | NEXT — AUTHORIZED | Start with .11.1 approved local research media directory; then storyboard, approved assets and narration before import |
+| .10 follow-up: research library and storage | COMPLETE within configuration scope | Dedicated local library, active copy, empty baseline; 13 PASS, 0 FAIL, 1 automated UNVERIFIED (proxy GUI-configured); filesystem access not tested |
+| .11 media preparation and import | NEXT — AUTHORIZED | Directory structure created by user; finish free-space/write preflight, then storyboard, approved assets and narration before import |
 | .12–.13 timeline, rendering | NOT STARTED | Separate authorization required |
 | SH-VIDEO-001 instructional video | PLANNING | Source references identified, not yet pinned for production |
 
@@ -38,4 +39,4 @@ Existing Hyper-V workflows must remain operational. Native local MCP only; no pu
 
 ## Continuation
 
-Review the linked research documents. Start .11.1 on the Hyper-V host: establish a user-selected local media directory, check free storage and permissions, and verify the folder structure without overwriting files. Use sanitized media only. Review storyboard, assets and narration before the bounded import into `SH-VIDEO-MCP-001-POC`. Verify each step before proceeding. Timeline construction, rendering, unrestricted scripting and configuration changes remain deferred. Do not claim completion without evidence.
+Review the linked research documents. The reference research root is `E:\VideoProduction\Research\SH-VIDEO-MCP-001` (user-selected, not a customer requirement). The dedicated local library `SecureHeadway-Research` resides in `ProjectLibrary` under that root (user-confirmed physical location). The original `Local Database` remains registered; the original project was preserved by copying rather than moving. All further research operates on the copy in `SecureHeadway-Research` only. The project-relative folders are under `SH-VIDEO-MCP-001-POC`. Finish the .11.1 non-destructive filesystem preflight (existence, free space and write access in approved research folders only), then review the .11.2 storyboard. Use sanitized assets and approved narration before bounded native MCP import. Verify target library AND project name on every operation; the two libraries contain identically named projects. Timeline construction, rendering and unrestricted scripting remain deferred. Do not claim completion without evidence.

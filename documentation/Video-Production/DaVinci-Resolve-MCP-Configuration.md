@@ -1,6 +1,6 @@
 # DaVinci Resolve — Native MCP Configuration
 
-**R01 · 2026-12-23**
+**R02 · 2026-12-24**
 
 ## Verified installation
 
@@ -27,6 +27,19 @@ command = "C:\\Program Files\\Blackmagic Design\\DaVinci Resolve\\ResolveMCP.exe
 The path is installer-dependent; confirm it rather than assume it. File length changed from 3,081 to 3,272 bytes. Updated configuration SHA-256 was reported but is retained in private evidence; hashes of user-specific configuration are not necessary for public reuse.
 
 6. Restart the client as instructed by Resolve, use the local Codex execution environment, and test read-only status and active-project queries. See [inventory](Research/SH-VIDEO-MCP-001/MCP-Tool-Inventory.md).
+
+## Project library and settings verification (2026-12-24)
+
+No MCP registration changes were needed after creating the dedicated local research library and copying the disposable project via Resolve's GUI. Native `get_resolve_status` and getter-only `run_script` returned the expected build, active library `SecureHeadway-Research`, library type Local, both registered libraries, active `SH-VIDEO-MCP-001-POC`, and zero timelines/clips/bins. `Project.GetSettings()` retrieved these documented setting keys:
+
+| Setting | Expected project-relative directory | Verification |
+|---|---|---|
+| projectMediaLocation | ResolveMedia | Exact match |
+| perfCacheClipsLocation | CacheClip | Exact match |
+| colorGalleryStillsLocation | Gallery | Exact match |
+| Proxy generation location | ProxyMedia | GUI configured; MCP retrieval unverified |
+
+The inspected ProjectSettings declaration and live snapshot exposed only `perfProxyMediaMode` and `perfProxyResolutionRatio` for proxy settings; neither provides the directory. No guessed getter or unsafe fallback. This is a limitation of the inspected build/API, not a claim about all versions. See [evidence](Research/SH-VIDEO-MCP-001/Verification-Results.md) and [architecture](Video-Production-Architecture.md). Verify library plus project before any write.
 
 ## Proposed safety hardening (not applied)
 
