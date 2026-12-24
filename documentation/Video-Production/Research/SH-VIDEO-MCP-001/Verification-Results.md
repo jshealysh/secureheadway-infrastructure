@@ -1,6 +1,6 @@
 # SH-VIDEO-MCP-001 — Verification Results
 
-**R05 · 2026-12-24**  
+**R06 · 2026-12-24**  
 Evidence was received from user-provided PowerShell output, screenshots and local Codex inventory. This document records observations; repository review did not re-run the host tests.
 
 | ID | Observation | Result |
@@ -18,12 +18,12 @@ Evidence was received from user-provided PowerShell output, screenshots and loca
 | .10 follow-up | Research library and project working folders | PASS within configuration scope — 13 PASS, 0 FAIL, 1 automated UNVERIFIED |
 | .11.1–.11.4 | Directory readiness and approved media | PASS — 11 directories, 9 write/read/cleanup; 3.754 TB free; 4 graphics and 4 narration files transferred, user listening acceptance |
 | .11.5–.11.6 | Media preparation and import | PASS — 8/8 hashes, sizes, properties and source paths; 2 bins, save and separate post-save getters |
-| .12 | Timeline | AUTHORIZED — NOT TESTED |
-| .13 | Rendered output | NOT TESTED |
+| .12 | Timeline and combined playback | PASS — 24/24 structural checks, save and post-save getters; user screenshot and playback confirmation |
+| .13 | Rendered output | AUTHORIZED — NOT TESTED |
 
 Reported memory configuration: system 127.3 GB; Resolve limit 95.5 GB; Fusion cache limit 71.6 GB, included within Resolve allowance. These are limits not reservations or observed usage. Proposed lower test limits (64/32 GB) were not applied. Actual resource contention and hardware stability remain unverified.
 
-No project modifications, render submissions, unrestricted Python execution, new firewall rules or network MCP bridge were reported during discovery. The full original capability inventory and user captures are private evidence retained outside the public repository. The reconciled [inventory](MCP-Tool-Inventory.md) includes the reported data and limitations.
+No project modifications, render submissions, unrestricted Python execution, new firewall rules or network MCP bridge were reported during discovery. Authorized project modifications occurred later in .10–.12. The full original capability inventory and user captures are private evidence retained outside the public repository. The reconciled [inventory](MCP-Tool-Inventory.md) includes the reported data and limitations.
 
 ## .9 — Virtual desktop switching evidence (2026-12-23)
 
@@ -184,3 +184,41 @@ Actual reported verification/save and separate post-save read-only response (ide
 ```
 
 Tools: native get_resolve_status, search_scripting_api, get_scripting_api, get_docs, run_script. Four script invocations: read-only preflight, authorized bin/import, separate getter verification and conditional save, separate post-save getter. Source check via read-only PowerShell only; no unsafe script, library switch, timeline setting change, render or unrelated modification reported. 8/8 source integrity and 8/8 exact Resolve paths, 2/2 bins, save and post-save PASS, 0 unexpected errors. Resolve-decoded appearance, actual timeline playback, independently computed checksum inside Resolve, restart/reopen persistence and rendering remain not tested. User approved cumulative publication and .12 timeline assembly on 2026-12-24. No actual .12 timeline created yet in the supplied evidence.
+
+
+## .12 — Native timeline assembly and playback (2026-12-24)
+
+User-supplied local Codex Markdown report: 13/13 preflight conditions and 24/24 independent structural acceptance checks passed, zero failed. Five native MCP tools: get_resolve_status, get_docs, get_scripting_api, search_scripting_api and run_script. Seven sandboxed script invocations: preflight, project settings read, creation/configuration, eight sequential placements with checks, separate getter inspection, guarded save and separate post-save getter inspection. No unsafe scripting, source modifications, extra media, project library switch, deletion, extra effects, transitions or music, render or GitHub publication reported. Raw report and screenshots remain private.
+
+Native CreateEmptyTimeline created exactly one timeline. Timeline.SetSettings applied {"useCustomSettings":"1","timelineFrameRate":"30"} while empty; returned true. Resolution 1920×1080 unchanged; project default 24 fps preserved. Start timecode remained 01:00:00:00; absolute start frame changed from 86400 to 108000 at 30 fps. Native AppendToTimeline used explicit source ranges (exclusive source end), recordFrame, trackIndex, and mediaType 1 (video) / 2 (audio). A documented guarded SetEnd fallback for still duration was included; individual invocation not logged. No default still duration assumed.
+
+| Scene | V1 and A1 start-relative frame | Absolute start | Exclusive end | Duration frames | Source identities |
+|---|---:|---:|---:|---:|---|
+| S01 | 0 | 108000 | 108150 | 150 | 2/2 matched |
+| S02 | 150 | 108150 | 108450 | 300 | 2/2 matched |
+| S03 | 450 | 108450 | 108750 | 300 | 2/2 matched |
+| S04 | 750 | 108750 | 108900 | 150 | 2/2 matched |
+
+Separate getter verification and post-save inspection returned the following (same fields both times):
+
+```json
+{"result":{"pass_all":true,"configuration":["SH-VIDEO-MCP-001-POC-T01",108000,"01:00:00:00","1920","1080",30.0,1,1,0],"tracks":[[4,900.0],[4,900.0]],"end":108900,"project_fps":24.0,"library":{"ProjectLibraryType":"Local","ProjectLibraryName":"SecureHeadway-Research"},"project":"SH-VIDEO-MCP-001-POC","timelines":1}}
+```
+
+Guarded ProjectManager.SaveProject returned {"result":{"saved":true}}. The screenshot independently corroborated active project/timeline, two named media bins, four video items, four aligned audio items with waveforms, closing scene and end timecode 01:00:30:00. The screenshot does not establish actual audio routing or project reopen persistence.
+
+### .12 playback and remote audio observation
+
+| Check | Result |
+|---|---|
+| Edge audio on host redirected to development workstation | PASS — user reported |
+| Resolve I/O Engine / output device | Screenshot: System Audio / Remote Audio |
+| Automatic speaker configuration | Screenshot: enabled |
+| Playback processing buffer | Screenshot: Auto, 10.0 ms |
+| Resolve narration playback after saving preferences and Fairlight test | PASS — user reported |
+| Combined video/narration in Cinema Viewer | PASS — user confirmed everything working after playback instructions |
+| Exact initial error and cause | UNVERIFIED — no error text supplied; saving preferences may have applied settings |
+| Objective loudness, pronunciation transcription and frame-level perceptual sync | NOT TESTED quantitatively; qualitative user acceptance only |
+| Persistence following project reopen / restart | NOT TESTED |
+
+No change to RDP settings or Windows audio configuration reported. No claim of independent listening by the repository reviewer. .12 COMPLETE — PASS within structural and user-playback scope. User authorized reconciliation/publication and .13 render and verification on 2026-12-24. No actual render job or MP4 evidence yet. The output remains pending.

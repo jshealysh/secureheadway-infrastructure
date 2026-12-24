@@ -1,8 +1,8 @@
 # SH-VIDEO-MCP-001 — Implementation Runbook
 
-**R05 · 2026-12-24**
+**R06 · 2026-12-24**
 
-This runbook captures completed steps and the proposed next research workflow. The bounded .10 creation/save activity and subsequent research library/storage configuration are complete within verification scope. The authorized .11 media preparation/import and post-save inspection are complete within scope. The user approved .12 timeline construction on 2026-12-24; no rendering, destructive or unrelated host changes are authorized. Use live verification and report PASS/FAIL/NOT SUPPORTED/NOT TESTED.
+This runbook captures completed steps and the proposed next research workflow. The bounded .10 creation/save activity and subsequent research library/storage configuration are complete within verification scope. The authorized .11 media preparation/import and post-save inspection are complete within scope. The .12 timeline and user playback verification are complete. The user authorized .13 rendering and verification on 2026-12-24; only the specified research render is authorized. No destructive or unrelated host changes are authorized. Use live verification and report PASS/FAIL/NOT SUPPORTED/NOT TESTED.
 
 | Step | Activity | Evidence/state |
 |---|---|---|
@@ -18,8 +18,8 @@ This runbook captures completed steps and the proposed next research workflow. T
 | .10 | Create disposable research project | COMPLETE; created and saved, active identity/list entry verified, user screenshot confirms title |
 | .10 follow-up | Dedicated research library and working folders | COMPLETE (configuration scope); proxy GUI-configured, MCP retrieval unavailable in inspected scope |
 | .11 | Prepare and import approved sample media and narration | COMPLETE; 8/8 assets imported into two bins and saved |
-| .12 | Construct and inspect sample timeline | NEXT — authorized |
-| .13 | Render and verify playback | Deferred |
+| .12 | Construct and inspect sample timeline | COMPLETE — 24/24 structural checks, save/post-save getters, user playback confirmed |
+| .13 | Render and verify playback | NEXT — authorized |
 
 ## .9 completed read-only verification procedure
 
@@ -79,7 +79,7 @@ Asset packages R01 contained PNG RGB/sRGB 1920×1080 and 48 kHz/16-bit/stereo PC
 
 Both local manifests inspected by read-only PowerShell; all 8 exact file hashes and properties checked. Native status/getters confirmed correct build/library/project, zero timelines, bins and clips. After documented method discovery, `AddSubFolder`, `SetCurrentFolder`, `GetCurrentFolder`, `GetUniqueId`, `ImportMedia` and `GetClipProperty("File Path")` used to create exactly Visuals and Narration bins and import explicit lists of four files each. Separate getter inspection verified 2 bins/8 clips/0 timelines/0 additional media, then `SaveProject` returned true. Further getter-only inspection matched. Stop on mismatch; never retry bulk actions blindly. Evidence in [Verification-Results.md](Verification-Results.md).
 
-## .12 — Construct and inspect sample timeline (authorized)
+## .12 — Construct and inspect sample timeline (completed)
 
 Only native local Resolve MCP for application operations, no unsafe script, alternate mechanism, library switching, reimport, deleting/overwriting projects, unrelated settings, rendering or GitHub publication from the host. Before each write check build 21.2.2.9, Local library SecureHeadway-Research, project SH-VIDEO-MCP-001-POC, expected timeline count and exact two-bin/eight-asset baseline. Keep source files untouched.
 
@@ -89,6 +89,36 @@ Only native local Resolve MCP for application operations, no unsafe script, alte
 4. Separate getter-only verification: the timeline identity and settings match, one video and one audio track contain exactly four items each, exact media pool identities/source paths, actual start-relative offsets and durations per item, contiguous non-overlapping end-exclusive coverage of 900 frames on both tracks. Resolve timeline frame-rate and resolution read back; no missing/additional assets or render submission. Save only if all checks pass, then separate post-save inspection. Report actual tools, actual response fields, all frame positions (including starting timecode), PASS/FAIL/UNVERIFIED, no claim of GUI playback or persistence through reopen.
 5. User visual inspection and playback from beginning to end; confirm correct four scenes, audible narration, timing, legibility and no inadvertent gaps or truncation. If defects appear, pause for review instead of rendering. Rendering .13 requires separate authorization.
 
-## .13 (later, separately authorized)
+### .12 completed result
 
-Verify target and state before each modification. After accepted timeline assembly and playback, render an approved format to a new path. Cross-check actual playback and file properties, GPU utilization and Hyper-V workload health. Test disconnect/background behavior separately if needed. Do not delete the research project without explicit authorization.
+The local Codex report confirmed 24/24 structural checks and separate post-save inspection. The project default remains 24 fps; the timeline-specific setting is 30 fps, start frame 108000, exclusive end 108900. User screenshot agrees with timeline structure. User confirmed combined video and narration playback after saving observed System Audio / Remote Audio / automatic speaker configuration preferences. Earlier audio error remains unexplained. See [evidence](Verification-Results.md#12--native-timeline-assembly-and-playback-2026-12-24). No need to recreate, reimport or modify timeline.
+
+## .13 — Render and verify sample video (authorized)
+
+Use only local native Resolve MCP for application operations. Ordinary local read-only filesystem/metadata/health inspection is allowed as output evidence; do not use shell or other mechanisms to render or control Resolve. No unrestricted script, package installation, unrelated host/VM settings, global audio settings, project/timeline changes, overwrites, queue clearing, remote rendering, network endpoint or GitHub publication from host. Keep RDP connected; disconnect/background behavior is separate research.
+
+| Parameter | Approved research target |
+|---|---|
+| Library/project/timeline | SecureHeadway-Research (Local) / SH-VIDEO-MCP-001-POC / SH-VIDEO-MCP-001-POC-T01 |
+| Full timeline | Single clip, 900 frames, 30 seconds, 01:00:00:00 to exclusive 01:00:30:00 |
+| Container/video | MP4, H.264, 1920×1080, 30 fps |
+| Encoder | NVIDIA hardware if supported; otherwise documented available encoder, report actual |
+| Video quality | Target 15 Mbps (not guaranteed measured average) |
+| Audio | AAC stereo, 48 kHz, target 320 kbps |
+| Output | Rendered/SH-VIDEO-MCP-001-POC-R01.mp4 (new file only) |
+
+Reference full output path: `E:\VideoProduction\Research\SH-VIDEO-MCP-001\SH-VIDEO-MCP-001-POC\Rendered\SH-VIDEO-MCP-001-POC-R01.mp4`.
+
+### .13.1 — Read-only preflight and capability discovery
+
+1. Native status and separate getter preflight: expected build/library/project/timeline, exactly one timeline, two asset bins/eight sources, four matching contiguous clips on each V1/A1, timeline 1920×1080/30 fps/900 frames, project default 24 fps. Confirm no active rendering and no unrelated queued jobs (stop if queue is nonempty; do not delete or start existing jobs).
+2. Read-only local filesystem: target output folder exists, free space sufficient for brief render, exact output filename does not exist; check for other name collisions and stop if found. No new path or overwrite. Record baseline host resource/workload observations with ordinary read-only operations if available without exposing unrelated VM names or other private data.
+3. Consult installed native docs and declarations (get_docs, get_scripting_api, search_scripting_api) for GetRenderFormats, GetRenderCodecs, GetAudioRenderFormats/GetAudioRenderCodecs, GetCurrentRenderFormatAndCodec, SetCurrentRenderFormatAndCodec, Get/SetCurrentRenderMode, SetRenderSettings, AddRenderJob, GetRenderJobList, StartRendering, IsRenderingInProgress, GetRenderJobStatus and any supported output-setting verification. Retrieve live compatible options and distinguish format IDs, codec IDs, encoder and rate controls, render mode, field types/units and inclusive/exclusive range semantics. Never guess keys, values, default values or GPU usage. Use documented entire-timeline single-clip settings, explicitly enable both video and audio, exact output path/basename, and the approved targets. Stop before writes if essential settings cannot be established; if only encoder selection is unavailable, report available documented encoder/default without claiming hardware acceleration. For unsupported bitrate controls, request review rather than silently substitute. If any mismatch occurs, return evidence and stop.
+
+### .13.2 — Configure and execute one guarded native render
+
+After passing .13.1 and within this authorization, recheck correct library/project/timeline, no active render, empty queue and output absence before writes. Use only documented native methods for selected format/codec, single-clip mode, full timeline and approved render settings. Record actual settings/return values; independently inspect available readback/queued job fields. Do not change timeline frame rate to project default, create permanent presets, change marks or add effects. If any required configuration or return fails, stop, preserve state, report unsupported settings and do not submit/start further jobs. Add exactly one job; record returned job ID (private or sanitized evidence), ensure queue delta is one and correct destination/settings. Start only that explicit job ID, never all jobs. Poll boundedly via native status until terminal outcome; report elapsed time, actual status fields and errors, and whether render met target. If timeout or failure, do not blindly retry or clear queue; report state. Preserve the job for review. Collect GPU/host observations read-only if available; absence of utilization data is UNVERIFIED, not a failure of file validity nor evidence of hardware encoding.
+
+### .13.3 — Independent file verification and manual playback
+
+After render reports completed, separately query native job status and confirm original project/timeline structurally unchanged. Ordinary read-only PowerShell verifies expected exact file path, positive size, timestamp and SHA-256. Use a trusted media metadata inspector already installed (e.g. ffprobe if available) to verify stream count, MP4/H.264, 1920×1080, 30 fps/900 frames or equivalent exact video duration, AAC stereo 48 kHz, audio/video durations, and reported bitrates; distinguish target from measured average and allow ordinary AAC/container padding without accepting missing/truncated narration. If no suitable inspector, report UNVERIFIED and request approved alternative; no installation or upload of file without authorization. Do not use extension/size alone as proof of codec or validity. Record measured values, deviations and tool used. User opens rendered MP4 outside Resolve in an existing player, validates all four scenes, narration, synchronization, legibility and no gaps/truncation; verify access and playback on development workstation (existing RDP playback or separately approved local transfer for direct playback; distinguish the two). Report workload health and GPU evidence only within observed scope. Evidence in Markdown, actual tool responses sanitized, PASS/FAIL/UNVERIFIED, no raw media or execution logs in Git. User acceptance and authorized documentation reconciliation conclude .13; no project deletion, reopen/restore claim, OBS install or production workflow yet.

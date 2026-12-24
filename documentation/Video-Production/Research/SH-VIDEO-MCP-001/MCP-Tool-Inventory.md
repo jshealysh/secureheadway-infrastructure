@@ -2,15 +2,15 @@
 
 **Secure Headway · SH-VIDEO-MCP-001.8**  
 **Target** Locally registered `davinci_resolve` server · DaVinci Resolve Studio 21.2.2 (build 9; executable version 21.2.2.9)  
-**Scope** Initial read-only discovery and subsequent bounded project creation/save and research storage verification in the local Codex conversation
+**Scope** Initial read-only discovery and subsequent bounded project creation/save, storage, media import and timeline assembly in the local Codex conversation
 
-**Revision:** R04 · 2026-12-24 · Updated with .10 method results, library/storage getters and .11 bin/import verification; initially reconciled from the locally generated inventory. Original source SHA-256: `9c9e4d9c3beca3e52d1a44938ea48e656c51feb5eb616ceb1aae16c6370f7b41`. The original remains in local/user storage; this public edition summarizes vendor descriptions and retains tool names, parameter types, method identifiers and reported observations. Evidence was supplied by the local Codex session; the repository reviewer did not independently repeat the MCP calls.
+**Revision:** R05 · 2026-12-24 · Updated with .10 method results, library/storage getters, .11 bin/import and .12 timeline verification; initially reconciled from the locally generated inventory. Original source SHA-256: `9c9e4d9c3beca3e52d1a44938ea48e656c51feb5eb616ceb1aae16c6370f7b41`. The original remains in local/user storage; this public edition summarizes vendor descriptions and retains tool names, parameter types, method identifiers and reported observations. Evidence was supplied by the local Codex session; the repository reviewer did not independently repeat the MCP calls.
 
 ## Findings
 
 The conversation exposed **19 native MCP tools**. Six returned successful read-only results during this activity. The server provides searchable developer documentation and a Python interface to Resolve, Fusion and UI APIs. Six of 19 tools were exercised; the remaining 13 were discovered, not tested. The scripting interface reaches project deletion, media replacement, timeline editing and rendering even inside the Python sandbox.
 
-At discovery, the active project contained no timelines or media. During .10, a new disposable project was created and saved, with no timelines or media. No timeline editing, rendering, backup or recovery workflow was exercised. The connection establishes access to the registered instance. Host identity on Hyper-V was not independently authenticated.
+At discovery, the active project contained no timelines or media. During .10, a new disposable project was created and saved, with no timelines or media. Subsequent .11–.12 verified media import and timeline assembly; rendering, backup and recovery remain untested. The connection establishes access to the registered instance. Host identity on Hyper-V was not independently authenticated.
 
 - [Evidence and environment](#evidence-and-environment)
 - [Native tool register](#native-tool-register)
@@ -94,6 +94,10 @@ The user created a separate local project library and copied the disposable proj
 
 Five already exercised native tools (status, search/API/docs, sandboxed run_script) supported .11.5–.11.6. Verified methods: MediaPool.GetRootFolder, Folder.GetSubFolderList, MediaPool.AddSubFolder, SetCurrentFolder, GetCurrentFolder, Folder.GetUniqueId, MediaPool.ImportMedia (explicit file list), Folder.GetClipList, MediaPoolItem.GetClipProperty("File Path"), ProjectManager.SaveProject. Created/selected two bins, four returned items per bin, exact source paths; separate pre-save and post-save getter inspections matched. No timelines created, decoded image/audio playback or reopen tested. Read-only PowerShell was separately authorized for source file properties/checksums; not an MCP substitute. Direct tool count remains six of 19. See [Verification-Results.md](Verification-Results.md).
 
+### Subsequent verification — timeline assembly (E17)
+
+Five previously exercised native tools (status, docs, API, search and sandboxed run_script) supported .12. Seven script invocations: read-only preflight, project settings inspection, create/configure timeline, eight guarded placements, independent getter inspection, guarded save, separate post-save getters. Verified `MediaPool.CreateEmptyTimeline`, `Timeline.SetSettings` (custom settings, timelineFrameRate), `GetSettings`, `GetStartFrame`, `GetEndFrame`, `GetStartTimecode`, `GetTrackCount`, `GetItemListInTrack`, `GetUniqueId`, `MediaPool.AppendToTimeline` with explicit source ranges, record frame, track index and media type, `TimelineItem.GetStart`, `GetEnd`, `GetDuration`, `GetMediaPoolItem`, `MediaPoolItem.GetUniqueId`, and `ProjectManager.SaveProject`. The guarded still-duration `TimelineItem.SetEnd` fallback was included but individual execution was not logged; `Timeline.AddTrack` documented but unnecessary. 24/24 structural checks, exact 900-frame coverage on V1/A1, save true and separate post-save getters passed. Project default 24 fps unchanged; timeline 30 fps. User subsequently confirmed visual/audio playback, not a separate MCP playback call. The direct tool count remains six exercised of 19. Rendering is documented, not exercised; inspect installed render settings and codec/mode declarations in .13. See [Verification-Results.md](Verification-Results.md).
+
 ## Native tool register
 
 All names below use the prefix `mcp__davinci_resolve__`. For example, the project inspection used `mcp__davinci_resolve__run_script`. The register covers every tool visible in the inspected conversation. Risk judgements are Secure Headway research assessments based on E01.
@@ -174,7 +178,7 @@ RestoreProject(filePath: str, projectName: str | None = None) -> bool
 3. Review scripts for application-level writes even in the sandbox. Getter-only use in this activity was a procedural constraint.
 4. Reserve destructive changes, package installation and transform replacement for separately authorized work. Disable `run_script_unsafe` by default where client configuration supports it; do not treat the sandboxed `run_script` as a read-only boundary. Tool restrictions and approval enforcement still require verification. Test recovery on disposable material before relying on it.
 
-The initial .8 live inspection used only the registered native MCP server with no project edits, configuration changes, render submissions or third-party servers. The subsequent authorized .10 created and saved only the disposable project; no unrestricted Python, media import, timeline or render was reported. The public reconciled report is maintained separately from the original local evidence.
+The initial .8 live inspection used only the registered native MCP server with no project edits, configuration changes, render submissions or third-party servers. The subsequent authorized .10 created and saved only the disposable project; .11 imported approved media and .12 assembled and saved a timeline in the dedicated research copy. No unrestricted Python or render was reported through .12. The public reconciled report is maintained separately from the original local evidence.
 
 ## Native parameter reference
 

@@ -1,6 +1,6 @@
 # Secure Headway — Video Production Architecture
 
-**R03 · 2026-12-24**
+**R04 · 2026-12-24**
 
 ## Baseline design
 
@@ -21,7 +21,7 @@ flowchart TD
 
 ## Verified baseline
 
-Studio 21.2.2 build 9 and Codex 26.1218.6710.0 installed. Remote launch and GPU detection verified by supplied screenshots. Native registration and getter calls reported successful by host Codex. Virtual desktop operation passed within the tested read-only scope. GPU rendering, physical host identity authentication and RDP-disconnect/background behavior remain open. See [verification results](Research/SH-VIDEO-MCP-001/Verification-Results.md).
+Studio 21.2.2 build 9 and Codex 26.1218.6710.0 installed. Remote launch and GPU detection verified by supplied screenshots. Native registration and getter calls reported successful by host Codex. Virtual desktop operation passed within the tested read-only scope. The .12 native timeline assembly and post-save verification passed 24/24 structural checks. The user confirmed combined full-screen video and narration playback over existing RDP after saving audio preferences (System Audio, Remote Audio, automatic speaker configuration enabled; screenshot observed). The original audio error was not captured and cause is unproven. No RDP configuration change was required or reported. GPU rendering, physical host identity authentication and RDP-disconnect/background behavior remain open. See [verification results](Research/SH-VIDEO-MCP-001/Verification-Results.md).
 
 ## Data placement
 

@@ -1,6 +1,6 @@
 # DaVinci Resolve — Native MCP Configuration
 
-**R02 · 2026-12-24**
+**R03 · 2026-12-24**
 
 ## Verified installation
 
@@ -40,6 +40,10 @@ No MCP registration changes were needed after creating the dedicated local resea
 | Proxy generation location | ProxyMedia | GUI configured; MCP retrieval unverified |
 
 The inspected ProjectSettings declaration and live snapshot exposed only `perfProxyMediaMode` and `perfProxyResolutionRatio` for proxy settings; neither provides the directory. No guessed getter or unsafe fallback. This is a limitation of the inspected build/API, not a claim about all versions. See [evidence](Research/SH-VIDEO-MCP-001/Verification-Results.md) and [architecture](Video-Production-Architecture.md). Verify library plus project before any write.
+
+## Remote audio monitoring — observed .12 recovery (2026-12-24)
+
+In the active RDP session, Edge audio was audible on the development workstation while Resolve initially failed to play audio. In Resolve > Preferences > System > Video and Audio I/O the screenshot showed I/O Engine = System Audio, Output device = Remote Audio, automatic speaker configuration enabled, playback processing buffer = Auto (10.0 ms reported), input = Use system settings. The user saved the preferences, tested playback on Fairlight, then confirmed video and narration playback in Cinema Viewer. Saving may have applied the configuration; the prior error text and precise cause are unknown. For recurrence, inspect the same settings and Fairlight track/bus meters before changing Windows/RDP settings. Do not change a working configuration. No new remote audio endpoint, Windows/RDP changes or restart reported. This is an observed interactive monitoring result, not evidence of rendered-file audio or disconnected-session support.
 
 ## Proposed safety hardening (not applied)
 
