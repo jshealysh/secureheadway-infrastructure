@@ -1,6 +1,6 @@
 # SH-VIDEO-MCP-001 — Verification Results
 
-**R07 · 2026-12-24**  
+**R08 · 2026-12-24**  
 Evidence was received from user-provided PowerShell output, screenshots and local Codex inventory. This document records observations; repository review did not re-run the host tests.
 
 | ID | Observation | Result |
@@ -20,7 +20,8 @@ Evidence was received from user-provided PowerShell output, screenshots and loca
 | .11.5–.11.6 | Media preparation and import | PASS — 8/8 hashes, sizes, properties and source paths; 2 bins, save and separate post-save getters |
 | .12 | Timeline and combined playback | PASS — 24/24 structural checks, save and post-save getters; user screenshot and playback confirmation |
 | .13.1 | Render preflight and native capability discovery | PASS WITH LIMITATIONS — same timeline/source identities, output absent and queue empty; codec discovery passed; bitrate controls and independent metadata inspector limited |
-| .13.2–.13.3 | Rendered output | OPTION B AUTHORIZED — NOT TESTED |
+| .13.2 | Config attempt, post-failure preservation, GUI review | SetRenderSettings FALSE; format accepted; project/timeline preservation PASS; visual settings reviewed; revised native job submission authorized |
+| .13.3 | Rendered output | NOT TESTED — no job or output |
 
 Reported memory configuration: system 127.3 GB; Resolve limit 95.5 GB; Fusion cache limit 71.6 GB, included within Resolve allowance. These are limits not reservations or observed usage. Proposed lower test limits (64/32 GB) were not applied. Actual resource contention and hardware stability remain unverified.
 
@@ -251,3 +252,33 @@ GPU baseline: NVIDIA GeForce RTX 5070 Ti, 0% GPU utilization, 0% encoder utiliza
 Native tools: get_resolve_status, get_docs, get_scripting_api, search_scripting_api, run_script (getter only); ordinary read-only PowerShell and NVIDIA baseline inspection. No render settings changed, no job created, no MP4, no installation or GitHub writes from host. Pause enforced R06 control against undocumented bitrate units; not a rendering failure.
 
 User approved Option B: research-only automatic video quality (documented VideoQuality=0) and native default AAC bitrate, replacing the earlier 15 Mbps/320 kbps targets. Retain MP4/H264_NVIDIA, 1920×1080, 30 fps/900 frames, AAC stereo at 48 kHz, one guarded native job and independent file review. Existing read-only local metadata alternatives authorized; no software download/install or upload. Actual rate/channel data must be measured if possible; unknown fields remain UNVERIFIED. Final production targets deferred. .13.1 COMPLETE WITH LIMITATIONS; .13.2 authorized and pending; no render or MP4 generated yet.
+
+
+## .13.2 — Option B configuration attempt, visual review and revised approach (2026-12-24)
+
+Source: user-supplied local Codex Markdown report and subsequent Deliver/Fairlight screenshots. R07 blob SHA 59def30845cfef21d649cde7463312fe0cd5b3fc retrieved. Repeated preflight PASS: same original timeline identity, 1920×1080/30 fps/900 frames, project 24 fps, four visual and four narration clips, stereo source, empty queue/no active render, output directory exists/filename absent, 3,754,207,526,912 bytes free. Baseline NVIDIA RTX 5070 Ti 0% GPU/encoder utilization, 1829/16303 MiB used, PowerShell 7.7.0; ffprobe not on PATH. No render-time GPU evidence.
+
+Native selected format and codec: SetCurrentRenderFormatAndCodec("mp4","H264_NVIDIA") returned true; readback matched. Submitted combined 12 settings: SelectAllFrames=true, TargetDir=approved Rendered folder, CustomName=SH-VIDEO-MCP-001-POC-R01, ReplaceExistingFilesInPlace=false, ExportVideo=true, ExportAudio=true, FormatWidth=1920, FormatHeight=1080, FrameRate=30.0, VideoQuality=0, AudioCodec=aac, AudioSampleRate=48000. Native response:
+
+```json
+{"result":{"ready":true,"format":true,"settings":false,"readback":{"format":"mp4","codec":"H264_NVIDIA"},"mode":1}}
+```
+
+SetRenderSettings returned false; no specific rejected key or error supplied. No individual retry, rollback, job creation or start. Subsequent separate native getters and filesystem inspection verified original timeline/project structure, exact clip coverage, empty queue, rendering false, no output collision, selected format/codec retained. Individual partial effects and exact root cause UNVERIFIED. No other project, timeline or source edits reported. Tools: get_resolve_status and run_script plus read-only PowerShell/NVIDIA queries. No unrestricted script or host GitHub publication.
+
+| Visual inspection (user screenshots) | Observed value |
+|---|---|
+| Deliver preset / basename | Custom Export / SH-VIDEO-MCP-001-POC-R01 |
+| Location | Truncated; complete configured directory UNVERIFIED |
+| Render mode / range | Single clip / Entire Timeline; IN 01:00:00:00, inclusive OUT 01:00:29:29, duration 00:00:30:00 |
+| Export Video / format / codec / encoder | Checked / MP4 / H.264 / NVIDIA |
+| Video size / frame rate | 1920×1080 HD / 30 |
+| Rate control / quality | Variable Bitrate (Quality) / Best |
+| Estimated size | 95.0 MB (estimate only) |
+| Export Audio / codec | Checked / AAC |
+| Audio strategy / track data rate | Constant Bit Rate displayed / 320 kb/s |
+| Sample Rate / output track | Same as project / Bus 1 (Stereo) |
+| Fairlight project audio sample rate | 48000 Hz displayed |
+| Render queue | Empty |
+
+GUI observations corroborate usable-looking settings, but do not establish which keys the failed call applied or whether the job can be submitted. Exact destination remains to be verified in full; observed audio rate and quality are not measured stream properties. User authorized retaining existing settings and using native AddRenderJob and explicit-ID StartRendering after guarded verification of full output path and queue. No retry of failed SetRenderSettings, no changes to existing settings, no job or MP4 yet. Full native settings automation remains unresolved; .13.2 revised approach authorized. Actual render and independent metadata/playback review pending.

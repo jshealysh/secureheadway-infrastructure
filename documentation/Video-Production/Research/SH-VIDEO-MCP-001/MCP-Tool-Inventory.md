@@ -4,7 +4,7 @@
 **Target** Locally registered `davinci_resolve` server · DaVinci Resolve Studio 21.2.2 (build 9; executable version 21.2.2.9)  
 **Scope** Initial read-only discovery and subsequent bounded project creation/save, storage, media import and timeline assembly in the local Codex conversation
 
-**Revision:** R06 · 2026-12-24 · Updated with .10 method results, library/storage getters, .11 bin/import, .12 timeline verification and .13.1 render discovery; initially reconciled from the locally generated inventory. Original source SHA-256: `9c9e4d9c3beca3e52d1a44938ea48e656c51feb5eb616ceb1aae16c6370f7b41`. The original remains in local/user storage; this public edition summarizes vendor descriptions and retains tool names, parameter types, method identifiers and reported observations. Evidence was supplied by the local Codex session; the repository reviewer did not independently repeat the MCP calls.
+**Revision:** R07 · 2026-12-24 · Updated with .10 method results, library/storage getters, .11 bin/import, .12 timeline verification, .13.1 render discovery and .13.2 configuration attempt; initially reconciled from the locally generated inventory. Original source SHA-256: `9c9e4d9c3beca3e52d1a44938ea48e656c51feb5eb616ceb1aae16c6370f7b41`. The original remains in local/user storage; this public edition summarizes vendor descriptions and retains tool names, parameter types, method identifiers and reported observations. Evidence was supplied by the local Codex session; the repository reviewer did not independently repeat the MCP calls.
 
 ## Findings
 
@@ -101,6 +101,10 @@ Five previously exercised native tools (status, docs, API, search and sandboxed 
 ### Subsequent verification — render preflight (E18)
 
 Five previously exercised native tools (status, docs, API, search and sandboxed run_script) were used with getter-only Resolve operations. Verified getters: GetRenderFormats, GetRenderCodecs("mp4"), GetAudioRenderFormats, GetAudioRenderCodecs("mp4"), GetRenderResolutions("mp4", "H264_NVIDIA"), GetCurrentRenderFormatAndCodec (unknown/empty), GetCurrentRenderMode (1), GetRenderJobList (empty), IsRenderingInProgress (false), GetTrackSubType("audio", 1) (stereo). Live identifiers mp4, H264_NVIDIA, aac and 1920×1080 were discovered. `VideoQuality=0` is documented automatic; numeric bitrate units unverified. No AAC bitrate or explicit output channel setting found in inspected native declarations; no conclusion about GUI support. SetRenderSettings, AddRenderJob and StartRendering remain documented, not exercised. User approved research-only automatic video quality and native AAC bitrate defaults (Option B); direct tool count remains six of 19. No render job or output yet. See [Verification-Results.md](Verification-Results.md).
+
+### Subsequent verification — render configuration attempt (E19)
+
+Native get_resolve_status and run_script used. SetCurrentRenderFormatAndCodec("mp4", "H264_NVIDIA") returned true; subsequent GetCurrentRenderFormatAndCodec confirmed selection. SetRenderSettings with combined 12 documented keys returned false. No field-level error; individual partial effects, exact cause and reliable full configuration automation remain UNVERIFIED. No retries, AddRenderJob, StartRendering or output. Subsequent read-only getters confirmed original timeline/project and empty queue, format selection retained. User supplied Deliver/Fairlight screenshots: MP4/H.264/NVIDIA, quality-based VBR Best, AAC 320 kbps, 48 kHz inherited from verified project, Bus 1 stereo. Full configured output location was truncated. GUI observations are not proof of individual API setting success. User authorized retaining settings and native job submission/start after exact path and queue verification; no repeated setter call. Direct exercised MCP tool count remains six of 19. See [Verification-Results.md](Verification-Results.md).
 
 ## Native tool register
 
