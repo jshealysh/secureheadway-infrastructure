@@ -1,0 +1,17 @@
+# Secure Headway — Video Production Roadmap
+
+**R01 · 2026-12-23**
+
+| ID | Phase | State |
+|---|---|---|
+| SH-VIDEO-ENV-001 / SH-VIDEO-RES-001 | Workstation readiness and pre-purchase/remote feasibility | Partially verified; Studio installed, remote launch and GPU selection observed; sustained rendering not verified |
+| SH-VIDEO-MCP-001 | Native integration proof of concept | In progress; .8 inventory complete |
+| SH-VIDEO-REC-001 | OBS and narration workflow | Proposed |
+| SH-VIDEO-STD-001 | Production standards and reusable templates | Proposed |
+| SH-VIDEO-001 | Separate-workstation SSH instruction | Planning |
+| SH-VIDEO-PUB-001 | Publication and revision management | Proposed |
+| SH-VIDEO-AUTO-001 | Production automation | Deferred until manual workflow verified |
+
+## MCP sequence
+
+The chronological checkpoint numbering in the [research runbook](Research/SH-VIDEO-MCP-001/Implementation-Runbook.md) governs over the earlier proposed plan: .1 executable verification; .2 client discovery; .3–.4 client install and launch; .5 registration; .6 connectivity; .7 conversation continuity; .8 inventory; .9 desktop switching; .10 disposable project; .11 media import; .12 timeline; .13 render and review. Keep every step independently evidenced. No production or destructive action is implied by this roadmap.
