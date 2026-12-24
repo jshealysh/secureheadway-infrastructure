@@ -2,15 +2,15 @@
 
 **Secure Headway · SH-VIDEO-MCP-001.8**  
 **Target** Locally registered `davinci_resolve` server · DaVinci Resolve Studio 21.2.2 (build 9; executable version 21.2.2.9)  
-**Scope** Initial read-only discovery and subsequent bounded project creation/save, storage, media import and timeline assembly in the local Codex conversation
+**Scope** Initial read-only discovery and subsequent bounded project creation/save, storage, media import, timeline assembly and guarded native render in the local Codex conversation
 
-**Revision:** R07 · 2026-12-24 · Updated with .10 method results, library/storage getters, .11 bin/import, .12 timeline verification, .13.1 render discovery and .13.2 configuration attempt; initially reconciled from the locally generated inventory. Original source SHA-256: `9c9e4d9c3beca3e52d1a44938ea48e656c51feb5eb616ceb1aae16c6370f7b41`. The original remains in local/user storage; this public edition summarizes vendor descriptions and retains tool names, parameter types, method identifiers and reported observations. Evidence was supplied by the local Codex session; the repository reviewer did not independently repeat the MCP calls.
+**Revision:** R08 · 2026-12-24 · Updated with .10 method results, library/storage getters, .11 bin/import, .12 timeline verification, .13 render discovery, configuration attempt and successful submission/render; initially reconciled from the locally generated inventory. Original source SHA-256: `9c9e4d9c3beca3e52d1a44938ea48e656c51feb5eb616ceb1aae16c6370f7b41`. The original remains in local/user storage; this public edition summarizes vendor descriptions and retains tool names, parameter types, method identifiers and reported observations. Evidence was supplied by the local Codex session; the repository reviewer did not independently repeat the MCP calls.
 
 ## Findings
 
 The conversation exposed **19 native MCP tools**. Six returned successful read-only results during this activity. The server provides searchable developer documentation and a Python interface to Resolve, Fusion and UI APIs. Six of 19 tools were exercised; the remaining 13 were discovered, not tested. The scripting interface reaches project deletion, media replacement, timeline editing and rendering even inside the Python sandbox.
 
-At discovery, the active project contained no timelines or media. During .10, a new disposable project was created and saved, with no timelines or media. Subsequent .11–.12 verified media import and timeline assembly; rendering, backup and recovery remain untested. The connection establishes access to the registered instance. Host identity on Hyper-V was not independently authenticated.
+At discovery, the active project contained no timelines or media. During .10, a new disposable project was created and saved, with no timelines or media. Subsequent .11–.12 verified media import and timeline assembly; .13 verified guarded native job submission and explicit-ID render using retained GUI-reviewed configuration. Full automated delivery settings, backup and recovery remain untested or unresolved. The connection establishes access to the registered instance. Host identity on Hyper-V was not independently authenticated.
 
 - [Evidence and environment](#evidence-and-environment)
 - [Native tool register](#native-tool-register)
@@ -105,6 +105,10 @@ Five previously exercised native tools (status, docs, API, search and sandboxed 
 ### Subsequent verification — render configuration attempt (E19)
 
 Native get_resolve_status and run_script used. SetCurrentRenderFormatAndCodec("mp4", "H264_NVIDIA") returned true; subsequent GetCurrentRenderFormatAndCodec confirmed selection. SetRenderSettings with combined 12 documented keys returned false. No field-level error; individual partial effects, exact cause and reliable full configuration automation remain UNVERIFIED. No retries, AddRenderJob, StartRendering or output. Subsequent read-only getters confirmed original timeline/project and empty queue, format selection retained. User supplied Deliver/Fairlight screenshots: MP4/H.264/NVIDIA, quality-based VBR Best, AAC 320 kbps, 48 kHz inherited from verified project, Bus 1 stereo. Full configured output location was truncated. GUI observations are not proof of individual API setting success. User authorized retaining settings and native job submission/start after exact path and queue verification; no repeated setter call. Direct exercised MCP tool count remains six of 19. See [Verification-Results.md](Verification-Results.md).
+
+### Subsequent verification — native submission and render (E20)
+
+Previously exercised get_resolve_status/run_script supported actual successful AddRenderJob (valid ID, one queued job), independent GetRenderJobList metadata (900 frames, correct destination, MP4/H.264 NVIDIA and AAC/48000), StartRendering([jobId]) true, GetRenderJobStatus Complete/100%/1735ms; IsRenderingInProgress false after completion and project timeline structure preserved. Prior guarded submission timed out at 15s, queue remained empty; user-reported path warning then Browse reselection; minimal guarded retry timeout 120s (max 600s reported). No new setters, cause of previous timeout or SetRenderSettings false unresolved. PowerShell/.NET independently inspected resulting MP4 metadata; user confirmed synchronized RDP playback. No separate direct MCP tool newly exercised (six of 19); full decoder inspection, live encoder utilization and sustained performance unverified. See [Verification-Results.md](Verification-Results.md).
 
 ## Native tool register
 

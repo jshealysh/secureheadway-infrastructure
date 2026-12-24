@@ -1,8 +1,8 @@
 # Secure Headway — Video Production Current State Index
 
-**Checkpoint:** 2026-12-24 · R08  
+**Checkpoint:** 2026-12-24 · R09  
 **Scope:** Separate research workstream; AWX installation work remains unchanged.  
-**Current activity:** SH-VIDEO-MCP-001.13.2 — submit and execute one native render using the existing visually reviewed Deliver configuration; revised approach approved 2026-12-24.
+**Current activity:** SH-VIDEO-MCP-001 CLOSED — PASS (bounded proof of concept, user accepted 2026-12-24). Next: SH-VIDEO-REC-001 planning and evaluation; no installation or recording authorized.
 
 ## Governing references
 
@@ -21,7 +21,7 @@
 |---|---|---|
 | Studio installation and version | COMPLETE | Studio 21.2.2 build 9; executable 21.2.2.9 |
 | Remote Desktop launch | COMPLETE | User screenshot from existing Windows session |
-| GPU recognition | COMPLETE | RTX 5070 Ti, 15.9 GB reported, Auto CUDA; render performance not tested |
+| GPU recognition | COMPLETE | RTX 5070 Ti, 15.9 GB reported, Auto CUDA; brief NVIDIA H.264 render successful, utilization trace and sustained performance not tested |
 | Codex installation | COMPLETE | Microsoft Store version 26.1218.6710.0 |
 | Native MCP setup | COMPLETE | Valid Blackmagic signature and automatic registration; backup user-confirmed |
 | .6/.7 live connectivity | COMPLETE (reported) | Getter result from local Codex; physical host identity not independently authenticated |
@@ -34,9 +34,11 @@
 | .12 timeline and playback | COMPLETE — PASS | Native 24/24 structural checks, save and separate post-save getters; one 1920×1080, 30 fps, 900-frame timeline, four clips each on V1/A1; user confirmed combined playback over RDP after saving audio preferences |
 | .13.1 render preflight | COMPLETE — PASS WITH LIMITATIONS | Original timeline identity and 900 frames verified, empty queue, output absent, 3.754 TB free; MP4/H264_NVIDIA/AAC discovered; numeric video bitrate units unverified, AAC bitrate control not found; independent inspector not found in checked locations |
 | .13.2 configuration attempt | FAILED (preserved state) | SetCurrentRenderFormatAndCodec(mp4,H264_NVIDIA) true, readback matched; combined SetRenderSettings returned false; root cause unknown, no jobs or output; post-failure structural checks passed |
-| .13.2 visual review and revised approach | AUTHORIZED — READY | Deliver screenshots confirm MP4/H.264/NVIDIA, 1080p30, full 30s, quality-based VBR Best, AAC 320 kbps Stereo Bus 1, sample rate inherits project 48000 Hz; full destination must still be verified. Do not repeat SetRenderSettings. Submit one native job and verify queue before explicit-ID start. |
-| .13.3 output and review | PENDING | No render job or output yet; independent metadata inspection and user playback required |
-| SH-VIDEO-REC-001 | PROPOSED | User records screens; collaborative narration and sync; test OBS after current proof of concept |
+| .13.2 visual review and first submission | TIMEOUT — preserved | GUI-reviewed settings and exact path; 15s script timeout, user-reported destination access error, two subsequent empty-queue checks; no output |
+| .13.2 corrective retry | COMPLETE — PASS | User reselected same directory via Browse; minimal guarded script with 120s timeout returned one job; independent queue metadata matched; explicit-ID start true, Complete 100%, 1.735s reported. Root causes of prior failures unresolved |
+| .13.3 output and review | COMPLETE — PASS | MP4 H.264 1920×1080/30fps/900 frames, AAC-LC stereo 48kHz 320kbps; 5,735,353 bytes, SHA-256 recorded, independent container/stream metadata inspection, post-render structural pass; all four scenes synchronized and audible via RDP user-confirmed |
+| SH-VIDEO-MCP-001 overall | CLOSED — PASS | User approved closure 2026-12-24; GUI-assisted configuration, native job submission/render, independent file metadata and RDP playback proven within scope |
+| SH-VIDEO-REC-001 | NEXT — PLANNING | User records screens; collaborative narration/sync; evaluate OBS capture, safe transfer and workflow; no installation or recording authorization yet |
 | SH-VIDEO-001 instructional video | PLANNING | Source references identified, not yet pinned for production |
 
 ## Constraints
@@ -45,4 +47,6 @@ Existing Hyper-V workflows must remain operational. Native local MCP only; no pu
 
 ## Continuation
 
-Review the linked research documents. The reference research root is `E:\VideoProduction\Research\SH-VIDEO-MCP-001` (user-selected, not a customer requirement). The dedicated local library `SecureHeadway-Research` resides in `ProjectLibrary` under that root (user-confirmed physical location). The original `Local Database` remains registered; the original project was preserved by copying rather than moving. All further research operates on the copy in `SecureHeadway-Research` only. The project-relative folders are under `SH-VIDEO-MCP-001-POC`. Continue .13 using the [runbook](Research/SH-VIDEO-MCP-001/Implementation-Runbook.md#13--render-and-verify-sample-video-authorized). Eight assets and one verified timeline already saved; do not repeat earlier writes. Check both active library AND project before each write, including timeline identity and actual 900-frame coverage. Use native MCP for Resolve operations, approved read-only local file inspection for output verification. Target new `Rendered/SH-VIDEO-MCP-001-POC-R01.mp4`. Option B remains a research-only exception; revised approach retains the visually reviewed current Deliver settings (quality-based VBR Best, AAC 320 kbps displayed, 48 kHz inherited). Do not call SetRenderSettings again. Confirm the exact full GUI location and filename with read-only native getter if documented/available or user readback before submission; no guessed/truncated path. Ensure one new queued job and verify its destination/settings against approved evidence before explicit-ID start; if mismatch or uncertain essential configuration, stop without rendering. Existing read-only local metadata alternative authorized, no install or upload. If no suitable inspector report UNVERIFIED after render rather than treating extension/size as stream evidence. No guessing codec/setting keys, overwriting files, clearing queues or rendering unrelated jobs. RDP combined playback user-confirmed; original audio error cause not established. Project reopen/restore and actual rendering not yet tested.
+SH-VIDEO-MCP-001 is accepted; do not rerun or alter the successful POC. Preserve the local research library, source assets, completed render job and MP4. Reference root: `E:\VideoProduction\Research\SH-VIDEO-MCP-001` (user-selected, not a customer requirement); project copy resides in SecureHeadway-Research above preserved Local Database original. Output: `SH-VIDEO-MCP-001-POC\Rendered\SH-VIDEO-MCP-001-POC-R01.mp4`. See [verification results](Research/SH-VIDEO-MCP-001/Verification-Results.md) and [runbook](Research/SH-VIDEO-MCP-001/Implementation-Runbook.md). Exact SHA-256 and file size recorded; no media published. Full native render-setting automation, cause of prior timeout/path error, live encoder utilization/continuous host workload measurements, direct local development-workstation playback, project reopening/restore, proxy settings and RDP-disconnect behavior remain unverified. No additional software was installed for rendering.
+
+Next: review the [roadmap](Video-Production-Roadmap.md#sh-video-rec-001--proposed-planning-sequence). Plan a short sanitized screen-recording test on the development workstation, evaluate installed tools and OBS prerequisites/versions/license from official sources, agree on capture and local transfer, then request authorization for any install or recording. Do not start AWX implementation, actual SSH instruction production or change infrastructure to create test media. Preserve documentation-first incremental verification.

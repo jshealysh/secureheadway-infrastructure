@@ -1,8 +1,8 @@
 # SH-VIDEO-MCP-001 — Implementation Runbook
 
-**R08 · 2026-12-24**
+**R09 · 2026-12-24**
 
-This runbook captures completed steps and the proposed next research workflow. The bounded .10 creation/save activity and subsequent research library/storage configuration are complete within verification scope. The authorized .11 media preparation/import and post-save inspection are complete within scope. The .12 timeline and user playback verification are complete. The user authorized .13 rendering and verification on 2026-12-24; only the specified research render is authorized. No destructive or unrelated host changes are authorized. Use live verification and report PASS/FAIL/NOT SUPPORTED/NOT TESTED.
+This runbook captures completed steps and the proposed next research workflow. The bounded .10 creation/save activity and subsequent research library/storage configuration are complete within verification scope. The authorized .11 media preparation/import and post-save inspection are complete within scope. The .12 timeline and user playback verification are complete. The user authorized .13 rendering and verification on 2026-12-24, and accepted closure after successful rendering and playback. Historical procedures and stop conditions below are preserved as research evidence; no further writes or retries authorized. No destructive or unrelated host changes are authorized. Use live verification and report PASS/FAIL/NOT SUPPORTED/NOT TESTED.
 
 | Step | Activity | Evidence/state |
 |---|---|---|
@@ -21,8 +21,9 @@ This runbook captures completed steps and the proposed next research workflow. T
 | .12 | Construct and inspect sample timeline | COMPLETE — 24/24 structural checks, save/post-save getters, user playback confirmed |
 | .13.1 | Render preflight and discovery | COMPLETE — PASS WITH LIMITATIONS; Option B approved |
 | .13.2 | Render configuration attempt | FAILED — selected format accepted; combined settings false; structural preservation PASS |
-| .13.2 revised | Submit and execute existing visually reviewed configuration | NEXT — authorized; verify complete destination and queued job |
-| .13.3 | Rendered output and user acceptance | PENDING |
+| .13.2 revised | Submit and execute existing visually reviewed configuration | First submission TIMEOUT, corrective retry COMPLETE — PASS; one verified job and 100% completion |
+| .13.3 | Rendered output and user acceptance | COMPLETE — PASS; independent stream metadata and user synchronized RDP playback |
+| Overall | Proof of concept | CLOSED — PASS; user accepted 2026-12-24 |
 
 ## .9 completed read-only verification procedure
 
@@ -96,7 +97,7 @@ Only native local Resolve MCP for application operations, no unsafe script, alte
 
 The local Codex report confirmed 24/24 structural checks and separate post-save inspection. The project default remains 24 fps; the timeline-specific setting is 30 fps, start frame 108000, exclusive end 108900. User screenshot agrees with timeline structure. User confirmed combined video and narration playback after saving observed System Audio / Remote Audio / automatic speaker configuration preferences. Earlier audio error remains unexplained. See [evidence](Verification-Results.md#12--native-timeline-assembly-and-playback-2026-12-24). No need to recreate, reimport or modify timeline.
 
-## .13 — Render and verify sample video (authorized)
+## .13 — Render and verify sample video (completed; historical procedure)
 
 Use only local native Resolve MCP for application operations. Ordinary local read-only filesystem/metadata/health inspection is allowed as output evidence; do not use shell or other mechanisms to render or control Resolve. No unrestricted script, package installation, unrelated host/VM settings, global audio settings, project/timeline changes, overwrites, queue clearing, remote rendering, network endpoint or GitHub publication from host. Keep RDP connected; disconnect/background behavior is separate research.
 
@@ -142,3 +143,11 @@ User approved retaining this existing visually reviewed configuration and submit
 ### .13.3 — Independent file verification and manual playback
 
 After render reports completed, separately query native job status and confirm original project/timeline structurally unchanged. Ordinary read-only PowerShell verifies expected exact file path, positive size, timestamp and SHA-256. Use a trusted media metadata inspector already installed (e.g. ffprobe if available) to verify stream count, MP4/H.264, 1920×1080, 30 fps/900 frames or equivalent exact video duration, AAC stereo 48 kHz, audio/video durations, and reported bitrates; distinguish target from measured average and allow ordinary AAC/container padding without accepting missing/truncated narration. Use an existing trusted read-only local MP4 metadata alternative when available (including an installed inspector or bounded read-only inspection of container/stream metadata using existing local facilities). Document method, actual fields and limits; Windows file properties alone may not prove every required property. If no suitable inspector or field is available, report UNVERIFIED and request further review; this does not prevent the authorized render, but does prevent claiming complete independent stream verification. No installation, download or upload of file without authorization. Do not use extension/size alone as proof of codec or validity. Record measured values, deviations and tool used. User opens rendered MP4 outside Resolve in an existing player, validates all four scenes, narration, synchronization, legibility and no gaps/truncation; verify access and playback on development workstation (existing RDP playback or separately approved local transfer for direct playback; distinguish the two). Report workload health and GPU evidence only within observed scope. Evidence in Markdown, actual tool responses sanitized, PASS/FAIL/UNVERIFIED, no raw media or execution logs in Git. User acceptance and authorized documentation reconciliation conclude .13; no project deletion, reopen/restore claim, OBS install or production workflow yet.
+
+
+### .13.2–.13.3 — Actual retry, successful render and closure (2026-12-24)
+
+- After user confirmed full Deliver destination/unchanged settings, first guarded submission timed out at 15s. Two independent getters confirmed queue empty and no active rendering; file absent, structure preserved. User reported a path inaccessible dialog, closed before capture. No definitive error text or cause established. User reselected the exact existing Rendered folder using Browse; accepted by Resolve. No other setting or permission changes reported.
+- Subsequent local report records one authorized controlled retry: repeat comprehensive read-only preflight separately; minimal guarded native script (correct active project/timeline identity, no active rendering and empty queue) with documented timeout 120 seconds (tool max 600 reported), AddRenderJob once. Returned valid job ID and independent queue inspection showed exactly one job, correct exact destination, timeline, 900 frames (MarkIn 108000, MarkOut 108899 inclusive), 1920×1080/30 fps, MP4 H.264 NVIDIA, AAC 48000 Hz and both exports enabled. No setters invoked. StartRendering with explicit ID returned true; GetRenderJobStatus returned Complete/100/1735 ms. No retries after success. Post-render getters preserved original timeline and one completed job. No claim that Browse or timeout change alone fixed the prior failure.
+- File `Rendered/SH-VIDEO-MCP-001-POC-R01.mp4` verified independently with PowerShell Get-Item/Get-FileHash and bounded read-only .NET ISO BMFF metadata inspection (ffprobe not available). 5,735,353 bytes, 900 frames/30fps/30.000s, H.264 high profile/level 4.0, 1920×1080, AAC-LC stereo 48000 Hz, measured video 1.204 Mbps/audio 320 kbps; 30.016s encoded audio consistent with AAC padding. No full bitstream decoder test or live encoder utilization sample. See [verification results](Verification-Results.md) for exact checksum and limitations.
+- User confirmed rendered MP4 playback outside Resolve through RDP, all four scenes in sync with narration; approved successful POC closure. Detailed independent perception metrics, direct local playback, sustained workload performance and reopen/restore not tested. Preserve file, project, assets and completed queue entry; no replay of writes. No additional rendering, install, upload or production procedure authorized. Next checkpoint SH-VIDEO-REC-001 planning only.

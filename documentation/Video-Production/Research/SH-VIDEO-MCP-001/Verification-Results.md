@@ -1,13 +1,13 @@
 # SH-VIDEO-MCP-001 — Verification Results
 
-**R08 · 2026-12-24**  
+**R09 · 2026-12-24**  
 Evidence was received from user-provided PowerShell output, screenshots and local Codex inventory. This document records observations; repository review did not re-run the host tests.
 
 | ID | Observation | Result |
 |---|---|---|
 | RES-V01–04 | Studio opens through existing RDP; product/file version 21.2.2.9 | PASS |
 | RES-V05–08 | Auto CUDA; NVIDIA RTX 5070 Ti selected; 15.9 GB VRAM; neural engine optimization enabled | PASS (configuration only) |
-| RES-V09 | Actual GPU rendering | NOT TESTED |
+| RES-V09 | Short native NVIDIA H.264 render | PASS (queue/encoder metadata and output; active utilization trace and sustained performance UNVERIFIED) |
 | MCP-V01–05 | ResolveMCP.exe found, 770488 bytes, valid Authenticode Blackmagic publisher; no embedded version reported | PASS / version not supplied |
 | AI-V01–07 | Official Store app installed 26.1218.6710.0; local Codex and authenticated project list visible | PASS |
 | MCP-V06–13 | Setup discovered Codex and registered signed local executable; original backup user-confirmed; updated file inspected | PASS (backup comparison output not supplied) |
@@ -21,7 +21,9 @@ Evidence was received from user-provided PowerShell output, screenshots and loca
 | .12 | Timeline and combined playback | PASS — 24/24 structural checks, save and post-save getters; user screenshot and playback confirmation |
 | .13.1 | Render preflight and native capability discovery | PASS WITH LIMITATIONS — same timeline/source identities, output absent and queue empty; codec discovery passed; bitrate controls and independent metadata inspector limited |
 | .13.2 | Config attempt, post-failure preservation, GUI review | SetRenderSettings FALSE; format accepted; project/timeline preservation PASS; visual settings reviewed; revised native job submission authorized |
-| .13.3 | Rendered output | NOT TESTED — no job or output |
+| .13.2 retry | Native job submission and render | PASS — prior timeout preserved; same destination reselected; minimal guarded 120s submission; one job, explicit-ID start, Complete 100%, 1.735s reported |
+| .13.3 | Rendered output and playback | PASS — independent metadata/hash, post-render structure, user confirmed all four scenes synchronized via RDP |
+| Overall | SH-VIDEO-MCP-001 | CLOSED — PASS; user accepted 2026-12-24 |
 
 Reported memory configuration: system 127.3 GB; Resolve limit 95.5 GB; Fusion cache limit 71.6 GB, included within Resolve allowance. These are limits not reservations or observed usage. Proposed lower test limits (64/32 GB) were not applied. Actual resource contention and hardware stability remain unverified.
 
@@ -282,3 +284,48 @@ SetRenderSettings returned false; no specific rejected key or error supplied. No
 | Render queue | Empty |
 
 GUI observations corroborate usable-looking settings, but do not establish which keys the failed call applied or whether the job can be submitted. Exact destination remains to be verified in full; observed audio rate and quality are not measured stream properties. User authorized retaining existing settings and using native AddRenderJob and explicit-ID StartRendering after guarded verification of full output path and queue. No retry of failed SetRenderSettings, no changes to existing settings, no job or MP4 yet. Full native settings automation remains unresolved; .13.2 revised approach authorized. Actual render and independent metadata/playback review pending.
+
+
+## .13.2–.13.3 — Successful native render, file verification and acceptance (2026-12-24)
+
+Sources: user-provided local Codex timeout and successful execution Markdown reports and direct user confirmations. The repository reviewer did not re-execute the host operations or inspect the actual MP4 bytes. Raw reports/screenshots retained privately. R08 full destination was confirmed exactly, unchanged reviewed video/audio configuration, native and filesystem preflight PASS. First guarded submission script returned `Script timed out after 15s`; actual arrival at AddRenderJob unknown. Two separate getter inspections confirmed queue empty/no active rendering, original timeline structure intact and no file created. User reported path inaccessible error and closed the dialog (exact text not captured). User subsequently selected the same Rendered directory via Resolve Browse and said it was accepted. No permission or directory modifications reported. Successful retry used a smaller guarded submission script, comprehensive separate preflight and 120s documented timeout instead of 15s (max 600s reported). This sequence establishes recovery, not which change caused success; earlier combined SetRenderSettings failure remains unresolved.
+
+### Native render evidence
+
+| Check | Actual reported result |
+|---|---|
+| Preflight | PASS: same original project/library/timeline identity, 1920×1080/30fps/900 frames, project default 24fps, eight exact source identities/paths, stereo source, full continuity, no active render, empty queue, absent output |
+| AddRenderJob | Valid ID returned, one retry after timeout; no extra job or settings setter |
+| Separate GetRenderJobList | 0→1; matching ID, destination, output basename, timeline and mode Single clip; MarkIn 108000, MarkOut inclusive 108899; 900 frames; 1920×1080/30; both exports true, MP4/H.264 NVIDIA, aac/48000 Hz, square pixels; no remote workstation |
+| StartRendering | Explicit returned ID only; true |
+| GetRenderJobStatus | Complete, 100%, 1735 ms |
+| Post-render readback | Same job complete, queue count 1, rendering false, original library/project/timeline/8 sources and frame coverage preserved |
+
+Reported status response (job identifiers retained privately):
+```json
+{"result":{"JobStatus":"Complete","CompletionPercentage":100,"TimeTakenToRenderInMs":1735}}
+```
+
+Native elapsed 1.735 s, approximately 17.29× programme real time, 518.7 frames/s for this static-graphic sample; excludes MCP overhead and is not a sustained performance benchmark. GPU baseline 0% utilization and encoder, memory 1829/16303 MiB; completion 0%/0%, 1880/16303 MiB. Encoder selected and queued and identifier in MP4 reported NVIDIA, but no active NVENC/peak GPU/CPU utilization or continuous VM workload health trace; UNVERIFIED. Available E: storage 3.754 TB reported. No install/download, unsafe scripting, output overwrite, source edits, project/library switch, unrelated jobs or host GitHub publication reported.
+
+### Independent output metadata evidence
+
+Output: `E:\VideoProduction\Research\SH-VIDEO-MCP-001\SH-VIDEO-MCP-001-POC\Rendered\SH-VIDEO-MCP-001-POC-R01.mp4` (reference local path; media not in Git). Size 5,735,353 bytes (5.735 MB / 5.47 MiB); last modified 2026-12-24T19:04:16.9616872Z. SHA-256 `CDBE3DD7305774639DC4BEA504B0C378E7104B3F53886C7FA2E1752AB4A8C972` (host Get-FileHash; not rehashed by repository reviewer).
+
+ffprobe unavailable on PATH; authorized existing PowerShell/.NET bounded read-only ISO BMFF parsing examined ftyp, mvhd, trak, mdhd, hdlr, stsd, stts, stsz, elst, avcC, esds, btrt. Separate from native queue; not a full decoder-based inspection. Selected raw field evidence from report is sufficient to document reported metadata, not independently reproduce parser execution.
+
+| Field | Reported value |
+|---|---|
+| Container | ISO BMFF/MP4, major brand isom, movie timescale 15360 duration 460800 = 30.000s |
+| Streams | 1 vide/avc1, 1 soun/mp4a, 1 auxiliary tmcd metadata; no extra AV stream |
+| Video | AVC/H.264 High level 4.0, NVIDIA identifier, 1920×1080, 16:9, 900 timed samples of 512 ticks at timescale 15360 = 30fps, 30.000s |
+| Video payload/average rate | 4,515,481 bytes, 1,204,128.27 bits/s (~1.204 Mbps) |
+| Audio | AAC-LC, 2 channels stereo, 48000 Hz; 1407 × 1024 samples = 1,440,768; encoded duration 30.016s, consistent with 16ms AAC padding; movie duration 30.000s |
+| Audio payload/average rate | 1,200,640 bytes; 320,000 bits/s, declared 320 kbps |
+| File average bitrate | ~1.529 Mbps including container; 95.0 MB GUI estimate not actual |
+
+Option B allowed actual video bitrate to differ from original 15 Mbps; user accepted quality of this POC. AAC measured 320 kbps despite omitted native bitrate setter, not proof of API support. Lower video rate plausible for static slides, not production rate prescription. File metadata independent of Resolve, no full per-frame decode. Hash is integrity baseline, not independent provenance.
+
+### Manual acceptance and closure
+
+User stated rendered MP4 played and confirmed “all 4 played insync with presentation and was on RDP when I played it”. Playback outside Resolve via existing RDP session accepted; all four scenes with synchronized audible narration. Direct local playback on development workstation not tested; no separately measured loudness, detailed frame decode, formal legibility/gap checklist or player name reported. User approved successful proof of concept closure 2026-12-24. **SH-VIDEO-MCP-001 CLOSED — PASS within bounded functional scope.** Preserve the completed job, sources and output locally. No media upload/publication, further render, project changes or additional software installation authorized. SH-VIDEO-REC-001 planning follows. Open limitations: fully native settings configuration, earlier error/timeout causes, live encoder utilization/sustained stability, continuous workloads, project reopen/restore, physical host identity authentication, proxy directory API and RDP-disconnect behavior; these are not represented as passed.
