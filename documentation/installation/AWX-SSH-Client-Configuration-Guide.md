@@ -29,7 +29,7 @@ If the VM has already passed AWX-003V in key mode, do not generate another insta
 
 Start at R09 only for a fresh installation or after a completed reset when no VM or disks remain. Do not reset solely because a key path was invalid.
 
-For Scenario A, run [SSH-KEY-000](#ssh-key-000--identify-the-installed-vm-and-the-hosts-existing-ssh-identity) to verify the existing host access, then follow the [SSH client configuration instructions](#configure-the-ssh-client--applies-to-both-scenarios). Skip SSH-KEY-001, SSH-KEY-002, SSH-KEY-003 and SSH-KEY-004.
+For Scenario A, run [SSH-KEY-000](#ssh-key-000--verify-existing-ssh-access-from-the-hyper-v-host) to verify the existing host access, then follow the [SSH client configuration instructions](#configure-the-ssh-client--applies-to-both-scenarios). Skip SSH-KEY-001, SSH-KEY-002, SSH-KEY-003 and SSH-KEY-004.
 
 ### Scenario B — Authorize a separate development workstation
 
@@ -86,11 +86,23 @@ Do not paste or upload private keys or passphrases.
 
 Continue with SSH-KEY-000 once the VM is running.
 
-#### SSH-KEY-000 — Identify the installed VM and the host's existing SSH identity
+<a id="ssh-key-000--identify-the-installed-vm-and-the-hosts-existing-ssh-identity"></a>
 
-**Execute on the Hyper-V host** in Windows PowerShell 5.1, elevated as the same Windows account that owns the installation key. The VM must be running, and AWX-003V R06 must have passed. This uses the recorded installation configuration rather than a hard-coded IP address, username or key path.
+#### SSH-KEY-000 — Verify existing SSH access from the Hyper-V host
 
-For Scenario B, use the same Hyper-V host PowerShell window as SSH-KEY-002 and keep it open for SSH-KEY-003. For Scenario A, open an elevated Windows PowerShell 5.1 session under the Windows account used for the AWX installation.
+**Objective:** Verify that the Hyper-V host can access the installed Ubuntu VM using the existing installation SSH authentication (key or password). The script uses the recorded installation configuration.
+
+**Prerequisites:**
+
+- The Ubuntu VM is running.
+- AWX-003V R06 has passed.
+
+**Execution location:** Hyper-V host — Windows PowerShell 5.1, Run as administrator, using the Windows account that performed the AWX installation.
+
+**Execution instructions:**
+
+- **Scenario A:** Open a new PowerShell window.
+- **Scenario B:** Continue using the PowerShell window from SSH-KEY-002. Keep this window open for SSH-KEY-003.
 
 ```powershell
 $ErrorActionPreference = 'Stop'
