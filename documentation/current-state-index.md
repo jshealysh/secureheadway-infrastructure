@@ -1516,3 +1516,13 @@ R09 key generation passed; R06 verification stopped at VM-V13 (one ISO attached)
 
 ## 2026-12-14 — SSH key reference installation verified
 AWX-003V R06: 29 PASS, 0 failed, 0 unresolved following AWX-003C R01 recovery. Sanitized evidence commit 1f5f03449b00e1e1f990687691c9dabedda5b25a. Reference VM installation verified; R02 completion correction still requires pinned invocation and runtime test. AWX-004 not executed. No claim of full negative-path coverage.
+
+## 2026-12-25 — Permanent installation AWX-004 R01 publication
+
+User reported completion of the SSH client-access workflow after the clean reset and permanent Ubuntu installation, and approved Section 7 with a 100 GiB database disk. The local AWX-003V R06 PASS evidence is a mandatory controller prerequisite; no new raw customer verification output is published here.
+
+- [AWX-004 guide](installation/AWX-Database-Storage-Configuration-Guide.md) and [Section 7](installation/AWX-Installation-Runbook.md#7-configure-dedicated-database-storage-awx-004) published. Runbook commit d0740cdb5a5cd1d4f07540cb6213a80e09abf60d; guide commit 79130d7276c0d07446ed7a16173e0e97b8aa8fac.
+- AWX-004-R01.ps1 | b458835affe78a9eb6b02e443964ac95071f4551 | 9B579A199798332C0DB45A002B1B8E01441B78776352E0AF4BDB25C471A1E6BD
+- AWX-004-Guest-R01.sh | d706254fb73ebdb5185e360658f1e7affe974481 | 336A46F2BD6D7335AAF67CB4B4ADA9CED2132704E87CAADAADF013925C207741
+- Development verification: Bash and embedded Python syntax PASS, 13 synthetic non-destructive guard fixtures PASS, root delivery wrapper SHA-256 positive/negative fixture PASS. Windows PowerShell syntax and real Hyper-V/Ubuntu attachment, partition, format, mount, and restart verification remain PENDING. Fixture coverage is not destructive-operation runtime acceptance.
+- Next: execute AWX-004.1 only, review the recorded capacity and read-only evidence, then validate each succeeding step separately. Do not execute destructive steps against the research VM or existing disks. No host or guest changes were executed by the assistant. Permanent PV capacity remains pending later milestone approval. AWX-005 onward remains deferred until AWX-004 passes.
