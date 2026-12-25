@@ -620,9 +620,9 @@ Install a single-node K3s Kubernetes environment and configure persistent storag
 | AWX-006.6 | [Configure dedicated PostgreSQL persistent storage](AWX-K3s-Installation-Guide.md#awx-006-step-6) | Ubuntu |
 | AWX-006.7 | [Restart the VM and verify the Kubernetes environment](AWX-K3s-Installation-Guide.md#awx-006-step-7) | Hyper-V host and Ubuntu |
 
-Use the AWX-006 launcher on the Hyper-V host for each activity. The script automatically selects the next step and executes Ubuntu operations through verified SSH.
+Use the [AWX-006 R01 launcher](AWX-K3s-Installation-Guide.md#4-run-awx-006-r01) on the Hyper-V host for each activity. The script automatically selects the next step and executes Ubuntu operations through verified SSH.
 
-**Execution status:** Section 9 design approved; [software release review](AWX-K3s-Installation-Guide.md#3-software-release-review--2026-12-25) pending approval. The executable launcher has not yet been released.
+**Execution status:** Section 9 design and [K3s release](AWX-K3s-Installation-Guide.md#3-software-release-review--2026-12-25) approved; R01 launcher ready for runtime testing.
 
 ### 9.3 Expected results
 
@@ -644,7 +644,7 @@ Proceed to **AWX-007 — Install the AWX Operator** once AWX-006 passes.
 | [AWX Architecture](../architecture/AWX-Architecture.md) | Architecture and storage design. |
 
 **Target:** A new, client-configured local Hyper-V AWX VM. Choose a unique hostname and configuration for your environment.  
-**Availability:** This guide currently provides procedures through Ubuntu preparation for Kubernetes (AWX-005); later AWX installation procedures are not yet complete. Read-only procedures execute after automated checks; configuration-changing procedures require separate authorization.
+**Availability:** This guide currently provides procedures through K3s installation and dedicated Kubernetes storage (AWX-006); later AWX installation procedures are not yet complete. Read-only procedures execute after automated checks; configuration-changing procedures require separate authorization.
 
 ## Current Ubuntu installation procedures
 
@@ -654,6 +654,7 @@ Proceed to **AWX-007 — Install the AWX Operator** once AWX-006 passes.
 - [SSH client configuration and access — Scenario A / B](#ssh-key-workflow--reference-testing)
 - [AWX-004 R02 — Configure dedicated database storage](#7-configure-dedicated-database-storage-awx-004)
 - [AWX-005 R01 — Prepare Ubuntu for Kubernetes](#8-prepare-ubuntu-for-kubernetes-awx-005)
+- [AWX-006 R01 — Install and configure K3s](#9-install-and-configure-k3s-awx-006)
 
 Complete applicable prerequisites first. For a fresh installation, skip reset. Historical procedures are in [implementation history](../history/AWX-Implementation-History.md), not executable instructions here.
 
