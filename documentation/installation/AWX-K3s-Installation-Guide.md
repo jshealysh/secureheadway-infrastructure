@@ -2,7 +2,7 @@
 
 [Return to the AWX Installation Runbook](AWX-Installation-Runbook.md#9-install-and-configure-k3s-awx-006)
 
-**Status: Approved installation design; release candidate awaiting approval. No executable launcher has been released.**
+**Status: AWX-006 R01 released for permanent reference installation testing. Runtime verification pending.**
 
 ## 1. Overview
 
@@ -34,9 +34,9 @@ The nominal 20 GiB capacity margin is before filesystem overhead; PV capacity is
 
 ## 3. Software release review — 2026-12-25
 
-**Candidate: v1.37.4+k3s1, Linux amd64. NOT YET APPROVED FOR INSTALLATION.** The earlier research VM ran v1.37.2+k3s1 and AWX Operator 2.19.1 / AWX 24.6.1. The candidate is a newer non-prerelease patch of the same Kubernetes minor series, published 2026-12-16. It includes updated Kubernetes and containerd, among other component fixes. The [SUSE support matrix](https://www.suse.com/suse-k3s/support-matrix/all-supported-versions/k3s-v1-37/) lists Ubuntu 24.04 and x86_64 for this release. The [operator release](https://github.com/ansible/awx-operator/releases/tag/2.19.1) and [installation documentation](https://docs.ansible.com/projects/awx-operator/en/latest/installation/basic-install.html) do not establish specific certification of the proposed K3s patch with the selected AWX versions. Validate the integrated workload in AWX-007/008. No production compatibility or vulnerability-free claim.
+**Approved: v1.37.4+k3s1, Linux amd64.** User approved the exact pinned sources/digests, residual upstream HTTPS trust and compatibility limitations on 2026-12-25. The earlier research VM ran v1.37.2+k3s1 and AWX Operator 2.19.1 / AWX 24.6.1. The candidate is a newer non-prerelease patch of the same Kubernetes minor series, published 2026-12-16. It includes updated Kubernetes and containerd, among other component fixes. The [SUSE support matrix](https://www.suse.com/suse-k3s/support-matrix/all-supported-versions/k3s-v1-37/) lists Ubuntu 24.04 and x86_64 for this release. The [operator release](https://github.com/ansible/awx-operator/releases/tag/2.19.1) and [installation documentation](https://docs.ansible.com/projects/awx-operator/en/latest/installation/basic-install.html) do not establish specific certification of the proposed K3s patch with the selected AWX versions. Validate the integrated workload in AWX-007/008. No production compatibility or vulnerability-free claim.
 
-### Proposed immutable references
+### Approved immutable references
 
 | Artifact | Reference |
 |---|---|
@@ -50,13 +50,76 @@ The nominal 20 GiB capacity margin is before filesystem overhead; PV capacity is
 | Binary SHA256 reported by [official GitHub release asset metadata](https://github.com/k3s-io/k3s/releases) | AD6B0A993104A25431E33689048DAA021C446E0DBE084DA22AB3EFE4CEA65107 |
 | [Architecture checksum asset](https://github.com/k3s-io/k3s/releases/download/v1.37.4%2Bk3s1/sha256sum-amd64.txt) | sha256sum-amd64.txt |
 
-Research verification: source file retrieved independently by full commit and release tag using GitHub connector; the bytes and blob SHA matched. Locally computed SHA256 and Git blob hash matched the stated values. The official release page links the release commit and release workflow run confirms the short commit and tag. Binary digest is observed release metadata, not a computed hash of acquired binary bytes. The checksum asset could not be read through the research web tool; its exact record and the downloaded binary hash must match the pre-approved digest at acquisition. No binary acquisition or execution took place. Reviewed upstream release workflow checksum generation and repository advisory list; no binary signature/attestation verified. The candidate relies on GitHub/upstream release-account and HTTPS trust if no independently verifiable signature is established; this limitation requires explicit approval. See [F.5 P01–P08](../history/AWX-Implementation-History.md#f5-awx-012c364--pinned-version-installer-and-binary-provenance-policy-review-draft).
+Research verification: source file retrieved independently by full commit and release tag using GitHub connector; the bytes and blob SHA matched. Locally computed SHA256 and Git blob hash matched the stated values. The official release page links the release commit and release workflow run confirms the short commit and tag. Binary digest is observed release metadata, not a computed hash of acquired binary bytes. The checksum asset could not be read through the research web tool; its exact record and the downloaded binary hash must match the pre-approved digest at acquisition. No binary acquisition or execution took place. Reviewed upstream release workflow checksum generation and repository advisory list; no binary signature/attestation verified. The candidate relies on GitHub/upstream release-account and HTTPS trust if no independently verifiable signature is established; the user has explicitly accepted this limitation for the manual development/test installation. See [F.5 P01–P08](../history/AWX-Implementation-History.md#f5-awx-012c364--pinned-version-installer-and-binary-provenance-policy-review-draft).
 
 ### Installer behavior
 
 Pinned installer source and [official installation environment variable documentation](https://docs.k3s.io/reference/env-variables) support skip-download, skip-enable and skip-start controls. Inspect exact root-controlled execution, clean environment and path assumptions during development; stage verified binary and installer, rehash before use. Use skip-download, skip-enable and skip-start together so service activation is deferred until the storage check. Do not use a mutable curl-to-shell installer. This is an online Kubernetes installation; normal runtime image pulls are separate from the pinned installer and binary acquisition.
 
-## 4. Installation activities (approved design, execution pending)
+## 4. Run AWX-006 R01
+
+**Execution location:** Physical Hyper-V host, elevated Windows PowerShell 5.1 x64, under the Windows installation account. The Ubuntu VM must be running. Use the approved dedicated 100 GiB or larger database disk with at least 80 GiB available space. The target IPv4 must remain unchanged through this milestone; stop for review if the address changes.
+
+Execute the same launcher once per activity. It identifies the next incomplete step automatically from local evidence, checks both script hashes and parses the PowerShell source before execution. Enter credentials only at native SSH, SCP and sudo prompts. Step 2 acquires the official binary, checksum and installer on the Hyper-V host; step 3 transfers them using OpenSSH SCP over installation-specific verified SSH. The guest copies and rehashes the files in a root-owned staging directory before execution. No mutable curl-to-shell install or execution-policy bypass.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    if ($PSVersionTable.PSEdition -ne 'Desktop' -or
+        $PSVersionTable.PSVersion.Major -ne 5 -or
+        $PSVersionTable.PSVersion.Minor -ne 1 -or
+        -not [Environment]::Is64BitProcess) {
+        throw 'Use Windows PowerShell 5.1 x64.'
+    }
+    $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
+    try {
+        $principal = New-Object Security.Principal.WindowsPrincipal($identity)
+        if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+            throw 'Elevation required.'
+        }
+    } finally { $identity.Dispose() }
+
+    $baseUri = 'https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/'
+    $relativePath = 'documentation/installation/installation-runbook-scripts/'
+    $files = @(
+        @{ Name = 'AWX-006-R01.ps1'; Commit = 'b7b1be6a3ba044affb2fb2fc8922a2838e1ee207'; SHA256 = '2FE09D75374E52CD63DF43C39BA40CCF46EAF7F92EDCD79FE4DF2790507681E1' }
+        @{ Name = 'AWX-006-Guest-R01.sh'; Commit = '4f1feae9d1f122930d2efa8d5603e6da5f55da4c'; SHA256 = '1877C1C1A78CE272066546CF9676FC5EC77F4B4AEDBCACB50268F9EF566C44BB' }
+    )
+    $dir = Join-Path $env:TEMP ('AWX-006-' + [guid]::NewGuid().ToString('N'))
+    New-Item -ItemType Directory -Path $dir | Out-Null
+    try {
+        foreach ($source in $files) {
+            $url = $baseUri + $source.Commit + '/' + $relativePath + $source.Name
+            $path = Join-Path $dir $source.Name
+            Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $path
+            if ((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -cne $source.SHA256) {
+                throw "Checksum mismatch: $($source.Name)"
+            }
+        }
+        $controller = Join-Path $dir 'AWX-006-R01.ps1'
+        $guest = Join-Path $dir 'AWX-006-Guest-R01.sh'
+        $tokens = $null
+        $errors = $null
+        $null = [System.Management.Automation.Language.Parser]::ParseFile(
+            $controller, [ref]$tokens, [ref]$errors
+        )
+        if ($errors.Count -gt 0) { $errors | Out-Host; throw 'Syntax validation failed.' }
+        foreach ($source in $files) {
+            if ((Get-FileHash -LiteralPath (Join-Path $dir $source.Name) -Algorithm SHA256).Hash -cne $source.SHA256) {
+                throw "Pre-execution checksum mismatch: $($source.Name)"
+            }
+        }
+        Write-Host 'AWX-006 R01 script integrity and PowerShell syntax: PASS'
+        & $controller -GuestScriptPath $guest
+    } finally {
+        Remove-Item -LiteralPath $dir -Recurse -Force
+    }
+}
+```
+
+Complete **AWX-006.1** first and review the output. Repeat the same launcher for steps 2–7. Authorize each acquisition or state-changing activity when prompted. The completion marker is `=== END AWX-006 R01 | Step n | PASS ===`. Do not treat failure or cancellation as completion.
+
+## 5. Installation activities
 
 <a id="awx-006-step-1"></a>
 
@@ -68,7 +131,7 @@ Verify AWX-003V, AWX-004 and AWX-005 evidence, current Hyper-V VM identity and d
 
 ### AWX-006.2 — Acquire and verify approved K3s installation software
 
-After approval, acquire exact pinned installer, binary and checksum asset on the Hyper-V host, using bounded downloads and approved HTTPS redirects. Check architecture and expected SHA256, reject missing or duplicate checksum entries, and record a local manifest. Independently verify the manifest and acquired bytes. Do not execute when any integrity or provenance check fails.
+After operator authorization at step 2, acquire exact pinned installer, binary and checksum asset on the Hyper-V host, using bounded downloads and approved HTTPS redirects. Check architecture and expected SHA256, reject missing or duplicate checksum entries, and record a local manifest. Independently verify the manifest and acquired bytes. Do not execute when any integrity or provenance check fails.
 
 <a id="awx-006-step-3"></a>
 
@@ -87,7 +150,7 @@ Create /etc/systemd/system/k3s.service.d/10-require-awx-postgresql-mount.conf wi
 RequiresMountsFor=/var/lib/awx-postgresql
 ```
 
-Review effective systemd dependencies, verify the expected filesystem identity, and refuse startup with missing/wrong storage. Do not overwrite unrelated configuration. A mount dependency alone is not continuous filesystem health monitoring or a UUID verification.
+The R01 controller also creates a root-owned executable /usr/local/sbin/secureheadway-awx-storage-guard and an ExecStartPre directive. This checks the recorded UUID, ext4 read/write mount, verified SCSI partition path and UUID uniqueness at each startup. Review effective systemd dependencies, verify the expected filesystem identity, and refuse startup with missing/wrong storage. Do not overwrite unrelated configuration. A mount dependency alone is not continuous filesystem health monitoring or a UUID verification.
 
 <a id="awx-006-step-5"></a>
 
@@ -107,6 +170,8 @@ Verify the mounted filesystem and capacity, create the dedicated data directory,
 
 Authorize graceful restart; verify a new boot, automatic mount, prerequisites, K3s enabled/active, node and API readiness, system workloads, unchanged PV/StorageClass and storage identity. Record verification evidence. Missing/wrong-storage negative checks use safe fixtures, not detachment of the permanent VM's database disk.
 
-## 5. Execution status
+## 6. Verification and recovery
 
-No AWX-006 R01 launcher or guest script is released yet. Exact version and the upstream trust limitation need approval. The seven activities and storage design are accepted; artifact acquisition and installation remain pending. Follow the existing AWX-005 verification checkpoint until the executable procedure is published.
+The controller retains AWX-006-Step-01.json through AWX-006-Step-07.json in the existing installation Verification directory. Step 2 stores verified artifacts and Manifest.json in the installation-specific K3s-R01-<run token> directory; retain these until subsequent verification. Guest evidence and root-owned artifacts are under /var/lib/secureheadway-awx-006/<VM-ID>/. A failed or interrupted configuration change leaves a host and/or guest pending marker; do not delete these, overwrite existing files, bypass SSH trust or repeat the mutation to make a test pass. An interrupted acquisition retains its partial artifact directory for review. No automatic rollback, forced power off, destructive disk operation or AWX deployment is performed. After all steps pass, rerunning reports previous completion, not fresh verification.
+
+Development validation: Bash syntax and embedded Python compilation PASS. Isolated fixtures passed for checksum syntax and digest rejection (HTML, duplicate, malformed, wrong filename, mismatch); ELF64 amd64 identity; generated storage guard with mocked valid, wrong UUID/type/mode/source, duplicate UUID and absent partition inputs; approved StorageClass/PV specifications; compressed transport and correct/incorrect hash wrapper; host/guest pin, stage and evidence consistency. These are not live host, block-device, Kubernetes readiness, download or SCP tests. Windows PowerShell syntax is checked by the launcher; live execution and upstream asset acquisition remain pending.
