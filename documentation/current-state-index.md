@@ -1533,3 +1533,7 @@ R01 Step 1 runtime: PowerShell syntax and integrity, Hyper-V identity, recorded 
 
 - AWX-004-R02.ps1 | 0127d1c1bc90fc937bed902ee1b5960e3759ba05 | F1BA3252FB65A9F43C7E24F931B8FB9C3E60420141A2F988F725C757F99538A3
 - AWX-004-Guest-R02.sh | 23e4a3245565dd4d8f32f2603b9bc54c6c9e34c3 | 9AA9BF0EDE2272F22A0DFE2C903C71015405D3AF3036432055029D5E2BE25223
+
+## 2026-12-25 — AWX-004 R02 permanent reference storage PASS
+
+Operator reported final Step 7 PASS, following successful steps 1–4 and 6; Step 5 inferred from the contiguous controller records and later success. Dedicated 100 GiB dynamic VHDX, GPT, ext4 and UUID-based /var/lib/awx-postgresql automatic mount verified after normal restart. Candidate fstab validation reported zero errors and one existing swap-file warning. No independent local JSON inspection or full negative-path runtime coverage. Sanitized [verification evidence](../verification/AWX-Clean-Rebuild-Verification.md#2026-12-25--awx-004-r02-permanent-reference-storage-verification), commit b0b707df35af3b61b32c5c10f61bd146269c7049. R02 executable sources and pins unchanged. Next: AWX-005 — Prepare Ubuntu for Kubernetes; design and execution procedure review. No K3s, PostgreSQL or AWX deployment authorized by this storage checkpoint.
