@@ -1537,3 +1537,14 @@ R01 Step 1 runtime: PowerShell syntax and integrity, Hyper-V identity, recorded 
 ## 2026-12-25 — AWX-004 R02 permanent reference storage PASS
 
 Operator reported final Step 7 PASS, following successful steps 1–4 and 6; Step 5 inferred from the contiguous controller records and later success. Dedicated 100 GiB dynamic VHDX, GPT, ext4 and UUID-based /var/lib/awx-postgresql automatic mount verified after normal restart. Candidate fstab validation reported zero errors and one existing swap-file warning. No independent local JSON inspection or full negative-path runtime coverage. Sanitized [verification evidence](../verification/AWX-Clean-Rebuild-Verification.md#2026-12-25--awx-004-r02-permanent-reference-storage-verification), commit b0b707df35af3b61b32c5c10f61bd146269c7049. R02 executable sources and pins unchanged. Next: AWX-005 — Prepare Ubuntu for Kubernetes; design and execution procedure review. No K3s, PostgreSQL or AWX deployment authorized by this storage checkpoint.
+
+## 2026-12-25 — AWX-005 R01 approved publication
+
+Section 8 and supporting implementation approach approved by the user. The permanent reference installation has reported AWX-004 R02 Step 7 PASS. AWX-005 reuses the approved historical settings: disable only verified OS-backed swap, preserve the swap file and fstab backup, persist overlay and br_netfilter, set net.ipv4.ip_forward=1 and net.bridge.bridge-nf-call-iptables=1, then verify after a normal restart. No firewall, disk, K3s installation or AWX application changes are in scope.
+
+- [Section 8](installation/AWX-Installation-Runbook.md#8-prepare-ubuntu-for-kubernetes-awx-005) | 1220a5f676d560c953eecf49702ab4b98bbd8a75
+- [AWX Kubernetes Preparation Guide](installation/AWX-Kubernetes-Preparation-Guide.md) | efd7e051ba340c372320e95a841aede604eecfbf
+- AWX-005-R01.ps1 | a471da0346e90c749a428fe78a0d1c0a9bc99afa | 09A00C306BC06E13792C2264562DF0F18F251D4086B3C055DB791D44D4A9BBBB
+- AWX-005-Guest-R01.sh | 0adf896119cc7e04d814437c8ce949047791f9b0 | ADA5852A2012C21C490E46B53BAF62D440B02BE06E7AACC3084265787D93B1B3
+- Development verification: Bash syntax and embedded Python compilation PASS; isolated swap allowlist, unexpected source, duplicate entry, symlink, fstab preservation and backup, no-overwrite and tamper fixtures PASS; compressed transport round-trip and wrapper valid/invalid digest fixtures PASS. Controller static consistency checked; Windows PowerShell syntax and live Hyper-V/Ubuntu execution PENDING. Immutable and main-branch source/guide/runbook retrieval matched authored bytes. Previously approved runbook prose preserved; roadmap and current availability links updated.
+- Next: run the AWX-005 R01 launcher for AWX-005.1 and review the result; proceed one step at a time. AWX-006 remains pending AWX-005 Step 5 PASS. No VM changes were executed by the assistant.
