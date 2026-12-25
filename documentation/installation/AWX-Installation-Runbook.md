@@ -444,11 +444,14 @@ Each workstation retains its own private key. Private keys are not distributed b
 
 ### 6.2 Scenario A — Configure access from the Hyper-V host
 
-1. Identify the existing SSH private key generated or selected during AWX-002.
-2. Configure the preferred SSH client using the private key, Ubuntu username and VM IP address.
-3. Connect to the virtual machine and verify successful authentication.
+No additional key generation is required for an existing key-based installation. Follow the steps in order.
 
-No additional key generation is required for an existing key-based installation.
+| Step | Activity | Execution location | VM must be running |
+|---|---|---|---|
+| A.1 | [Verify existing SSH access](AWX-SSH-Client-Configuration-Guide.md#scenario-a-step-1) | Hyper-V host | Yes |
+| A.2 | [Identify the connection information](AWX-SSH-Client-Configuration-Guide.md#scenario-a-step-2) | Hyper-V host | Yes |
+| A.3 | [Configure the preferred SSH client](AWX-SSH-Client-Configuration-Guide.md#scenario-a-step-3) | Hyper-V host | Yes |
+| A.4 | [Verify successful SSH access](AWX-SSH-Client-Configuration-Guide.md#scenario-a-step-4) | Hyper-V host | Yes |
 
 [Detailed Scenario A instructions](AWX-SSH-Client-Configuration-Guide.md#scenario-a--use-the-key-already-generated-on-the-hyper-v-host)
 
@@ -456,35 +459,36 @@ No additional key generation is required for an existing key-based installation.
 
 ### 6.3 Scenario B — Configure access from a separate development workstation
 
-| Step                                                                                               | Activity                                                                                                                                                                         | Execution location                      | VM must be running |
-| -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- | ------------------ |
-| <a id="ssh-key-001--generate-the-development-workstation-ssh-key-pair"></a>SSH-KEY-001             | [Generate an SSH key pair](AWX-SSH-Client-Configuration-Guide.md#ssh-key-001--generate-the-development-workstation-ssh-key-pair)                                                 | Development workstation                 | No                 |
-| <a id="ssh-key-002--transfer-only-the-public-key"></a>SSH-KEY-002                                  | [Transfer the public key](AWX-SSH-Client-Configuration-Guide.md#ssh-key-002--transfer-only-the-public-key)                                                                       | Development workstation to Hyper-V host | No                 |
-| <a id="ssh-key-000--identify-the-installed-vm-and-the-hosts-existing-ssh-identity"></a>SSH-KEY-000 | [Verify existing SSH access from the Hyper-V host](AWX-SSH-Client-Configuration-Guide.md#ssh-key-000--verify-existing-ssh-access-from-the-hyper-v-host) | Hyper-V host                            | Yes                |
-| <a id="ssh-key-003--authorize-the-workstation-public-key-on-ubuntu"></a>SSH-KEY-003                | [Authorize the public key](AWX-SSH-Client-Configuration-Guide.md#ssh-key-003--authorize-the-workstation-public-key-on-ubuntu)                                                    | Hyper-V host                            | Yes                |
-| <a id="ssh-key-004--verify-ssh-from-the-development-workstation"></a>SSH-KEY-004                   | [Verify SSH key authentication](AWX-SSH-Client-Configuration-Guide.md#ssh-key-004--verify-ssh-from-the-development-workstation)                                                  | Development workstation                 | Yes                |
-| <a id="ssh-key-005--confirm-access-and-proceed"></a>SSH-KEY-005                                    | [Confirm successful access](AWX-SSH-Client-Configuration-Guide.md#ssh-key-005--confirm-access-and-proceed)                                                                       | Applicable workstations                 | Yes                |
+Follow the steps in order. Scenario A does not need to be completed first.
+
+| Step | Activity | Execution location | VM must be running |
+|---|---|---|---|
+| <a id="ssh-key-001--generate-the-development-workstation-ssh-key-pair"></a>B.1 | [Generate a new SSH key pair](AWX-SSH-Client-Configuration-Guide.md#scenario-b-step-1) | Development workstation | No |
+| <a id="ssh-key-002--transfer-only-the-public-key"></a>B.2 | [Transfer the public key](AWX-SSH-Client-Configuration-Guide.md#scenario-b-step-2) | Development workstation to Hyper-V host | No |
+| B.3 | [Verify the received public key](AWX-SSH-Client-Configuration-Guide.md#scenario-b-step-3) | Hyper-V host | No |
+| <a id="ssh-key-000--identify-the-installed-vm-and-the-hosts-existing-ssh-identity"></a>B.4 | [Verify existing SSH access from the Hyper-V host](AWX-SSH-Client-Configuration-Guide.md#scenario-b-step-4) | Hyper-V host | Yes |
+| <a id="ssh-key-003--authorize-the-workstation-public-key-on-ubuntu"></a>B.5 | [Authorize the development workstation's public key](AWX-SSH-Client-Configuration-Guide.md#scenario-b-step-5) | Hyper-V host | Yes |
+| <a id="ssh-key-004--verify-ssh-from-the-development-workstation"></a>B.6 | [Verify SSH authentication](AWX-SSH-Client-Configuration-Guide.md#scenario-b-step-6) | Development workstation | Yes |
+| B.7 | [Configure the preferred SSH client](AWX-SSH-Client-Configuration-Guide.md#scenario-b-step-7) | Development workstation | Yes |
+| <a id="ssh-key-005--confirm-access-and-proceed"></a>B.8 | [Confirm successful access](AWX-SSH-Client-Configuration-Guide.md#scenario-b-step-8) | Both workstations | Yes |
+
+[Detailed Scenario B instructions](AWX-SSH-Client-Configuration-Guide.md#scenario-b--authorize-a-separate-development-workstation)
 
 Repeat this process for each additional workstation requiring independent SSH key access.
 
 <a id="configure-the-ssh-client--applies-to-both-scenarios"></a>
+<a id="windows-openssh--no-additional-gui-required"></a>
+<a id="mobaxterm--manually-configure-an-ssh-session"></a>
+<a id="other-ssh-clients--optional-alternatives"></a>
 
 ### 6.4 SSH client configuration
 
-Use the SSH client appropriate for your development environment.
+Client configuration is included within the selected scenario:
 
-| Client                                                                                                                                                       | Purpose                                               |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------- |
-| <a id="windows-openssh--no-additional-gui-required"></a>[Windows OpenSSH](AWX-SSH-Client-Configuration-Guide.md#windows-openssh--no-additional-gui-required) | Command-line SSH access.                              |
-| <a id="mobaxterm--manually-configure-an-ssh-session"></a>[MobaXterm](AWX-SSH-Client-Configuration-Guide.md#mobaxterm--manually-configure-an-ssh-session)     | Graphical SSH session management and terminal access. |
-| <a id="other-ssh-clients--optional-alternatives"></a>[PuTTY](AWX-SSH-Client-Configuration-Guide.md#other-ssh-clients--optional-alternatives)                 | Graphical SSH terminal access.                        |
-| [Bitvise SSH Client](AWX-SSH-Client-Configuration-Guide.md#other-ssh-clients--optional-alternatives)                                                         | SSH terminal and file transfer access.                |
-| [WinSCP](AWX-SSH-Client-Configuration-Guide.md#other-ssh-clients--optional-alternatives)                                                                     | Secure file transfer.                                 |
-| [Visual Studio Code Remote - SSH](AWX-SSH-Client-Configuration-Guide.md#other-ssh-clients--optional-alternatives)                                            | Remote software development.                          |
+- [A.3 — Configure the preferred SSH client on the Hyper-V host](AWX-SSH-Client-Configuration-Guide.md#scenario-a-step-3)
+- [B.7 — Configure the preferred SSH client on the development workstation](AWX-SSH-Client-Configuration-Guide.md#scenario-b-step-7)
 
-Configure the client using the Ubuntu username, VM IP address and selected authentication method. Verify the server identity before accepting an SSH host key.
-
-Detailed client configuration instructions are provided in the supporting guide.
+For help, see the [SSH troubleshooting instructions](AWX-SSH-Client-Configuration-Guide.md#4-troubleshooting-and-references).
 
 ### 6.5 Expected results
 
