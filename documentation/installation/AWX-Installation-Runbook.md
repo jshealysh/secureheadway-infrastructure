@@ -87,7 +87,7 @@ Each activity provides instructions for completing and verifying its associated 
 | AWX-003V    | [Verify the Ubuntu installation](#awx-003v-r06--verify-ubuntu-vm-installation-reference-test)       | Verify the virtual machine, operating system, networking and SSH connectivity.                  |
 | SSH-KEY     | [Configure additional SSH key access — optional](#ssh-key-workflow--reference-testing)              | Authorize and configure SSH key access from separate development workstations.                  |
 | AWX-004     | [Configure dedicated database storage](#7-configure-dedicated-database-storage-awx-004)                                                                | Create, attach and configure persistent database storage.                                       |
-| AWX-005     | Prepare Ubuntu for Kubernetes                                                                       | Configure the operating system prerequisites for Kubernetes.                                    |
+| AWX-005     | [Prepare Ubuntu for Kubernetes](#8-prepare-ubuntu-for-kubernetes-awx-005)                                                                       | Configure the operating system prerequisites for Kubernetes.                                    |
 | AWX-006     | Install and configure K3s                                                                           | Establish a single-node Kubernetes environment and configure persistent storage for PostgreSQL. |
 | AWX-007     | Install the AWX Operator                                                                            | Establish the operator responsible for deploying and managing AWX.                              |
 | AWX-008     | Deploy AWX                                                                                          | Deploy AWX and PostgreSQL, and establish administrative access.                                 |
@@ -555,8 +555,49 @@ Proceed to **AWX-005 — Prepare Ubuntu for Kubernetes** once AWX-004 passes.
 | [AWX Database Storage Configuration Guide](AWX-Database-Storage-Configuration-Guide.md) | Execution instructions, verified script references and storage verification. |
 | [AWX Architecture](../architecture/AWX-Architecture.md#4-storage-and-startup-dependencies) | Storage design and historical reference implementation. |
 
+## 8. Prepare Ubuntu for Kubernetes (AWX-005)
+
+Configure the Ubuntu operating system prerequisites required to support the single-node Kubernetes environment used by AWX.
+
+### 8.1 Prerequisites
+
+- AWX-003V has passed.
+- AWX-004 has passed.
+- The Ubuntu VM is running.
+- SSH and administrative access are available.
+- K3s has not been installed.
+
+### 8.2 Installation activities
+
+| Step | Activity | Execution location |
+|---|---|---|
+| AWX-005.1 | [Verify operating system prerequisites](AWX-Kubernetes-Preparation-Guide.md#awx-005-step-1) | Hyper-V host and Ubuntu |
+| AWX-005.2 | [Disable swap](AWX-Kubernetes-Preparation-Guide.md#awx-005-step-2) | Ubuntu |
+| AWX-005.3 | [Configure persistent kernel modules](AWX-Kubernetes-Preparation-Guide.md#awx-005-step-3) | Ubuntu |
+| AWX-005.4 | [Configure persistent kernel network parameters](AWX-Kubernetes-Preparation-Guide.md#awx-005-step-4) | Ubuntu |
+| AWX-005.5 | [Restart the VM and verify the configuration](AWX-Kubernetes-Preparation-Guide.md#awx-005-step-5) | Hyper-V host and Ubuntu |
+
+Use the [AWX-005 R01 launcher](AWX-Kubernetes-Preparation-Guide.md#3-run-awx-005-r01) on the Hyper-V host for each activity. The script automatically selects the next step and executes Ubuntu operations through verified SSH.
+
+### 8.3 Expected results
+
+- Swap is disabled and remains disabled after restart.
+- Required kernel modules are loaded automatically.
+- Required kernel network parameters are configured.
+- Dedicated PostgreSQL storage remains mounted.
+- SSH access remains operational.
+- Local verification evidence is recorded.
+
+Proceed to **AWX-006 — Install and Configure K3s** once AWX-005 passes.
+
+### 8.4 Supporting documentation
+
+| Document | Description |
+|---|---|
+| [AWX Kubernetes Preparation Guide](AWX-Kubernetes-Preparation-Guide.md) | Detailed execution instructions, configuration settings and verification. |
+
 **Target:** A new, client-configured local Hyper-V AWX VM. Choose a unique hostname and configuration for your environment.  
-**Availability:** This guide currently provides procedures through dedicated database storage (AWX-004); later AWX installation procedures are not yet complete. Read-only procedures execute after automated checks; configuration-changing procedures require separate authorization.
+**Availability:** This guide currently provides procedures through Ubuntu preparation for Kubernetes (AWX-005); later AWX installation procedures are not yet complete. Read-only procedures execute after automated checks; configuration-changing procedures require separate authorization.
 
 ## Current Ubuntu installation procedures
 
@@ -565,6 +606,7 @@ Proceed to **AWX-005 — Prepare Ubuntu for Kubernetes** once AWX-004 passes.
 - [AWX-003 Reset R03 — Failed installation recovery (only if needed)](#awx-003-reset-r03--failed-installation-recovery)
 - [SSH client configuration and access — Scenario A / B](#ssh-key-workflow--reference-testing)
 - [AWX-004 R02 — Configure dedicated database storage](#7-configure-dedicated-database-storage-awx-004)
+- [AWX-005 R01 — Prepare Ubuntu for Kubernetes](#8-prepare-ubuntu-for-kubernetes-awx-005)
 
 Complete applicable prerequisites first. For a fresh installation, skip reset. Historical procedures are in [implementation history](../history/AWX-Implementation-History.md), not executable instructions here.
 
