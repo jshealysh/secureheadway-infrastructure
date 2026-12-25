@@ -374,3 +374,21 @@ Scope: permanent reference installation only; no claim of universal storage topo
 Final controller marker: AWX-005 R01 | Step 5 | PASS. The original swap file and fstab backup were verified by the controller's guest checks; the dedicated database filesystem remained automatically mounted at /var/lib/awx-postgresql with the recorded identity. No manual configuration restoration reported.
 
 Scope: permanent reference installation, not universal compatibility or full negative-path testing. No independent host access or direct JSON inspection. Raw evidence, identifiers and credentials remain local. AWX-005 does not install K3s, PostgreSQL or AWX or create Kubernetes storage resources. Next: AWX-006 planning, version/provenance review and installation procedure approval.
+
+## 2026-12-25 — AWX-006 permanent reference K3s and persistent storage verification
+
+**Reference runtime status: PASS (7/7).** Operator supplied successful console transcripts for R01 activities 1–4 and R02 activities 5–7. Launcher integrity and syntax were reported for R01; R02 executed successfully. The controller reported successful host evidence recording and the matching installation/guest identity checks. No independent direct access to the host or local JSON files.
+
+| Step | Revision | Runtime result |
+|---|---|---|
+| AWX-006.1 | R01 | PASS — AWX-004/005 storage and Ubuntu prerequisites verified. |
+| AWX-006.2 | R01 | PASS — approved K3s v1.37.4+k3s1 Linux amd64 installer, binary and checksum acquired, manifest and independent byte verification passed. |
+| AWX-006.3 | R01 | PASS — approved artifacts transferred via verified SSH; root-owned copies rehashed, installation remained disabled and inactive. |
+| AWX-006.4 | R01 | PASS — mount dependency and filesystem identity startup guard configured and verified. |
+| AWX-006.5 | R02 | PASS — guarded recovery of already enabled/active service, running executable verified against embedded approved bytes, local API, single Ready node and expected system workloads verified; no repeat start or reinstall. |
+| AWX-006.6 | R02 | PASS — dedicated PostgreSQL StorageClass and 80 GiB local PV in Available state on the existing 100 GiB database disk, default local-path class retained. |
+| AWX-006.7 | R02 | PASS — authorized graceful restart, new boot, automatic storage mounting and K3s startup; storage identity and startup guard, running executable integrity, API/node/system workloads and persistent storage configuration/identity verified. |
+
+R01 Step 5 initially failed the running executable path assertion after service startup. Read-only D01 confirmed healthy service, the approved launcher hash and extracted runtime path. R02 corrected the assertion by verifying the runtime against the embedded archive and safely resumed the pending start after revalidating identity and prior evidence. The controller reported successful recovery and preserved the prior records; no manual deletion, K3s restart or reinstall was needed for Step 5. R02 subsequently passed the normal restart verification.
+
+Final controller marker: AWX-006 R02 | Step 7 | PASS. Scope: permanent reference installation only. Local raw evidence and private identifiers remain on the host/guest, not in the repository. No independent host access, exhaustive negative-path coverage, universal customer compatibility, production readiness, or AWX Operator/AWX compatibility certification claimed. No AWX Operator, AWX or PostgreSQL workload deployed by this milestone. Next: AWX-007 design/release review and approval.
