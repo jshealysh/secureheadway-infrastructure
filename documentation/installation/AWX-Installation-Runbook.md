@@ -88,7 +88,7 @@ Each activity provides instructions for completing and verifying its associated 
 | SSH-KEY     | [Configure additional SSH key access — optional](#ssh-key-workflow--reference-testing)              | Authorize and configure SSH key access from separate development workstations.                  |
 | AWX-004     | [Configure dedicated database storage](#7-configure-dedicated-database-storage-awx-004)                                                                | Create, attach and configure persistent database storage.                                       |
 | AWX-005     | [Prepare Ubuntu for Kubernetes](#8-prepare-ubuntu-for-kubernetes-awx-005)                                                                       | Configure the operating system prerequisites for Kubernetes.                                    |
-| AWX-006     | Install and configure K3s                                                                           | Establish a single-node Kubernetes environment and configure persistent storage for PostgreSQL. |
+| AWX-006     | [Install and configure K3s](#9-install-and-configure-k3s-awx-006)                                                                           | Establish a single-node Kubernetes environment and configure persistent storage for PostgreSQL. |
 | AWX-007     | Install the AWX Operator                                                                            | Establish the operator responsible for deploying and managing AWX.                              |
 | AWX-008     | Deploy AWX                                                                                          | Deploy AWX and PostgreSQL, and establish administrative access.                                 |
 | AWX-009     | Verify restart and recovery                                                                         | Verify that AWX and its database remain operational following a restart.                        |
@@ -595,6 +595,53 @@ Proceed to **AWX-006 — Install and Configure K3s** once AWX-005 passes.
 | Document | Description |
 |---|---|
 | [AWX Kubernetes Preparation Guide](AWX-Kubernetes-Preparation-Guide.md) | Detailed execution instructions, configuration settings and verification. |
+
+## 9. Install and Configure K3s (AWX-006)
+
+Install a single-node K3s Kubernetes environment and configure persistent storage for the AWX PostgreSQL database.
+
+### 9.1 Prerequisites
+
+- AWX-005 has passed.
+- The Ubuntu VM is running.
+- SSH and administrative access are available.
+- Dedicated PostgreSQL storage is mounted at `/var/lib/awx-postgresql`.
+- K3s has not been installed.
+
+### 9.2 Installation activities
+
+| Step | Activity | Execution location |
+|---|---|---|
+| AWX-006.1 | [Verify installation prerequisites](AWX-K3s-Installation-Guide.md#awx-006-step-1) | Hyper-V host and Ubuntu |
+| AWX-006.2 | [Acquire and verify approved K3s installation software](AWX-K3s-Installation-Guide.md#awx-006-step-2) | Hyper-V host |
+| AWX-006.3 | [Install K3s without starting the service](AWX-K3s-Installation-Guide.md#awx-006-step-3) | Ubuntu |
+| AWX-006.4 | [Configure the K3s storage startup dependency](AWX-K3s-Installation-Guide.md#awx-006-step-4) | Ubuntu |
+| AWX-006.5 | [Start K3s and verify Kubernetes readiness](AWX-K3s-Installation-Guide.md#awx-006-step-5) | Ubuntu |
+| AWX-006.6 | [Configure dedicated PostgreSQL persistent storage](AWX-K3s-Installation-Guide.md#awx-006-step-6) | Ubuntu |
+| AWX-006.7 | [Restart the VM and verify the Kubernetes environment](AWX-K3s-Installation-Guide.md#awx-006-step-7) | Hyper-V host and Ubuntu |
+
+Use the AWX-006 launcher on the Hyper-V host for each activity. The script automatically selects the next step and executes Ubuntu operations through verified SSH.
+
+**Execution status:** Section 9 design approved; [software release review](AWX-K3s-Installation-Guide.md#3-software-release-review--2026-12-25) pending approval. The executable launcher has not yet been released.
+
+### 9.3 Expected results
+
+- Single-node Kubernetes environment installed and operational.
+- Kubernetes node reports `Ready`.
+- K3s starts automatically when Ubuntu starts.
+- Dedicated database storage is mounted before K3s starts.
+- PostgreSQL StorageClass and PersistentVolume are configured.
+- Kubernetes configuration persists after restarting the VM.
+- Local verification evidence is recorded.
+
+Proceed to **AWX-007 — Install the AWX Operator** once AWX-006 passes.
+
+### 9.4 Supporting documentation
+
+| Document | Description |
+|---|---|
+| [AWX K3s Installation Guide](AWX-K3s-Installation-Guide.md) | Execution instructions, software verification and Kubernetes configuration. |
+| [AWX Architecture](../architecture/AWX-Architecture.md) | Architecture and storage design. |
 
 **Target:** A new, client-configured local Hyper-V AWX VM. Choose a unique hostname and configuration for your environment.  
 **Availability:** This guide currently provides procedures through Ubuntu preparation for Kubernetes (AWX-005); later AWX installation procedures are not yet complete. Read-only procedures execute after automated checks; configuration-changing procedures require separate authorization.
