@@ -86,7 +86,7 @@ Each activity provides instructions for completing and verifying its associated 
 | AWX-003     | [Create and install the Ubuntu virtual machine](#awx-003--create-and-install-ubuntu-vm-r07)         | Create the virtual machine and install Ubuntu.                                                  |
 | AWX-003V    | [Verify the Ubuntu installation](#awx-003v-r06--verify-ubuntu-vm-installation-reference-test)       | Verify the virtual machine, operating system, networking and SSH connectivity.                  |
 | SSH-KEY     | [Configure additional SSH key access — optional](#ssh-key-workflow--reference-testing)              | Authorize and configure SSH key access from separate development workstations.                  |
-| AWX-004     | Configure dedicated database storage                                                                | Create, attach and configure persistent database storage.                                       |
+| AWX-004     | [Configure dedicated database storage](#7-configure-dedicated-database-storage-awx-004)                                                                | Create, attach and configure persistent database storage.                                       |
 | AWX-005     | Prepare Ubuntu for Kubernetes                                                                       | Configure the operating system prerequisites for Kubernetes.                                    |
 | AWX-006     | Install and configure K3s                                                                           | Establish a single-node Kubernetes environment and configure persistent storage for PostgreSQL. |
 | AWX-007     | Install the AWX Operator                                                                            | Establish the operator responsible for deploying and managing AWX.                              |
@@ -508,8 +508,55 @@ Proceed to **AWX-004 — Configure Dedicated Database Storage**.
 | [AWX SSH Client Configuration Guide](AWX-SSH-Client-Configuration-Guide.md)          | Detailed SSH key generation, authorization, client configuration and verification instructions. |
 | [AWX Ubuntu Virtual Machine Installation Guide](AWX-Ubuntu-VM-Installation-Guide.md) | Ubuntu installation and initial SSH verification.                                               |
 
+## 7. Configure Dedicated Database Storage (AWX-004)
+
+Create and configure a separate virtual disk for the AWX PostgreSQL database. Keep the Ubuntu OS disk unchanged.
+
+### 7.1 Prerequisites
+
+- AWX-003V R06 has passed.
+- The Ubuntu VM is running.
+- The database disk capacity and location were recorded during AWX-002.
+- The original database disk is not yet created or attached.
+
+The permanent reference installation selects **100 GiB** of dynamic VHDX capacity. The stored installation configuration determines the actual capacity and location for each customer.
+
+### 7.2 Installation activities
+
+| Step | Activity | Execution location |
+|---|---|---|
+| AWX-004.1 | [Verify prerequisites and existing storage](AWX-Database-Storage-Configuration-Guide.md#awx-004-step-1) | Hyper-V host and Ubuntu |
+| AWX-004.2 | [Create and attach the database VHDX](AWX-Database-Storage-Configuration-Guide.md#awx-004-step-2) | Hyper-V host |
+| AWX-004.3 | [Identify and verify the new database disk](AWX-Database-Storage-Configuration-Guide.md#awx-004-step-3) | Ubuntu |
+| AWX-004.4 | [Create the GPT partition](AWX-Database-Storage-Configuration-Guide.md#awx-004-step-4) | Ubuntu |
+| AWX-004.5 | [Format the partition as ext4](AWX-Database-Storage-Configuration-Guide.md#awx-004-step-5) | Ubuntu |
+| AWX-004.6 | [Configure the persistent filesystem mount](AWX-Database-Storage-Configuration-Guide.md#awx-004-step-6) | Ubuntu |
+| AWX-004.7 | [Restart the VM and verify persistent storage](AWX-Database-Storage-Configuration-Guide.md#awx-004-step-7) | Hyper-V host and Ubuntu |
+
+Use the [AWX-004 R01 launcher](AWX-Database-Storage-Configuration-Guide.md#3-run-awx-004-r01) on the Hyper-V host for each activity. It selects the next step automatically and executes guest operations over verified SSH. Review the result before continuing.
+
+Never partition or format a disk solely on the basis of its device name or capacity.
+
+### 7.3 Expected results
+
+- Dedicated database VHDX attached and verified.
+- GPT partition and ext4 filesystem verified.
+- Database storage mounted at `/var/lib/awx-postgresql` using the actual filesystem UUID.
+- Mount persists after restarting the VM.
+- Existing operating system disk and SSH access preserved.
+- Local verification evidence recorded.
+
+Proceed to **AWX-005 — Prepare Ubuntu for Kubernetes** once AWX-004 passes.
+
+### 7.4 Supporting documentation
+
+| Document | Description |
+|---|---|
+| [AWX Database Storage Configuration Guide](AWX-Database-Storage-Configuration-Guide.md) | Execution instructions, verified script references and storage verification. |
+| [AWX Architecture](../architecture/AWX-Architecture.md#4-storage-and-startup-dependencies) | Storage design and historical reference implementation. |
+
 **Target:** A new, client-configured local Hyper-V AWX VM. Choose a unique hostname and configuration for your environment.  
-**Availability:** This guide currently provides procedures through Ubuntu VM installation; later AWX installation procedures are not yet complete. Read-only procedures execute after automated checks; configuration-changing procedures require separate authorization.
+**Availability:** This guide currently provides procedures through dedicated database storage (AWX-004); later AWX installation procedures are not yet complete. Read-only procedures execute after automated checks; configuration-changing procedures require separate authorization.
 
 ## Current Ubuntu installation procedures
 
@@ -517,6 +564,7 @@ Proceed to **AWX-004 — Configure Dedicated Database Storage**.
 - [AWX-003 R07 — Create and install Ubuntu VM](#awx-003--create-and-install-ubuntu-vm-r06)
 - [AWX-003 Reset R03 — Failed installation recovery (only if needed)](#awx-003-reset-r03--failed-installation-recovery)
 - [SSH client configuration and access — Scenario A / B](#ssh-key-workflow--reference-testing)
+- [AWX-004 R01 — Configure dedicated database storage](#7-configure-dedicated-database-storage-awx-004)
 
 Complete applicable prerequisites first. For a fresh installation, skip reset. Historical procedures are in [implementation history](../history/AWX-Implementation-History.md), not executable instructions here.
 
@@ -534,7 +582,7 @@ Protect all existing VMs, clusters and workloads on the client host. AWX remains
 | ---------------------------------------------------------------------- | ------------------------------------------------------------- |
 | Hostname                                                               | Choose a unique client VM hostname                            |
 | Hyper-V host and external switch                                       | Verify and approve                                            |
-| Gen2, 4 vCPU, 12 GiB static memory, 80 GiB OS and 40 GiB database disk | Proposed reference configuration; approve before provisioning |
+| Gen2, 4 vCPU, 12 GiB static memory, 80 GiB OS and 100 GiB database disk | Permanent reference configuration; customer selects capacity during AWX-002 |
 | IPv4, gateway, DNS, MAC, disk paths, SSH public key                    | Approve unique target-specific values                         |
 | Ubuntu release and verified media                                      | Pending approval                                              |
 | K3s release, immutable installer and binary hashes                     | Pending provenance acceptance                                 |
