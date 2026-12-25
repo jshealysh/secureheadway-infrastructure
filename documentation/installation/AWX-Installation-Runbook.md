@@ -533,7 +533,7 @@ The permanent reference installation selects **100 GiB** of dynamic VHDX capacit
 | AWX-004.6 | [Configure the persistent filesystem mount](AWX-Database-Storage-Configuration-Guide.md#awx-004-step-6) | Ubuntu |
 | AWX-004.7 | [Restart the VM and verify persistent storage](AWX-Database-Storage-Configuration-Guide.md#awx-004-step-7) | Hyper-V host and Ubuntu |
 
-Use the [AWX-004 R01 launcher](AWX-Database-Storage-Configuration-Guide.md#3-run-awx-004-r01) on the Hyper-V host for each activity. It selects the next step automatically and executes guest operations over verified SSH. Review the result before continuing.
+Use the [AWX-004 R02 launcher](AWX-Database-Storage-Configuration-Guide.md#3-run-awx-004-r02) on the Hyper-V host for each activity. It selects the next step automatically and executes guest operations over verified SSH. Review the result before continuing.
 
 Never partition or format a disk solely on the basis of its device name or capacity.
 
@@ -564,7 +564,7 @@ Proceed to **AWX-005 — Prepare Ubuntu for Kubernetes** once AWX-004 passes.
 - [AWX-003 R07 — Create and install Ubuntu VM](#awx-003--create-and-install-ubuntu-vm-r06)
 - [AWX-003 Reset R03 — Failed installation recovery (only if needed)](#awx-003-reset-r03--failed-installation-recovery)
 - [SSH client configuration and access — Scenario A / B](#ssh-key-workflow--reference-testing)
-- [AWX-004 R01 — Configure dedicated database storage](#7-configure-dedicated-database-storage-awx-004)
+- [AWX-004 R02 — Configure dedicated database storage](#7-configure-dedicated-database-storage-awx-004)
 
 Complete applicable prerequisites first. For a fresh installation, skip reset. Historical procedures are in [implementation history](../history/AWX-Implementation-History.md), not executable instructions here.
 
