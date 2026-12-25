@@ -2,7 +2,7 @@
 
 [Return to the AWX Installation Runbook](AWX-Installation-Runbook.md#9-install-and-configure-k3s-awx-006)
 
-**Status: AWX-006 R02 released for guarded Step 5 recovery and subsequent testing. R01 Steps 1–4 passed; R02 recovery and Steps 6–7 pending.**
+**Status: AWX-006 permanent reference runtime PASS (7/7); R01 Steps 1–4 and R02 Steps 5–7 verified.** See [verification evidence](../../verification/AWX-Clean-Rebuild-Verification.md#2026-12-25--awx-006-permanent-reference-k3s-and-persistent-storage-verification).
 
 ## 1. Overview
 
