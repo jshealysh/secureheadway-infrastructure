@@ -106,6 +106,8 @@ flowchart TD
 
 The mount dependency orders K3s startup after required storage. The 30Gi PV capacity is declarative, not a filesystem quota. Retain is not backup. The single node and local disk are failure domains. Database storage is exclusively for AWX, not the application TimescaleDB. The autoinstall disk selection hazard requires installing Ubuntu before attaching the smaller database disk. Never format a device solely on the basis of its name. Preserve the historical OS checkpoint pending explicit authorization; current checkpoint chain has not been re-inspected.
 
+**Permanent installation storage selection (2026-12-25):** the 40 GiB database disk and 30 GiB PV above describe the research VM. The approved permanent reference installation selects a 100 GiB dynamic database VHDX; customer capacity and path are read from the installation configuration. Disk separation, SCSI correlation, UUID mounting and the later K3s mount dependency remain unchanged. The permanent PV capacity will be approved in the later Kubernetes milestone. See [AWX-004](../installation/AWX-Database-Storage-Configuration-Guide.md) for the current installation procedure. R01 runtime verification remains pending.
+
 ## 5. Administrative access
 
 ```mermaid
