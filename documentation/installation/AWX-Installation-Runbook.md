@@ -622,7 +622,7 @@ Install a single-node K3s Kubernetes environment and configure persistent storag
 
 Use the [AWX-006 R02 launcher](AWX-K3s-Installation-Guide.md#4-run-awx-006-r02) on the Hyper-V host for each activity. The script automatically selects the next step and executes Ubuntu operations through verified SSH.
 
-**Execution status:** Section 9 design and [K3s release](AWX-K3s-Installation-Guide.md#3-software-release-review--2026-12-25) approved; R02 launcher ready to resume Step 5 after R01 Steps 1–4 passed.
+**Execution status:** PASS — R01 Steps 1–4 and R02 Steps 5–7 verified on the permanent reference installation. See [verification evidence](../../verification/AWX-Clean-Rebuild-Verification.md#2026-12-25--awx-006-permanent-reference-k3s-and-persistent-storage-verification).
 
 ### 9.3 Expected results
 
