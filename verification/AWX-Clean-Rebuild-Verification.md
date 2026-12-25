@@ -358,3 +358,19 @@ Qualification: reference installed state accepted based on supplied transcript, 
 - Step 7: authorized normal shutdown and restart, new boot identity and automatic persistent mount verification passed. Final controller marker: AWX-004 R02 | Step 7 | PASS. OS identity, VHDX topology, partition/filesystem UUID and mount were rechecked. No manual mount reported.
 
 Scope: permanent reference installation only; no claim of universal storage topology, destructive negative-path runtime coverage, DHCP compatibility or independent host access. Sanitized summary; private paths, identifiers, UUIDs, fingerprints and raw evidence are retained locally. PostgreSQL, K3s and AWX are not installed by AWX-004. Next milestone: AWX-005 Ubuntu prerequisites; swap changes deferred to that milestone; local PV capacity deferred to the Kubernetes storage milestone.
+
+## 2026-12-25 — AWX-005 R01 permanent reference Kubernetes prerequisite verification
+
+**Reference runtime status: PASS.** Operator supplied complete successful console transcripts for all five R01 activities. The issued launcher reported Windows PowerShell syntax and SHA-256 integrity PASS. Each invocation reported the matching installation identity, current disk topology, verified SSH/sudo access and successful local evidence recording. No individual local JSON file was independently retrieved.
+
+| Step | Runtime result |
+|---|---|
+| AWX-005.1 — Verify prerequisites | PASS: existing OS and dedicated 100 GiB database filesystem verified; baseline checks passed. |
+| AWX-005.2 — Disable swap | PASS: authorized backup and guarded swapoff /swap.img; candidate fstab validation succeeded with no errors or warnings, systemd daemon-reload completed, swap disabled, original swap file preserved. |
+| AWX-005.3 — Persistent modules | PASS: overlay and br_netfilter loaded; persistent module configuration verified. |
+| AWX-005.4 — Persistent sysctl | PASS: authorized application of net.ipv4.ip_forward=1 and net.bridge.bridge-nf-call-iptables=1; persistent settings verified. |
+| AWX-005.5 — Restart and verify | PASS: pre-restart checks, authorized graceful shutdown/restart, new boot identity gate, post-restart swap, modules, sysctls, OS/database mount and verified SSH access passed. |
+
+Final controller marker: AWX-005 R01 | Step 5 | PASS. The original swap file and fstab backup were verified by the controller's guest checks; the dedicated database filesystem remained automatically mounted at /var/lib/awx-postgresql with the recorded identity. No manual configuration restoration reported.
+
+Scope: permanent reference installation, not universal compatibility or full negative-path testing. No independent host access or direct JSON inspection. Raw evidence, identifiers and credentials remain local. AWX-005 does not install K3s, PostgreSQL or AWX or create Kubernetes storage resources. Next: AWX-006 planning, version/provenance review and installation procedure approval.
