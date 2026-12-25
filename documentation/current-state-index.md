@@ -1526,3 +1526,10 @@ User reported completion of the SSH client-access workflow after the clean reset
 - AWX-004-Guest-R01.sh | d706254fb73ebdb5185e360658f1e7affe974481 | 336A46F2BD6D7335AAF67CB4B4ADA9CED2132704E87CAADAADF013925C207741
 - Development verification: Bash and embedded Python syntax PASS, 13 synthetic non-destructive guard fixtures PASS, root delivery wrapper SHA-256 positive/negative fixture PASS. Windows PowerShell syntax and real Hyper-V/Ubuntu attachment, partition, format, mount, and restart verification remain PENDING. Fixture coverage is not destructive-operation runtime acceptance.
 - Next: execute AWX-004.1 only, review the recorded capacity and read-only evidence, then validate each succeeding step separately. Do not execute destructive steps against the research VM or existing disks. No host or guest changes were executed by the assistant. Permanent PV capacity remains pending later milestone approval. AWX-005 onward remains deferred until AWX-004 passes.
+
+## 2026-12-25 — AWX-004 R02 swap column correction
+
+R01 Step 1 runtime: PowerShell syntax and integrity, Hyper-V identity, recorded 100 GiB capacity, native SSH and sudo access passed. The guest swap guard stopped before disk creation. Local diagnostics confirmed an OS-only 80 GiB disk and a regular /swap.img swap entry; the R01 swapon option returned extra columns. R02 uses the documented --show=NAME,TYPE option and retains the OS-root backing, regular-file, mount, device identity and all destructive-operation guards. No swap or fstab changes requested. 19 synthetic fixtures passed. R02 sources and guide pins published; runtime acceptance pending. Next: retry Step 1 only; no VM reset. Do not mix prior completed R01 step evidence with R02.
+
+- AWX-004-R02.ps1 | 0127d1c1bc90fc937bed902ee1b5960e3759ba05 | F1BA3252FB65A9F43C7E24F931B8FB9C3E60420141A2F988F725C757F99538A3
+- AWX-004-Guest-R02.sh | 23e4a3245565dd4d8f32f2603b9bc54c6c9e34c3 | 9AA9BF0EDE2272F22A0DFE2C903C71015405D3AF3036432055029D5E2BE25223
