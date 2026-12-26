@@ -731,8 +731,43 @@ Proceed to **AWX-009 — Verify restart and persistence** only after all eight a
 | [AWX Web Access Configuration Guide](AWX-Web-Access-Configuration-Guide.md) | Certificate trust and administrator login. |
 | [AWX Architecture](../architecture/AWX-Architecture.md) | Architecture and component relationships. |
 
+## 12. Verify Restart and Persistence (AWX-009)
+
+Verify that AWX and PostgreSQL remain operational after restarting the virtual machine, with the existing database and HTTPS access preserved.
+
+### 12.1 Prerequisites
+
+- AWX-008 has passed and the VM is running.
+- No users, jobs or schedules will use AWX during the restart test.
+- Verified SSH and HTTPS access are available.
+
+### 12.2 Verification activities
+
+| Step | Activity |
+|---|---|
+| AWX-009.1 | [Verify prerequisites and record the existing application and database state](AWX-Restart-Persistence-Verification-Guide.md#awx-009-step-1) |
+| AWX-009.2 | [Restart the virtual machine](AWX-Restart-Persistence-Verification-Guide.md#awx-009-step-2) |
+| AWX-009.3 | [Verify automatic service recovery and database persistence](AWX-Restart-Persistence-Verification-Guide.md#awx-009-step-3) |
+
+**Execute [AWX-009 R01](AWX-Restart-Persistence-Verification-Guide.md#run-awx-009-r01)** on the physical Hyper-V host using elevated Windows PowerShell 5.1 x64. Run the same launcher once per activity. Continue only after PASS. Authorize the restart in Step 2. Do not manually start services or mount disks.
+
+**Execution status:** R01 published; live three-step verification pending. The reference operator reported a successful manual VM restart before this procedure.
+
+### 12.3 Expected results
+
+- The dedicated database filesystem mounts automatically.
+- K3s, AWX Operator, PostgreSQL, AWX and NGINX recover automatically.
+- The original database and persistent storage identities and selected database records remain unchanged.
+- HTTPS access and administrator login succeed.
+
+Proceed to **AWX-010 — Configure AWX and execute a test job** after all three activities pass.
+
+### 12.4 Supporting documentation
+
+[AWX Restart and Persistence Verification Guide](AWX-Restart-Persistence-Verification-Guide.md) — Launcher, verification activities and stop conditions.
+
 **Target:** A new, client-configured local Hyper-V AWX VM. Choose a unique hostname and configuration for your environment.  
-**Availability:** This guide provides executable procedures through AWX application installation (AWX-008 R03); later milestones are not yet available. Read-only procedures execute after automated checks; configuration-changing procedures require separate authorization.
+**Availability:** This guide provides executable procedures through AWX restart and persistence verification (AWX-009 R01); later milestones are not yet available. Read-only procedures execute after automated checks; configuration-changing procedures require separate authorization.
 
 ## Current Ubuntu installation procedures
 
@@ -745,6 +780,7 @@ Proceed to **AWX-009 — Verify restart and persistence** only after all eight a
 - [AWX-006 R02 — Install and configure K3s](#9-install-and-configure-k3s-awx-006)
 - [AWX-007 R02 — Install AWX Operator](#10-install-the-awx-operator-awx-007)
 - [AWX-008 R03 — Deploy AWX and PostgreSQL](#11-deploy-awx-and-postgresql-awx-008)
+- [AWX-009 R01 — Verify restart and persistence](#12-verify-restart-and-persistence-awx-009)
 
 Complete applicable prerequisites first. For a fresh installation, skip reset. Historical procedures are in [implementation history](../history/AWX-Implementation-History.md), not executable instructions here.
 
@@ -795,7 +831,7 @@ Complete each applicable procedure on your own host and resolve its required ver
 | AWX-006 storage            | Create dedicated PostgreSQL local storage                                                                         | Correct node affinity, path and storage configuration before AWX application                                 |
 | AWX-007                    | Install AWX Operator                                                                                              | Approved rendered manifests, images, CRDs and rollout                                                        |
 | AWX-008                    | [Deploy AWX and PostgreSQL; configure administrative access](#11-deploy-awx-and-postgresql-awx-008)                                                        | Workloads ready, PV/PVC Bound, application conditions, authenticated access                                  |
-| AWX-009                    | Controlled restart and recovery                                                                                   | Mount and database persistence; approved recovery tests                                                      |
+| AWX-009                    | [Controlled restart and recovery](#12-verify-restart-and-persistence-awx-009)                                                                                | Mount and database persistence; automatic recovery and HTTPS login                                             |
 | AWX-010                    | Configure controller and isolated localhost smoke test                                                            | Reviewed SCM revision, successful job and sanitized output                                                   |
 | AWX-011/012                | Final independent verification and acceptance                                                                     | All applicable required checks resolved                                                                      |
 
