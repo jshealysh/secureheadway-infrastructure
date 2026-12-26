@@ -710,9 +710,9 @@ Deploy the AWX application and its dedicated PostgreSQL database, and provide se
 | AWX-008.7 | [Configure NGINX and HTTPS access](AWX-Application-Installation-Guide.md#awx-008-step-7) |
 | AWX-008.8 | [Verify browser access and administrator login](AWX-Application-Installation-Guide.md#awx-008-step-8) |
 
-**Execute [AWX-008 R02](AWX-Application-Installation-Guide.md#run-awx-008-r02)** on the physical Hyper-V host using elevated Windows PowerShell 5.1 x64. Run the same launcher once per activity. Review each PASS result before continuing. Stop on failure. Review the release and trust choices before installing software.
+**Execute [AWX-008 R03](AWX-Application-Installation-Guide.md#run-awx-008-r03)** on the physical Hyper-V host using elevated Windows PowerShell 5.1 x64. Run the same launcher once per activity. Review each PASS result before continuing. Stop on failure. Review the release and trust choices before installing software.
 
-**Execution status:** R01 Steps 1–4 PASS. R02 corrects the Step 5 check for legitimate PostgreSQL Kubernetes bind mounts. Resume using R02 without redeployment; live R02 verification pending.
+**Execution status:** R01 Steps 1–4 and R02 Steps 5–6 PASS. R03 updates the approved NGINX package revision and safely resumes pending Step 7 without redeployment or VM restart. Live R03 verification pending.
 
 ### 11.3 Expected results
 
@@ -732,7 +732,7 @@ Proceed to **AWX-009 — Verify restart and persistence** only after all eight a
 | [AWX Architecture](../architecture/AWX-Architecture.md) | Architecture and component relationships. |
 
 **Target:** A new, client-configured local Hyper-V AWX VM. Choose a unique hostname and configuration for your environment.  
-**Availability:** This guide provides executable procedures through AWX application installation (AWX-008 R02); later milestones are not yet available. Read-only procedures execute after automated checks; configuration-changing procedures require separate authorization.
+**Availability:** This guide provides executable procedures through AWX application installation (AWX-008 R03); later milestones are not yet available. Read-only procedures execute after automated checks; configuration-changing procedures require separate authorization.
 
 ## Current Ubuntu installation procedures
 
@@ -744,7 +744,7 @@ Proceed to **AWX-009 — Verify restart and persistence** only after all eight a
 - [AWX-005 R01 — Prepare Ubuntu for Kubernetes](#8-prepare-ubuntu-for-kubernetes-awx-005)
 - [AWX-006 R02 — Install and configure K3s](#9-install-and-configure-k3s-awx-006)
 - [AWX-007 R02 — Install AWX Operator](#10-install-the-awx-operator-awx-007)
-- [AWX-008 R02 — Deploy AWX and PostgreSQL](#11-deploy-awx-and-postgresql-awx-008)
+- [AWX-008 R03 — Deploy AWX and PostgreSQL](#11-deploy-awx-and-postgresql-awx-008)
 
 Complete applicable prerequisites first. For a fresh installation, skip reset. Historical procedures are in [implementation history](../history/AWX-Implementation-History.md), not executable instructions here.
 
