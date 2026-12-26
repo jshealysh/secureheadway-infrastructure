@@ -70,6 +70,8 @@ Use the password directly in the browser. Do not copy it into documentation or c
 4. Verify that the AWX dashboard opens.
 5. Return to the Hyper-V host and run the [AWX-008 R03 launcher](AWX-Application-Installation-Guide.md#run-awx-008-r03) for Step 8. Confirm successful browser login only if you actually completed it.
 
+If Microsoft Edge still shows a certificate warning after the correct certificate has been imported into the browser user's Windows trust store, first verify the certificate and confirm the HTTPS API responds successfully without bypassing certificate checks. If InPrivate works without a warning but the normal browser session does not, save any open work, enter `edge://restart` in the Edge address bar, and reopen the AWX URL. This resolved the reference installation's stale browser trust state without deleting browsing history or changing security settings. If the warning persists, stop and review; do not sign in until it is resolved.
+
 If the browser cannot connect, reports a certificate warning, or rejects the credentials, stop and collect only sanitized error details. Do not disable TLS, reveal the initial password, or change the AWX Secret to pass verification.
 
 ## 5. Future PKI
