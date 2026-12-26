@@ -1,0 +1,101 @@
+# AWX Restart and Persistence Verification Guide
+
+[Return to Section 12](AWX-Installation-Runbook.md#12-verify-restart-and-persistence-awx-009)
+
+## 1. Purpose
+
+Verify that the installed AWX environment comes back automatically after a normal virtual machine shutdown and startup, with its existing PostgreSQL database and HTTPS configuration intact. No software installation, redeployment, password change, test database writes or service configuration changes are required.
+
+## 2. Prerequisites
+
+- AWX-008 R03 Step 8 PASS; retain all installation configuration and verification records.
+- The target Ubuntu VM and AWX are running. Use the same Windows account and verified SSH trust as installation.
+- The Hyper-V host account trusts the AWX certificate. Browser access works without a TLS warning.
+- Before the restart, ensure no other users, running or queued jobs, or schedules will use AWX during the test. Do not restart other VMs or the Hyper-V host.
+
+A previous successful manual restart is useful functional evidence, but does not replace the pre/post database comparison.
+
+## 3. Run AWX-009 R01
+
+On the physical Hyper-V host, open elevated Windows PowerShell 5.1 x64. Run the **same launcher once per activity**, three times in total. Review each PASS before proceeding. Enter SSH passphrases/passwords and sudo passwords only at native prompts.
+
+<a id="run-awx-009-r01"></a>
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $commit = '53408d28bea030c1fa22fce9bf3f90cb4ec056a3'
+    $base = "https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/$commit/documentation/installation/installation-runbook-scripts"
+    $dir = Join-Path $env:TEMP ('AWX-009-' + [guid]::NewGuid().ToString('N'))
+    New-Item -ItemType Directory -Path $dir | Out-Null
+    $pins = @{
+        'AWX-009-R01.ps1' = '9CC09814AA0C04FE64B0364129C001DFB9F942726A9B4F8235F4CB29FA47EEC2'
+        'AWX-009-Guest-R01.sh' = '7E2D99B73B0A619ECB9A40BDE80692F14015982EA185FB89CE8629ADA7C2AE0E'
+    }
+    try {
+        foreach ($name in $pins.Keys) {
+            $file = Join-Path $dir $name
+            Invoke-WebRequest -UseBasicParsing -Uri "$base/$name" -OutFile $file
+            if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -cne $pins[$name]) {
+                throw "Checksum mismatch: $name"
+            }
+        }
+        $controller = Join-Path $dir 'AWX-009-R01.ps1'
+        $guest = Join-Path $dir 'AWX-009-Guest-R01.sh'
+        $tokens = $null; $errors = $null
+        $null = [System.Management.Automation.Language.Parser]::ParseFile($controller,[ref]$tokens,[ref]$errors)
+        if ($errors.Count -gt 0) { $errors | Out-Host; throw 'Syntax validation failed.' }
+        foreach ($name in $pins.Keys) {
+            if ((Get-FileHash -LiteralPath (Join-Path $dir $name) -Algorithm SHA256).Hash -cne $pins[$name]) {
+                throw "Pre-execution checksum mismatch: $name"
+            }
+        }
+        Write-Host 'AWX-009 R01 script integrity and PowerShell syntax: PASS'
+        & $controller -GuestScriptPath $guest
+    } finally { Remove-Item -LiteralPath $dir -Recurse -Force }
+}
+```
+
+The immutable commit includes both scripts. The controller checks the guest script again and independently verifies the transferred bytes inside Ubuntu before execution. No SSH trust or execution policy bypass.
+
+## 4. Verification activities
+
+<a id="awx-009-step-1"></a>
+
+### AWX-009.1 — Verify prerequisites and record existing state
+
+Run the launcher. It discovers the target from the existing installation configuration and evidence, checks VM/disk identity, OS and filesystem mount, K3s and operator readiness, AWX, PostgreSQL storage and images, NGINX, and guest/Windows HTTPS. It uses read-only PostgreSQL checks to record the database cluster system identifier, AWX database OID, fingerprint of the existing active administrator's record identity and fingerprint/count of migration history. No passwords, password hashes or application data are exported; the checks use only the credential environment already supplied to the PostgreSQL container. Active or queued jobs block preparation.
+
+Expected: `=== END AWX-009 R01 | Step 1 | PASS ===`
+
+<a id="awx-009-step-2"></a>
+
+### AWX-009.2 — Restart the virtual machine
+
+Run the launcher again. Review the target and authorize the normal shutdown and startup only when the system is idle. The script repeats the checks, compares the baseline, records a pending restart marker, and gracefully shuts down and starts only the target VM. It does not force power off or start/repair individual services.
+
+Expected: `=== END AWX-009 R01 | Step 2 | PASS ===`
+
+Step 2 PASS confirms the authorized Hyper-V shutdown/start and saved pre-restart guest proof; it is not yet the final recovery result.
+
+<a id="awx-009-step-3"></a>
+
+### AWX-009.3 — Verify automatic recovery and database persistence
+
+Run the launcher again. Wait until Ubuntu has booted, then press Enter without manually starting services or mounting disks. Allow normal recovery (bounded K3s, operator and AWX readiness waits; progress messages may appear). The script verifies a new guest boot, matching pre/post database fingerprints, original disk/filesystem and PV/PVC identity, original operator/application identity, readiness of PostgreSQL, AWX and NGINX, and the exact HTTPS certificate and API response.
+
+When prompted, open the normal browser at the displayed HTTPS URL and sign in as the AWX administrator. Confirm only if the login succeeded without a TLS warning; never enter the password into the script or ChatGPT.
+
+Expected: `=== END AWX-009 R01 | Step 3 | PASS ===`
+
+## 5. Evidence and stop conditions
+
+The script stores AWX-009-Step-01.json through AWX-009-Step-03.json in the installation Verification directory and archives the matching restart marker on success. Earlier AWX records remain unchanged. The guest has separate AWX-009 evidence files. If anything fails, stop, retain the transcript and evidence, and review the failure. Do not delete/edit pending markers, force power off, reinstall, manually mount storage or start services to make verification pass. A pending restart without a completed Step 2 blocks replay. Step 3 can be retried after transient readiness trouble with its matching completed Step 2 and restart marker; no second restart is performed.
+
+The fingerprint comparison verifies storage and selected existing database records, not every table, a backup/restore test, fault injection, or production high availability. The installation remains single-node. See [PostgreSQL 15 psql](https://www.postgresql.org/docs/15/app-psql.html) and [pg_controldata](https://www.postgresql.org/docs/15/app-pgcontroldata.html) for the read-only client and cluster identity utility. The local HTTPS certificate remains temporary until the separate PKI workstream.
+
+## 6. Validation status
+
+R01 reuses the validated AWX-008 R03 guest readiness checks without the software installation and mutation routines. Local Bash and embedded Python syntax, fixture-based read-only database fingerprint comparison, active job rejection, changed database/administrator/migration rejection, guest orchestration with new boot and stale attempt rejection, controller argument and pending/approval/TLS static checks PASS. These fixtures do not execute actual PostgreSQL, Hyper-V, AWX, SSH/SCP, or Windows PowerShell. The native syntax gate executes on the host before launching. Live three-step execution is pending.
+
+After Step 3 PASS, proceed to AWX-010 controller configuration and isolated test job.
