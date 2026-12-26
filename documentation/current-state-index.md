@@ -1632,3 +1632,15 @@ All seven activities passed: R01 Steps 1–4; R02 Steps 5–7. Operator supplied
 - [Guide](installation/AWX-Operator-Installation-Guide.md) | d5c9c90e9faac2632c13d7d203076f0cdeedf79f
 - Main and immutable readbacks verified; approved Sections 1–9 and R02 executable bytes unchanged.
 - Next: Section 11 / AWX-008 — review AWX application deployment, managed PostgreSQL and binding to dedicated storage, release compatibility and administrative access design before approval. No AWX-008 execution authorized yet.
+
+## 2026-12-26 — AWX-008 R01 application installation implementation
+
+Operator approved the eight Section 11 activities after AWX-007 reference PASS. Deploy AWX 24.6.1, operator-managed PostgreSQL 15 with 80 GiB PVC on the verified 100 GiB database disk, operator-managed Redis, and local NGINX HTTPS. Existing PKI is not available; defer separate PKI implementation until AWX-010. R01 requires stable static guest IPv4, uses a temporary non-CA server certificate and the verified LAN subnet for access, and does not require a tunnel. No live installation executed by preparation.
+
+- AWX-008-R01.ps1 | b1872fb59d0df585950d7f67fa79637f545cc482 | 5E644785CDCA907C9735A5EBB606FDC52188F85F2E4A16028627A53FF777C590
+- AWX-008-Guest-R01.sh | 65e5ae491343b158d71f67e8bed4f30e93b238cf | 89C5FA972C9A390A9495BBB0DD9F0CD3C39E6BF9F7BEFEC33BBD03F001C9E2BD
+- [Application guide and immutable R01 launcher](installation/AWX-Application-Installation-Guide.md#run-awx-008-r01) | 576ecfaaa9ff692a73b6f96326173af66084abdd
+- [Web access guide](installation/AWX-Web-Access-Configuration-Guide.md) | 07b339535313311b4732d0edd8204954420f382b
+- [Section 11](installation/AWX-Installation-Runbook.md#11-deploy-awx-and-postgresql-awx-008) | 0e0a9c0c8d4d083e039e12758e83ce8752fe05b3
+- Five public image index/amd64 manifest/config digest chains captured and independently checked; approval and fresh registry verification required at Step 2. NGINX exact package version selection requires signed APT plan and approval in Step 7. No publisher signature/security attestation or production support claim. Local Bash/Python syntax, operator CRD schema, image construction, negative digest/runtime image tests, exact-certificate TLS fixture with wrong-IP/untrusted-certificate rejection PASS. Native PowerShell 5.1 parse/execute and actual Kubernetes, SCP, APT, browser and Windows TLS tests pending. No approved earlier runbook sections changed. The controller and guest script immutable commit readback matched exact authored content.
+- Next: execute published R01 launcher on physical Hyper-V host with VM running for AWX-008.1. Review each step result; no automatic replay after interrupted mutation. AWX-009 restart/persistence and AWX-010 controller configuration/test job follow full AWX-008 PASS. PKI remains deferred.
