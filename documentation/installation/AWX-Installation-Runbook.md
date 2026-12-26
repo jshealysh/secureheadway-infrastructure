@@ -89,7 +89,7 @@ Each activity provides instructions for completing and verifying its associated 
 | AWX-004     | [Configure dedicated database storage](#7-configure-dedicated-database-storage-awx-004)                                                                | Create, attach and configure persistent database storage.                                       |
 | AWX-005     | [Prepare Ubuntu for Kubernetes](#8-prepare-ubuntu-for-kubernetes-awx-005)                                                                       | Configure the operating system prerequisites for Kubernetes.                                    |
 | AWX-006     | [Install and configure K3s](#9-install-and-configure-k3s-awx-006)                                                                           | Establish a single-node Kubernetes environment and configure persistent storage for PostgreSQL. |
-| AWX-007     | Install the AWX Operator                                                                            | Establish the operator responsible for deploying and managing AWX.                              |
+| AWX-007     | [Install the AWX Operator](#10-install-the-awx-operator-awx-007) | Establish the operator responsible for deploying and managing AWX.                              |
 | AWX-008     | Deploy AWX                                                                                          | Deploy AWX and PostgreSQL, and establish administrative access.                                 |
 | AWX-009     | Verify restart and recovery                                                                         | Verify that AWX and its database remain operational following a restart.                        |
 | AWX-010     | Configure and test AWX                                                                              | Perform initial AWX configuration and execute a test job.                                       |
@@ -643,8 +643,50 @@ Proceed to **AWX-007 — Install the AWX Operator** once AWX-006 passes.
 | [AWX K3s Installation Guide](AWX-K3s-Installation-Guide.md) | Execution instructions, software verification and Kubernetes configuration. |
 | [AWX Architecture](../architecture/AWX-Architecture.md) | Architecture and storage design. |
 
+## 10. Install the AWX Operator (AWX-007)
+
+Install the AWX Operator in the dedicated Kubernetes environment. The operator manages the deployment and lifecycle of AWX. The AWX application and PostgreSQL database are deployed separately in AWX-008.
+
+### 10.1 Prerequisites
+
+- AWX-006 has passed.
+- K3s is running and the Kubernetes node reports `Ready`.
+- The dedicated PostgreSQL PersistentVolume is `Available`.
+- SSH and administrative access are available.
+
+### 10.2 Installation activities
+
+| Step | Activity | Execution location |
+|---|---|---|
+| AWX-007.1 | [Verify Kubernetes prerequisites](AWX-Operator-Installation-Guide.md#awx-007-step-1) | Hyper-V host and Ubuntu |
+| AWX-007.2 | [Verify approved operator release](AWX-Operator-Installation-Guide.md#awx-007-step-2) | Hyper-V host and Ubuntu |
+| AWX-007.3 | [Acquire and verify installation artifacts](AWX-Operator-Installation-Guide.md#awx-007-step-3) | Hyper-V host and Ubuntu |
+| AWX-007.4 | [Create the AWX namespace](AWX-Operator-Installation-Guide.md#awx-007-step-4) | Ubuntu |
+| AWX-007.5 | [Deploy the AWX Operator](AWX-Operator-Installation-Guide.md#awx-007-step-5) | Ubuntu |
+| AWX-007.6 | [Verify operator readiness](AWX-Operator-Installation-Guide.md#awx-007-step-6) | Ubuntu |
+| AWX-007.7 | [Restart and verify persistence](AWX-Operator-Installation-Guide.md#awx-007-step-7) | Hyper-V host and Ubuntu |
+
+**Execution status:** Activity sequence approved; [candidate release and implementation review](AWX-Operator-Installation-Guide.md#3-release-and-provenance-review--2026-12-25) pending approval. Do not execute until the AWX-007 launcher is published.
+
+### 10.3 Expected results
+
+- AWX namespace created and operator running.
+- Operator CRDs, approved permissions and internal metrics service configured.
+- Operator remains operational after restarting the VM.
+- K3s and dedicated PostgreSQL storage remain verified.
+- No AWX application or PostgreSQL workload deployed.
+
+Proceed to **AWX-008 — Deploy AWX** once AWX-007 passes.
+
+### 10.4 Supporting documentation
+
+| Document | Description |
+|---|---|
+| [AWX Operator Installation Guide](AWX-Operator-Installation-Guide.md) | Release review, installation activities and verification requirements. |
+| [AWX Architecture](../architecture/AWX-Architecture.md) | Architecture and component relationships. |
+
 **Target:** A new, client-configured local Hyper-V AWX VM. Choose a unique hostname and configuration for your environment.  
-**Availability:** This guide currently provides procedures through K3s installation and dedicated Kubernetes storage (AWX-006); later AWX installation procedures are not yet complete. Read-only procedures execute after automated checks; configuration-changing procedures require separate authorization.
+**Availability:** This guide currently provides procedures through K3s installation and dedicated Kubernetes storage (AWX-006); Section 10 documents the approved AWX-007 activity sequence and pending release review; the executable procedure and later milestones are not yet available. Read-only procedures execute after automated checks; configuration-changing procedures require separate authorization.
 
 ## Current Ubuntu installation procedures
 
