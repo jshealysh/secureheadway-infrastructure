@@ -668,7 +668,7 @@ Install the AWX Operator in the dedicated Kubernetes environment. The operator m
 
 **Execute [AWX-007 R02](AWX-Operator-Installation-Guide.md#run-awx-007-r02)** on the physical Hyper-V host using elevated Windows PowerShell 5.1 x64. Run the same launcher once per activity; it selects the next incomplete step automatically. Review each PASS result before continuing. Stop on failure. The approved release and pins are documented in the guide; fresh registry verification is mandatory before deployment.
 
-**Execution status:** R01 Steps 1–4 reference PASS. Step 5 created the operator but failed a generated metadata comparison. R02 published for verification-only recovery of Step 5 and subsequent activities. Do not redeploy or remove pending markers.
+**Execution status:** Reference installation PASS — all seven activities completed, R01 Steps 1–4 and R02 Steps 5–7. R02 verified the existing operator without redeployment and passed automatic restart verification. Use R02 for new installations; do not remove pending markers.
 
 ### 10.3 Expected results
 
