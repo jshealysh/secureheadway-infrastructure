@@ -392,3 +392,21 @@ Scope: permanent reference installation, not universal compatibility or full neg
 R01 Step 5 initially failed the running executable path assertion after service startup. Read-only D01 confirmed healthy service, the approved launcher hash and extracted runtime path. R02 corrected the assertion by verifying the runtime against the embedded archive and safely resumed the pending start after revalidating identity and prior evidence. The controller reported successful recovery and preserved the prior records; no manual deletion, K3s restart or reinstall was needed for Step 5. R02 subsequently passed the normal restart verification.
 
 Final controller marker: AWX-006 R02 | Step 7 | PASS. Scope: permanent reference installation only. Local raw evidence and private identifiers remain on the host/guest, not in the repository. No independent host access, exhaustive negative-path coverage, universal customer compatibility, production readiness, or AWX Operator/AWX compatibility certification claimed. No AWX Operator, AWX or PostgreSQL workload deployed by this milestone. Next: AWX-007 design/release review and approval.
+
+## 2026-12-25 — AWX-007 permanent reference AWX Operator verification
+
+**Reference runtime status: PASS (7/7).** Operator supplied console transcripts for R01 Steps 1–4 and R02 Steps 5–7. Controller reported successful recording of all step evidence and matching host/guest installation identity.
+
+| Step | Revision | Runtime result |
+|---|---|---|
+| AWX-007.1 | R01 | PASS — verified Kubernetes, storage and baseline prerequisites. |
+| AWX-007.2 | R01 | PASS — fresh public registry index, Linux amd64 child and config digests verified for operator 2.19.1 and approved proxy replacement. |
+| AWX-007.3 | R01 | PASS — 20 pinned source files independently verified on host/guest, SCP, local Kustomize render and approved changes verified. |
+| AWX-007.4 | R01 | PASS — dedicated namespace created, verified Active. |
+| AWX-007.5 | R02 | PASS — verification-only guarded recovery of existing deployment, all approved resources, image identities, workload, leader lease and metrics verified. No redeployment or restart during recovery. |
+| AWX-007.6 | R02 | PASS — independent readiness and resource identity verification, PV remains Available. |
+| AWX-007.7 | R02 | PASS — authorized graceful restart, new boot, automated filesystem mount and K3s startup, operator recovery, unchanged resource identities and persistent storage verified. |
+
+R01 Step 5 created the approved operator resources but failed a generated metadata comparison. D01 showed both containers Ready with zero restarts, four CRDs, leader election and internal metrics. D02 showed only the manager Role's null creationTimestamp differed from the API-assigned value; all four Role/ClusterRole rule lists identical. R02 corrected the comparison while retaining exact RBAC checks, successfully recovered the pending deployment by verification only, and subsequently verified readiness and persistence after restart. Prior completed steps preserved. Approved image and source pins unchanged.
+
+Final controller marker: AWX-007 R02 | Step 7 | PASS. The dedicated PostgreSQL PV remains 80 GiB Available on the 100 GiB database disk. No AWX application, PostgreSQL workload or PVC deployed by AWX-007. Scope: operator-supplied reference runtime transcripts, not direct independent host access or local JSON inspection, exhaustive negative-path tests, production readiness, or compatibility certification. Raw evidence, identities and credentials remain local. Next: AWX-008 design, release/configuration review and approval.
