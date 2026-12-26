@@ -2,13 +2,13 @@
 
 [Return to Section 10](AWX-Installation-Runbook.md#10-install-the-awx-operator-awx-007)
 
-**Status: Section 10 activity sequence approved; candidate release, image pins and implementation details pending approval. No executable launcher released. Do not execute this milestone yet.**
+**Status: AWX-007 R01 approved and published for reference installation testing. Runtime verification pending; execute only after AWX-006 Step 7 PASS.**
 
 ## 1. Overview
 
 Install the AWX Operator on the verified single-node K3s VM. The operator will manage AWX application resources in the dedicated `awx` namespace. AWX-007 installs only the operator and its supporting resources; AWX-008 creates the AWX application and PostgreSQL workloads. Preserve the verified 80 GiB PostgreSQL PV in Available/unclaimed state.
 
-## 2. Proposed configuration
+## 2. Approved configuration
 
 | Setting | Selection |
 |---|---|
@@ -26,28 +26,93 @@ Operator permissions include management of workloads, Secrets and PVCs within th
 
 ## 3. Release and provenance review — 2026-12-25
 
-**Recommended candidate: AWX Operator 2.19.1.** The [official release list](https://github.com/ansible/awx-operator/releases) identifies 2.19.1 (2024-07-02) as Latest and associates it with AWX 24.6.1. An earlier Secure Headway research VM successfully ran this operator and replacement proxy on K3s v1.37.2+k3s1. This is historical evidence, not vendor certification of the target K3s v1.37.4+k3s1 combination. AWX 24.6.1 and PostgreSQL 15 are context for the next milestone, not deployment approvals here. The release is aged; security/advisory review is not an assertion of absence of vulnerabilities or a production suitability assessment.
+**Approved release: AWX Operator 2.19.1.** The [official release list](https://github.com/ansible/awx-operator/releases) identifies 2.19.1 (2024-07-02) as Latest and associates it with AWX 24.6.1. An earlier Secure Headway research VM successfully ran this operator and replacement proxy on K3s v1.37.2+k3s1. This is historical evidence, not vendor certification of the target K3s v1.37.4+k3s1 combination. AWX 24.6.1 and PostgreSQL 15 are context for the next milestone, not deployment approvals here. The release is aged; security/advisory review is not an assertion of absence of vulnerabilities or a production suitability assessment.
 
 [Official installation instructions](https://docs.ansible.com/projects/awx-operator/en/latest/installation/basic-install.html) specify Kustomize. Use the [immutable release commit](https://github.com/ansible/awx-operator/commit/dd37ebd440edf953d822f2c134833a44a8e77532) rather than remote Kustomize resources at a mutable tag. GitHub reports a verified commit signature; no independent offline signature/key or image attestation verification performed. All 20 required source files were independently retrieved via tag and full commit, matched byte-for-byte and matched the reported Git blob SHA-1 when recomputed. SHA-256 and lengths appear in Appendix A.
 
-### Candidate image pins
+### Approved image pins — fresh registry verification required
 
 | Image | Historical manifest-list/index digest | Historical linux/amd64 child digest |
 |---|---|---|
 | quay.io/ansible/awx-operator:2.19.1 | sha256:7302e0c8e5a79c11275848b36c63c61d8e7487840164c109b7cda9aa93456901 | sha256:53ac69ccc5d8f492f92daa9bfee894797a3aa091bc9291c80b333ebc04779a33 |
 | quay.io/brancz/kube-rbac-proxy:v0.15.0 | sha256:2c7b120590cbe9f634f5099f2cbb91d0b668569023a81505ca124a5c437e7663 | sha256:a02db6144ae2a082e799f0c3a4ecd82f28a91dbd9885040221ff904e957ab95a |
 
-The pins are from successful AWX-007D/E and AWX-007J/K/M/N historical research, not newly retrieved registry metadata. Fresh Quay API retrieval was unavailable in research. Before deployment, retrieve the registry index and linux/amd64 child by immutable digest, independently hash exact response bytes and verify descriptors, image config platform and expected image associations. Fail closed if unavailable or mismatched; no silent fallback/tag update. Verify the running container identities against the approved image chain after pull and after restart. Registry TLS and content digests provide transport and content integrity, not independent publisher authentication or a vulnerability assessment. User approval of this residual trust and compatibility limitation is required before release of the controller.
+The pins are from successful AWX-007D/E and AWX-007J/K/M/N historical research, not newly retrieved registry metadata. Fresh Quay API retrieval was unavailable in research. Before deployment, retrieve the registry index and linux/amd64 child by immutable digest, independently hash exact response bytes and verify descriptors, image config platform and expected image associations. Fail closed if unavailable or mismatched; no silent fallback/tag update. Verify the running container identities against the approved image chain after pull and after restart. Registry TLS and content digests provide transport and content integrity, not independent publisher authentication or a vulnerability assessment. User approved this residual trust and compatibility limitation on 2026-12-25. Step 2 freshly verifies the registry from the Ubuntu VM; Step 3 repeats and retains the exact received manifest and config bytes.
 
 ### Known proxy correction
 
-The pinned [manager proxy patch](https://github.com/ansible/awx-operator/blob/dd37ebd440edf953d822f2c134833a44a8e77532/config/default/manager_auth_proxy_patch.yaml) references gcr.io/kubebuilder/kube-rbac-proxy:v0.15.0. That image failed with NotFound in the research VM. The [Kubebuilder discontinuation notice](https://github.com/kubernetes-sigs/kubebuilder/discussions/3907) and [AWX issue](https://github.com/ansible/awx/issues/16335) corroborate the retired registry and replacement workaround. Retain the proxy's existing authentication/authorization and network configuration, override only the image with the historically tested Quay replacement and digest. Do not disable the proxy to make an unhealthy deployment pass. The pinned upstream manager references a Red Hat image pull secret; propose removing that unused deployment reference for the explicitly public pinned images, without creating/deleting or reading any Secret. Review the explicit patch and reject unapproved differences. This is a community workaround, not an official new AWX Operator release.
+The pinned [manager proxy patch](https://github.com/ansible/awx-operator/blob/dd37ebd440edf953d822f2c134833a44a8e77532/config/default/manager_auth_proxy_patch.yaml) references gcr.io/kubebuilder/kube-rbac-proxy:v0.15.0. That image failed with NotFound in the research VM. The [Kubebuilder discontinuation notice](https://github.com/kubernetes-sigs/kubebuilder/discussions/3907) and [AWX issue](https://github.com/ansible/awx/issues/16335) corroborate the retired registry and replacement workaround. Retain the proxy's existing authentication/authorization and network configuration, override only the image with the historically tested Quay replacement and digest. Do not disable the proxy to make an unhealthy deployment pass. The pinned upstream manager references a Red Hat image pull secret; remove that unused deployment reference for the explicitly public pinned images, without creating/deleting or reading any Secret. Review the explicit patch and reject unapproved differences. This is a community workaround, not an official new AWX Operator release.
 
 ## 4. Execution approach
 
-One consolidated PowerShell controller and one guest script, retrieved by immutable repository commits with expected SHA-256 and PowerShell syntax gate. No manual edits to customer scripts; no new executable until review approval. Run once per activity from the physical Hyper-V host with elevated Windows PowerShell 5.1 x64, using the existing verified SSH trust and native authentication prompts. Read-only procedures execute after automated checks; separate authorization before acquisitions, filesystem/cluster changes and restarts.
+One consolidated PowerShell controller and one guest script, retrieved by immutable repository commits with expected SHA-256 and PowerShell syntax gate. No manual edits to customer scripts. Run once per activity from the physical Hyper-V host with elevated Windows PowerShell 5.1 x64, using the existing verified SSH trust and native authentication prompts. Read-only procedures execute after automated checks; separate authorization before acquisitions, filesystem/cluster changes and restarts.
 
 Use the configuration and local evidence from AWX-006; do not hard-code a customer's VM name, IP, credentials or identifiers. Match the new boot, node and PV identity, K3s embedded executable digest, 100 GiB or approved larger database disk with 80 GiB PV, storage startup guard, mount identity, Kubernetes readiness, and evidence lineage. Preserve all other VMs/clusters. Use root-controlled artifact storage, explicit local kubeconfig and namespace on every operation. Fail on existing conflicting resources, unexpected namespace objects, manifests, images, missing dependencies or stale evidence. Do not automatically delete resources, replay interrupted mutations or bypass verification.
+
+### Run AWX-007 R01
+
+On the physical Hyper-V host, open elevated Windows PowerShell 5.1 x64 under the Windows account used for the installation. The Ubuntu VM must be running, with AWX-006 R02 Step 7 passed. Use the same launcher for each of the seven activities. It reads local evidence to select the next incomplete step, verifies both scripts by immutable commit and SHA-256, and parses the controller before execution. Do not edit the scripts or checksum values.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    if ($PSVersionTable.PSEdition -ne 'Desktop' -or
+        $PSVersionTable.PSVersion.Major -ne 5 -or
+        $PSVersionTable.PSVersion.Minor -ne 1 -or
+        -not [Environment]::Is64BitProcess) {
+        throw 'Use Windows PowerShell 5.1 x64.'
+    }
+    $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
+    try {
+        $principal = New-Object Security.Principal.WindowsPrincipal($identity)
+        if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+            throw 'Elevation required.'
+        }
+    } finally { $identity.Dispose() }
+
+    $baseUri = 'https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/'
+    $relativePath = 'documentation/installation/installation-runbook-scripts/'
+    $files = @(
+        @{ Name = 'AWX-007-R01.ps1'; Commit = '5bdb5a94947a4e3c9124aa5a8351ee13fffe20e4'; SHA256 = 'A7AC97E330F68E860D9F0F5EF7A0F432A9365F825EB8A58D0F31DDFCECD5491A' }
+        @{ Name = 'AWX-007-Guest-R01.sh'; Commit = '699a6a20ca69d7df072ea080d62505dcca9429b7'; SHA256 = 'BDA24770A49AB817135CAF0FD75034E21BF87EBBF1838A272778D488AF67C69F' }
+    )
+    $dir = Join-Path $env:TEMP ('AWX-007-' + [guid]::NewGuid().ToString('N'))
+    New-Item -ItemType Directory -Path $dir | Out-Null
+    try {
+        foreach ($source in $files) {
+            $url = $baseUri + $source.Commit + '/' + $relativePath + $source.Name
+            $path = Join-Path $dir $source.Name
+            Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $path
+            if ((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -cne $source.SHA256) {
+                throw "Checksum mismatch: $($source.Name)"
+            }
+        }
+        $controller = Join-Path $dir 'AWX-007-R01.ps1'
+        $guest = Join-Path $dir 'AWX-007-Guest-R01.sh'
+        $tokens = $null
+        $errors = $null
+        $null = [System.Management.Automation.Language.Parser]::ParseFile(
+            $controller, [ref]$tokens, [ref]$errors
+        )
+        if ($errors.Count -gt 0) { $errors | Out-Host; throw 'Syntax validation failed.' }
+        foreach ($source in $files) {
+            if ((Get-FileHash -LiteralPath (Join-Path $dir $source.Name) -Algorithm SHA256).Hash -cne $source.SHA256) {
+                throw "Pre-execution checksum mismatch: $($source.Name)"
+            }
+        }
+        Write-Host 'AWX-007 R01 script integrity and PowerShell syntax: PASS'
+        & $controller -GuestScriptPath $guest
+    } finally {
+        Remove-Item -LiteralPath $dir -Recurse -Force
+    }
+}
+```
+
+Start with AWX-007.1 and review its output. Run the same launcher again for each subsequent step. Enter SSH passphrase/password and sudo password only at native prompts. A completed step ends with `=== END AWX-007 R01 | Step n | PASS ===`. Stop on failure; do not remove pending markers, delete resources or retry a mutation. After all seven steps pass, a rerun reports prior completion, not renewed verification.
+
+**Implementation and verification details:** Step 1 checks CPU (at least two logical processors), memory (at least 4 GiB reported), OS free disk (5 GiB), Python PyYAML availability and Kubernetes APIs. These are script preflight floors, not production sizing recommendations; the reference VM retains 4 vCPU and 12 GiB. Step 2 accesses public Quay registry manifests by digest and independently hashes the exact index, matching amd64 child and config, without storing authorization tokens. Step 3 downloads exact source files on the host and transfers the ZIP over verified SSH; guest extracts only the allowlisted content with exact byte/hash verification. No mutable tags, remote Kustomize dependencies, or secret changes. Create only the 16 reviewed objects (namespace first, remaining 15 after server-side dry-run). Root-owned source/render/registry proof is retained under `/var/lib/secureheadway-awx-007/<VM-ID>/`; host source and ZIP under `AWX-Operator-R01-<run token>`. Step evidence is retained as `Verification/AWX-007-Step-01.json` through `AWX-007-Step-07.json`. Host and guest pending mutation markers prevent automatic replay. No forced shutdown or automated rollback.
+
+**Development validation:** All 20 source files freshly matched approved hashes. Bash syntax and embedded Python compilation passed. Source-derived 16-resource render fixture and exact three-field change check passed; unexpected resource, altered proxy, unapproved pull-secret reference and image rejection fixtures passed. Mocked registry success and corrupt child/config rejection passed; guest hash and compressed command length checks passed. Actual Kustomize rendering, live Quay verification, PowerShell 5.1 parsing, SCP, API dry-run, admission, rollout, runtime image identity and restart checks remain pending on the reference VM. The launcher checks PowerShell syntax locally before execution. No infrastructure changes were performed by the assistant.
 
 ## 5. Installation activities
 
@@ -64,7 +129,7 @@ Confirm approved exact commit, source manifest, operator/proxy index and platfor
 <a id="awx-007-step-3"></a>
 
 ### AWX-007.3 — Acquire and verify installation artifacts
-Acquire only the approved 20 source files by full commit and verify lengths and SHA-256 on host and guest; verify registry manifests and platform config. Render the verified local sources using K3s built-in Kustomize with the reviewed digest overrides and explicit approved patches. Retain exact original and rendered artifacts/hashes locally. Inspect the 16 expected resources (namespace, four CRDs, service account, RBAC, ConfigMap, metrics Service and operator Deployment), object identities, APIs, namespace scope, RBAC, resource limits, image refs and security settings. No AWX CR, PVC, PostgreSQL deployment, external service or other unapproved resource. No Kubernetes resource created.
+Acquire only the approved 20 source files by full commit and verify lengths and SHA-256 on host and guest; verify registry manifests and platform config. Render the verified local sources using K3s built-in Kustomize. Apply the three approved render-time changes in the guest script: replace the two Deployment container image fields with their approved index digest references and remove the exact unused public-image pull-secret reference. Retain the upstream render and the reviewed final namespace and operator JSON artifacts; verify the final artifact equals the original resource inventory with only those changes. Retain exact original and rendered artifacts/hashes locally. Inspect the 16 expected resources (namespace, four CRDs, service account, RBAC, ConfigMap, metrics Service and operator Deployment), object identities, APIs, namespace scope, RBAC, resource limits, image refs and security settings. No AWX CR, PVC, PostgreSQL deployment, external service or other unapproved resource. No Kubernetes resource created.
 
 <a id="awx-007-step-4"></a>
 
@@ -74,7 +139,7 @@ Verify absence and authorize creation of only the rendered `awx` namespace. Conf
 <a id="awx-007-step-5"></a>
 
 ### AWX-007.5 — Deploy AWX Operator
-Recheck exact rendered artifact, namespace/provenance and resource absence; perform strict Kubernetes server-side dry-run of the reviewed resources. Authorize creation of only the expected operator objects. Use bounded waits and normal verified image pulls. No AWX instance or PostgreSQL database created. If apply partially succeeds, preserve evidence and stop for review; never delete CRDs or automatically replay the operation.
+Recheck exact rendered artifact, namespace/provenance and resource absence; perform strict Kubernetes server-side dry-run of the reviewed resources. Authorize creation of only the expected operator objects. Use bounded waits and normal verified image pulls. No AWX instance or PostgreSQL database created. If creation partially succeeds, preserve evidence and stop for review; never delete CRDs or automatically replay the operation.
 
 <a id="awx-007-step-6"></a>
 
@@ -90,7 +155,7 @@ Authorize graceful VM restart. Verify new boot, automatic mount and K3s startup,
 
 Operator is operational and remains operational after VM restart, existing Kubernetes/storage configuration is preserved, PostgreSQL PV remains Available, approved artifacts and sanitized step evidence are retained. Only after AWX-007 PASS proceed to separate AWX-008 design and release review. A successful operator rollout is not proof that AWX application reconciliation and database storage binding work.
 
-## Appendix A — Candidate immutable source manifest
+## Appendix A — Approved immutable source manifest
 
 All paths are relative to ansible/awx-operator at dd37ebd440edf953d822f2c134833a44a8e77532. Each file was retrieved by tag and full commit with byte equality; local Git blob SHA-1 recomputation matched GitHub blob identity. SHA-256 values pin the exact UTF-8 bytes including line endings. Only these files are required by the pinned default Kustomize dependency tree.
 
@@ -117,4 +182,4 @@ All paths are relative to ansible/awx-operator at dd37ebd440edf953d822f2c134833a
 | `config/rbac/auth_proxy_role_binding.yaml` | 268 | `900E0937FBCFDD4A5D7C44461675BABBDD65224F4EF8544F138E5E5060F7D923` |
 | `config/rbac/auth_proxy_client_clusterrole.yaml` | 150 | `265C1A9EB994019C6F8CF3F919A83452BB3615893D15BEDFE65399BC369D7F6F` |
 
-Candidate references and implementation choices require review before executable publication.
+Source and image pins approved. Live registry and Kubernetes verification remain mandatory.
