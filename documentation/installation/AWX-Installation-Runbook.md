@@ -661,12 +661,14 @@ Install the AWX Operator in the dedicated Kubernetes environment. The operator m
 | AWX-007.1 | [Verify Kubernetes prerequisites](AWX-Operator-Installation-Guide.md#awx-007-step-1) | Hyper-V host and Ubuntu |
 | AWX-007.2 | [Verify approved operator release](AWX-Operator-Installation-Guide.md#awx-007-step-2) | Hyper-V host and Ubuntu |
 | AWX-007.3 | [Acquire and verify installation artifacts](AWX-Operator-Installation-Guide.md#awx-007-step-3) | Hyper-V host and Ubuntu |
-| AWX-007.4 | [Create the AWX namespace](AWX-Operator-Installation-Guide.md#awx-007-step-4) | Ubuntu |
-| AWX-007.5 | [Deploy the AWX Operator](AWX-Operator-Installation-Guide.md#awx-007-step-5) | Ubuntu |
-| AWX-007.6 | [Verify operator readiness](AWX-Operator-Installation-Guide.md#awx-007-step-6) | Ubuntu |
+| AWX-007.4 | [Create the AWX namespace](AWX-Operator-Installation-Guide.md#awx-007-step-4) | Hyper-V host (guest operation) |
+| AWX-007.5 | [Deploy the AWX Operator](AWX-Operator-Installation-Guide.md#awx-007-step-5) | Hyper-V host (guest operation) |
+| AWX-007.6 | [Verify operator readiness](AWX-Operator-Installation-Guide.md#awx-007-step-6) | Hyper-V host (guest operation) |
 | AWX-007.7 | [Restart and verify persistence](AWX-Operator-Installation-Guide.md#awx-007-step-7) | Hyper-V host and Ubuntu |
 
-**Execution status:** Activity sequence approved; [candidate release and implementation review](AWX-Operator-Installation-Guide.md#3-release-and-provenance-review--2026-12-25) pending approval. Do not execute until the AWX-007 launcher is published.
+**Execute [AWX-007 R01](AWX-Operator-Installation-Guide.md#run-awx-007-r01)** on the physical Hyper-V host using elevated Windows PowerShell 5.1 x64. Run the same launcher once per activity; it selects the next incomplete step automatically. Review each PASS result before continuing. Stop on failure. The approved release and pins are documented in the guide; fresh registry verification is mandatory before deployment.
+
+**Execution status:** R01 published; reference runtime verification pending.
 
 ### 10.3 Expected results
 
@@ -686,7 +688,7 @@ Proceed to **AWX-008 — Deploy AWX** once AWX-007 passes.
 | [AWX Architecture](../architecture/AWX-Architecture.md) | Architecture and component relationships. |
 
 **Target:** A new, client-configured local Hyper-V AWX VM. Choose a unique hostname and configuration for your environment.  
-**Availability:** This guide currently provides procedures through K3s installation and dedicated Kubernetes storage (AWX-006); Section 10 documents the approved AWX-007 activity sequence and pending release review; the executable procedure and later milestones are not yet available. Read-only procedures execute after automated checks; configuration-changing procedures require separate authorization.
+**Availability:** This guide provides executable procedures through AWX Operator installation (AWX-007 R01); later milestones are not yet available. Read-only procedures execute after automated checks; configuration-changing procedures require separate authorization.
 
 ## Current Ubuntu installation procedures
 
@@ -697,6 +699,7 @@ Proceed to **AWX-008 — Deploy AWX** once AWX-007 passes.
 - [AWX-004 R02 — Configure dedicated database storage](#7-configure-dedicated-database-storage-awx-004)
 - [AWX-005 R01 — Prepare Ubuntu for Kubernetes](#8-prepare-ubuntu-for-kubernetes-awx-005)
 - [AWX-006 R02 — Install and configure K3s](#9-install-and-configure-k3s-awx-006)
+- [AWX-007 R01 — Install AWX Operator](#10-install-the-awx-operator-awx-007)
 
 Complete applicable prerequisites first. For a fresh installation, skip reset. Historical procedures are in [implementation history](../history/AWX-Implementation-History.md), not executable instructions here.
 
