@@ -1,0 +1,120 @@
+# AWX Operator Installation Guide
+
+[Return to Section 10](AWX-Installation-Runbook.md#10-install-the-awx-operator-awx-007)
+
+**Status: Section 10 activity sequence approved; candidate release, image pins and implementation details pending approval. No executable launcher released. Do not execute this milestone yet.**
+
+## 1. Overview
+
+Install the AWX Operator on the verified single-node K3s VM. The operator will manage AWX application resources in the dedicated `awx` namespace. AWX-007 installs only the operator and its supporting resources; AWX-008 creates the AWX application and PostgreSQL workloads. Preserve the verified 80 GiB PostgreSQL PV in Available/unclaimed state.
+
+## 2. Proposed configuration
+
+| Setting | Selection |
+|---|---|
+| Target | Verified AWX-006 reference installation or matching customer-configured VM |
+| Kubernetes | Approved K3s v1.37.4+k3s1, Linux amd64 |
+| Namespace | awx |
+| Operator Deployment | awx-operator-controller-manager, one replica |
+| Installation method | Local pinned Kustomize sources; built-in K3s kubectl kustomize |
+| Expected containers | awx-manager and kube-rbac-proxy |
+| Metrics | Internal ClusterIP service; authenticated/authorized proxy retained |
+| PostgreSQL | Existing dedicated StorageClass and 80 GiB static PV remain Available |
+| AWS, Ansible provisioning, OPNsense, public ingress | Outside scope |
+
+Operator permissions include management of workloads, Secrets and PVCs within the AWX namespace, and upstream-defined cluster-scoped CRDs and proxy permissions. Review and preserve the pinned RBAC; no cluster-admin binding for the operator. Do not broaden privileges, expose the metrics endpoint externally, create registry credentials or change the default Kubernetes context.
+
+## 3. Release and provenance review — 2026-12-25
+
+**Recommended candidate: AWX Operator 2.19.1.** The [official release list](https://github.com/ansible/awx-operator/releases) identifies 2.19.1 (2024-07-02) as Latest and associates it with AWX 24.6.1. An earlier Secure Headway research VM successfully ran this operator and replacement proxy on K3s v1.37.2+k3s1. This is historical evidence, not vendor certification of the target K3s v1.37.4+k3s1 combination. AWX 24.6.1 and PostgreSQL 15 are context for the next milestone, not deployment approvals here. The release is aged; security/advisory review is not an assertion of absence of vulnerabilities or a production suitability assessment.
+
+[Official installation instructions](https://docs.ansible.com/projects/awx-operator/en/latest/installation/basic-install.html) specify Kustomize. Use the [immutable release commit](https://github.com/ansible/awx-operator/commit/dd37ebd440edf953d822f2c134833a44a8e77532) rather than remote Kustomize resources at a mutable tag. GitHub reports a verified commit signature; no independent offline signature/key or image attestation verification performed. All 20 required source files were independently retrieved via tag and full commit, matched byte-for-byte and matched the reported Git blob SHA-1 when recomputed. SHA-256 and lengths appear in Appendix A.
+
+### Candidate image pins
+
+| Image | Historical manifest-list/index digest | Historical linux/amd64 child digest |
+|---|---|---|
+| quay.io/ansible/awx-operator:2.19.1 | sha256:7302e0c8e5a79c11275848b36c63c61d8e7487840164c109b7cda9aa93456901 | sha256:53ac69ccc5d8f492f92daa9bfee894797a3aa091bc9291c80b333ebc04779a33 |
+| quay.io/brancz/kube-rbac-proxy:v0.15.0 | sha256:2c7b120590cbe9f634f5099f2cbb91d0b668569023a81505ca124a5c437e7663 | sha256:a02db6144ae2a082e799f0c3a4ecd82f28a91dbd9885040221ff904e957ab95a |
+
+The pins are from successful AWX-007D/E and AWX-007J/K/M/N historical research, not newly retrieved registry metadata. Fresh Quay API retrieval was unavailable in research. Before deployment, retrieve the registry index and linux/amd64 child by immutable digest, independently hash exact response bytes and verify descriptors, image config platform and expected image associations. Fail closed if unavailable or mismatched; no silent fallback/tag update. Verify the running container identities against the approved image chain after pull and after restart. Registry TLS and content digests provide transport and content integrity, not independent publisher authentication or a vulnerability assessment. User approval of this residual trust and compatibility limitation is required before release of the controller.
+
+### Known proxy correction
+
+The pinned [manager proxy patch](https://github.com/ansible/awx-operator/blob/dd37ebd440edf953d822f2c134833a44a8e77532/config/default/manager_auth_proxy_patch.yaml) references gcr.io/kubebuilder/kube-rbac-proxy:v0.15.0. That image failed with NotFound in the research VM. The [Kubebuilder discontinuation notice](https://github.com/kubernetes-sigs/kubebuilder/discussions/3907) and [AWX issue](https://github.com/ansible/awx/issues/16335) corroborate the retired registry and replacement workaround. Retain the proxy's existing authentication/authorization and network configuration, override only the image with the historically tested Quay replacement and digest. Do not disable the proxy to make an unhealthy deployment pass. The pinned upstream manager references a Red Hat image pull secret; propose removing that unused deployment reference for the explicitly public pinned images, without creating/deleting or reading any Secret. Review the explicit patch and reject unapproved differences. This is a community workaround, not an official new AWX Operator release.
+
+## 4. Execution approach
+
+One consolidated PowerShell controller and one guest script, retrieved by immutable repository commits with expected SHA-256 and PowerShell syntax gate. No manual edits to customer scripts; no new executable until review approval. Run once per activity from the physical Hyper-V host with elevated Windows PowerShell 5.1 x64, using the existing verified SSH trust and native authentication prompts. Read-only procedures execute after automated checks; separate authorization before acquisitions, filesystem/cluster changes and restarts.
+
+Use the configuration and local evidence from AWX-006; do not hard-code a customer's VM name, IP, credentials or identifiers. Match the new boot, node and PV identity, K3s embedded executable digest, 100 GiB or approved larger database disk with 80 GiB PV, storage startup guard, mount identity, Kubernetes readiness, and evidence lineage. Preserve all other VMs/clusters. Use root-controlled artifact storage, explicit local kubeconfig and namespace on every operation. Fail on existing conflicting resources, unexpected namespace objects, manifests, images, missing dependencies or stale evidence. Do not automatically delete resources, replay interrupted mutations or bypass verification.
+
+## 5. Installation activities
+
+<a id="awx-007-step-1"></a>
+
+### AWX-007.1 — Verify Kubernetes prerequisites
+Read-only: verify AWX-006 completion, target, node and K3s identity, API and system workloads, storage mount and PV, CPU/memory, built-in Kustomize capability, absence of existing AWX namespace/CRDs/operator and PVCs, and supported required API groups. Do not modify the cluster.
+
+<a id="awx-007-step-2"></a>
+
+### AWX-007.2 — Verify approved operator release
+Confirm approved exact commit, source manifest, operator/proxy index and platform digests and trust decision. Read-only registry/provenance and compatibility preflight; unknown or unavailable information blocks deployment rather than introducing mutable references.
+
+<a id="awx-007-step-3"></a>
+
+### AWX-007.3 — Acquire and verify installation artifacts
+Acquire only the approved 20 source files by full commit and verify lengths and SHA-256 on host and guest; verify registry manifests and platform config. Render the verified local sources using K3s built-in Kustomize with the reviewed digest overrides and explicit approved patches. Retain exact original and rendered artifacts/hashes locally. Inspect the 16 expected resources (namespace, four CRDs, service account, RBAC, ConfigMap, metrics Service and operator Deployment), object identities, APIs, namespace scope, RBAC, resource limits, image refs and security settings. No AWX CR, PVC, PostgreSQL deployment, external service or other unapproved resource. No Kubernetes resource created.
+
+<a id="awx-007-step-4"></a>
+
+### AWX-007.4 — Create AWX namespace
+Verify absence and authorize creation of only the rendered `awx` namespace. Confirm Active and no unrelated resources. No operator or AWX application installed.
+
+<a id="awx-007-step-5"></a>
+
+### AWX-007.5 — Deploy AWX Operator
+Recheck exact rendered artifact, namespace/provenance and resource absence; perform strict Kubernetes server-side dry-run of the reviewed resources. Authorize creation of only the expected operator objects. Use bounded waits and normal verified image pulls. No AWX instance or PostgreSQL database created. If apply partially succeeds, preserve evidence and stop for review; never delete CRDs or automatically replay the operation.
+
+<a id="awx-007-step-6"></a>
+
+### AWX-007.6 — Verify operator readiness
+Verify four CRDs Established/served, operator Deployment one available replica, 2/2 Ready containers, matching image identity, correct namespace, service account, leader election, metrics Service/endpoints and expected RBAC. Confirm no AWX custom resources, application deployments, database StatefulSets or PVCs; existing PV remains Available and K3s Ready. Summarize only non-secret evidence; no raw logs/credentials/config dumps.
+
+<a id="awx-007-step-7"></a>
+
+### AWX-007.7 — Restart and verify
+Authorize graceful VM restart. Verify new boot, automatic mount and K3s startup, node/PV identity, unchanged namespace and operator Deployment/CRD identities, renewed operator readiness and image identity after restart, no AWX application or PostgreSQL workload. Record evidence. No manual service startup or mount restoration.
+
+## 6. Expected outcome
+
+Operator is operational and remains operational after VM restart, existing Kubernetes/storage configuration is preserved, PostgreSQL PV remains Available, approved artifacts and sanitized step evidence are retained. Only after AWX-007 PASS proceed to separate AWX-008 design and release review. A successful operator rollout is not proof that AWX application reconciliation and database storage binding work.
+
+## Appendix A — Candidate immutable source manifest
+
+All paths are relative to ansible/awx-operator at dd37ebd440edf953d822f2c134833a44a8e77532. Each file was retrieved by tag and full commit with byte equality; local Git blob SHA-1 recomputation matched GitHub blob identity. SHA-256 values pin the exact UTF-8 bytes including line endings. Only these files are required by the pinned default Kustomize dependency tree.
+
+| Path | Bytes | SHA-256 |
+|---|---:|---|
+| `config/default/kustomization.yaml` | 872 | `28C1BF3F11B52AFAF8DF331012C2B3DE1608ABE333CF252B3B5BFECF6C5F0558` |
+| `config/default/manager_auth_proxy_patch.yaml` | 1143 | `4883CD2752F2223CF80D7BA91014F3F976B0CA63C67887462B5567A02C63EB43` |
+| `config/manager/kustomization.yaml` | 316 | `E66B62D386ECE6D66B69ED0F5C4B129BA6413EBFE80C19877EEC7F45949F7E94` |
+| `config/manager/manager.yaml` | 2397 | `498A86EB3DE2F63A2AA9C2712AB5967EC8F92EFE129B769449EDF455314F1096` |
+| `config/manager/controller_manager_config.yaml` | 897 | `C7D1E4C9A1B9BC2428D9D33BBA9764C7D1C51563D02C708DCF7C43658D7B624B` |
+| `config/crd/kustomization.yaml` | 405 | `FAF370A0439962712754068389ACA154750FC8508658BF5C6FF95C0831CC4301` |
+| `config/crd/bases/awx.ansible.com_awxs.yaml` | 90998 | `AE553CB0CEC8F07D920A541654F59486C66A08CCDA53E6F41CCDF14368379EE8` |
+| `config/crd/bases/awx.ansible.com_awxbackups.yaml` | 5794 | `55A54CB986D2C98ECBFB59CABE5098B2664904CEDA0C8CFD96E37064365FBA71` |
+| `config/crd/bases/awx.ansible.com_awxrestores.yaml` | 5913 | `7C383A5EC8DC4AA839336120424A928063C04DF27CAB2E456BB8CCBCACE4C70B` |
+| `config/crd/bases/awx.ansible.com_awxmeshingresses.yaml` | 21053 | `B8FBB352B13298B5E5C2CD80B68541E85BD0984162F495EC1266287907D1F4E6` |
+| `config/rbac/kustomization.yaml` | 693 | `F2C96481BB1050C3C524222AAB0808FEFE34117497DB20B14FB7F562A851CD0C` |
+| `config/rbac/service_account.yaml` | 93 | `825ECFE0AF80CF0429628F1A210BE3FE039B290D399CAAA632C014651CC54C52` |
+| `config/rbac/role.yaml` | 2490 | `12BDC53A44AE0C00D3FB144B26D83E715AEDE80DFA2C30BD50C628C26CF17F04` |
+| `config/rbac/role_binding.yaml` | 254 | `221D35EEBF2F757D265A3F065F8AD3FC277FBB34AEAB649FDF0D118637FF31F7` |
+| `config/rbac/leader_election_role.yaml` | 476 | `48F377170A622E1C59E5553168144C606E84967ED31F31431B7E3A1F84392F3A` |
+| `config/rbac/leader_election_role_binding.yaml` | 274 | `AE75534F40D53D1C287607EDD33B4CD54BD613F1FF5D2FF078CAEB53F0B685ED` |
+| `config/rbac/auth_proxy_service.yaml` | 286 | `4E09FD89EC2A92193CD4BCFA6CA4F135C02D8703106D9BEF5C268DA1D8695032` |
+| `config/rbac/auth_proxy_role.yaml` | 280 | `711C647635220035FA64424EA9F0398BE7D02DE1480C2122F108A53254D33DFE` |
+| `config/rbac/auth_proxy_role_binding.yaml` | 268 | `900E0937FBCFDD4A5D7C44461675BABBDD65224F4EF8544F138E5E5060F7D923` |
+| `config/rbac/auth_proxy_client_clusterrole.yaml` | 150 | `265C1A9EB994019C6F8CF3F919A83452BB3615893D15BEDFE65399BC369D7F6F` |
+
+Candidate references and implementation choices require review before executable publication.
