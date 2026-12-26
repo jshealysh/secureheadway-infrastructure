@@ -751,7 +751,7 @@ Verify that AWX and PostgreSQL remain operational after restarting the virtual m
 
 **Execute [AWX-009 R01](AWX-Restart-Persistence-Verification-Guide.md#run-awx-009-r01)** on the physical Hyper-V host using elevated Windows PowerShell 5.1 x64. Run the same launcher once per activity. Continue only after PASS. Authorize the restart in Step 2. Do not manually start services or mount disks.
 
-**Execution status:** R01 published; live three-step verification pending. The reference operator reported a successful manual VM restart before this procedure.
+**Execution status:** Reference installation PASS — all three AWX-009 R01 activities completed. Automatic restart recovery, original PostgreSQL identity and selected existing data, HTTPS and administrator login verified.
 
 ### 12.3 Expected results
 
