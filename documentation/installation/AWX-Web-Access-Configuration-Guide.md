@@ -6,7 +6,7 @@
 
 After AWX-008.7 passes, use the HTTPS URL and public certificate printed by the script. For the reference configuration the URL is `https://172.16.0.19`; use the actual URL for your installation. No SSH tunnel is required.
 
-R02 uses a temporary self-signed server certificate. It is not a CA, and it does not require a PKI server. Its private key remains on Ubuntu. Only trust the verified public certificate on Windows accounts that require access; never disable certificate validation.
+R03 uses a temporary self-signed server certificate. It is not a CA, and it does not require a PKI server. Its private key remains on Ubuntu. Only trust the verified public certificate on Windows accounts that require access; never disable certificate validation.
 
 ## 1. Verify the certificate
 
@@ -68,7 +68,7 @@ Use the password directly in the browser. Do not copy it into documentation or c
 2. Check that the browser reports no TLS certificate warning.
 3. Sign in as `admin` with the generated password.
 4. Verify that the AWX dashboard opens.
-5. Return to the Hyper-V host and run the [AWX-008 R02 launcher](AWX-Application-Installation-Guide.md#run-awx-008-r02) for Step 8. Confirm successful browser login only if you actually completed it.
+5. Return to the Hyper-V host and run the [AWX-008 R03 launcher](AWX-Application-Installation-Guide.md#run-awx-008-r03) for Step 8. Confirm successful browser login only if you actually completed it.
 
 If the browser cannot connect, reports a certificate warning, or rejects the credentials, stop and collect only sanitized error details. Do not disable TLS, reveal the initial password, or change the AWX Secret to pass verification.
 
