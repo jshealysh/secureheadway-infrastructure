@@ -712,7 +712,7 @@ Deploy the AWX application and its dedicated PostgreSQL database, and provide se
 
 **Execute [AWX-008 R03](AWX-Application-Installation-Guide.md#run-awx-008-r03)** on the physical Hyper-V host using elevated Windows PowerShell 5.1 x64. Run the same launcher once per activity. Review each PASS result before continuing. Stop on failure. Review the release and trust choices before installing software.
 
-**Execution status:** R01 Steps 1–4 and R02 Steps 5–6 PASS. R03 updates the approved NGINX package revision and safely resumes pending Step 7 without redeployment or VM restart. Live R03 verification pending.
+**Execution status:** Reference installation PASS — all eight activities completed, R01 Steps 1–4, R02 Steps 5–6 and R03 Steps 7–8. PostgreSQL, HTTPS and administrator browser login verified. Use R03 for new installations; do not remove pending markers.
 
 ### 11.3 Expected results
 
