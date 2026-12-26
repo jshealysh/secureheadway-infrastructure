@@ -1672,3 +1672,14 @@ R03 preserves R01 Steps 1–4 and R02 Steps 5–6. Only matching pending R02 Ste
 - [Section 11](installation/AWX-Installation-Runbook.md#11-deploy-awx-and-postgresql-awx-008) | 0415739963dac6c09834dfdd79e3a2a354a55ed8
 - Local Bash/Python syntax, D02 mount fixture regression, pending identity and rejection, absent/partial/residual package and port/service guards, APT simulation with exact .23 pins and no removal/upgrade, error output and controller archive/lineage checks PASS. Native R03 PowerShell, actual signed APT plan, actual NGINX and Windows/browser TLS verification pending. Earlier approved sections 1–10 and old scripts unchanged.
 - Next: run R03 launcher on physical Hyper-V host with current VM running; review matching pending Step 7 recovery, local LAN and package-plan prompts. Step 8 only after Step 7 PASS. Do not remove pending evidence.
+
+## 2026-12-26 — AWX-008 reference application installation PASS
+
+All eight activities passed: R01 Steps 1–4, R02 Steps 5–6, R03 Steps 7–8. AWX 24.6.1, operator-managed PostgreSQL 15 on the dedicated 100 GiB disk with 80 GiB Bound PV/PVC, application readiness, and NGINX 1.24.0-2ubuntu7.23 LAN-only HTTPS verified. R03 recovered the matching pending package installation, installed exactly two approved signed packages without upgrades/removals, and verified the exact non-CA server certificate and IP. Windows HTTPS/API returned PASS; Edge normal-session warning after trust installation was resolved by restarting Edge, and the operator confirmed successful administrator login without TLS warning. Final marker AWX-008 R03 | Step 8 | PASS. No SSH tunnel required. No script changes at completion; the approved R03 references remain current.
+
+- documentation/installation/AWX-Installation-Runbook.md | 5412e251004ec6f745a13d2a95ac494d73b72743
+- documentation/installation/AWX-Application-Installation-Guide.md | fa26475767d030194ac91b2e733a235aeaa7019e
+- documentation/installation/AWX-Web-Access-Configuration-Guide.md | b31448d818428c8576df4fe8f947570448eb22fb
+- verification/AWX-Clean-Rebuild-Verification.md | bce1f527b166a748f2444691d42d6a67d1223cac
+
+Scope: operator-supplied reference transcripts, not direct independent host access or local JSON inspection. Raw JSON and credentials remain local; no fresh-host all-R03 run, exhaustive negative-path or production qualification claim. No infrastructure changes by assistant. PKI remains deferred. Next: Section 12 / AWX-009 design review and approval before executing a controlled VM restart and persistence verification; AWX-010 controller configuration and test job follows. Do not restart or redeploy before the approved procedure.
