@@ -1696,3 +1696,13 @@ R01 consumes the existing AWX-004 through AWX-008 evidence and strict installati
 - [Section 12](installation/AWX-Installation-Runbook.md#12-verify-restart-and-persistence-awx-009) | ce3f65a29af05613fd61104d231d3451676c3903
 - Local Bash/Python syntax and mocked database fingerprint, read-only query scope, idle check, changed identity/missing administrator/migration rejection, historical restart and staged guest evidence fixture, new boot/stale attempt rejection, and controller static hash/argument/approval/TLS/pending-marker checks PASS. Both script contents independently retrieved at main and immutable launcher commit and matched local bytes. Native PowerShell 5.1, real PostgreSQL queries, live Hyper-V shutdown/start, SSH/SCP and post-restart Kubernetes/HTTPS verification remain pending. Earlier approved Sections 1–11 untouched; no infrastructure changes by assistant.
 - Next: perform AWX-009.1 using the published R01 launcher on the physical Hyper-V host with the VM running. Repeat launcher for Step 2 only after PASS and explicit idle/restart confirmation, then Step 3. Stop on failure. AWX-010 design review follows Step 3 PASS. PKI remains deferred.
+
+## 2026-12-26 — AWX-009 R01 reference restart and persistence PASS
+
+All three R01 activities passed. The baseline established original VM/disk, PostgreSQL cluster/database/selected existing record fingerprints, storage identities, workloads and HTTPS. The operator authorized the idle target-only graceful restart. Post-restart checks confirmed a new guest boot, matching PostgreSQL identity and selected existing data, original persistent storage and automatic recovery of K3s, AWX Operator, PostgreSQL, AWX and NGINX. Windows certificate/API checks and operator-confirmed administrator login without a TLS warning passed. Final marker AWX-009 R01 | Step 3 | PASS. All three steps completed without script corrections; earlier approved sections and scripts unchanged.
+
+- documentation/installation/AWX-Installation-Runbook.md | 8b92c427426c718231f9ab053a76dc2bc9044b2f
+- documentation/installation/AWX-Restart-Persistence-Verification-Guide.md | b9f8a91f3e74a23555d5a986dbd340422ac834d2
+- verification/AWX-Clean-Rebuild-Verification.md | 468b5468ac7cf6da1c5e1bc75c9680eda021c2a6
+
+Scope: operator-supplied transcripts, not direct host access or inspection of local JSON evidence. No exhaustive database comparison, backup/restore or HA certification. No infrastructure changes by assistant. Next: Section 13 / AWX-010 — review and approve controller configuration and isolated localhost test job design, including reviewed SCM revision and execution environment, before implementation. PKI remains deferred until AWX-010 completes.
