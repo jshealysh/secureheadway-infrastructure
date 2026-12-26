@@ -687,8 +687,52 @@ Proceed to **AWX-008 — Deploy AWX** once AWX-007 passes.
 | [AWX Operator Installation Guide](AWX-Operator-Installation-Guide.md) | Release review, installation activities and verification requirements. |
 | [AWX Architecture](../architecture/AWX-Architecture.md) | Architecture and component relationships. |
 
+## 11. Deploy AWX and PostgreSQL (AWX-008)
+
+Deploy the AWX application and its dedicated PostgreSQL database, and provide secure browser access from the Hyper-V host or a separate development workstation.
+
+### 11.1 Prerequisites
+
+- AWX-007 has passed and the VM is running.
+- The 80 GiB PostgreSQL PersistentVolume is Available on the dedicated 100 GiB database disk.
+- A stable static guest IPv4 address, verified SSH access and administrative privileges are available.
+
+### 11.2 Installation activities
+
+| Step | Activity |
+|---|---|
+| AWX-008.1 | [Verify prerequisites](AWX-Application-Installation-Guide.md#awx-008-step-1) |
+| AWX-008.2 | [Verify approved software releases](AWX-Application-Installation-Guide.md#awx-008-step-2) |
+| AWX-008.3 | [Prepare deployment configuration](AWX-Application-Installation-Guide.md#awx-008-step-3) |
+| AWX-008.4 | [Deploy AWX and PostgreSQL](AWX-Application-Installation-Guide.md#awx-008-step-4) |
+| AWX-008.5 | [Verify PostgreSQL and persistent storage](AWX-Application-Installation-Guide.md#awx-008-step-5) |
+| AWX-008.6 | [Verify AWX application readiness](AWX-Application-Installation-Guide.md#awx-008-step-6) |
+| AWX-008.7 | [Configure NGINX and HTTPS access](AWX-Application-Installation-Guide.md#awx-008-step-7) |
+| AWX-008.8 | [Verify browser access and administrator login](AWX-Application-Installation-Guide.md#awx-008-step-8) |
+
+**Execute [AWX-008 R01](AWX-Application-Installation-Guide.md#run-awx-008-r01)** on the physical Hyper-V host using elevated Windows PowerShell 5.1 x64. Run the same launcher once per activity. Review each PASS result before continuing. Stop on failure. Review the release and trust choices before installing software.
+
+**Execution status:** R01 available for reference testing; live verification pending.
+
+### 11.3 Expected results
+
+- AWX and PostgreSQL operational using the existing dedicated persistent storage.
+- AWX accessible from the local LAN using NGINX and HTTPS, without an SSH tunnel.
+- Successful administrator login.
+- Temporary server certificate verified and trusted on the applicable workstation. PKI implementation deferred until AWX-010 is complete.
+
+Proceed to **AWX-009 — Verify restart and persistence** only after all eight activities pass.
+
+### 11.4 Supporting documentation
+
+| Document | Description |
+|---|---|
+| [AWX Application Installation Guide](AWX-Application-Installation-Guide.md) | Release references, launcher and detailed installation activities. |
+| [AWX Web Access Configuration Guide](AWX-Web-Access-Configuration-Guide.md) | Certificate trust and administrator login. |
+| [AWX Architecture](../architecture/AWX-Architecture.md) | Architecture and component relationships. |
+
 **Target:** A new, client-configured local Hyper-V AWX VM. Choose a unique hostname and configuration for your environment.  
-**Availability:** This guide provides executable procedures through AWX Operator installation (AWX-007 R02); later milestones are not yet available. Read-only procedures execute after automated checks; configuration-changing procedures require separate authorization.
+**Availability:** This guide provides executable procedures through AWX application installation (AWX-008 R01); later milestones are not yet available. Read-only procedures execute after automated checks; configuration-changing procedures require separate authorization.
 
 ## Current Ubuntu installation procedures
 
@@ -700,6 +744,7 @@ Proceed to **AWX-008 — Deploy AWX** once AWX-007 passes.
 - [AWX-005 R01 — Prepare Ubuntu for Kubernetes](#8-prepare-ubuntu-for-kubernetes-awx-005)
 - [AWX-006 R02 — Install and configure K3s](#9-install-and-configure-k3s-awx-006)
 - [AWX-007 R02 — Install AWX Operator](#10-install-the-awx-operator-awx-007)
+- [AWX-008 R01 — Deploy AWX and PostgreSQL](#11-deploy-awx-and-postgresql-awx-008)
 
 Complete applicable prerequisites first. For a fresh installation, skip reset. Historical procedures are in [implementation history](../history/AWX-Implementation-History.md), not executable instructions here.
 
@@ -749,7 +794,7 @@ Complete each applicable procedure on your own host and resolve its required ver
 | AWX-006                    | Acquire verified K3s, guarded installation without initial startup, configure mount dependency, then start        | Provenance, mount identity, API/node readiness, persistence and safe negative tests                          |
 | AWX-006 storage            | Create dedicated PostgreSQL local storage                                                                         | Correct node affinity, path and storage configuration before AWX application                                 |
 | AWX-007                    | Install AWX Operator                                                                                              | Approved rendered manifests, images, CRDs and rollout                                                        |
-| AWX-008                    | Deploy AWX and PostgreSQL; configure administrative access                                                        | Workloads ready, PV/PVC Bound, application conditions, authenticated access                                  |
+| AWX-008                    | [Deploy AWX and PostgreSQL; configure administrative access](#11-deploy-awx-and-postgresql-awx-008)                                                        | Workloads ready, PV/PVC Bound, application conditions, authenticated access                                  |
 | AWX-009                    | Controlled restart and recovery                                                                                   | Mount and database persistence; approved recovery tests                                                      |
 | AWX-010                    | Configure controller and isolated localhost smoke test                                                            | Reviewed SCM revision, successful job and sanitized output                                                   |
 | AWX-011/012                | Final independent verification and acceptance                                                                     | All applicable required checks resolved                                                                      |
@@ -763,7 +808,7 @@ Complete each applicable procedure on your own host and resolve its required ver
 - Use actual filesystem UUID in persistent mount configuration. Verify dedicated mount before K3s startup; configure the service dependency before initial startup.
 - Verify immutable K3s installer and binary provenance, architecture, checksum and trust limitations; no mutable curl-to-shell installation. Preserve all approved F.5 P01–P08 gates.
 - Dedicated PostgreSQL storage must precede AWX application deployment. Retain is not backup.
-- Use discovered service address and loopback administrative forwarding; protect credentials and verify host identity.
+- Use the verified local HTTPS endpoint and validate the server certificate; protect credentials and verify host identity.
 - No procedure may require access to a reference or previously installed AWX VM.
 
 <a id="5-procedure-readiness"></a>
