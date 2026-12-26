@@ -1622,3 +1622,13 @@ R02 normalizes only a valid server-generated creationTimestamp for a null top-le
 - [Section 10](installation/AWX-Installation-Runbook.md#10-install-the-awx-operator-awx-007) | fc66df0bdf5ca5a8dfd2e5c5f997f2226a456134
 - Bash/Python syntax, R01 source/registry/render fixtures, D02 timestamp normalization and rejection of changed RBAC/metadata, pending identity/stage/status/attempt/boot rejection, recovery branch no-create static check, guest SHA-256 and command length checks PASS. Main and immutable script/guide/runbook readback matched. Sections 1–9 unchanged. R02 host parser and live recovery remain pending.
 - Next: leave existing operator running and run R02 on Hyper-V host to recover Step 5, then proceed to Steps 6 and 7 only on PASS. No AWX-008 execution authorized.
+
+## 2026-12-25 — AWX-007 reference runtime verification complete
+
+All seven activities passed: R01 Steps 1–4; R02 Steps 5–7. Operator supplied successful transcripts for guarded verification-only recovery of existing operator deployment, separate readiness verification and graceful restart with automatic database filesystem mount, K3s startup and operator recovery. Final marker AWX-007 R02 | Step 7 | PASS. Approved operator/proxy image identity, CRDs, permissions, leader lease, internal metrics, existing resource identities and 80 GiB Available PostgreSQL PV verified. No AWX/ PostgreSQL application or PVC deployed. No source/image changes or operator redeployment required by recovery. Reference results based on operator transcripts, not direct host or local JSON inspection; no exhaustive failure-path testing or production certification.
+
+- [Clean-rebuild verification](../verification/AWX-Clean-Rebuild-Verification.md#2026-12-25--awx-007-permanent-reference-awx-operator-verification) | 548ae82def299c863cfd5a6deead4ab3158fd022
+- [Section 10](installation/AWX-Installation-Runbook.md#10-install-the-awx-operator-awx-007) | 7c9142f99d6e7e53cb6af078ed4eb946a561af22
+- [Guide](installation/AWX-Operator-Installation-Guide.md) | d5c9c90e9faac2632c13d7d203076f0cdeedf79f
+- Main and immutable readbacks verified; approved Sections 1–9 and R02 executable bytes unchanged.
+- Next: Section 11 / AWX-008 — review AWX application deployment, managed PostgreSQL and binding to dedicated storage, release compatibility and administrative access design before approval. No AWX-008 execution authorized yet.
