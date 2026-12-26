@@ -1658,3 +1658,17 @@ R02 preserves R01 Steps 1–4 and the existing guest lineage, allows only live p
 - [Section 11](installation/AWX-Installation-Runbook.md#11-deploy-awx-and-postgresql-awx-008) | bcb7176fdc460a4aa304b50fcd54f3559ce09b8d
 - Bash/Python syntax, exact D02 mount fixture, primary-only and partial provisioning fixtures, rejection of unexpected root/target/source/type/mode, duplicates, missing primary/subpath, wrong pod UID, claim, node, StatefulSet owner, container subpath/consumer and phase PASS. Controller static lineage/no-replay checks PASS. R01 source bytes preserved. R02 native PowerShell parser/live host verification pending.
 - Next: leave the existing AWX deployment running, run published R02 launcher on physical Hyper-V host to resume Step 5. Review PASS before Step 6. Sections 1–10 unchanged.
+
+## 2026-12-26 — AWX-008 R02 Step 7 APT revision correction / R03 publication
+
+Reference operator supplied R02 Step 5 and 6 PASS: expected database mount guard, Bound PostgreSQL storage and application readiness. R02 Step 7 passed existing AWX and storage checks, authorized LAN 172.16.0.0/24, then stopped at signed APT operation before package-plan approval. D01 showed no installed NGINX packages, inactive service, retained isolated signed metadata files, unavailable originally approved package revision 1.24.0-2ubuntu7.19 and Noble candidate 1.24.0-2ubuntu7.23 for nginx and nginx-common. Operator approved .23 on existing Ubuntu 24.04.5; no OS upgrade. D01 is operator-supplied evidence, not independent inspection.
+
+R03 preserves R01 Steps 1–4 and R02 Steps 5–6. Only matching pending R02 Step 7 may recover, after host/guest evidence, boot and lineage verification, absence of installed/partial/residual NGINX, configuration, conflicting listener and service, and identical old source file. Original markers archived before recovery; old APT metadata retained, fresh R03 isolated lists used, exact approved .23 packages simulated with no upgrades/removals; bounded APT error output. Require new plan and LAN approvals. No automatic replay if recovery fails; no redeployment, restart, OS upgrade, storage or image-pin change.
+
+- AWX-008-R03.ps1 | ced21bf8018c8f35e8529d38dfef34bd73b13a13 | BF4BC61C6F1654005C2AACF3FF9D93342E7DBEC202D4018910D8AED167893DB3
+- AWX-008-Guest-R03.sh | 74cd92a58947488ad4b4dd921d0f118ca4219172 | 089E54223208447E3C15D411BB90F510289762C4BE65DC0AB8F6F2997698BC0D
+- [Current application guide and pinned launcher](installation/AWX-Application-Installation-Guide.md#run-awx-008-r03) | d5010cac0d716423fbc681472ee090e3cb456527
+- [Web access guide](installation/AWX-Web-Access-Configuration-Guide.md) | ca2cfab5cf1e13cf44a9d87aa428bf70b9cdd36e
+- [Section 11](installation/AWX-Installation-Runbook.md#11-deploy-awx-and-postgresql-awx-008) | 0415739963dac6c09834dfdd79e3a2a354a55ed8
+- Local Bash/Python syntax, D02 mount fixture regression, pending identity and rejection, absent/partial/residual package and port/service guards, APT simulation with exact .23 pins and no removal/upgrade, error output and controller archive/lineage checks PASS. Native R03 PowerShell, actual signed APT plan, actual NGINX and Windows/browser TLS verification pending. Earlier approved sections 1–10 and old scripts unchanged.
+- Next: run R03 launcher on physical Hyper-V host with current VM running; review matching pending Step 7 recovery, local LAN and package-plan prompts. Step 8 only after Step 7 PASS. Do not remove pending evidence.
