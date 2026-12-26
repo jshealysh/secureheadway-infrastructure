@@ -1,5 +1,7 @@
 # Current Checkpoint File Index
 
+> **Active continuation:** [PKI workstream and client-independent Ansible direction (2026-12-26)](#2026-12-26--pki-workstream-and-client-independent-ansible-direction). The prior AWX planning snapshot and dated records below are historical; use the latest relevant checkpoint for current sequencing.
+
 ## Overview
 
 This document is the authoritative index of Secure Headway infrastructure checkpoints.
@@ -1706,3 +1708,16 @@ All three R01 activities passed. The baseline established original VM/disk, Post
 - verification/AWX-Clean-Rebuild-Verification.md | 468b5468ac7cf6da1c5e1bc75c9680eda021c2a6
 
 Scope: operator-supplied transcripts, not direct host access or inspection of local JSON evidence. No exhaustive database comparison, backup/restore or HA certification. No infrastructure changes by assistant. Next: Section 13 / AWX-010 — review and approve controller configuration and isolated localhost test job design, including reviewed SCM revision and execution environment, before implementation. PKI remains deferred until AWX-010 completes.
+
+## 2026-12-26 — PKI workstream and client-independent Ansible direction
+
+**Decision and current scope: APPROVED DIRECTION — IMPLEMENTATION PENDING.** AWX-001–009 reference results remain PASS (operator-supplied evidence and prior limitations unchanged). AWX-010 deferred, not completed; active workstream PKI planning for `ubuntu-pki-02`. Earlier statements requiring AWX-010 completion before PKI are superseded for current sequencing only. The previous PKI implementation predates current documentation; no dedicated legacy procedure is available in the repository, runtime/availability of `ubuntu-pki-01` remains unverified. Preserve the legacy VM and any trust/state if present; no installation dependency.
+
+Operator approved recording a reusable client-independent Ansible direction: supported client-specific inputs and safe discovery, target authorization, repeatable deployments, idempotent configuration, recreation and independent restoration of persistent identities, actual-state verification, and automatically generated, validated client-specific documentation. Apply it incrementally to the PKI reference, without relocating existing AWX records.
+
+- [ANSIBLE-CLIENT-001 / INFRA-001–015](architecture/Client-Independent-Ansible-Implementation-Design.md) — governing direction and requirements, configuration isolation, execution modes, documentation/publication gate, validation and provider portability.
+- [PKI implementation approach](PKI/PKI-Implementation-Approach.md) — target-independent scope, staged PKI roadmap, proposed AWX evaluation, architecture/CA decisions pending and AWX HTTPS first consumer.
+- [Ansible implementation area](../ansible/README.md) — prospective shared code/templates/verification organization; client input/output and credentials remain private.
+- Cross-references recorded in overall infrastructure, target architecture, implementation approach, documentation framework and transition handover. Existing SW-VERSION-001–014 approval, SV-D02–14 deferral, full documentation/reproducible infrastructure frameworks and general AWX-TRANSITION-001 gate preserved; no requirement or finding closed.
+
+**Next activity: PKI-001.1 — Establish client-independent PKI requirements.** Define required/discovered/configured inputs, target protection, CA persistence and recovery requirements, and required documentation/verification before detailed design. Then review scoped AWX readiness, repository/documentation contract and milestones individually. New VM, CA/DNS, software releases and implementation activity approvals remain pending. No infrastructure, AWX jobs, playbook executables, trust state, or existing verification results changed by this documentation decision.
