@@ -2,7 +2,7 @@
 
 [Return to Section 10](AWX-Installation-Runbook.md#10-install-the-awx-operator-awx-007)
 
-**Status: AWX-007 R01 approved and published for reference installation testing. Runtime verification pending; execute only after AWX-006 Step 7 PASS.**
+**Status: R01 Steps 1–4 passed on the reference VM. Step 5 deployed the operator but failed a metadata comparison. R02 is the current launcher for verification-only recovery and subsequent steps; reference runtime verification remains pending.**
 
 ## 1. Overview
 
@@ -49,7 +49,7 @@ One consolidated PowerShell controller and one guest script, retrieved by immuta
 
 Use the configuration and local evidence from AWX-006; do not hard-code a customer's VM name, IP, credentials or identifiers. Match the new boot, node and PV identity, K3s embedded executable digest, 100 GiB or approved larger database disk with 80 GiB PV, storage startup guard, mount identity, Kubernetes readiness, and evidence lineage. Preserve all other VMs/clusters. Use root-controlled artifact storage, explicit local kubeconfig and namespace on every operation. Fail on existing conflicting resources, unexpected namespace objects, manifests, images, missing dependencies or stale evidence. Do not automatically delete resources, replay interrupted mutations or bypass verification.
 
-### Run AWX-007 R01
+### Run AWX-007 R02
 
 On the physical Hyper-V host, open elevated Windows PowerShell 5.1 x64 under the Windows account used for the installation. The Ubuntu VM must be running, with AWX-006 R02 Step 7 passed. Use the same launcher for each of the seven activities. It reads local evidence to select the next incomplete step, verifies both scripts by immutable commit and SHA-256, and parses the controller before execution. Do not edit the scripts or checksum values.
 
@@ -73,8 +73,8 @@ On the physical Hyper-V host, open elevated Windows PowerShell 5.1 x64 under the
     $baseUri = 'https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/'
     $relativePath = 'documentation/installation/installation-runbook-scripts/'
     $files = @(
-        @{ Name = 'AWX-007-R01.ps1'; Commit = '5bdb5a94947a4e3c9124aa5a8351ee13fffe20e4'; SHA256 = 'A7AC97E330F68E860D9F0F5EF7A0F432A9365F825EB8A58D0F31DDFCECD5491A' }
-        @{ Name = 'AWX-007-Guest-R01.sh'; Commit = '699a6a20ca69d7df072ea080d62505dcca9429b7'; SHA256 = 'BDA24770A49AB817135CAF0FD75034E21BF87EBBF1838A272778D488AF67C69F' }
+        @{ Name = 'AWX-007-R02.ps1'; Commit = '92922ce664f58f85f72729466dd5754fbee34f99'; SHA256 = 'BAC99C8302C4E8BE11310F3800FBFDFBB58E20B579B4D913ACEC71A45D54EACB' }
+        @{ Name = 'AWX-007-Guest-R02.sh'; Commit = '95343c0d2d58f099ace4ce953edf751ce620f19a'; SHA256 = '5685C7B35E2AD9E79E26FA5344A740D2495476972D591840BC972331CB53C858' }
     )
     $dir = Join-Path $env:TEMP ('AWX-007-' + [guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Path $dir | Out-Null
@@ -87,8 +87,8 @@ On the physical Hyper-V host, open elevated Windows PowerShell 5.1 x64 under the
                 throw "Checksum mismatch: $($source.Name)"
             }
         }
-        $controller = Join-Path $dir 'AWX-007-R01.ps1'
-        $guest = Join-Path $dir 'AWX-007-Guest-R01.sh'
+        $controller = Join-Path $dir 'AWX-007-R02.ps1'
+        $guest = Join-Path $dir 'AWX-007-Guest-R02.sh'
         $tokens = $null
         $errors = $null
         $null = [System.Management.Automation.Language.Parser]::ParseFile(
@@ -100,7 +100,7 @@ On the physical Hyper-V host, open elevated Windows PowerShell 5.1 x64 under the
                 throw "Pre-execution checksum mismatch: $($source.Name)"
             }
         }
-        Write-Host 'AWX-007 R01 script integrity and PowerShell syntax: PASS'
+        Write-Host 'AWX-007 R02 script integrity and PowerShell syntax: PASS'
         & $controller -GuestScriptPath $guest
     } finally {
         Remove-Item -LiteralPath $dir -Recurse -Force
@@ -108,11 +108,13 @@ On the physical Hyper-V host, open elevated Windows PowerShell 5.1 x64 under the
 }
 ```
 
-Start with AWX-007.1 and review its output. Run the same launcher again for each subsequent step. Enter SSH passphrase/password and sudo password only at native prompts. A completed step ends with `=== END AWX-007 R01 | Step n | PASS ===`. Stop on failure; do not remove pending markers, delete resources or retry a mutation. After all seven steps pass, a rerun reports prior completion, not renewed verification.
+For a new installation, start with AWX-007.1 and review its output. If R01 Steps 1–4 passed and Step 5 failed on the manager Role's creationTimestamp, leave the existing operator running and use R02 to resume Step 5. Do not delete resources or pending markers. Confirm the verification-only recovery prompt. Run the same launcher again for each subsequent step. Enter SSH passphrase/password and sudo password only at native prompts. A completed step ends with `=== END AWX-007 R02 | Step n | PASS ===`. Stop on failure; do not remove pending markers, delete resources or retry a mutation. After all seven steps pass, a rerun reports prior completion, not renewed verification.
 
 **Implementation and verification details:** Step 1 checks CPU (at least two logical processors), memory (at least 4 GiB reported), OS free disk (5 GiB), Python PyYAML availability and Kubernetes APIs. These are script preflight floors, not production sizing recommendations; the reference VM retains 4 vCPU and 12 GiB. Step 2 accesses public Quay registry manifests by digest and independently hashes the exact index, matching amd64 child and config, without storing authorization tokens. Step 3 downloads exact source files on the host and transfers the ZIP over verified SSH; guest extracts only the allowlisted content with exact byte/hash verification. No mutable tags, remote Kustomize dependencies, or secret changes. Create only the 16 reviewed objects (namespace first, remaining 15 after server-side dry-run). Root-owned source/render/registry proof is retained under `/var/lib/secureheadway-awx-007/<VM-ID>/`; host source and ZIP under `AWX-Operator-R01-<run token>`. Step evidence is retained as `Verification/AWX-007-Step-01.json` through `AWX-007-Step-07.json`. Host and guest pending mutation markers prevent automatic replay. No forced shutdown or automated rollback.
 
-**Development validation:** All 20 source files freshly matched approved hashes. Bash syntax and embedded Python compilation passed. Source-derived 16-resource render fixture and exact three-field change check passed; unexpected resource, altered proxy, unapproved pull-secret reference and image rejection fixtures passed. Mocked registry success and corrupt child/config rejection passed; guest hash and compressed command length checks passed. Actual Kustomize rendering, live Quay verification, PowerShell 5.1 parsing, SCP, API dry-run, admission, rollout, runtime image identity and restart checks remain pending on the reference VM. The launcher checks PowerShell syntax locally before execution. No infrastructure changes were performed by the assistant.
+**Development validation:** All 20 source files freshly matched approved hashes. Bash syntax and embedded Python compilation passed. Source-derived 16-resource render fixture and exact three-field change check passed; unexpected resource, altered proxy, unapproved pull-secret reference and image rejection fixtures passed. Mocked registry success and corrupt child/config rejection passed; guest hash and compressed command length checks passed. R01 reference Steps 1–4 passed, including live registry verification, source acquisition and Kustomize render, and namespace creation. Step 5 created the resources, and read-only D01 showed both containers Ready, four CRDs, leader election and internal metrics endpoint. D02 showed that only the API-generated manager Role creationTimestamp differed; all four Role/ClusterRole rule lists were identical. R02 offline regression fixtures passed for the timestamp normalization, rejection of changed RBAC/metadata and mismatched pending recovery identity/stage/status/attempt/boot, and the guarded branch retains the full verifier with no Kubernetes mutation. R02 PowerShell parsing, recovery, full image identity verification and restart checks remain to be tested on the reference VM. The launcher checks PowerShell syntax locally before execution. No infrastructure changes were performed by the assistant.
+
+**R02 recovery:** R01 incorrectly compared the pinned upstream Role's `metadata.creationTimestamp: null` to the API-generated timestamp. R02 recognizes only a valid generated timestamp for a null top-level desired creationTimestamp, without changing the rendered artifact or ignoring other metadata. Role and ClusterRole rules must match exactly; role references remain exact. Readiness waits report the current verification condition periodically. The controller accepts matching R01 Steps 1–4 and matching pending Step 5 host/guest records. Guest recovery requires the same boot, namespace, installation, node and PV identity and independently re-verifies every approved resource and running container image. It does not create, apply, restart, delete or re-pull resources. The original pending records are archived after successful validation; the completed R01 evidence is preserved. Other pending mutations stop for review. No approved image, source or permission changes.
 
 ## 5. Installation activities
 
