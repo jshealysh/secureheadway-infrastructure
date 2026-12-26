@@ -666,9 +666,9 @@ Install the AWX Operator in the dedicated Kubernetes environment. The operator m
 | AWX-007.6 | [Verify operator readiness](AWX-Operator-Installation-Guide.md#awx-007-step-6) | Hyper-V host (guest operation) |
 | AWX-007.7 | [Restart and verify persistence](AWX-Operator-Installation-Guide.md#awx-007-step-7) | Hyper-V host and Ubuntu |
 
-**Execute [AWX-007 R01](AWX-Operator-Installation-Guide.md#run-awx-007-r01)** on the physical Hyper-V host using elevated Windows PowerShell 5.1 x64. Run the same launcher once per activity; it selects the next incomplete step automatically. Review each PASS result before continuing. Stop on failure. The approved release and pins are documented in the guide; fresh registry verification is mandatory before deployment.
+**Execute [AWX-007 R02](AWX-Operator-Installation-Guide.md#run-awx-007-r02)** on the physical Hyper-V host using elevated Windows PowerShell 5.1 x64. Run the same launcher once per activity; it selects the next incomplete step automatically. Review each PASS result before continuing. Stop on failure. The approved release and pins are documented in the guide; fresh registry verification is mandatory before deployment.
 
-**Execution status:** R01 published; reference runtime verification pending.
+**Execution status:** R01 Steps 1–4 reference PASS. Step 5 created the operator but failed a generated metadata comparison. R02 published for verification-only recovery of Step 5 and subsequent activities. Do not redeploy or remove pending markers.
 
 ### 10.3 Expected results
 
@@ -688,7 +688,7 @@ Proceed to **AWX-008 — Deploy AWX** once AWX-007 passes.
 | [AWX Architecture](../architecture/AWX-Architecture.md) | Architecture and component relationships. |
 
 **Target:** A new, client-configured local Hyper-V AWX VM. Choose a unique hostname and configuration for your environment.  
-**Availability:** This guide provides executable procedures through AWX Operator installation (AWX-007 R01); later milestones are not yet available. Read-only procedures execute after automated checks; configuration-changing procedures require separate authorization.
+**Availability:** This guide provides executable procedures through AWX Operator installation (AWX-007 R02); later milestones are not yet available. Read-only procedures execute after automated checks; configuration-changing procedures require separate authorization.
 
 ## Current Ubuntu installation procedures
 
@@ -699,7 +699,7 @@ Proceed to **AWX-008 — Deploy AWX** once AWX-007 passes.
 - [AWX-004 R02 — Configure dedicated database storage](#7-configure-dedicated-database-storage-awx-004)
 - [AWX-005 R01 — Prepare Ubuntu for Kubernetes](#8-prepare-ubuntu-for-kubernetes-awx-005)
 - [AWX-006 R02 — Install and configure K3s](#9-install-and-configure-k3s-awx-006)
-- [AWX-007 R01 — Install AWX Operator](#10-install-the-awx-operator-awx-007)
+- [AWX-007 R02 — Install AWX Operator](#10-install-the-awx-operator-awx-007)
 
 Complete applicable prerequisites first. For a fresh installation, skip reset. Historical procedures are in [implementation history](../history/AWX-Implementation-History.md), not executable instructions here.
 
