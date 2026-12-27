@@ -1,6 +1,6 @@
 # Current Checkpoint File Index
 
-> **Active continuation:** [PKI workstream and client-independent Ansible direction (2026-12-26)](#2026-12-26--pki-workstream-and-client-independent-ansible-direction). The prior AWX planning snapshot and dated records below are historical; use the latest relevant checkpoint for current sequencing.
+> **Active continuation:** [PKI-001 planning completion and continuation (2026-12-27)](#2026-12-27--pki-001-planning-completion-and-continuation). The prior AWX planning snapshot and dated records below are historical; use the latest relevant checkpoint for current sequencing.
 
 ## Overview
 
@@ -1721,3 +1721,15 @@ Operator approved recording a reusable client-independent Ansible direction: sup
 - Cross-references recorded in overall infrastructure, target architecture, implementation approach, documentation framework and transition handover. Existing SW-VERSION-001–014 approval, SV-D02–14 deferral, full documentation/reproducible infrastructure frameworks and general AWX-TRANSITION-001 gate preserved; no requirement or finding closed.
 
 **Next activity: PKI-001.1 — Establish client-independent PKI requirements.** Define required/discovered/configured inputs, target protection, CA persistence and recovery requirements, and required documentation/verification before detailed design. Then review scoped AWX readiness, repository/documentation contract and milestones individually. New VM, CA/DNS, software releases and implementation activity approvals remain pending. No infrastructure, AWX jobs, playbook executables, trust state, or existing verification results changed by this documentation decision.
+
+## 2026-12-27 — PKI-001 planning completion and continuation
+
+Operator approved PKI-001.1, PKI-001.2 (exact revised PKI-SCOPE-001 and PKI-SCOPE-002–008), PKI-001.3 including PKI-DOC-001–014 and REL-001–009 plus three-phase implementation/release/client-test approach on 2026-12-26. On 2026-12-27 operator directed continuation of PKI-001.4 and publication. PKI-001.4 milestone sequence finalized; PKI-001.5 documentation reconciliation published subject to independent readback. **Planning/design scope only; all PKI runtime checks pending.**
+
+- [PKI implementation approach R02](PKI/PKI-Implementation-Approach.md) — PKI-001–010 sequence, subactivity status and subsequent packaging/distribution and independent client installation testing.
+- [PKI requirements](PKI/PKI-Requirements.md) — PKI-REQ-001–015, PKI-V01–16, client configuration, discovery/verification, Deploy/Configure/Recreate/Recover/Verify modes and persistent CA protection.
+- [PKI implementation scope and organization](PKI/PKI-Implementation-Scope.md) — exact PKI-SCOPE-001, remaining PKI-SCOPE-002–008, PKI-DOC-001–014, role boundaries, one authoritative private client configuration, repository/artifact contract, scoped AWX readiness. Proposed read-only Codex-to-AWX REST API proof of concept in PKI-004 requires separate authorization and verified local connectivity/TLS; no credential, API or job changes performed.
+- [Infrastructure release and distribution design](architecture/Infrastructure-Release-and-Distribution-Design.md) — REL-001–009 including exact independent AWX bootstrap, authenticated manifest/dependency resolution and client package qualification without internal development repository access.
+- Cross-links added to governing architecture, implementation approach, client-independent design, Ansible README and documentation framework. Existing AWX-001–009 reference evidence, executable bytes, runbooks and historical checkpoints preserved. AWX-010 remains deferred with scoped readiness overlap only; SW-VERSION-001–014 design unchanged, SV-D02–14 and general AWX-TRANSITION-001 deferred. No full framework closure, release qualification or commercial readiness claim.
+
+**Next: PKI-002 — Detailed PKI architecture and software research.** Review CA hierarchy/identity and trust, internal DNS, key custody and lifecycle/recovery, software versions and verified upstream sources, minimum client inputs, component-resolution and documentation contracts. Maintain independent offline root, protected issuing identity/state, verified client-specific inputs and private output. Specific architecture/configuration and execution decisions require approval before provisioning PKI-003. Preserve `ubuntu-pki-01` and any existing trust/state if present; legacy availability still unverified. No infrastructure changes, downloads, AWX jobs, credentials, secrets or executable changes authorized or performed by planning.
