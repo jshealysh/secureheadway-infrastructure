@@ -1,6 +1,6 @@
 # AWX Kubernetes Preparation Guide
 
-> **AWX-CD-001A.2 fresh-install revision set:** Use this revised controller only with the corrected fresh-install evidence chain. Reference and partially completed installations retain their original compatible revisions and evidence; see the [archived guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/62ef54b0ef8d6b52b84046eea18192e274182fbe/documentation/installation/AWX-Kubernetes-Preparation-Guide.md). Do not mix revision sets. Offline source-contract checks passed; native Windows PowerShell 5.1 parsing and clean end-to-end runtime validation remain pending.
+> **AWX-CD-001A.3 fresh-install development revision set:** R11 readiness, R09 VM preparation, R08 verification and compatible subsequent controllers. Native Windows syntax and clean runtime qualification remain pending. Historical reference PASS evidence remains unchanged: use the [A.2 archived guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/a303ba5a9c0c319ad8f9abe7db7da3c2d6fb8094/documentation/installation/AWX-Kubernetes-Preparation-Guide.md) for A.2 partial installations or [earlier reference guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/62ef54b0ef8d6b52b84046eea18192e274182fbe/documentation/installation/AWX-Kubernetes-Preparation-Guide.md) for their original compatible evidence. Never mix revision sets; do not run fresh-install procedures on the reference AWX or PKI VMs.
 
 [Return to the AWX Installation Runbook](AWX-Installation-Runbook.md#8-prepare-ubuntu-for-kubernetes-awx-005)
 
@@ -10,7 +10,7 @@ AWX-005 prepares the dedicated Ubuntu VM for single-node K3s. It disables swap a
 
 ## 2. Prerequisites
 
-- AWX-003V R07 and AWX-004 R03 Step 7 have passed for the same installation.
+- AWX-003V R08 and AWX-004 R04 Step 7 have passed for the same installation.
 - Ubuntu is running; the dedicated PostgreSQL filesystem is mounted at `/var/lib/awx-postgresql`.
 - Use elevated Windows PowerShell 5.1 x64 on the physical Hyper-V host, under the installation Windows account.
 - Retain the installation configuration, verification records and installation-specific SSH trust. Use the existing key or password authentication.
@@ -21,7 +21,7 @@ Do not rerun the original OS-only AWX-003V checks after adding the database disk
 
 <a id="3-run-awx-005-r01"></a>
 
-## 3. Run AWX-005 R02
+## 3. Run AWX-005 R03
 
 **Execution location:** Hyper-V host, elevated Windows PowerShell 5.1 x64.
 
@@ -49,7 +49,7 @@ The launcher retrieves immutable copies of both scripts, checks SHA-256, parses 
     $baseUri = 'https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/'
     $relativePath = 'documentation/installation/installation-runbook-scripts/'
     $files = @(
-        @{ Name = 'AWX-005-R02.ps1'; Commit = 'c1f7411e82c6e96a8bea21efd4f6c40044fd55c1'; SHA256 = 'FDD14B4E9952597564ED7104AC9AAF098335445A1CEF506FB45EA8008AE4D008' }
+        @{ Name = 'AWX-005-R03.ps1'; Commit = 'e44a2fc6994f1d0a042bdbe683e11c9a52a008ef'; SHA256 = 'B8BC1236E1D903D819F922E83B4B6E41CD83D66CBB62351A895CCC8A6156B648' }
         @{ Name = 'AWX-005-Guest-R01.sh'; Commit = '0adf896119cc7e04d814437c8ce949047791f9b0'; SHA256 = 'ADA5852A2012C21C490E46B53BAF62D440B02BE06E7AACC3084265787D93B1B3' }
     )
     $dir = Join-Path $env:TEMP ('AWX-005-' + [guid]::NewGuid().ToString('N'))
@@ -63,7 +63,7 @@ The launcher retrieves immutable copies of both scripts, checks SHA-256, parses 
                 throw "Checksum mismatch: $($source.Name)"
             }
         }
-        $controller = Join-Path $dir 'AWX-005-R02.ps1'
+        $controller = Join-Path $dir 'AWX-005-R03.ps1'
         $guest = Join-Path $dir 'AWX-005-Guest-R01.sh'
         $tokens = $null
         $errors = $null
@@ -76,7 +76,7 @@ The launcher retrieves immutable copies of both scripts, checks SHA-256, parses 
                 throw "Pre-execution checksum mismatch: $($source.Name)"
             }
         }
-        Write-Host 'AWX-005 R02 script integrity and PowerShell syntax: PASS'
+        Write-Host 'AWX-005 R03 script integrity and PowerShell syntax: PASS'
         & $controller -GuestScriptPath $guest
     } finally {
         Remove-Item -LiteralPath $dir -Recurse -Force
@@ -84,7 +84,7 @@ The launcher retrieves immutable copies of both scripts, checks SHA-256, parses 
 }
 ```
 
-Complete **AWX-005.1** first and review the output. Repeat the same launcher for steps 2–5. Each configuration-changing step requests authorization. A completed step ends with `=== END AWX-005 R02 | Step n | PASS ===`. A cancelled or failed step is not completion.
+Complete **AWX-005.1** first and review the output. Repeat the same launcher for steps 2–5. Each configuration-changing step requests authorization. A completed step ends with `=== END AWX-005 R03 | Step n | PASS ===`. A cancelled or failed step is not completion.
 
 ## 4. Installation activities
 

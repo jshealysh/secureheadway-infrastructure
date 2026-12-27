@@ -1,6 +1,6 @@
 # AWX K3s Installation Guide
 
-> **AWX-CD-001A.2 fresh-install revision set:** Use this revised controller only with the corrected fresh-install evidence chain. Reference and partially completed installations retain their original compatible revisions and evidence; see the [archived guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/62ef54b0ef8d6b52b84046eea18192e274182fbe/documentation/installation/AWX-K3s-Installation-Guide.md). Do not mix revision sets. Offline source-contract checks passed; native Windows PowerShell 5.1 parsing and clean end-to-end runtime validation remain pending.
+> **AWX-CD-001A.3 fresh-install development revision set:** R11 readiness, R09 VM preparation, R08 verification and compatible subsequent controllers. Native Windows syntax and clean runtime qualification remain pending. Historical reference PASS evidence remains unchanged: use the [A.2 archived guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/a303ba5a9c0c319ad8f9abe7db7da3c2d6fb8094/documentation/installation/AWX-K3s-Installation-Guide.md) for A.2 partial installations or [earlier reference guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/62ef54b0ef8d6b52b84046eea18192e274182fbe/documentation/installation/AWX-K3s-Installation-Guide.md) for their original compatible evidence. Never mix revision sets; do not run fresh-install procedures on the reference AWX or PKI VMs.
 
 [Return to the AWX Installation Runbook](AWX-Installation-Runbook.md#9-install-and-configure-k3s-awx-006)
 
@@ -62,7 +62,7 @@ Pinned installer source and [official installation environment variable document
 
 <a id="4-run-awx-006-r02"></a>
 
-## 4. Run AWX-006 R03
+## 4. Run AWX-006 R04
 
 **Execution location:** Physical Hyper-V host, elevated Windows PowerShell 5.1 x64, under the Windows installation account. The Ubuntu VM must be running. Use the approved dedicated 100 GiB or larger database disk with at least 80 GiB available space. The target IPv4 must remain unchanged through this milestone; stop for review if the address changes.
 
@@ -88,7 +88,7 @@ Execute the same launcher once per activity. It identifies the next incomplete s
     $baseUri = 'https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/'
     $relativePath = 'documentation/installation/installation-runbook-scripts/'
     $files = @(
-        @{ Name = 'AWX-006-R03.ps1'; Commit = 'c1f7411e82c6e96a8bea21efd4f6c40044fd55c1'; SHA256 = '8A5B9C01F92A217A24AEB8ED8534431F833486707725DEE6F1E277868333496C' }
+        @{ Name = 'AWX-006-R04.ps1'; Commit = 'e44a2fc6994f1d0a042bdbe683e11c9a52a008ef'; SHA256 = 'F4414FCCDB18A36529FC467342FACCEEF4940052ABBE872D09EBB10B04E2C6B7' }
         @{ Name = 'AWX-006-Guest-R02.sh'; Commit = 'dc62ce6c3b397fb913fc12f06b692292081c1bce'; SHA256 = '146DCF363473A20749EB945BD545D996D4803809912FA36706D8F644D6EC1ABB' }
     )
     $dir = Join-Path $env:TEMP ('AWX-006-' + [guid]::NewGuid().ToString('N'))
@@ -102,7 +102,7 @@ Execute the same launcher once per activity. It identifies the next incomplete s
                 throw "Checksum mismatch: $($source.Name)"
             }
         }
-        $controller = Join-Path $dir 'AWX-006-R03.ps1'
+        $controller = Join-Path $dir 'AWX-006-R04.ps1'
         $guest = Join-Path $dir 'AWX-006-Guest-R02.sh'
         $tokens = $null
         $errors = $null
@@ -115,7 +115,7 @@ Execute the same launcher once per activity. It identifies the next incomplete s
                 throw "Pre-execution checksum mismatch: $($source.Name)"
             }
         }
-        Write-Host 'AWX-006 R03 script integrity and PowerShell syntax: PASS'
+        Write-Host 'AWX-006 R04 script integrity and PowerShell syntax: PASS'
         & $controller -GuestScriptPath $guest
     } finally {
         Remove-Item -LiteralPath $dir -Recurse -Force
@@ -123,7 +123,7 @@ Execute the same launcher once per activity. It identifies the next incomplete s
 }
 ```
 
-For a new installation, complete **AWX-006.1** first and review the output. R03 accepts only the corrected chain and matching R03 evidence, including its existing guarded verification-only Step 5 recovery. For historical R01/R02 evidence use the archived procedure; do not repeat installation or remove pending markers. Repeat the same launcher for steps 2–7. Authorize each acquisition or state-changing activity when prompted. The completion marker is `=== END AWX-006 R03 | Step n | PASS ===`. Do not treat failure or cancellation as completion.
+For a new installation, complete **AWX-006.1** first and review the output. R04 accepts only the corrected chain and matching R04 evidence, including its existing guarded verification-only Step 5 recovery. For historical R01/R02 evidence use the archived procedure; do not repeat installation or remove pending markers. Repeat the same launcher for steps 2–7. Authorize each acquisition or state-changing activity when prompted. The completion marker is `=== END AWX-006 R04 | Step n | PASS ===`. Do not treat failure or cancellation as completion.
 
 ## 5. Installation activities
 

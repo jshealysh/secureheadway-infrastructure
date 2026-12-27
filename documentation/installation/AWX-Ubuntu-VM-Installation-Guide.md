@@ -1,6 +1,6 @@
 # Secure Headway — AWX Ubuntu Virtual Machine Installation Guide
 
-> **AWX-CD-001A.2 fresh-install revision set:** These active launchers use the corrected fresh-install evidence chain (R10 readiness, R08 VM preparation, R07 verification and subsequent revised controllers). Reference and partially completed installations must retain their original compatible revisions and evidence; see the [archived guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/62ef54b0ef8d6b52b84046eea18192e274182fbe/documentation/installation/AWX-Ubuntu-VM-Installation-Guide.md). Do not mix revision sets. Offline source-contract checks passed; native Windows PowerShell 5.1 parsing and clean end-to-end installation of the revised set remain pending. Each launcher performs its own hash and syntax checks before execution.
+> **AWX-CD-001A.3 fresh-install development revision set:** R11 readiness, R09 VM preparation, R08 verification and compatible subsequent controllers. Native Windows syntax and clean runtime qualification remain pending. Historical reference PASS evidence remains unchanged: use the [A.2 archived guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/a303ba5a9c0c319ad8f9abe7db7da3c2d6fb8094/documentation/installation/AWX-Ubuntu-VM-Installation-Guide.md) for A.2 partial installations or [earlier reference guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/62ef54b0ef8d6b52b84046eea18192e274182fbe/documentation/installation/AWX-Ubuntu-VM-Installation-Guide.md) for their original compatible evidence. Never mix revision sets; do not run fresh-install procedures on the reference AWX or PKI VMs.
 
 This guide contains the detailed execution, completion, verification and recovery procedures for [Section 5 of the AWX Installation Runbook](AWX-Installation-Runbook.md#5-create-and-install-the-ubuntu-virtual-machine-awx-003). Complete the applicable procedures in order. The reset and manual troubleshooting paths are not part of a successful normal installation.
 
@@ -9,15 +9,16 @@ Reference execution evidence: the operator reported successful media detachment 
 <a id="awx-003--create-and-install-ubuntu-vm-r07"></a>
 
 <a id="awx-003--create-and-install-ubuntu-vm-r08"></a>
+<a id="awx-003--create-and-install-ubuntu-vm-r09"></a>
 
-## AWX-003 — Create and install Ubuntu VM (R08)
+## AWX-003 — Create and install Ubuntu VM (R09)
 
-Require R10 readiness. Confirm the VM directory is absent or empty, both disk destinations are unused, parents exist, and LAN identity and resources are available. R08 rechecks the CPU, configured memory, host reserve and existing disk/placement constraints before mutation; the clean customer workflow remains pending testing. Only OS disk created; database disk deferred. First confirmation authorizes creation, second authorizes boot. Stop on partial failure; no automatic overwrite.
+Require R11 readiness. Confirm the VM directory is absent or empty, both disk destinations are unused, parents exist, and LAN identity and resources are available. R09 rechecks the CPU, configured memory, host reserve and existing disk/placement constraints before mutation; the clean customer workflow remains pending testing. Only OS disk created; database disk deferred. First confirmation authorizes creation, second authorizes boot. Stop on partial failure; no automatic overwrite.
 
 ```powershell
 $ErrorActionPreference = 'Stop'
-$uri = 'https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/c1f7411e82c6e96a8bea21efd4f6c40044fd55c1/documentation/installation/installation-runbook-scripts/AWX-003-R08.ps1'
-$expected = 'FF72A208ECEFB8EF4D12107A5083FAB5B2751BD79F98243AE99FFC708C6C6441'
+$uri = 'https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/e44a2fc6994f1d0a042bdbe683e11c9a52a008ef/documentation/installation/installation-runbook-scripts/AWX-003-R09.ps1'
+$expected = 'B0FC791ED0FD24B5A1425CA11DCDFBEABE79A5F493265D6EF3F8C6970F12C337'
 $dir = Join-Path $env:TEMP ('AWX-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $dir | Out-Null
 $file = Join-Path $dir 'install.ps1'
@@ -39,7 +40,7 @@ Require `INSTALLATION_STARTED`.
 
 ## AWX-003C R02 — Complete Ubuntu VM installation
 
-After the installer has successfully completed, run this on the Hyper-V host in elevated Windows PowerShell 5.1. This unchanged completion controller is used with the R08 fresh-install VM after successful installation; historical R07 completion remains documented in the archived guide. Confirm successful installation and authorize graceful shutdown, media detachment, disk boot and restart at the single prompt. Do not confirm if installation is still running or failed. No forced shutdown, disk deletion or reset. If shutdown fails, stop and investigate. The shutdown timeout applies to polling after the Hyper-V shutdown command returns. R02 waits up to 60 seconds for both DVD paths to be empty and both media types to report None before setting disk boot and restarting. If detachment is not verified, the VM remains off; investigate before rerunning the unchanged caller. R02 runtime acceptance pending.
+After the installer has successfully completed, run this on the Hyper-V host in elevated Windows PowerShell 5.1. This unchanged completion controller is used with the R09 fresh-install VM after successful installation; historical R07 completion remains documented in the archived guide. Confirm successful installation and authorize graceful shutdown, media detachment, disk boot and restart at the single prompt. Do not confirm if installation is still running or failed. No forced shutdown, disk deletion or reset. If shutdown fails, stop and investigate. The shutdown timeout applies to polling after the Hyper-V shutdown command returns. R02 waits up to 60 seconds for both DVD paths to be empty and both media types to report None before setting disk boot and restarting. If detachment is not verified, the VM remains off; investigate before rerunning the unchanged caller. R02 runtime acceptance pending.
 
 ```powershell
 $ErrorActionPreference = 'Stop'
@@ -60,7 +61,7 @@ try {
 } finally { Remove-Item -LiteralPath $dir -Recurse -Force }
 ```
 
-Require `READY_FOR_VERIFICATION`. Then run AWX-003V R07. Its SSH checks establish successful installed guest boot; answer the restart confirmation only if completion succeeded and SSH reconnected. No manual DVD or firmware operations are required in the normal path.
+Require `READY_FOR_VERIFICATION`. Then run AWX-003V R08. Its SSH checks establish successful installed guest boot; answer the restart confirmation only if completion succeeded and SSH reconnected. No manual DVD or firmware operations are required in the normal path.
 
 ### Manual completion and troubleshooting (fallback only)
 
@@ -110,7 +111,7 @@ Either direct service activation (enabled and active service) or socket activati
 
 8. From the console obtain the ED25519 host key fingerprint with `sudo ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`. From Windows PowerShell connect using the configured username and guest IP: `ssh username@guest-ip` (replace both placeholders). For password mode use `ssh -o PreferredAuthentications=password -o PubkeyAuthentication=no username@guest-ip`; for key mode use the matching private key with `-i`. Compare the offered host fingerprint with the console fingerprint before trusting it. If a changed host key is reported, stop and verify the replacement VM identity before removing any stale known-host entry. Run `whoami` and `hostname` remotely and compare with configuration.
 9. From the authenticated session run `sudo reboot`. Expect disconnection; reconnect using the same SSH method after startup. Repeat identity, network, root filesystem, SSH activation and DNS checks above. Confirm successful restart and reconnection; boot IDs may be compared locally but need not be published.
-10. Continue to AWX-004 only after successful checks. Keep credentials, seed artifacts, host fingerprints, machine/boot IDs and raw installer logs private. Retain sanitized evidence locally. R10 retains explicit LF password transport and a public known-answer gate; do not substitute superseded preparation revisions.
+10. Continue to AWX-004 only after successful checks. Keep credentials, seed artifacts, host fingerprints, machine/boot IDs and raw installer logs private. Retain sanitized evidence locally. R11 retains explicit LF password transport and a public known-answer gate; do not substitute superseded preparation revisions.
 
 ## AWX-003 Reset R03 — Failed installation recovery
 
@@ -134,25 +135,26 @@ try {
  & $file
 } finally { Remove-Item -LiteralPath $dir -Recurse -Force }
 ```
-Require RESET PASS before R10 preparation. Reset R03 is unchanged; compatibility with the revised storage layout remains pending.
+Require RESET PASS before R11 preparation. Reset R03 is unchanged; compatibility with the revised storage layout remains pending.
 
 
 
 <a id="awx-003v-r06--verify-ubuntu-vm-installation-reference-test"></a>
 
 <a id="awx-003v-r07--verify-ubuntu-vm-installation"></a>
+<a id="awx-003v-r08--verify-ubuntu-vm-installation"></a>
 
-## AWX-003V R07 — Verify Ubuntu VM installation
+## AWX-003V R08 — Verify Ubuntu VM installation
 
-After detaching both installation ISOs and restarting, run the verifier below; native SSH establishes installation-scoped trust. Run on the Hyper-V host in elevated Windows PowerShell 5.1. This verifier requires R10 readiness and R08 VM preparation. R06 reference execution previously returned PASS; R07 adds actual guest capacity readings and is pending clean runtime validation. Native SSH may prompt twice, plus sudo. Key mode uses the saved private key path automatically for R10 configurations. Never bypass host-key verification. Confirm the historical restart only if performed. No VM configuration changes or automatic reboot. Local JSON evidence contains private configuration; do not publish it unredacted. Continue only on PASS.
+After detaching both installation ISOs and restarting, run the verifier below; native SSH establishes installation-scoped trust. Run on the Hyper-V host in elevated Windows PowerShell 5.1. This verifier requires R11 readiness and R09 VM preparation. R06 reference execution previously returned PASS; R08 retains the actual guest capacity readings introduced in R07; clean runtime validation remains pending. Native SSH may prompt twice, plus sudo. Key mode uses the saved private key path automatically for R11 configurations. Never bypass host-key verification. Confirm the historical restart only if performed. No VM configuration changes or automatic reboot. Local JSON evidence contains private configuration; do not publish it unredacted. Continue only on PASS.
 
 ```powershell
 $ErrorActionPreference = 'Stop'
-$uri = 'https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/c1f7411e82c6e96a8bea21efd4f6c40044fd55c1/documentation/installation/installation-runbook-scripts/AWX-003V-R07.ps1'
-$expected = '6095EF170ED45FD469AA2BA95C4B722CC1259A7DE756CD5BA43791454427F8FE'
+$uri = 'https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/e44a2fc6994f1d0a042bdbe683e11c9a52a008ef/documentation/installation/installation-runbook-scripts/AWX-003V-R08.ps1'
+$expected = '9793624B69E2E7686EF93814C73A3A99FB8014AACEF98E2FC5C65CF7B5A107AE'
 $dir = Join-Path $env:TEMP ('AWX-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $dir | Out-Null
-$file = Join-Path $dir 'AWX-003V-R07.ps1'
+$file = Join-Path $dir 'AWX-003V-R08.ps1'
 try {
  Invoke-WebRequest -UseBasicParsing -Uri $uri -OutFile $file
  if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -cne $expected) { throw 'Checksum mismatch.' }
@@ -165,7 +167,7 @@ try {
 } finally { Remove-Item -LiteralPath $dir -Recurse -Force }
 ```
 
-Expected final marker: `=== END AWX-003V R07 | PASS ===`. FAIL or REVIEW REQUIRED blocks AWX-004. Evidence: `Verification/VMInstallationVerification.json`. Retain console output locally. R07 covers 32 host/guest checks, including OS-V17 online CPUs >=4, OS-V18 MemTotal >=8,388,608 KiB and OS-V19 available root filesystem bytes >=16,106,127,360 (15 GiB). Missing/malformed measurements cannot pass. If a capacity check fails, review the selected allocation or free space and rerun verification; the script does not automatically resize anything. Later stage capacity checks still apply. Historical restart is customer-confirmed, not independently measured. Cloud-init marker state is observed, not proof of historical installer execution. Earlier R06 Windows static-IP key-mode reference execution returned 29 PASS, 0 failed and 0 unresolved. DHCP and other variants are not established by this test.
+Expected final marker: `=== END AWX-003V R08 | PASS ===`. FAIL or REVIEW REQUIRED blocks AWX-004. Evidence: `Verification/VMInstallationVerification.json`. Retain console output locally. R08 covers 32 host/guest checks, including OS-V17 online CPUs >=4, OS-V18 MemTotal >=8,388,608 KiB and OS-V19 available root filesystem bytes >=16,106,127,360 (15 GiB). Missing/malformed measurements cannot pass. If a capacity check fails, review the selected allocation or free space and rerun verification; the script does not automatically resize anything. Later stage capacity checks still apply. Historical restart is customer-confirmed, not independently measured. Cloud-init marker state is observed, not proof of historical installer execution. Earlier R06 Windows static-IP key-mode reference execution returned 29 PASS, 0 failed and 0 unresolved. DHCP and other variants are not established by this test.
 
 
 

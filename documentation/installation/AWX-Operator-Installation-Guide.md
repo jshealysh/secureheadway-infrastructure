@@ -1,10 +1,10 @@
 # AWX Operator Installation Guide
 
-> **AWX-CD-001A.2 fresh-install revision set:** Use this revised controller only with the corrected fresh-install evidence chain. Reference and partially completed installations retain their original compatible revisions and evidence; see the [archived guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/62ef54b0ef8d6b52b84046eea18192e274182fbe/documentation/installation/AWX-Operator-Installation-Guide.md). Do not mix revision sets. Offline source-contract checks passed; native Windows PowerShell 5.1 parsing and clean end-to-end runtime validation remain pending.
+> **AWX-CD-001A.3 fresh-install development revision set:** R11 readiness, R09 VM preparation, R08 verification and compatible subsequent controllers. Native Windows syntax and clean runtime qualification remain pending. Historical reference PASS evidence remains unchanged: use the [A.2 archived guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/a303ba5a9c0c319ad8f9abe7db7da3c2d6fb8094/documentation/installation/AWX-Operator-Installation-Guide.md) for A.2 partial installations or [earlier reference guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/62ef54b0ef8d6b52b84046eea18192e274182fbe/documentation/installation/AWX-Operator-Installation-Guide.md) for their original compatible evidence. Never mix revision sets; do not run fresh-install procedures on the reference AWX or PKI VMs.
 
 [Return to Section 10](AWX-Installation-Runbook.md#10-install-the-awx-operator-awx-007)
 
-**Historical reference runtime verification PASS (7/7). R01 Steps 1–4 and R02 Steps 5–7 passed, including verification-only recovery and restart. R03 is the corrected fresh-install controller; revised runtime verification pending.**
+**Historical reference runtime verification PASS (7/7). R01 Steps 1–4 and R02 Steps 5–7 passed, including verification-only recovery and restart. R04 is the corrected fresh-install controller; revised runtime verification pending.**
 
 ## 1. Overview
 
@@ -53,9 +53,9 @@ Use the configuration and local evidence from AWX-006; do not hard-code a custom
 
 <a id="run-awx-007-r02"></a>
 
-### Run AWX-007 R03
+### Run AWX-007 R04
 
-On the physical Hyper-V host, open elevated Windows PowerShell 5.1 x64 under the Windows account used for the installation. The Ubuntu VM must be running, with AWX-006 R03 Step 7 passed. Use the same launcher for each of the seven activities. It reads local evidence to select the next incomplete step, verifies both scripts by immutable commit and SHA-256, and parses the controller before execution. Do not edit the scripts or checksum values.
+On the physical Hyper-V host, open elevated Windows PowerShell 5.1 x64 under the Windows account used for the installation. The Ubuntu VM must be running, with AWX-006 R04 Step 7 passed. Use the same launcher for each of the seven activities. It reads local evidence to select the next incomplete step, verifies both scripts by immutable commit and SHA-256, and parses the controller before execution. Do not edit the scripts or checksum values.
 
 ```powershell
 & {
@@ -77,7 +77,7 @@ On the physical Hyper-V host, open elevated Windows PowerShell 5.1 x64 under the
     $baseUri = 'https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/'
     $relativePath = 'documentation/installation/installation-runbook-scripts/'
     $files = @(
-        @{ Name = 'AWX-007-R03.ps1'; Commit = 'c1f7411e82c6e96a8bea21efd4f6c40044fd55c1'; SHA256 = '8C4CF06FFEDDADB8945DB59EABABCD0CD79B4A1C4BD5FDA09D08FBC4095B5C8F' }
+        @{ Name = 'AWX-007-R04.ps1'; Commit = 'e44a2fc6994f1d0a042bdbe683e11c9a52a008ef'; SHA256 = 'A076480110CB066FAD498821844605BDA75B45CF243B89392F82A5E99E1A84BE' }
         @{ Name = 'AWX-007-Guest-R02.sh'; Commit = '95343c0d2d58f099ace4ce953edf751ce620f19a'; SHA256 = '5685C7B35E2AD9E79E26FA5344A740D2495476972D591840BC972331CB53C858' }
     )
     $dir = Join-Path $env:TEMP ('AWX-007-' + [guid]::NewGuid().ToString('N'))
@@ -91,7 +91,7 @@ On the physical Hyper-V host, open elevated Windows PowerShell 5.1 x64 under the
                 throw "Checksum mismatch: $($source.Name)"
             }
         }
-        $controller = Join-Path $dir 'AWX-007-R03.ps1'
+        $controller = Join-Path $dir 'AWX-007-R04.ps1'
         $guest = Join-Path $dir 'AWX-007-Guest-R02.sh'
         $tokens = $null
         $errors = $null
@@ -104,7 +104,7 @@ On the physical Hyper-V host, open elevated Windows PowerShell 5.1 x64 under the
                 throw "Pre-execution checksum mismatch: $($source.Name)"
             }
         }
-        Write-Host 'AWX-007 R03 script integrity and PowerShell syntax: PASS'
+        Write-Host 'AWX-007 R04 script integrity and PowerShell syntax: PASS'
         & $controller -GuestScriptPath $guest
     } finally {
         Remove-Item -LiteralPath $dir -Recurse -Force
@@ -112,7 +112,7 @@ On the physical Hyper-V host, open elevated Windows PowerShell 5.1 x64 under the
 }
 ```
 
-For a new installation, start with AWX-007.1 and review its output. R03 accepts only the corrected chain and matching R03 evidence; matching R03 pending Step 5 may use the existing verification-only recovery. Historical R01/R02 evidence must use the archived procedure. Do not delete resources or pending markers. Run the same launcher again for each subsequent step. Enter SSH passphrase/password and sudo password only at native prompts. A completed step ends with `=== END AWX-007 R03 | Step n | PASS ===`. Stop on failure; do not remove pending markers, delete resources or retry a mutation. After all seven steps pass, a rerun reports prior completion, not renewed verification.
+For a new installation, start with AWX-007.1 and review its output. R04 accepts only the corrected chain and matching R04 evidence; matching R04 pending Step 5 may use the existing verification-only recovery. Historical R01/R02 evidence must use the archived procedure. Do not delete resources or pending markers. Run the same launcher again for each subsequent step. Enter SSH passphrase/password and sudo password only at native prompts. A completed step ends with `=== END AWX-007 R04 | Step n | PASS ===`. Stop on failure; do not remove pending markers, delete resources or retry a mutation. After all seven steps pass, a rerun reports prior completion, not renewed verification.
 
 **Implementation and verification details:** Step 1 checks CPU (at least two logical processors), memory (at least 4 GiB reported), OS free disk (5 GiB), Python PyYAML availability and Kubernetes APIs. These are script preflight floors, not production sizing recommendations; the reference VM retains 4 vCPU and 12 GiB. Step 2 accesses public Quay registry manifests by digest and independently hashes the exact index, matching amd64 child and config, without storing authorization tokens. Step 3 downloads exact source files on the host and transfers the ZIP over verified SSH; guest extracts only the allowlisted content with exact byte/hash verification. No mutable tags, remote Kustomize dependencies, or secret changes. Create only the 16 reviewed objects (namespace first, remaining 15 after server-side dry-run). Root-owned source/render/registry proof is retained under `/var/lib/secureheadway-awx-007/<VM-ID>/`; host source and ZIP under `AWX-Operator-R01-<run token>`. Step evidence is retained as `Verification/AWX-007-Step-01.json` through `AWX-007-Step-07.json`. Host and guest pending mutation markers prevent automatic replay. No forced shutdown or automated rollback.
 

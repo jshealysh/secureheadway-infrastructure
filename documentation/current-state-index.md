@@ -2,7 +2,7 @@
 
 > **Active PKI continuation:** [PKI-001 planning completion and continuation (2026-12-27)](#2026-12-27--pki-001-planning-completion-and-continuation). The independent AWX client-distribution planning workstream is tracked separately below; PKI sequencing is unchanged.
 >
-> **AWX client distribution continuation:** [AWX-CD-001A.2 configuration and capacity remediation (2026-12-27)](#2026-12-27--awx-cd-001a2-configuration-and-capacity-remediation). Use the latest relevant checkpoint for each workstream; earlier AWX reference-execution records remain historical.
+> **AWX client distribution continuation:** [AWX-CD-001A.3 new host preparation remediation (2026-12-27)](#2026-12-27--awx-cd-001a3-new-host-preparation-remediation). Use the latest relevant checkpoint for each workstream; earlier AWX reference-execution records remain historical.
 
 ## Overview
 
@@ -1763,3 +1763,13 @@ Approved governing principle:
 - Revised executable script commit `c1f7411e82c6e96a8bea21efd4f6c40044fd55c1`; nested discovery wrapper commit `fa00cad1b36379960307da782c86a34438e5adab`. Offline source-contract checks (5) and embedded Bash probe parsing PASS; native Windows PowerShell 5.1 parse and clean runtime tests pending. No actual infrastructure operations or reference-state changes performed. AWX-010, full client-package qualification, PKI and broader automation sequencing unchanged.
 
 **Next: AWX-CD-001A.3 — New Host Preparation Remediation.** Review the missing Hyper-V/external-switch and Git installation/upgrade paths. Separate approval required for changes and any real host actions; protect reference VMs. AWX-CD-001B later qualifies the corrected development baseline end-to-end; no claim of client release readiness.
+
+## 2026-12-27 — AWX-CD-001A.3 new host preparation remediation
+
+**Approved new-host remediation implemented in the fresh-install development baseline; native Windows qualification pending.** CD-F04.1–04.4: conditional native Hyper-V enablement/restart/reverification, external-switch creation with management/network protection, pinned Git installer acquisition/authentication and separately authorized setup/upgrade, consistent existing Git path selection through seed preparation. Reuse existing compliant Hyper-V, switch and Git unchanged. VBS-only/full-Hyper-V-disabled remains a manual review/qualification boundary; never disable security to force PASS. No actual Windows host, reference AWX or PKI VM, database or guest payload changed. A.2 scope decisions including rejected CD-F02.2 and CD-F03.3 remain unchanged.
+
+- [AWX-CD-001A.3 implementation record](AWX-Client-Distribution/AWX-CD-001A.3-New-Host-Preparation-Remediation-Implementation-R01.md): scope, immutable script pins, verification and open qualification.
+- [AWX Installation Runbook](installation/AWX-Installation-Runbook.md): R11 readiness, R09 VM preparation, R08 verification, then compatible AWX-004 R04 / AWX-005 R03 / AWX-006 R04 / AWX-007 R04 / AWX-008 R05 / AWX-009 R03. Preserve [A.2 runbook](https://github.com/jshealysh/secureheadway-infrastructure/blob/a303ba5a9c0c319ad8f9abe7db7da3c2d6fb8094/documentation/installation/AWX-Installation-Runbook.md) for A.2 partial work; historical reference guide remains separately linked.
+- Source commit `e44a2fc6994f1d0a042bdbe683e11c9a52a008ef` adds nine PowerShell scripts and the A.3 offline test; five tests plus guest probe Bash parsing PASS; pins and documentation source contracts checked. Native PowerShell 5.1 syntax and host/guest installation/negative-path qualification not executed. Actual Git EXE not downloaded or Windows Authenticode verified. No universal compatibility claim.
+
+**Next work session: AWX-CD-001A.4 — Pinned External Dependency Remediation.** Review the approved upstream dependency pins, actual availability, authentication, security suitability, and failure/change handling before proposing specific corrections. Preserve reference VMs and no infrastructure execution without separate authorization. Complete remaining remediation, AWX-CD-001B qualification and AWX-CD-002 independent client release packaging per REL-009. The client bundle is not ready or created yet.

@@ -1,6 +1,6 @@
 # AWX Restart and Persistence Verification Guide
 
-> **AWX-CD-001A.2 fresh-install revision set:** Use this revised controller only with the corrected fresh-install evidence chain. Reference and partially completed installations retain their original compatible revisions and evidence; see the [archived guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/62ef54b0ef8d6b52b84046eea18192e274182fbe/documentation/installation/AWX-Restart-Persistence-Verification-Guide.md). Do not mix revision sets. Offline source-contract checks passed; native Windows PowerShell 5.1 parsing and clean end-to-end runtime validation remain pending.
+> **AWX-CD-001A.3 fresh-install development revision set:** R11 readiness, R09 VM preparation, R08 verification and compatible subsequent controllers. Native Windows syntax and clean runtime qualification remain pending. Historical reference PASS evidence remains unchanged: use the [A.2 archived guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/a303ba5a9c0c319ad8f9abe7db7da3c2d6fb8094/documentation/installation/AWX-Restart-Persistence-Verification-Guide.md) for A.2 partial installations or [earlier reference guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/62ef54b0ef8d6b52b84046eea18192e274182fbe/documentation/installation/AWX-Restart-Persistence-Verification-Guide.md) for their original compatible evidence. Never mix revision sets; do not run fresh-install procedures on the reference AWX or PKI VMs.
 
 [Return to Section 12](AWX-Installation-Runbook.md#12-verify-restart-and-persistence-awx-009)
 
@@ -10,29 +10,29 @@ Verify that the installed AWX environment comes back automatically after a norma
 
 ## 2. Prerequisites
 
-- AWX-008 R04 Step 8 PASS; retain all installation configuration and verification records.
+- AWX-008 R05 Step 8 PASS; retain all installation configuration and verification records.
 - The target Ubuntu VM and AWX are running. Use the same Windows account and verified SSH trust as installation.
 - The Hyper-V host account trusts the AWX certificate. Browser access works without a TLS warning.
 - Before the restart, ensure no other users, running or queued jobs, or schedules will use AWX during the test. Do not restart other VMs or the Hyper-V host.
 
 A previous successful manual restart is useful functional evidence, but does not replace the pre/post database comparison.
 
-## 3. Run AWX-009 R02
+## 3. Run AWX-009 R03
 
 On the physical Hyper-V host, open elevated Windows PowerShell 5.1 x64. Run the **same launcher once per activity**, three times in total. Review each PASS before proceeding. Enter SSH passphrases/passwords and sudo passwords only at native prompts.
 
 <a id="run-awx-009-r01"></a>
-<a id="run-awx-009-r02"></a>
+<a id="run-awx-009-r03"></a>
 
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
-    $commit = 'c1f7411e82c6e96a8bea21efd4f6c40044fd55c1'
+    $commit = 'e44a2fc6994f1d0a042bdbe683e11c9a52a008ef'
     $base = "https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/$commit/documentation/installation/installation-runbook-scripts"
     $dir = Join-Path $env:TEMP ('AWX-009-' + [guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Path $dir | Out-Null
     $pins = @{
-        'AWX-009-R02.ps1' = '2A561ABFBCC7805161D5575EC72E649258D638F34BA5658AF1978BF906269F97'
+        'AWX-009-R03.ps1' = '90A4802015A722A02BA8CF12EF13D9B8541DD322D866AFF6839E566D8F0701EB'
         'AWX-009-Guest-R01.sh' = '7E2D99B73B0A619ECB9A40BDE80692F14015982EA185FB89CE8629ADA7C2AE0E'
     }
     try {
@@ -43,7 +43,7 @@ On the physical Hyper-V host, open elevated Windows PowerShell 5.1 x64. Run the 
                 throw "Checksum mismatch: $name"
             }
         }
-        $controller = Join-Path $dir 'AWX-009-R02.ps1'
+        $controller = Join-Path $dir 'AWX-009-R03.ps1'
         $guest = Join-Path $dir 'AWX-009-Guest-R01.sh'
         $tokens = $null; $errors = $null
         $null = [System.Management.Automation.Language.Parser]::ParseFile($controller,[ref]$tokens,[ref]$errors)
@@ -53,7 +53,7 @@ On the physical Hyper-V host, open elevated Windows PowerShell 5.1 x64. Run the 
                 throw "Pre-execution checksum mismatch: $name"
             }
         }
-        Write-Host 'AWX-009 R02 script integrity and PowerShell syntax: PASS'
+        Write-Host 'AWX-009 R03 script integrity and PowerShell syntax: PASS'
         & $controller -GuestScriptPath $guest
     } finally { Remove-Item -LiteralPath $dir -Recurse -Force }
 }
@@ -69,7 +69,7 @@ The immutable commit includes both scripts. The controller checks the guest scri
 
 Run the launcher. It discovers the target from the existing installation configuration and evidence, checks VM/disk identity, OS and filesystem mount, K3s and operator readiness, AWX, PostgreSQL storage and images, NGINX, and guest/Windows HTTPS. It uses read-only PostgreSQL checks to record the database cluster system identifier, AWX database OID, fingerprint of the existing active administrator's record identity and fingerprint/count of migration history. No passwords, password hashes or application data are exported; the checks use only the credential environment already supplied to the PostgreSQL container. Active or queued jobs block preparation.
 
-Expected: `=== END AWX-009 R02 | Step 1 | PASS ===`
+Expected: `=== END AWX-009 R03 | Step 1 | PASS ===`
 
 <a id="awx-009-step-2"></a>
 
@@ -77,7 +77,7 @@ Expected: `=== END AWX-009 R02 | Step 1 | PASS ===`
 
 Run the launcher again. Review the target and authorize the normal shutdown and startup only when the system is idle. The script repeats the checks, compares the baseline, records a pending restart marker, and gracefully shuts down and starts only the target VM. It does not force power off or start/repair individual services.
 
-Expected: `=== END AWX-009 R02 | Step 2 | PASS ===`
+Expected: `=== END AWX-009 R03 | Step 2 | PASS ===`
 
 Step 2 PASS confirms the authorized Hyper-V shutdown/start and saved pre-restart guest proof; it is not yet the final recovery result.
 
@@ -89,7 +89,7 @@ Run the launcher again. Wait until Ubuntu has booted, then press Enter without m
 
 When prompted, open the normal browser at the displayed HTTPS URL and sign in as the AWX administrator. Confirm only if the login succeeded without a TLS warning; never enter the password into the script or ChatGPT.
 
-Expected: `=== END AWX-009 R02 | Step 3 | PASS ===`
+Expected: `=== END AWX-009 R03 | Step 3 | PASS ===`
 
 ## 5. Evidence and stop conditions
 
