@@ -1,5 +1,7 @@
 # Secure Headway — AWX Ubuntu Installation Preparation Guide
 
+> **AWX-CD-001A.2 fresh-install revision set:** These active launchers use the corrected fresh-install evidence chain (R10 readiness, R08 VM preparation, R07 verification and subsequent revised controllers). Reference and partially completed installations must retain their original compatible revisions and evidence; see the [archived guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/62ef54b0ef8d6b52b84046eea18192e274182fbe/documentation/installation/AWX-Ubuntu-Installation-Preparation-Guide.md). Do not mix revision sets. Offline source-contract checks passed; native Windows PowerShell 5.1 parsing and clean end-to-end installation of the revised set remain pending. Each launcher performs its own hash and syntax checks before execution.
+
 This guide contains the executable preparation procedures for [Section 4 of the AWX Installation Runbook](AWX-Installation-Runbook.md#4-prepare-ubuntu-installation-artifacts-awx-002). Complete the applicable preparation and verification activities before creating the virtual machine. The Ubuntu Installation ISO remains unmodified; the Seed ISO is generated automatically. Supporting technical explanations may be read as needed. The existing Git for Windows reuse path is documented; conditional Git installation or upgrade procedures remain incomplete.
 
 ## AWX-002 — Original Ubuntu ISO and NoCloud seed preparation
@@ -1055,14 +1057,18 @@ The script independently authenticates snapshots of the existing trust artifacts
 ISO-V01 configuration, V02 directories/tools, V03 trust artifacts, V04 approved key, V05 signature, V06 signing identity, V07 checksum extraction, V08 trust evidence, V09 storage, V10 existing state, V11 acquisition/reuse, V12 prepromotion hash, V13 permanent hash, V14 evidence, V15 cleanup: all PASS. Permanent ubuntu-24.04.5-live-server-amd64.iso in Ubuntu/24.04.5/Original; UbuntuISOVerification.json in Ubuntu/24.04.5/Verification. No partial or temporary trust snapshot on success. Final marker: `=== END AWX-002.5 R01 | PASS ===`. Retain console output locally. Windows syntax/runtime validated on the demonstrated fresh-download path. Resume, reuse, replacement and negative-path tests remain pending. Continue to the consolidated AWX-002.6–12 procedure when its instructions are available. Do not create or start the VM yet.
 
 
-### AWX-002.6–12 R09 — Prepare installation artifacts
+<a id="awx-002612-r09--prepare-installation-artifacts"></a>
 
-Run in elevated Windows PowerShell 5.1 x64 after AWX-002.1–5. One procedure collects configuration, generates the password hash and NoCloud files, creates and verifies the CIDATA ISO, and records readiness. No VM or VHDX creation. Review saved defaults, available resources, unused paths, external switch, unique IP/MAC and DHCP exclusions. Supply Linux identity, regional settings and SSH method. Key mode requires Ed25519 public key; password must be nonempty, matching, printable ASCII, at most 256 characters. The script lists required storage parents and automatically creates missing directories only after overall configuration confirmation. Use the clickable Select Folder option in a compatible classic Windows PowerShell console, or edit the directory text and press Enter. The native picker can create a folder immediately; cancelling later does not undo that creation. Enter directories separately from VHDX filenames. Existing empty VM directories are accepted; nonempty VM directories and existing disk destinations are rejected. OS and database disks may share a directory but must have distinct filenames. Missing storage parents are created after overall confirmation; empty parents may remain after failure. Do not create VHDX files manually. Confirm replacement when prompted. R09 retains corrected LF transport and requires the public known-answer test. Keep seed and credentials private. Some cross-field, path, MAC and SSH key errors still terminate; stop on failure.
+<a id="awx-002612-r10--prepare-installation-artifacts"></a>
+
+### AWX-002.6–12 R10 — Prepare installation artifacts
+
+Run in elevated Windows PowerShell 5.1 x64 after AWX-002.1–5. One procedure collects configuration, generates the password hash and NoCloud files, creates and verifies the CIDATA ISO, and records readiness. No VM or VHDX creation. Review saved defaults, available resources, unused paths, external switch, unique IP/MAC and DHCP exclusions. Supply Linux identity, regional settings and SSH method. Key mode requires Ed25519 public key; password must be nonempty, matching, printable ASCII, at most 256 characters. The script lists required storage parents and automatically creates missing directories only after overall configuration confirmation. Use the clickable Select Folder option in a compatible classic Windows PowerShell console, or edit the directory text and press Enter. The native picker can create a folder immediately; cancelling later does not undo that creation. Enter directories separately from VHDX filenames. Existing empty VM directories are accepted; nonempty VM directories and existing disk destinations are rejected. OS and database disks may share a directory but must have distinct filenames. Missing storage parents are created after overall confirmation; empty parents may remain after failure. Do not create VHDX files manually. Confirm replacement when prompted. R10 retains corrected LF transport and requires the public known-answer test. Keep seed and credentials private. Some cross-field, path, MAC and SSH key errors still terminate; stop on failure.
 
 ```powershell
 $ErrorActionPreference = 'Stop'
-$uri = 'https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/34d96792bbc775d4afbfa7cf41b668d5d43b82cd/documentation/installation/installation-runbook-scripts/AWX-002.6-12-R09.ps1'
-$expected = 'EC07B3109F78FE0769113CF988A2F3B18B4C4B887D3567EB9FB1256B48A83DCC'
+$uri = 'https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/c1f7411e82c6e96a8bea21efd4f6c40044fd55c1/documentation/installation/installation-runbook-scripts/AWX-002.6-12-R10.ps1'
+$expected = '9842797D4CAD7C67F7ED4875A8A44EAE2E2A08F5A81817F07474A10BEF5A2744'
 $dir = Join-Path $env:TEMP ('AWX-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $dir | Out-Null
 $file = Join-Path $dir 'install.ps1'
@@ -1078,5 +1084,7 @@ try {
 } finally { Remove-Item -LiteralPath $dir -Recurse -Force }
 ```
 
-Require `PWD-V05: PASS` and `READY_FOR_INSTALLATION` before continuing. Actual installer acceptance is verified in AWX-003.
+**Capacity selection:** Enter at least four vCPUs (up to host logical processors). Static startup RAM must be at least 8 GiB; 12 GiB is recommended because assigned memory is not necessarily guest-visible memory. At least 1 GiB additional host RAM reserve is required (8 GiB recommended); the sum must fit actual available RAM. OS VHDX remains 25–65536 GiB with 80 GiB recommended. The database default, configured range and downstream database gates are unchanged. Invalid saved numeric suggestions are explained and removed from the prompt, not silently clamped; enter a valid value or cancel. AWX-003 and AWX-003V verify allocation and actual guest capacity.
+
+Require `PWD-V05: PASS` and `READY_FOR_INSTALLATION` (readiness R10) before continuing. Actual installer acceptance is verified in AWX-003.
 

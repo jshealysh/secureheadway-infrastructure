@@ -2,7 +2,7 @@
 
 > **Active PKI continuation:** [PKI-001 planning completion and continuation (2026-12-27)](#2026-12-27--pki-001-planning-completion-and-continuation). The independent AWX client-distribution planning workstream is tracked separately below; PKI sequencing is unchanged.
 >
-> **AWX client distribution continuation:** [AWX-CD-001A.1 accepted remediation plan (2026-12-27)](#2026-12-27--awx-client-distribution-assessment-and-remediation-planning). Use the latest relevant checkpoint for each workstream; earlier AWX reference-execution records remain historical.
+> **AWX client distribution continuation:** [AWX-CD-001A.2 configuration and capacity remediation (2026-12-27)](#2026-12-27--awx-cd-001a2-configuration-and-capacity-remediation). Use the latest relevant checkpoint for each workstream; earlier AWX reference-execution records remain historical.
 
 ## Overview
 
@@ -1753,3 +1753,13 @@ Approved governing principle:
 **Only modify scripts where a genuine deficiency or inconsistency exists.** Preserve valid defaults, configurable inputs, host discovery, accepted verification and historic evidence; do not treat the 12 GiB RAM or 80 GiB OS disk reference defaults as mandatory minima. Reconcile actual guest-visible RAM, free filesystem capacity, four-vCPU app gate and 100 GiB DB/80 GiB PV gate. The approved plan calls for AWX-CD-001A remediation, then AWX-CD-001B isolated corrected-development-baseline validation, before AWX-CD-002 release-local dependency resolution. This parallel planning checkpoint does not change the existing PKI-002 continuation, approved PKI/packaging sequencing or deferred software lifecycle implementation. No source changes, live host operations, AWX jobs or finding closures authorized by documentation publication.
 
 **Next AWX client-distribution activity: AWX-CD-001A.2 — Configuration and Capacity Remediation.** Review precise genuine defects and minimal script/documentation changes, including explicit upstream/downstream evidence revision compatibility before proposing implementation. Review technical limits and actual runtime validation; do not invent fixed configured-RAM or OS VHDX minimums. Preserve all reference AWX/PKI VMs. No script publication or infrastructure execution until the relevant remediation/target authorization.
+
+## 2026-12-27 — AWX-CD-001A.2 configuration and capacity remediation
+
+**Approved scope implemented in the revised fresh-install development baseline; clean-runtime qualification pending.** The operator explicitly rejected CD-F02.2 and CD-F03.3. Preserve the existing database default, 10–65536 GiB input range, storage checks, existing AWX-006 100 GiB minimum and fixed 80 GiB PV. Smaller configured disks may fail the existing later gate; do not infer full installation support. Remaining source changes address customer VM name independence, host necessary vs recommended capacities, CPU/memory validation, early guest capacity observations, and invalid saved suggestions. Historical reference evidence is unchanged.
+
+- [AWX-CD-001A.2 implementation record](AWX-Client-Distribution/AWX-CD-001A.2-Configuration-and-Capacity-Remediation-Implementation-R01.md) — scope decisions, immutable revisions/hashes, offline verification evidence and limitations.
+- [Updated AWX Installation Runbook](installation/AWX-Installation-Runbook.md) — active fresh-install guides and pinned compatible controllers. Historical or partially completed installations retain the [archived compatible runbook](https://github.com/jshealysh/secureheadway-infrastructure/blob/62ef54b0ef8d6b52b84046eea18192e274182fbe/documentation/installation/AWX-Installation-Runbook.md).
+- Revised executable script commit `c1f7411e82c6e96a8bea21efd4f6c40044fd55c1`; nested discovery wrapper commit `fa00cad1b36379960307da782c86a34438e5adab`. Offline source-contract checks (5) and embedded Bash probe parsing PASS; native Windows PowerShell 5.1 parse and clean runtime tests pending. No actual infrastructure operations or reference-state changes performed. AWX-010, full client-package qualification, PKI and broader automation sequencing unchanged.
+
+**Next: AWX-CD-001A.3 — New Host Preparation Remediation.** Review the missing Hyper-V/external-switch and Git installation/upgrade paths. Separate approval required for changes and any real host actions; protect reference VMs. AWX-CD-001B later qualifies the corrected development baseline end-to-end; no claim of client release readiness.

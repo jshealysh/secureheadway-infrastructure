@@ -1,5 +1,7 @@
 # AWX K3s Installation Guide
 
+> **AWX-CD-001A.2 fresh-install revision set:** Use this revised controller only with the corrected fresh-install evidence chain. Reference and partially completed installations retain their original compatible revisions and evidence; see the [archived guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/62ef54b0ef8d6b52b84046eea18192e274182fbe/documentation/installation/AWX-K3s-Installation-Guide.md). Do not mix revision sets. Offline source-contract checks passed; native Windows PowerShell 5.1 parsing and clean end-to-end runtime validation remain pending.
+
 [Return to the AWX Installation Runbook](AWX-Installation-Runbook.md#9-install-and-configure-k3s-awx-006)
 
 **Status: AWX-006 permanent reference runtime PASS (7/7); R01 Steps 1–4 and R02 Steps 5–7 verified.** See [verification evidence](../../verification/AWX-Clean-Rebuild-Verification.md#2026-12-25--awx-006-permanent-reference-k3s-and-persistent-storage-verification).
@@ -58,7 +60,9 @@ Pinned installer source and [official installation environment variable document
 
 <a id="4-run-awx-006-r01"></a>
 
-## 4. Run AWX-006 R02
+<a id="4-run-awx-006-r02"></a>
+
+## 4. Run AWX-006 R03
 
 **Execution location:** Physical Hyper-V host, elevated Windows PowerShell 5.1 x64, under the Windows installation account. The Ubuntu VM must be running. Use the approved dedicated 100 GiB or larger database disk with at least 80 GiB available space. The target IPv4 must remain unchanged through this milestone; stop for review if the address changes.
 
@@ -84,7 +88,7 @@ Execute the same launcher once per activity. It identifies the next incomplete s
     $baseUri = 'https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/'
     $relativePath = 'documentation/installation/installation-runbook-scripts/'
     $files = @(
-        @{ Name = 'AWX-006-R02.ps1'; Commit = 'b7278e150e864dc75c85c33c54d2c2ee79fea0c8'; SHA256 = '94949EEC224F084D4D6B7E6934954A35C8C50098EADEFBDF026C10A2D7C278FB' }
+        @{ Name = 'AWX-006-R03.ps1'; Commit = 'c1f7411e82c6e96a8bea21efd4f6c40044fd55c1'; SHA256 = '8A5B9C01F92A217A24AEB8ED8534431F833486707725DEE6F1E277868333496C' }
         @{ Name = 'AWX-006-Guest-R02.sh'; Commit = 'dc62ce6c3b397fb913fc12f06b692292081c1bce'; SHA256 = '146DCF363473A20749EB945BD545D996D4803809912FA36706D8F644D6EC1ABB' }
     )
     $dir = Join-Path $env:TEMP ('AWX-006-' + [guid]::NewGuid().ToString('N'))
@@ -98,7 +102,7 @@ Execute the same launcher once per activity. It identifies the next incomplete s
                 throw "Checksum mismatch: $($source.Name)"
             }
         }
-        $controller = Join-Path $dir 'AWX-006-R02.ps1'
+        $controller = Join-Path $dir 'AWX-006-R03.ps1'
         $guest = Join-Path $dir 'AWX-006-Guest-R02.sh'
         $tokens = $null
         $errors = $null
@@ -111,7 +115,7 @@ Execute the same launcher once per activity. It identifies the next incomplete s
                 throw "Pre-execution checksum mismatch: $($source.Name)"
             }
         }
-        Write-Host 'AWX-006 R02 script integrity and PowerShell syntax: PASS'
+        Write-Host 'AWX-006 R03 script integrity and PowerShell syntax: PASS'
         & $controller -GuestScriptPath $guest
     } finally {
         Remove-Item -LiteralPath $dir -Recurse -Force
@@ -119,7 +123,7 @@ Execute the same launcher once per activity. It identifies the next incomplete s
 }
 ```
 
-For a new installation, complete **AWX-006.1** first and review the output. If R01 Steps 1–4 passed and Step 5 failed with `Running service executable differs`, leave K3s running and use this R02 launcher to resume Step 5. Do not repeat the installation or remove pending markers. Repeat the same launcher for steps 2–7. Authorize each acquisition or state-changing activity when prompted. The completion marker is `=== END AWX-006 R02 | Step n | PASS ===`. Do not treat failure or cancellation as completion.
+For a new installation, complete **AWX-006.1** first and review the output. R03 accepts only the corrected chain and matching R03 evidence, including its existing guarded verification-only Step 5 recovery. For historical R01/R02 evidence use the archived procedure; do not repeat installation or remove pending markers. Repeat the same launcher for steps 2–7. Authorize each acquisition or state-changing activity when prompted. The completion marker is `=== END AWX-006 R03 | Step n | PASS ===`. Do not treat failure or cancellation as completion.
 
 ## 5. Installation activities
 
@@ -178,6 +182,6 @@ Authorize graceful restart; verify a new boot, automatic mount, prerequisites, K
 
 The controller retains AWX-006-Step-01.json through AWX-006-Step-07.json in the existing installation Verification directory. Step 2 stores verified artifacts and Manifest.json in the installation-specific K3s-R01-<run token> directory; retain these until subsequent verification. Guest evidence and root-owned artifacts are under /var/lib/secureheadway-awx-006/<VM-ID>/. A failed or interrupted configuration change leaves a host and/or guest pending marker; do not delete these, overwrite existing files, bypass SSH trust or repeat the mutation to make a test pass. An interrupted acquisition retains its partial artifact directory for review. No automatic rollback, forced power off, destructive disk operation or AWX deployment is performed. After all steps pass, rerunning reports previous completion, not fresh verification.
 
-**R02 Step 5 recovery:** R01 Step 5 started K3s but incorrectly required the active executable to be the launcher. A read-only diagnostic confirmed the expected extracted runtime and healthy API, node, system pods and mount. R02 preserves completed R01 records and rechecks the manifest, VM, storage, guest identity and matching pending start markers. Only an already-enabled, active service on the same boot as the dependency evidence may resume. The operator authorizes verification; no restart, reinstall or service enablement is repeated. The original guest and host pending bytes are archived before the respective pending markers are removed after successful evidence publication. Other interrupted steps remain blocked for review. The artifact directory and manifest retain their R01 format for continuity.
+**Historical R02 Step 5 recovery (archived revision set):** R01 Step 5 started K3s but incorrectly required the active executable to be the launcher. A read-only diagnostic confirmed the expected extracted runtime and healthy API, node, system pods and mount. R02 preserves completed R01 records and rechecks the manifest, VM, storage, guest identity and matching pending start markers. Only an already-enabled, active service on the same boot as the dependency evidence may resume. The operator authorizes verification; no restart, reinstall or service enablement is repeated. The original guest and host pending bytes are archived before the respective pending markers are removed after successful evidence publication. Other interrupted steps remain blocked for review. The artifact directory and manifest retain their R01 format for continuity.
 
 Development validation: Bash syntax and embedded Python compilation PASS. Isolated fixtures passed for checksum syntax and digest rejection (HTML, duplicate, malformed, wrong filename, mismatch); ELF64 amd64 identity; generated storage guard with mocked valid, wrong UUID/type/mode/source, duplicate UUID and absent partition inputs; approved StorageClass/PV specifications; compressed transport and correct/incorrect hash wrapper; host/guest pin, stage and evidence consistency. These are not live host, block-device, Kubernetes readiness, download or SCP tests. Windows PowerShell syntax is checked by the launcher. R01 Steps 1–4 passed in the reference environment. R02 adds passing synthetic fixtures for embedded Zstandard archive/runtime derivation, wrong/duplicate/truncated archive rejection, missing/duplicate member rejection, and pending-start identity validation (wrong stage/status/attempt/boot/VM/version rejected). No live R02 PowerShell, real release archive, Hyper-V or Kubernetes recovery execution was available during development; the operator must validate R02 Step 5 and remaining steps in the reference environment.

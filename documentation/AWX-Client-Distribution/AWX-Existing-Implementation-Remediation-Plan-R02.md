@@ -3,6 +3,8 @@
 
 Revision R02 | 2026-12-27 | Approved remediation planning baseline — implementation and runtime validation pending. Supersedes the proposed conservative RAM/OS minimums in R01.
 
+> **Subsequent scope decision (2026-12-27):** The operator explicitly rejected CD-F02.2 (database default/planning correction) and CD-F03.3 (new early database minimum), and approved the other five proposed corrections. The original R02 text below remains the historical planning baseline; its database change proposals are superseded by the [AWX-CD-001A.2 implementation record](AWX-CD-001A.2-Configuration-and-Capacity-Remediation-Implementation-R01.md). Existing database defaults, configured range, storage checks, downstream AWX-006 gate and fixed PV design are unchanged. Neither excluded finding is closed.
+
 ### 1. Objective and authority
 
 User approved continuing AWX-CD-001A (existing implementation remediation). This first subactivity establishes the remediation plan and acceptance criteria based on AWX-CD-001 R01. Correct the authoritative AWX installation before extraction/distribution; preserve previously approved REL-001–009, CLIENT-001–013, software lifecycle governance and historical acceptance. Keep development GitHub commit/path/checksum retrieval temporarily; AWX-CD-002 is the separate release resolver work. No modifications to reference infrastructure, source code, production state, credentials, trust, or repository during planning. No change to separately approved PKI sequencing assumed; coordinate AWX-010 overlap with PKI-004 before execution.

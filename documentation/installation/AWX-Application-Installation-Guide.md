@@ -1,8 +1,10 @@
 # AWX Application Installation Guide
 
+> **AWX-CD-001A.2 fresh-install revision set:** Use this revised controller only with the corrected fresh-install evidence chain. Reference and partially completed installations retain their original compatible revisions and evidence; see the [archived guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/62ef54b0ef8d6b52b84046eea18192e274182fbe/documentation/installation/AWX-Application-Installation-Guide.md). Do not mix revision sets. Offline source-contract checks passed; native Windows PowerShell 5.1 parsing and clean end-to-end runtime validation remain pending.
+
 [Return to Section 11](AWX-Installation-Runbook.md#11-deploy-awx-and-postgresql-awx-008)
 
-**Status: R01 Steps 1–4 and R02 Steps 5–6 PASS. R02 Step 7 stopped before NGINX installation because the approved package revision was no longer available. R03 is the current launcher for new installations and guarded Step 7 continuation; R03 live verification pending.**
+**Historical reference status: R01 Steps 1–4, R02 Steps 5–6, R03 Steps 7–8 passed (see validation history below). R04 is the corrected fresh-install launcher; revised runtime verification pending.**
 
 ## 1. Overview
 
@@ -37,25 +39,26 @@ The following public image references were retrieved on 2026-12-26; the captured
 
 Trust limits: official registry HTTPS and content digests are used, not publisher signature or vulnerability attestations. AWX 24.6.1 and Operator 2.19.1 are aged releases. Compatibility with the target Kubernetes release must be established by the actual reference test; no production-support or security-certification claim. NGINX package trust is through the existing trusted Ubuntu archive keyring and signed package checksums; dependencies are reviewed from the current signed APT plan, not individually frozen here. If the pinned release is unavailable or packages would be removed/upgraded, stop for review rather than substitute software.
 
-## 3. Run AWX-008 R03
+## 3. Run AWX-008 R04
 
-On the physical Hyper-V host, open elevated Windows PowerShell 5.1 x64 using the same Windows account as the installation. The VM must be running. AWX-007 must have passed. Keep the verified installation configuration and evidence; R03 uses those artifacts instead of asking for the VM name, address, SSH key or disk path again.
+On the physical Hyper-V host, open elevated Windows PowerShell 5.1 x64 using the same Windows account as the installation. The VM must be running. AWX-007 must have passed. Keep the verified installation configuration and evidence; R04 uses those artifacts instead of asking for the VM name, address, SSH key or disk path again.
 
-For the reference installation with six completed activities, leave the VM and AWX running. R03 accepts matching R01 Steps 1–4 and R02 Steps 5–6 and resumes pending Step 7 only after validating the prior pending records and confirming NGINX was not installed or configured. R03 retains the original R02 APT files and archives the pending records before proceeding with a fresh isolated APT list. If the recovery fails, stop; do not replay it or remove the archives. No redeployment, restart or unmount. Run the **same launcher once per activity**. Continue only after the current step reports PASS. Read the displayed approvals and enter credentials only at native SSH/sudo prompts. Do not remove pending markers or repeat a failed mutation. Stop and preserve the transcript for review.
+For a fresh R04 installation, begin at Step 1. R04 accepts only the corrected new evidence lineage. If a pending mutation exists, stop and preserve the records; R02-specific HTTPS recovery remains available only in the archived R03 procedure. Do not redeploy, restart, unmount, remove pending markers or repeat a failed mutation. Run the **same launcher once per activity**. Continue only after the current step reports PASS. Read displayed approvals and enter credentials only at native SSH/sudo prompts.
 
 <a id="run-awx-008-r01"></a>
 <a id="run-awx-008-r02"></a>
 <a id="run-awx-008-r03"></a>
+<a id="run-awx-008-r04"></a>
 
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
-    $commit = 'ced21bf8018c8f35e8529d38dfef34bd73b13a13'
+    $commit = 'c1f7411e82c6e96a8bea21efd4f6c40044fd55c1'
     $base = "https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/$commit/documentation/installation/installation-runbook-scripts"
     $dir = Join-Path $env:TEMP ('AWX-008-' + [guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Path $dir | Out-Null
     $pins = @{
-        'AWX-008-R03.ps1' = 'BF4BC61C6F1654005C2AACF3FF9D93342E7DBEC202D4018910D8AED167893DB3'
+        'AWX-008-R04.ps1' = '9754EC9AD6F91C3F3885128ECAC09E3DD9F5CAC3310A34450489675F6F5D244B'
         'AWX-008-Guest-R03.sh' = '089E54223208447E3C15D411BB90F510289762C4BE65DC0AB8F6F2997698BC0D'
     }
     try {
@@ -66,7 +69,7 @@ For the reference installation with six completed activities, leave the VM and A
                 throw "Checksum mismatch: $name"
             }
         }
-        $controller = Join-Path $dir 'AWX-008-R03.ps1'
+        $controller = Join-Path $dir 'AWX-008-R04.ps1'
         $guest = Join-Path $dir 'AWX-008-Guest-R03.sh'
         $tokens = $null; $errors = $null
         $null = [System.Management.Automation.Language.Parser]::ParseFile($controller,[ref]$tokens,[ref]$errors)
@@ -76,7 +79,7 @@ For the reference installation with six completed activities, leave the VM and A
                 throw "Pre-execution checksum mismatch: $name"
             }
         }
-        Write-Host 'AWX-008 R03 script integrity and PowerShell syntax: PASS'
+        Write-Host 'AWX-008 R04 script integrity and PowerShell syntax: PASS'
         & $controller -GuestScriptPath $guest
     } finally { Remove-Item -LiteralPath $dir -Recurse -Force }
 }
@@ -114,7 +117,7 @@ Recheck approved image references, the stored manifest and prior availability. A
 
 ### AWX-008.5 — Verify PostgreSQL and persistent storage
 
-Verify the specific 80 GiB PVC is Bound to the verified PV, the PostgreSQL StatefulSet uses that claim, and its data is on the dedicated ext4 filesystem. Check the PostgreSQL container image and readiness. R03 also compares every mount of the verified database device against the live PostgreSQL pod UID, Bound PV/PVC, StatefulSet owner, container volume references and kernel filesystem roots. The primary mount must have root `/`, the local-volume bind root `/data`, and the verified init/postgres subpaths root `/data/data`. Reject any unrelated, duplicate, wrong-device/root or read-only mount; require all expected mounts at database readiness. Retain is not backup. A PV size is a Kubernetes capacity declaration, not a filesystem quota.
+Verify the specific 80 GiB PVC is Bound to the verified PV, the PostgreSQL StatefulSet uses that claim, and its data is on the dedicated ext4 filesystem. Check the PostgreSQL container image and readiness. The unchanged R03 guest also compares every mount of the verified database device against the live PostgreSQL pod UID, Bound PV/PVC, StatefulSet owner, container volume references and kernel filesystem roots. The primary mount must have root `/`, the local-volume bind root `/data`, and the verified init/postgres subpaths root `/data/data`. Reject any unrelated, duplicate, wrong-device/root or read-only mount; require all expected mounts at database readiness. Retain is not backup. A PV size is a Kubernetes capacity declaration, not a filesystem quota.
 
 <a id="awx-008-step-6"></a>
 
@@ -126,9 +129,9 @@ Check AWX resource reconciliation, web/task workloads, migration job, expected i
 
 ### AWX-008.7 — Configure NGINX and HTTPS access
 
-Review the discovered LAN subnet and signed Ubuntu package plan. Install the approved NGINX and nginx-common version 1.24.0-2ubuntu7.23 only if no conflicting listener, package or configuration exists. This is an Ubuntu 24.04 Noble package revision, not an OS upgrade. R03 refreshes signed metadata, displays bounded APT errors, simulates the exact versions and rejects removals or upgrades before asking for package-plan approval. Create a non-CA server certificate with guest IP SAN, keep the private key root-only on Ubuntu, and configure NGINX on the guest IPv4 address at port 443. No HTTP listener, firewall changes, public ingress or tunnel. Verify certificate identity and HTTPS API locally. Export only the public certificate to the host's installation Verification directory.
+Review the discovered LAN subnet and signed Ubuntu package plan. Install the approved NGINX and nginx-common version 1.24.0-2ubuntu7.23 only if no conflicting listener, package or configuration exists. This is an Ubuntu 24.04 Noble package revision, not an OS upgrade. The unchanged R03 guest refreshes signed metadata, displays bounded APT errors, simulates the exact versions and rejects removals or upgrades before asking for package-plan approval. Create a non-CA server certificate with guest IP SAN, keep the private key root-only on Ubuntu, and configure NGINX on the guest IPv4 address at port 443. No HTTP listener, firewall changes, public ingress or tunnel. Verify certificate identity and HTTPS API locally. Export only the public certificate to the host's installation Verification directory.
 
-Follow the [AWX Web Access Configuration Guide](AWX-Web-Access-Configuration-Guide.md) before proceeding to Step 8. Another CA-issued or customer-provided certificate is a separate reviewed change, not an R03 option.
+Follow the [AWX Web Access Configuration Guide](AWX-Web-Access-Configuration-Guide.md) before proceeding to Step 8. Another CA-issued or customer-provided certificate is a separate reviewed change, not an R04 option.
 
 <a id="awx-008-step-8"></a>
 

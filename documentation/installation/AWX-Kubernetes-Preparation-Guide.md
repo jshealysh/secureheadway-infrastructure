@@ -1,5 +1,7 @@
 # AWX Kubernetes Preparation Guide
 
+> **AWX-CD-001A.2 fresh-install revision set:** Use this revised controller only with the corrected fresh-install evidence chain. Reference and partially completed installations retain their original compatible revisions and evidence; see the [archived guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/62ef54b0ef8d6b52b84046eea18192e274182fbe/documentation/installation/AWX-Kubernetes-Preparation-Guide.md). Do not mix revision sets. Offline source-contract checks passed; native Windows PowerShell 5.1 parsing and clean end-to-end runtime validation remain pending.
+
 [Return to the AWX Installation Runbook](AWX-Installation-Runbook.md#8-prepare-ubuntu-for-kubernetes-awx-005)
 
 ## 1. Overview
@@ -8,7 +10,7 @@ AWX-005 prepares the dedicated Ubuntu VM for single-node K3s. It disables swap a
 
 ## 2. Prerequisites
 
-- AWX-003V R06 and AWX-004 R02 Step 7 have passed for the same installation.
+- AWX-003V R07 and AWX-004 R03 Step 7 have passed for the same installation.
 - Ubuntu is running; the dedicated PostgreSQL filesystem is mounted at `/var/lib/awx-postgresql`.
 - Use elevated Windows PowerShell 5.1 x64 on the physical Hyper-V host, under the installation Windows account.
 - Retain the installation configuration, verification records and installation-specific SSH trust. Use the existing key or password authentication.
@@ -17,7 +19,9 @@ AWX-005 prepares the dedicated Ubuntu VM for single-node K3s. It disables swap a
 
 Do not rerun the original OS-only AWX-003V checks after adding the database disk. The launcher checks the saved AWX-003V and AWX-004 evidence, the current Hyper-V VM and disks, and guest storage UUIDs.
 
-## 3. Run AWX-005 R01
+<a id="3-run-awx-005-r01"></a>
+
+## 3. Run AWX-005 R02
 
 **Execution location:** Hyper-V host, elevated Windows PowerShell 5.1 x64.
 
@@ -45,7 +49,7 @@ The launcher retrieves immutable copies of both scripts, checks SHA-256, parses 
     $baseUri = 'https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/'
     $relativePath = 'documentation/installation/installation-runbook-scripts/'
     $files = @(
-        @{ Name = 'AWX-005-R01.ps1'; Commit = 'a471da0346e90c749a428fe78a0d1c0a9bc99afa'; SHA256 = '09A00C306BC06E13792C2264562DF0F18F251D4086B3C055DB791D44D4A9BBBB' }
+        @{ Name = 'AWX-005-R02.ps1'; Commit = 'c1f7411e82c6e96a8bea21efd4f6c40044fd55c1'; SHA256 = 'FDD14B4E9952597564ED7104AC9AAF098335445A1CEF506FB45EA8008AE4D008' }
         @{ Name = 'AWX-005-Guest-R01.sh'; Commit = '0adf896119cc7e04d814437c8ce949047791f9b0'; SHA256 = 'ADA5852A2012C21C490E46B53BAF62D440B02BE06E7AACC3084265787D93B1B3' }
     )
     $dir = Join-Path $env:TEMP ('AWX-005-' + [guid]::NewGuid().ToString('N'))
@@ -59,7 +63,7 @@ The launcher retrieves immutable copies of both scripts, checks SHA-256, parses 
                 throw "Checksum mismatch: $($source.Name)"
             }
         }
-        $controller = Join-Path $dir 'AWX-005-R01.ps1'
+        $controller = Join-Path $dir 'AWX-005-R02.ps1'
         $guest = Join-Path $dir 'AWX-005-Guest-R01.sh'
         $tokens = $null
         $errors = $null
@@ -72,7 +76,7 @@ The launcher retrieves immutable copies of both scripts, checks SHA-256, parses 
                 throw "Pre-execution checksum mismatch: $($source.Name)"
             }
         }
-        Write-Host 'AWX-005 R01 script integrity and PowerShell syntax: PASS'
+        Write-Host 'AWX-005 R02 script integrity and PowerShell syntax: PASS'
         & $controller -GuestScriptPath $guest
     } finally {
         Remove-Item -LiteralPath $dir -Recurse -Force
@@ -80,7 +84,7 @@ The launcher retrieves immutable copies of both scripts, checks SHA-256, parses 
 }
 ```
 
-Complete **AWX-005.1** first and review the output. Repeat the same launcher for steps 2–5. Each configuration-changing step requests authorization. A completed step ends with `=== END AWX-005 R01 | Step n | PASS ===`. A cancelled or failed step is not completion.
+Complete **AWX-005.1** first and review the output. Repeat the same launcher for steps 2–5. Each configuration-changing step requests authorization. A completed step ends with `=== END AWX-005 R02 | Step n | PASS ===`. A cancelled or failed step is not completion.
 
 ## 4. Installation activities
 

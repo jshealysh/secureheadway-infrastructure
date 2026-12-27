@@ -1,5 +1,7 @@
 # Secure Headway — AWX Host Preparation Guide
 
+> **AWX-CD-001A.2 fresh-install revision set:** These active launchers use the corrected fresh-install evidence chain (R10 readiness, R08 VM preparation, R07 verification and subsequent revised controllers). Reference and partially completed installations must retain their original compatible revisions and evidence; see the [archived guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/62ef54b0ef8d6b52b84046eea18192e274182fbe/documentation/installation/AWX-Host-Preparation-Guide.md). Do not mix revision sets. Offline source-contract checks passed; native Windows PowerShell 5.1 parsing and clean end-to-end installation of the revised set remain pending. Each launcher performs its own hash and syntax checks before execution.
+
 This supporting guide is optional for administrators with an existing, verified Hyper-V host. Follow the applicable procedures if preparing a new host or if host readiness is uncertain.
 
 Existing, applicable verification results may be reused. References below to completing host checks can be satisfied by current, applicable results; repeat checks when relevant host conditions change or results are uncertain. Required prerequisites, unresolved blocking hardware findings and installation safety checks must still be addressed. Configuration-changing actions require separate authorization.
@@ -510,30 +512,36 @@ Copy and execute as published. ComputerName is automatically discovered; indepen
 GUI management client reported but not separately required. Empty VM/switch inventories are valid. Cmdlet discovery does not test creation operations. Restart indicators are not exhaustive. No configuration changes or VM startup by caller. Stop on failure and review. Status: existing-host runtime verified; fresh-host installation and negative-path testing pending.
 
 
-## AWX-001.6 R01 — Hyper-V host configuration verification
+<a id="awx-0016-r01--hyper-v-host-configuration-verification"></a>
 
-Target: independently confirmed physical Windows Hyper-V host, elevated Windows PowerShell 5.1. Complete AWX-001.2–5 and resolve blocking findings. HTTPS access to GitHub and writable temporary directory required. Read-only discovery; no creation, changes or restarts. ComputerName is automatically discovered; ExecutionApproved defaults true, false optionally prepares only. Proposed planning values in executable: ubuntu-awx-02, 4 vCPU, 12 GiB RAM, 80 GiB OS and 40 GiB database disk. These are reference planning values, not approved provisioning inputs.
+<a id="awx-0016-r02--hyper-v-host-configuration-verification"></a>
 
-Review default VM/VHD paths and existence, disk/partition/volume mapping, free capacity on each selected volume with overhead, external switch and physical adapter association, MAC allocation range and existing VM adapter MACs, name availability and memory/CPU snapshot. Default paths need not be selected; missing defaults require review. Do not pool free space across volumes. A separate virtual disk does not imply separate physical media. Confirm selected storage paths and permissions before provisioning. External switch must exist for this gate; if absent, stop and obtain separate authorization for network configuration. Adapter status, teaming and actual LAN connectivity require manual review. Local VM MAC inventory does not establish LAN-wide uniqueness; check router reservations and approved inventory before selecting IP/MAC. Startup memory sum is not maximum dynamic memory usage; preserve host overhead and concurrent workload restrictions. No final placement or network identity approval implied by collection PASS.
+## AWX-001.6 R02 — Hyper-V host configuration verification
+
+Target: independently confirmed physical Windows Hyper-V host, elevated Windows PowerShell 5.1. Complete AWX-001.2–5 and resolve blocking findings. HTTPS access to GitHub and writable temporary directory required. Read-only discovery; no creation, changes or restarts. ComputerName is automatically discovered; ExecutionApproved defaults true, false optionally prepares only. Proposed planning values in executable: 4 vCPU, 12 GiB startup RAM, 8 GiB additional host reserve, 80 GiB OS and unchanged 40 GiB database disk planning value. No fixed VM name is required. These are planning values, not approved provisioning inputs or evidence of end-to-end capacity; AWX-002 and AWX-003 verify the selected VM name and actual allocated resources.
+
+Review default VM/VHD paths and existence, disk/partition/volume mapping, free capacity on each selected volume with overhead, external switch and physical adapter association, MAC allocation range and existing VM adapter MACs, existing VM names and memory/CPU snapshot. Default paths need not be selected; missing defaults require review. Do not pool free space across volumes. A separate virtual disk does not imply separate physical media. Confirm selected storage paths and permissions before provisioning. External switch must exist for this gate; if absent, stop and obtain separate authorization for network configuration. Adapter status, teaming and actual LAN connectivity require manual review. Local VM MAC inventory does not establish LAN-wide uniqueness; check router reservations and approved inventory before selecting IP/MAC. Startup memory sum is not maximum dynamic memory usage; preserve host overhead and concurrent workload restrictions. No final placement or network identity approval implied by collection PASS.
 
 ### Immutable associated files
 
 | File | Commit | SHA-256 |
 |---|---|---|
-| AWX-001.6-R01.ps1 | `50e930ad1a7c42e362369d2322121c184bf81334` | `41AC5039E7C6902E72C8A116BC7132C6C6F288F2765ED69C417217DB7B325AF7` |
-| AWX-001.6.1-R01.ps1 | `0c9b55f5f872e874631dfbaf26b057afc9c219cf` | `9F8FA0DD926B3DDE6094823112EB8AC73303B1BDFF139E88D9D3D16C54EEF5D4` |
+| AWX-001.6-R02.ps1 | `c1f7411e82c6e96a8bea21efd4f6c40044fd55c1` | `67C504392C3295461B36BF0BBA1A779D8D9F31409FC5BBE6C77EAFA748A97CE5` |
+| AWX-001.6.1-R02.ps1 | `fa00cad1b36379960307da782c86a34438e5adab` | `EC3F1E8B7F505C69F92B8E40ECC0AB0A87D4E4E2EC50C37CF9CAA653517DD437` |
 
-### AWX-001.6.2 R01 — Customer caller
+<a id="awx-00162-r01--customer-caller"></a>
+
+### AWX-001.6.2 R02 — Customer caller
 
 Copy and execute the complete block as published; no edits or separate preparation run required. Keep release metadata unchanged.
 
 ```powershell
 & {
-    # AWX-001.6.2 R01 - Customer caller for the verified invocation.
+    # AWX-001.6.2 R02 - Customer caller for the verified invocation.
     # Run locally in elevated Windows PowerShell 5.1 on the physical host.
     $ErrorActionPreference = 'Stop'
     $status = 'FAIL'
-    Write-Host '=== BEGIN AWX-001.6.2 R01 | Windows host ==='
+    Write-Host '=== BEGIN AWX-001.6.2 R02 | Windows host ==='
     try {
         # 1. Automatically discover the local NetBIOS name; do not edit it.
         # This is an observation, not independent target proof.
@@ -558,14 +566,14 @@ Copy and execute the complete block as published; no edits or separate preparati
         if ($ExecutionApproved -isnot [bool]) { throw 'ExecutionApproved must be Boolean.' }
 
         # 3. RELEASE METADATA - fixed values; never substitute a moving branch.
-        $SourceCommit = '0c9b55f5f872e874631dfbaf26b057afc9c219cf'
-        $RelativePath = 'documentation/installation/installation-runbook-scripts/AWX-001.6.1-R01.ps1'
-        $ExpectedSHA256 = '9F8FA0DD926B3DDE6094823112EB8AC73303B1BDFF139E88D9D3D16C54EEF5D4'
+        $SourceCommit = 'fa00cad1b36379960307da782c86a34438e5adab'
+        $RelativePath = 'documentation/installation/installation-runbook-scripts/AWX-001.6.1-R02.ps1'
+        $ExpectedSHA256 = 'EC3F1E8B7F505C69F92B8E40ECC0AB0A87D4E4E2EC50C37CF9CAA653517DD437'
         $Url = "https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/$SourceCommit/$RelativePath"
 
         # 4. Download exact bytes to a unique temporary file, without editing.
         $InvocationPath = Join-Path $env:TEMP (
-            'AWX-001.6.1-R01-' + [guid]::NewGuid().ToString() + '.ps1'
+            'AWX-001.6.1-R02-' + [guid]::NewGuid().ToString() + '.ps1'
         )
         Invoke-WebRequest -Uri $Url -OutFile $InvocationPath -UseBasicParsing
         Write-Host "Invocation commit: $SourceCommit"
@@ -599,7 +607,7 @@ Copy and execute the complete block as published; no edits or separate preparati
         if ($ExecutionApproved) { $status = 'EXECUTION PASS' }
         else { $status = 'PREPARATION PASS' }
     } finally {
-        Write-Host "=== END AWX-001.6.2 R01 | Windows host | $status ==="
+        Write-Host "=== END AWX-001.6.2 R02 | Windows host | $status ==="
     }
 }
 ```
@@ -612,11 +620,11 @@ Copy and execute the complete block as published; no edits or separate preparati
 | HC-V02 | Default paths and MAC range discovered; review path existence |
 | HC-V03 | Disk/partition/volume mapping and capacity reviewed; final placement pending approval |
 | HC-V04 | External switch present; physical adapter association reviewed |
-| HC-V05 | Proposed VM name absent; existing VM adapter MAC inventory reviewed |
-| HC-V06 | Current CPU/RAM snapshot and concurrent workload restrictions reviewed |
+| HC-V05 | Existing VM name and adapter MAC inventory reviewed; actual selected name validated in AWX-002 and AWX-003 |
+| HC-V06 | Current CPU/RAM snapshot, necessary host floors (4 logical processors, 9 GiB available including minimum reserve), recommendation warning and concurrent workload restrictions reviewed |
 | HC-V07 | Final placement, network identity and resource approval explicitly tracked before provisioning |
 
-Expected executable PASS and both outer EXECUTION PASS markers; review all actual observations. Collection PASS is not final provisioning readiness. Stop on failure. Keep actual inventory private. Status: existing-host runtime verified; final placement approval and negative-path validation pending.
+Expected executable PASS and both outer EXECUTION PASS markers; review all actual observations. Collection PASS is not final provisioning readiness. Stop on failure. Keep actual inventory private. Historical R01 existing-host runtime verified; R02 clean-host execution, final placement and negative-path validation pending.
 
 
 ## AWX-001.8 — Final host preparation and configuration planning
@@ -801,19 +809,19 @@ AWX-001.8 collects host and network planning values using the following instruct
 
 ### AWX-001.8.1 — Review prerequisite verification results
 
-Complete AWX-001.1–001.6 using the applicable host paths. Review the actual outputs, not just the outer PASS markers. Confirm the intended physical host, supported Windows edition, active Hyper-V and management tools, absence of reported pending restart indicators, healthy reported storage, adequate resources, available external switch and unused proposed VM name. Review hardware event findings if applicable. AWX-001.7 is internal publication/evidence review; customers need not reproduce it. If a required check fails, return to that procedure and resolve the cause before continuing. A successful inventory query is not proof of hardware stability. Unresolved instability or unexplained recurring critical errors that could affect installation require investigation; do not proceed with a known blocking issue. Refresh AWX-001.6 if hardware, VM inventory or workload state changes.
+Complete AWX-001.1–001.6 using the applicable host paths. Review the actual outputs, not just the outer PASS markers. Confirm the intended physical host, supported Windows edition, active Hyper-V and management tools, absence of reported pending restart indicators, healthy reported storage, adequate resources, available external switch and existing VM inventory. Select and verify an unused customer VM name during configuration and provisioning. Review hardware event findings if applicable. AWX-001.7 is internal publication/evidence review; customers need not reproduce it. If a required check fails, return to that procedure and resolve the cause before continuing. A successful inventory query is not proof of hardware stability. Unresolved instability or unexplained recurring critical errors that could affect installation require investigation; do not proceed with a known blocking issue. Refresh AWX-001.6 if hardware, VM inventory or workload state changes.
 
 ### AWX-001.8.2 — Determine CPU and memory allocation
 
-Use Logical processors, Installed RAM GiB, Available RAM GiB and the existing VM inventory from AWX-001.6. The reference starting configuration for a small local AWX controller is 4 vCPU and 12 GiB static memory, not a universal minimum or production sizing guarantee. Select resources based on expected concurrent jobs, execution environments, database activity and other host workloads. Do not allocate more vCPUs to the new VM than available logical processors; assess concurrent CPU demand separately because logical processor count alone does not guarantee performance.
+Use Logical processors, Installed RAM GiB, Available RAM GiB and the existing VM inventory from AWX-001.6. The recommended starting configuration for a small local AWX controller is 4 vCPU and 12 GiB static memory, not a production sizing guarantee. The existing full AWX application requires at least four processors and 8 GiB guest-visible memory. An allocation below 8 GiB cannot meet that memory threshold; 8 GiB configured is not guaranteed to be usable guest memory. AWX-003V verifies actual guest CPU, MemTotal and available root space. 12 GiB is a recommendation, not a minimum. Select resources based on expected concurrent jobs, execution environments, database activity and other host workloads. Do not allocate more vCPUs to the new VM than available logical processors; assess concurrent CPU demand separately because logical processor count alone does not guarantee performance.
 
-Calculate estimated remaining available memory = currently available RAM minus proposed AWX startup RAM. Example: 48 GiB available minus 12 GiB = 36 GiB before additional VM overhead and future workload growth. Choose a reserve for Windows, Hyper-V overhead and expected workload growth; for illustration, a further 8 GiB reserve leaves 28 GiB for additional demand. This reserve is an example, not a prescribed minimum. For a separate concurrent-startup budget, add the startup memory of all VMs you intend to run together (including AWX) and allow for host memory and overhead; account for dynamic-memory maximums or realistic peak demand. Do not subtract already running VM allocations twice from current available memory. If the combined budget exceeds installed memory or the current available memory cannot accommodate AWX plus reserve, reduce concurrency, free resources or increase capacity before provisioning. Record practical workload restrictions in your local notes. Recheck capacity immediately before starting the new VM.
+Calculate estimated remaining available memory = currently available RAM minus proposed AWX startup RAM. Example: 48 GiB available minus 12 GiB = 36 GiB before additional VM overhead and future workload growth. Choose a reserve for Windows, Hyper-V overhead and expected workload growth; for illustration, a further 8 GiB reserve leaves 28 GiB for additional demand. The 8 GiB additional reserve is a recommendation, not a prescribed minimum; the existing configurable lower bound is 1 GiB. For a separate concurrent-startup budget, add the startup memory of all VMs you intend to run together (including AWX) and allow for host memory and overhead; account for dynamic-memory maximums or realistic peak demand. Do not subtract already running VM allocations twice from current available memory. If the combined budget exceeds installed memory or the current available memory cannot accommodate AWX plus reserve, reduce concurrency, free resources or increase capacity before provisioning. Record practical workload restrictions in your local notes. Recheck capacity immediately before starting the new VM.
 
 ### AWX-001.8.3 — Determine storage capacity and placement
 
 Use Get-Disk, Get-Partition and Get-Volume results already collected by AWX-001.6. Match DiskNumber to the partition DriveLetter and then the volume FreeGiB. Two drive letters do not necessarily represent separate physical disks. Select healthy online storage accessible to Hyper-V. Use 80 GiB OS and 40 GiB database VHDX as reference capacities. Allow for VM configuration, runtime files, installation media, checkpoints if any, growth and other workloads. Budget full configured disk capacity even for dynamically expanding VHDX. If both disks use one volume, budget at least 120 GiB plus overhead and reserve on that volume; if separate, budget 80 and 40 GiB plus respective overhead and reserve. Separate physical drives are optional and do not provide redundancy or backup.
 
-In File Explorer inspect the selected parent directories, existing VM folders and free space. In Hyper-V Manager inspect Hyper-V Settings > Virtual Hard Disks and Virtual Machines for defaults; you may choose other suitable locations. Example paths only: C:\Hyper-V\VMs\ubuntu-awx-02, C:\Hyper-V\Disks\ubuntu-awx-02-os.vhdx and E:\Hyper-V\Disks\ubuntu-awx-02-db.vhdx. Select distinct absolute paths, ensure intended parent storage is accessible to the host and Hyper-V service, and ensure no existing VM or VHDX will be overwritten. Do not create directories or change permissions here; R09 creates missing storage parents after confirmation, and actual access and collision checks belong to provisioning. If capacity or access is uncertain, choose another location or resolve the issue before provisioning. Attach only the OS disk during Ubuntu installation; the database disk is attached later in AWX-004.
+In File Explorer inspect the selected parent directories, existing VM folders and free space. In Hyper-V Manager inspect Hyper-V Settings > Virtual Hard Disks and Virtual Machines for defaults; you may choose other suitable locations. Example paths only: C:\Hyper-V\VMs\ubuntu-awx-02, C:\Hyper-V\Disks\ubuntu-awx-02-os.vhdx and E:\Hyper-V\Disks\ubuntu-awx-02-db.vhdx. Select distinct absolute paths, ensure intended parent storage is accessible to the host and Hyper-V service, and ensure no existing VM or VHDX will be overwritten. Do not create directories or change permissions here; R10 creates missing storage parents after confirmation, and actual access and collision checks belong to provisioning. If capacity or access is uncertain, choose another location or resolve the issue before provisioning. Attach only the OS disk during Ubuntu installation; the database disk is attached later in AWX-004.
 
 ### AWX-001.8.4 — Select the external virtual switch
 
@@ -835,7 +843,7 @@ Keep the following values in local working notes for use in AWX-002 and AWX-003.
 |---|---|
 | VM hostname | ubuntu-awx-02; choose unused valid hostname, use consistently |
 | Generation | 2 (UEFI) |
-| vCPU / startup RAM | 4 / 12 GiB static; section 8.2 |
+| vCPU / startup RAM | 4 / 12 GiB static recommended; 4 CPU minimum and actual guest-visible memory gate; section 8.2 |
 | OS / database disk | 80 / 40 GiB VHDX; section 8.3 |
 | VM directory / OS VHDX / database VHDX | Distinct absolute paths; section 8.3 |
 | Automatic checkpoints | Disabled for reference design; not a backup substitute |
