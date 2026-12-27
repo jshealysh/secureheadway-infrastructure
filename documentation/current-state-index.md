@@ -1,6 +1,8 @@
 # Current Checkpoint File Index
 
-> **Active continuation:** [PKI-001 planning completion and continuation (2026-12-27)](#2026-12-27--pki-001-planning-completion-and-continuation). The prior AWX planning snapshot and dated records below are historical; use the latest relevant checkpoint for current sequencing.
+> **Active PKI continuation:** [PKI-001 planning completion and continuation (2026-12-27)](#2026-12-27--pki-001-planning-completion-and-continuation). The independent AWX client-distribution planning workstream is tracked separately below; PKI sequencing is unchanged.
+>
+> **AWX client distribution continuation:** [AWX-CD-001A.1 accepted remediation plan (2026-12-27)](#2026-12-27--awx-client-distribution-assessment-and-remediation-planning). Use the latest relevant checkpoint for each workstream; earlier AWX reference-execution records remain historical.
 
 ## Overview
 
@@ -1733,3 +1735,21 @@ Operator approved PKI-001.1, PKI-001.2 (exact revised PKI-SCOPE-001 and PKI-SCOP
 - Cross-links added to governing architecture, implementation approach, client-independent design, Ansible README and documentation framework. Existing AWX-001–009 reference evidence, executable bytes, runbooks and historical checkpoints preserved. AWX-010 remains deferred with scoped readiness overlap only; SW-VERSION-001–014 design unchanged, SV-D02–14 and general AWX-TRANSITION-001 deferred. No full framework closure, release qualification or commercial readiness claim.
 
 **Next: PKI-002 — Detailed PKI architecture and software research.** Review CA hierarchy/identity and trust, internal DNS, key custody and lifecycle/recovery, software versions and verified upstream sources, minimum client inputs, component-resolution and documentation contracts. Maintain independent offline root, protected issuing identity/state, verified client-specific inputs and private output. Specific architecture/configuration and execution decisions require approval before provisioning PKI-003. Preserve `ubuntu-pki-01` and any existing trust/state if present; legacy availability still unverified. No infrastructure changes, downloads, AWX jobs, credentials, secrets or executable changes authorized or performed by planning.
+
+## 2026-12-27 — AWX client distribution assessment and remediation planning
+
+**AWX-CD-001: assessment completed. AWX-CD-001A.1: remediation plan R02 and governing principle accepted; publication authorized.** Baseline reviewed: `dcd64fe1feec075b757f3056fc3ee93d4a21c0db`. The assessment identified 35 currently referenced script candidates (35/35 documented SHA-256 pins verified), seven nested internal GitHub retrieval scripts, 22 inline launchers and gaps in clean client installation, configuration constraints, prerequisites, controller verification and independent recovery. Existing AWX-001–009 reference runtime evidence remains valid in its recorded scope; this is not clean-installation, recovery or release qualification.
+
+- [AWX-CD-001 — Existing Implementation Inventory and Dependency Assessment R01](AWX-Client-Distribution/AWX-Existing-Implementation-Inventory-and-Dependency-Assessment-R01.md) — baseline evidence, candidates, pins, dependencies and findings.
+- [AWX-CD-001A.1 — Existing Implementation Remediation Plan R02](AWX-Client-Distribution/AWX-Existing-Implementation-Remediation-Plan-R02.md) — approved planning baseline, prioritized activities, configuration governing principle, candidate change impact and acceptance gates.
+
+Approved governing principle:
+
+- **Default values** — recommended starting configuration that the customer can change.
+- **Minimum requirements** — technically justified constraints enforced by installation and verification scripts.
+- **Customer-specific values** — hostname, IP address, storage paths, network switch and other environment-specific settings.
+- **Discovered values** — information automatically collected from the customer's host.
+
+**Only modify scripts where a genuine deficiency or inconsistency exists.** Preserve valid defaults, configurable inputs, host discovery, accepted verification and historic evidence; do not treat the 12 GiB RAM or 80 GiB OS disk reference defaults as mandatory minima. Reconcile actual guest-visible RAM, free filesystem capacity, four-vCPU app gate and 100 GiB DB/80 GiB PV gate. The approved plan calls for AWX-CD-001A remediation, then AWX-CD-001B isolated corrected-development-baseline validation, before AWX-CD-002 release-local dependency resolution. This parallel planning checkpoint does not change the existing PKI-002 continuation, approved PKI/packaging sequencing or deferred software lifecycle implementation. No source changes, live host operations, AWX jobs or finding closures authorized by documentation publication.
+
+**Next AWX client-distribution activity: AWX-CD-001A.2 — Configuration and Capacity Remediation.** Review precise genuine defects and minimal script/documentation changes, including explicit upstream/downstream evidence revision compatibility before proposing implementation. Review technical limits and actual runtime validation; do not invent fixed configured-RAM or OS VHDX minimums. Preserve all reference AWX/PKI VMs. No script publication or infrastructure execution until the relevant remediation/target authorization.
