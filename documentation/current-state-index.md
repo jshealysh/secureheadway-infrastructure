@@ -2,7 +2,7 @@
 
 > **Active PKI continuation:** [PKI-001 planning completion and continuation (2026-12-27)](#2026-12-27--pki-001-planning-completion-and-continuation). The independent AWX client-distribution planning workstream is tracked separately below; PKI sequencing is unchanged.
 >
-> **AWX client distribution continuation:** [CLIENT-014 single installation implementation / AWX-CD-001A.4 review (2026-12-27)](#2026-12-27--client-014-single-installation-implementation). Use the latest relevant checkpoint for each workstream; earlier AWX reference-execution records remain historical.
+> **AWX client distribution continuation:** [AWX-CD-001A.4 dependency remediation (2026-12-27)](#2026-12-27--awx-cd-001a4-pinned-external-dependency-remediation). Use the latest relevant checkpoint for each workstream; earlier AWX reference-execution records remain historical.
 
 ## Overview
 
@@ -1782,3 +1782,14 @@ Approved governing principle:
 - [Existing implementation remediation plan R02](AWX-Client-Distribution/AWX-Existing-Implementation-Remediation-Plan-R02.md) and [release/distribution design](architecture/Infrastructure-Release-and-Distribution-Design.md) clarify that all approved corrections are made in the authoritative AWX implementation, verified before packaging, and reused in client distribution. AWX-CD-001B qualified development baseline and separate AWX-CD-002 release resolution remain required.
 
 **Current review: AWX-CD-001A.4 — Pinned External Dependency Remediation.** Read-only assessment and proposed CD-F05.1–05.5 presented; individual remediation approval remains pending. Apply approved remedies to current installation scripts/documentation, not a separate client installer. Do not interpret CLIENT-014 approval as approval of the proposed K3s archive, changed pins, code modifications or live dependency acquisition. Retain existing versions, SW-VERSION-001–014, SV-D02–14 deferral, rejected CD-F02.2/CD-F03.3, historical runtime evidence, protected reference infrastructure and PKI sequencing. No executable or infrastructure changes authorized by this governance decision.
+
+## 2026-12-27 — AWX-CD-001A.4 pinned external dependency remediation
+
+**Approved CD-F05.1–05.5 development implementation; native and release qualification pending.** CLIENT-014 single authoritative installation applies. No approved dependency version, sizing default, rejected A.2 scope, reference infrastructure, historical verification evidence or PKI sequencing changed. R02 early ISO exact pin after authentication; R05 K3s controller/R03 guest uses approved release-matched archive and checksum asset with exact identity and import verification controls; AWX-008 R06/R04 guest uses early signed NGINX exact-package simulation, rechecks before actual installation; existing Operator/AWX image checks and dependency versions retained.
+
+- [External dependency inventory](architecture/AWX-External-Dependencies.md): approved pins, trust, signed utility branches, controlled change and release security/availability gate.
+- [A.4 implementation record](AWX-Client-Distribution/AWX-CD-001A.4-Pinned-External-Dependency-Remediation-Implementation-R01.md): exact files and hashes, offline test evidence, limits.
+- [Current AWX runbook](installation/AWX-Installation-Runbook.md): coherent R02 ISO steps, R11/R09/R08 prior readiness/install/verification, R04/R03 storage/prereqs, AWX-006 R05, AWX-007 R05, AWX-008 R06, AWX-009 R04. [Archived A.3 runbook](https://github.com/jshealysh/secureheadway-infrastructure/blob/3a02314eb5d18762c95ff6a12d9100ade8f1381f/documentation/installation/AWX-Installation-Runbook.md) for its partial installations. Never mix revisions.
+- Source revision set 9a98ecd5cc529a0f52e7e3ae6798a39f9b816728; seven offline fixture tests and Bash/Python syntax PASS. No native Windows PowerShell parser/runtime, actual checksum/archive/binary, OCI import or no-fallback test, native APT or registry/image security qualification performed. Live sandbox metadata and actual image snapshot capacity require isolated qualification. No claim of end-to-end or client-release readiness.
+
+**Next: AWX-CD-001A.5 — AWX Smoke Job Remediation.** Review AWX-010 controller/project/job design and preserve scoped PKI-004 sequencing; approval required before controller configuration or job execution. Remaining A.6–A.8 then AWX-CD-001B corrected-baseline isolated validation; AWX-CD-002 independent packaging remains separate per REL-009. No actual client bundle created or source-repository independence claim.
