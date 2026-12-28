@@ -2,7 +2,7 @@
 
 > **Active PKI continuation:** [PKI-001 planning completion and continuation (2026-12-27)](#2026-12-27--pki-001-planning-completion-and-continuation). The independent AWX client-distribution planning workstream is tracked separately below; PKI sequencing is unchanged.
 >
-> **AWX client distribution continuation:** [AWX-CD-001A.3 new host preparation remediation (2026-12-27)](#2026-12-27--awx-cd-001a3-new-host-preparation-remediation). Use the latest relevant checkpoint for each workstream; earlier AWX reference-execution records remain historical.
+> **AWX client distribution continuation:** [CLIENT-014 single installation implementation / AWX-CD-001A.4 review (2026-12-27)](#2026-12-27--client-014-single-installation-implementation). Use the latest relevant checkpoint for each workstream; earlier AWX reference-execution records remain historical.
 
 ## Overview
 
@@ -1773,3 +1773,12 @@ Approved governing principle:
 - Source commit `e44a2fc6994f1d0a042bdbe683e11c9a52a008ef` adds nine PowerShell scripts and the A.3 offline test; five tests plus guest probe Bash parsing PASS; pins and documentation source contracts checked. Native PowerShell 5.1 syntax and host/guest installation/negative-path qualification not executed. Actual Git EXE not downloaded or Windows Authenticode verified. No universal compatibility claim.
 
 **Next work session: AWX-CD-001A.4 — Pinned External Dependency Remediation.** Review the approved upstream dependency pins, actual availability, authentication, security suitability, and failure/change handling before proposing specific corrections. Preserve reference VMs and no infrastructure execution without separate authorization. Complete remaining remediation, AWX-CD-001B qualification and AWX-CD-002 independent client release packaging per REL-009. The client bundle is not ready or created yet.
+
+## 2026-12-27 — CLIENT-014 single installation implementation
+
+**Approved governing principle — documentation decision only.** The operator approved CLIENT-014 verbatim: Secure Headway shall maintain a single authoritative AWX installation implementation for both internal use and customer distribution. Identified installation deficiencies shall be corrected and verified within the authoritative implementation before release packaging. Customer distribution shall reuse approved installation components without introducing separate installation logic, except where explicitly required for packaging, distribution or independent execution.
+
+- [Implementation Approach — CLIENT-014](SecureHeadway-Ansible-AWX-Implementation-Approach.md#2026-12-27--approved-single-installation-implementation-client-014) records the governing requirement alongside CLIENT-001–013.
+- [Existing implementation remediation plan R02](AWX-Client-Distribution/AWX-Existing-Implementation-Remediation-Plan-R02.md) and [release/distribution design](architecture/Infrastructure-Release-and-Distribution-Design.md) clarify that all approved corrections are made in the authoritative AWX implementation, verified before packaging, and reused in client distribution. AWX-CD-001B qualified development baseline and separate AWX-CD-002 release resolution remain required.
+
+**Current review: AWX-CD-001A.4 — Pinned External Dependency Remediation.** Read-only assessment and proposed CD-F05.1–05.5 presented; individual remediation approval remains pending. Apply approved remedies to current installation scripts/documentation, not a separate client installer. Do not interpret CLIENT-014 approval as approval of the proposed K3s archive, changed pins, code modifications or live dependency acquisition. Retain existing versions, SW-VERSION-001–014, SV-D02–14 deferral, rejected CD-F02.2/CD-F03.3, historical runtime evidence, protected reference infrastructure and PKI sequencing. No executable or infrastructure changes authorized by this governance decision.
