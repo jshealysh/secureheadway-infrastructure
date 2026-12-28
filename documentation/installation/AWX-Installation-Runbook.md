@@ -1,8 +1,10 @@
 # Secure Headway — AWX Installation Runbook
 
-> **AWX-CD-001A.3 fresh-install development revision set:** R11 readiness, R09 VM preparation, R08 verification and compatible subsequent controllers. Native Windows syntax and clean runtime qualification remain pending. Historical reference PASS evidence remains unchanged: use the [A.2 archived guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/a303ba5a9c0c319ad8f9abe7db7da3c2d6fb8094/documentation/installation/AWX-Installation-Runbook.md) for A.2 partial installations or [earlier reference guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/62ef54b0ef8d6b52b84046eea18192e274182fbe/documentation/installation/AWX-Installation-Runbook.md) for their original compatible evidence. Never mix revision sets; do not run fresh-install procedures on the reference AWX or PKI VMs.
+> **AWX-CD-001A.4 fresh-install development revision set:** R02 ISO trust/acquisition, R11 readiness, R09 VM preparation, R08 verification, AWX-006 R05 / AWX-007 R05 / AWX-008 R06 / AWX-009 R04; compatible earlier controllers unchanged. Native Windows syntax and clean runtime qualification remain pending. Historical reference PASS evidence remains unchanged: use the [A.3 archived guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/3a02314eb5d18762c95ff6a12d9100ade8f1381f/documentation/installation/AWX-Installation-Runbook.md) for A.3 partial installations, the [A.2 archived guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/a303ba5a9c0c319ad8f9abe7db7da3c2d6fb8094/documentation/installation/AWX-Installation-Runbook.md) for A.2 partial installations or [earlier reference guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/62ef54b0ef8d6b52b84046eea18192e274182fbe/documentation/installation/AWX-Installation-Runbook.md) for their original compatible evidence. Never mix revision sets; do not run fresh-install procedures on the reference AWX or PKI VMs.
 
 ## 1. Overview
+
+[Approved external dependency inventory and controlled acquisition/change procedure](../architecture/AWX-External-Dependencies.md) applies to the single authoritative implementation (CLIENT-014). Use current pinned execution procedures, not separate client-side installation logic. R02 ISO authentication/acquisition enforces the exact established ISO digest; AWX-006 R05 acquires and validates the release-matched vendor system-image archive; AWX-008 R06 preflights exact signed NGINX packages before AWX deployment and rechecks immediately before installation. Native clean-runtime qualification is pending.
 
 This runbook provides step-by-step instructions for installing, configuring and verifying AWX on a Windows Hyper-V host.
 
@@ -632,7 +634,7 @@ Install a single-node K3s Kubernetes environment and configure persistent storag
 | AWX-006.6 | [Configure dedicated PostgreSQL persistent storage](AWX-K3s-Installation-Guide.md#awx-006-step-6) | Ubuntu |
 | AWX-006.7 | [Restart the VM and verify the Kubernetes environment](AWX-K3s-Installation-Guide.md#awx-006-step-7) | Hyper-V host and Ubuntu |
 
-Use the [AWX-006 R04 launcher](AWX-K3s-Installation-Guide.md#4-run-awx-006-r04) on the Hyper-V host for each activity. The script automatically selects the next step and executes Ubuntu operations through verified SSH.
+Use the [AWX-006 R05 launcher](AWX-K3s-Installation-Guide.md#4-run-awx-006-r05) on the Hyper-V host for each activity. The script automatically selects the next step and executes Ubuntu operations through verified SSH.
 
 **Execution status:** PASS — R01 Steps 1–4 and R02 Steps 5–7 verified on the permanent reference installation. See [verification evidence](../../verification/AWX-Clean-Rebuild-Verification.md#2026-12-25--awx-006-permanent-reference-k3s-and-persistent-storage-verification).
 
@@ -678,7 +680,7 @@ Install the AWX Operator in the dedicated Kubernetes environment. The operator m
 | AWX-007.6 | [Verify operator readiness](AWX-Operator-Installation-Guide.md#awx-007-step-6) | Hyper-V host (guest operation) |
 | AWX-007.7 | [Restart and verify persistence](AWX-Operator-Installation-Guide.md#awx-007-step-7) | Hyper-V host and Ubuntu |
 
-**Execute [AWX-007 R04](AWX-Operator-Installation-Guide.md#run-awx-007-r04)** on the physical Hyper-V host using elevated Windows PowerShell 5.1 x64. Run the same launcher once per activity; it selects the next incomplete step automatically. Review each PASS result before continuing. Stop on failure. The approved release and pins are documented in the guide; fresh registry verification is mandatory before deployment.
+**Execute [AWX-007 R05](AWX-Operator-Installation-Guide.md#run-awx-007-r05)** on the physical Hyper-V host using elevated Windows PowerShell 5.1 x64. Run the same launcher once per activity; it selects the next incomplete step automatically. Review each PASS result before continuing. Stop on failure. The approved release and pins are documented in the guide; fresh registry verification is mandatory before deployment.
 
 **Execution status:** Reference installation PASS — all seven activities completed, R01 Steps 1–4 and R02 Steps 5–7. R02 verified the existing operator without redeployment and passed automatic restart verification. Use R04 for new AWX-007 installations; do not remove pending markers.
 
@@ -722,7 +724,7 @@ Deploy the AWX application and its dedicated PostgreSQL database, and provide se
 | AWX-008.7 | [Configure NGINX and HTTPS access](AWX-Application-Installation-Guide.md#awx-008-step-7) |
 | AWX-008.8 | [Verify browser access and administrator login](AWX-Application-Installation-Guide.md#awx-008-step-8) |
 
-**Execute [AWX-008 R05](AWX-Application-Installation-Guide.md#run-awx-008-r05)** on the physical Hyper-V host using elevated Windows PowerShell 5.1 x64. Run the same launcher once per activity. Review each PASS result before continuing. Stop on failure. Review the release and trust choices before installing software.
+**Execute [AWX-008 R06](AWX-Application-Installation-Guide.md#run-awx-008-r06)** on the physical Hyper-V host using elevated Windows PowerShell 5.1 x64. Run the same launcher once per activity. Review each PASS result before continuing. Stop on failure. Review the release and trust choices before installing software.
 
 **Execution status:** Reference installation PASS — all eight activities completed, R01 Steps 1–4, R02 Steps 5–6 and R03 Steps 7–8. PostgreSQL, HTTPS and administrator browser login verified. Use R05 for new AWX-008 installations; do not remove pending markers.
 
@@ -761,7 +763,7 @@ Verify that AWX and PostgreSQL remain operational after restarting the virtual m
 | AWX-009.2 | [Restart the virtual machine](AWX-Restart-Persistence-Verification-Guide.md#awx-009-step-2) |
 | AWX-009.3 | [Verify automatic service recovery and database persistence](AWX-Restart-Persistence-Verification-Guide.md#awx-009-step-3) |
 
-**Execute [AWX-009 R03](AWX-Restart-Persistence-Verification-Guide.md#run-awx-009-r03)** on the physical Hyper-V host using elevated Windows PowerShell 5.1 x64. Run the same launcher once per activity. Continue only after PASS. Authorize the restart in Step 2. Do not manually start services or mount disks.
+**Execute [AWX-009 R04](AWX-Restart-Persistence-Verification-Guide.md#run-awx-009-r04)** on the physical Hyper-V host using elevated Windows PowerShell 5.1 x64. Run the same launcher once per activity. Continue only after PASS. Authorize the restart in Step 2. Do not manually start services or mount disks.
 
 **Execution status:** Reference installation PASS — all three AWX-009 R01 activities completed. Automatic restart recovery, original PostgreSQL identity and selected existing data, HTTPS and administrator login verified.
 
@@ -779,7 +781,7 @@ Proceed to **AWX-010 — Configure AWX and execute a test job** after all three 
 [AWX Restart and Persistence Verification Guide](AWX-Restart-Persistence-Verification-Guide.md) — Launcher, verification activities and stop conditions.
 
 **Target:** A new, client-configured local Hyper-V AWX VM. Choose a unique hostname and configuration for your environment.  
-**Availability:** This guide provides executable procedures through AWX restart and persistence verification (AWX-009 R03); later milestones are not yet available. Read-only procedures execute after automated checks; configuration-changing procedures require separate authorization.
+**Availability:** This guide provides executable procedures through AWX restart and persistence verification (AWX-009 R04); later milestones are not yet available. Read-only procedures execute after automated checks; configuration-changing procedures require separate authorization.
 
 ## Current Ubuntu installation procedures
 
@@ -789,10 +791,10 @@ Proceed to **AWX-010 — Configure AWX and execute a test job** after all three 
 - [SSH client configuration and access — Scenario A / B](#ssh-key-workflow--reference-testing)
 - [AWX-004 R04 — Configure dedicated database storage](#7-configure-dedicated-database-storage-awx-004)
 - [AWX-005 R03 — Prepare Ubuntu for Kubernetes](#8-prepare-ubuntu-for-kubernetes-awx-005)
-- [AWX-006 R04 — Install and configure K3s](#9-install-and-configure-k3s-awx-006)
-- [AWX-007 R04 — Install AWX Operator](#10-install-the-awx-operator-awx-007)
-- [AWX-008 R05 — Deploy AWX and PostgreSQL](#11-deploy-awx-and-postgresql-awx-008)
-- [AWX-009 R03 — Verify restart and persistence](#12-verify-restart-and-persistence-awx-009)
+- [AWX-006 R05 — Install and configure K3s](#9-install-and-configure-k3s-awx-006)
+- [AWX-007 R05 — Install AWX Operator](#10-install-the-awx-operator-awx-007)
+- [AWX-008 R06 — Deploy AWX and PostgreSQL](#11-deploy-awx-and-postgresql-awx-008)
+- [AWX-009 R04 — Verify restart and persistence](#12-verify-restart-and-persistence-awx-009)
 
 Complete applicable prerequisites first. For a fresh installation, skip reset. Historical procedures are in [implementation history](../history/AWX-Implementation-History.md), not executable instructions here.
 
