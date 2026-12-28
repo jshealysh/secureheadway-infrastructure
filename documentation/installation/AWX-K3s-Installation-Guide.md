@@ -1,6 +1,6 @@
 # AWX K3s Installation Guide
 
-> **AWX-CD-001A.3 fresh-install development revision set:** R11 readiness, R09 VM preparation, R08 verification and compatible subsequent controllers. Native Windows syntax and clean runtime qualification remain pending. Historical reference PASS evidence remains unchanged: use the [A.2 archived guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/a303ba5a9c0c319ad8f9abe7db7da3c2d6fb8094/documentation/installation/AWX-K3s-Installation-Guide.md) for A.2 partial installations or [earlier reference guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/62ef54b0ef8d6b52b84046eea18192e274182fbe/documentation/installation/AWX-K3s-Installation-Guide.md) for their original compatible evidence. Never mix revision sets; do not run fresh-install procedures on the reference AWX or PKI VMs.
+> **AWX-CD-001A.4 fresh-install development revision set:** R02 ISO trust/acquisition, R11 readiness, R09 VM preparation, R08 verification, AWX-006 R05 / AWX-007 R05 / AWX-008 R06 / AWX-009 R04; compatible earlier controllers unchanged. Native Windows syntax and clean runtime qualification remain pending. Historical reference PASS evidence remains unchanged: use the [A.3 archived guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/3a02314eb5d18762c95ff6a12d9100ade8f1381f/documentation/installation/AWX-K3s-Installation-Guide.md) for A.3 partial installations, the [A.2 archived guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/a303ba5a9c0c319ad8f9abe7db7da3c2d6fb8094/documentation/installation/AWX-K3s-Installation-Guide.md) for A.2 partial installations or [earlier reference guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/62ef54b0ef8d6b52b84046eea18192e274182fbe/documentation/installation/AWX-K3s-Installation-Guide.md) for their original compatible evidence. Never mix revision sets; do not run fresh-install procedures on the reference AWX or PKI VMs.
 
 [Return to the AWX Installation Runbook](AWX-Installation-Runbook.md#9-install-and-configure-k3s-awx-006)
 
@@ -54,15 +54,25 @@ The nominal 20 GiB capacity margin is before filesystem overhead; PV capacity is
 
 Research verification: source file retrieved independently by full commit and release tag using GitHub connector; the bytes and blob SHA matched. Locally computed SHA256 and Git blob hash matched the stated values. The official release page links the release commit and release workflow run confirms the short commit and tag. Binary digest is observed release metadata, not a computed hash of acquired binary bytes. The checksum asset could not be read through the research web tool; its exact record and the downloaded binary hash must match the pre-approved digest at acquisition. No binary acquisition or execution took place. Reviewed upstream release workflow checksum generation and repository advisory list; no binary signature/attestation verified. The candidate relies on GitHub/upstream release-account and HTTPS trust if no independently verifiable signature is established; the user has explicitly accepted this limitation for the manual development/test installation. See [F.5 P01–P08](../history/AWX-Implementation-History.md#f5-awx-012c364--pinned-version-installer-and-binary-provenance-policy-review-draft).
 
+### AWX-CD-001A.4 approved system-image artifact
+
+| Artifact | Approved size and SHA-256 |
+|---|---|
+| Linux amd64 k3s | 81,477,794 bytes; existing approved digest above |
+| sha256sum-amd64.txt | 359 bytes; 774716F5E703A8DBD7EE777A3D5E1E18771CF9A9AE1380B7903B3A6820254E8F |
+| [k3s-airgap-images-amd64.tar.zst](https://github.com/k3s-io/k3s/releases/download/v1.37.4%2Bk3s1/k3s-airgap-images-amd64.tar.zst) | 194,569,495 bytes; 9BD1081C012605C23ABAB108706F6B6E6A21901018C7525AE189893DBFE7DC08 |
+
+These approved ancillary asset identities came from official release metadata; the actual archive/checksum bytes and native import remain unqualified. The exact upstream [source list](https://github.com/k3s-io/k3s/blob/7543011913203918f19d4049d8cc58ab42d67605/scripts/airgap/image-list.txt) is independently byte-verified. See [external dependency inventory](../architecture/AWX-External-Dependencies.md). No version/flag change, no new registry, no mutable fallback implemented in the Secure Headway acquisition script.
+
 ### Installer behavior
 
-Pinned installer source and [official installation environment variable documentation](https://docs.k3s.io/reference/env-variables) support skip-download, skip-enable and skip-start controls. Inspect exact root-controlled execution, clean environment and path assumptions during development; stage verified binary and installer, rehash before use. Use skip-download, skip-enable and skip-start together so service activation is deferred until the storage check. Do not use a mutable curl-to-shell installer. This is an online Kubernetes installation; normal runtime image pulls are separate from the pinned installer and binary acquisition.
+Pinned installer source and [official installation environment variable documentation](https://docs.k3s.io/reference/env-variables) support skip-download, skip-enable and skip-start controls. Inspect exact root-controlled execution, clean environment and path assumptions during development; stage verified binary and installer, rehash before use. Use skip-download, skip-enable and skip-start together so service activation is deferred until the storage check. Do not use a mutable curl-to-shell installer. R05 stages the approved vendor system-image archive for native K3s import before startup; subsequent AWX image pulls still require registry availability. This is not an offline AWX installation.
 
 <a id="4-run-awx-006-r01"></a>
 
 <a id="4-run-awx-006-r02"></a>
 
-## 4. Run AWX-006 R04
+## 4. Run AWX-006 R05
 
 **Execution location:** Physical Hyper-V host, elevated Windows PowerShell 5.1 x64, under the Windows installation account. The Ubuntu VM must be running. Use the approved dedicated 100 GiB or larger database disk with at least 80 GiB available space. The target IPv4 must remain unchanged through this milestone; stop for review if the address changes.
 
@@ -88,8 +98,8 @@ Execute the same launcher once per activity. It identifies the next incomplete s
     $baseUri = 'https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/'
     $relativePath = 'documentation/installation/installation-runbook-scripts/'
     $files = @(
-        @{ Name = 'AWX-006-R04.ps1'; Commit = 'e44a2fc6994f1d0a042bdbe683e11c9a52a008ef'; SHA256 = 'F4414FCCDB18A36529FC467342FACCEEF4940052ABBE872D09EBB10B04E2C6B7' }
-        @{ Name = 'AWX-006-Guest-R02.sh'; Commit = 'dc62ce6c3b397fb913fc12f06b692292081c1bce'; SHA256 = '146DCF363473A20749EB945BD545D996D4803809912FA36706D8F644D6EC1ABB' }
+        @{ Name = 'AWX-006-R05.ps1'; Commit = '9a98ecd5cc529a0f52e7e3ae6798a39f9b816728'; SHA256 = 'E8A97F908DB22056B2E2C890B82C521C89EA9F6FF1BE03EE6DE8A0A76287B0F4' }
+        @{ Name = 'AWX-006-Guest-R03.sh'; Commit = '9a98ecd5cc529a0f52e7e3ae6798a39f9b816728'; SHA256 = '62DB7FABAE55A393D133DBF4EA6A3F6FEFF587170A484EC895EA31AE51E29057' }
     )
     $dir = Join-Path $env:TEMP ('AWX-006-' + [guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Path $dir | Out-Null
@@ -102,8 +112,8 @@ Execute the same launcher once per activity. It identifies the next incomplete s
                 throw "Checksum mismatch: $($source.Name)"
             }
         }
-        $controller = Join-Path $dir 'AWX-006-R04.ps1'
-        $guest = Join-Path $dir 'AWX-006-Guest-R02.sh'
+        $controller = Join-Path $dir 'AWX-006-R05.ps1'
+        $guest = Join-Path $dir 'AWX-006-Guest-R03.sh'
         $tokens = $null
         $errors = $null
         $null = [System.Management.Automation.Language.Parser]::ParseFile(
@@ -115,7 +125,7 @@ Execute the same launcher once per activity. It identifies the next incomplete s
                 throw "Pre-execution checksum mismatch: $($source.Name)"
             }
         }
-        Write-Host 'AWX-006 R04 script integrity and PowerShell syntax: PASS'
+        Write-Host 'AWX-006 R05 script integrity and PowerShell syntax: PASS'
         & $controller -GuestScriptPath $guest
     } finally {
         Remove-Item -LiteralPath $dir -Recurse -Force
@@ -123,7 +133,9 @@ Execute the same launcher once per activity. It identifies the next incomplete s
 }
 ```
 
-For a new installation, complete **AWX-006.1** first and review the output. R04 accepts only the corrected chain and matching R04 evidence, including its existing guarded verification-only Step 5 recovery. For historical R01/R02 evidence use the archived procedure; do not repeat installation or remove pending markers. Repeat the same launcher for steps 2–7. Authorize each acquisition or state-changing activity when prompted. The completion marker is `=== END AWX-006 R04 | Step n | PASS ===`. Do not treat failure or cancellation as completion.
+For a new installation, complete **AWX-006.1** first and review the output. R05 accepts only the corrected chain and matching R05 evidence, including its existing guarded verification-only Step 5 recovery. For historical R01/R02 evidence use the archived procedure; do not repeat installation or remove pending markers. Repeat the same launcher for steps 2–7. Authorize each acquisition or state-changing activity when prompted. The completion marker is `=== END AWX-006 R05 | Step n | PASS ===`. Do not treat failure or cancellation as completion.
+
+At steps 5–7, verify containerd target digests and CRI configuration IDs against the verified OCI archive, running kube-system pod image IDs and available sandbox container references, and require Traefik/ServiceLB remain disabled. Local-path helper image is verified in imported inventory; actual helper execution may not occur. Registry-independent import and sandbox identity/live metadata must be demonstrated on an isolated host with registry access blocked for K3s boot; the script itself does not change network/firewall policy. Do not claim no upstream fallback occurred merely from a final identity match.
 
 ## 5. Installation activities
 
@@ -137,15 +149,17 @@ Verify AWX-003V, AWX-004 and AWX-005 evidence, current Hyper-V VM identity and d
 
 ### AWX-006.2 — Acquire and verify approved K3s installation software
 
-After operator authorization at step 2, acquire exact pinned installer, binary and checksum asset on the Hyper-V host, using bounded downloads and approved HTTPS redirects. Check architecture and expected SHA256, reject missing or duplicate checksum entries, and record a local manifest. Independently verify the manifest and acquired bytes. Do not execute when any integrity or provenance check fails.
+After operator authorization at step 2, acquire exact pinned installer, binary, checksum asset and system-image archive on the Hyper-V host, using bounded downloads and approved HTTPS redirects. Check actual artifact byte counts, approved SHA-256 of all four files, amd64 ELF header, and exact binary/archive records in the pinned checksum file; reject missing, duplicate, changed or malformed entries. The archive download is byte-bounded and allowed up to 45 minutes (existing 10-minute limit for other artifacts). Check actual host free download space; record local R02 manifest. Independently verify the manifest and acquired bytes. Do not execute when any integrity or provenance check fails.
 
 <a id="awx-006-step-3"></a>
 
 ### AWX-006.3 — Install K3s without starting the service
 
-Stage verified bytes on the target guest using verified SSH, enforce root ownership, recheck hashes and execute the pinned installer with no download, enable or start. Verify service exists but is not active/enabled.
+Check upload and private root-copy capacity; stage verified bytes using verified SSH, enforce root ownership, exact lengths and hashes, derive OCI index/manifest/config identities for the eight approved Linux amd64 images without extracting the archive, and stage the verified archive at /var/lib/rancher/k3s/agent/images/ using native K3s import. Preserve the existing free-root guard and check measured tar content size; actual unpacked snapshot capacity remains a runtime qualification item. Execute the pinned installer with no download, enable or start. Verify service exists but is not active/enabled.
 
 <a id="awx-006-step-4"></a>
+
+The service remains inactive until the verified database storage dependency is installed. Root-owned image identity evidence and native archive are rechecked before service activation and on subsequent verification. If OCI layout or sandbox metadata differs from the expected format, stop for review instead of silently accepting tags or modifying the approved pin.
 
 ### AWX-006.4 — Configure the K3s storage startup dependency
 
@@ -180,8 +194,10 @@ Authorize graceful restart; verify a new boot, automatic mount, prerequisites, K
 
 ## 6. Verification and recovery
 
-The controller retains AWX-006-Step-01.json through AWX-006-Step-07.json in the existing installation Verification directory. Step 2 stores verified artifacts and Manifest.json in the installation-specific K3s-R01-<run token> directory; retain these until subsequent verification. Guest evidence and root-owned artifacts are under /var/lib/secureheadway-awx-006/<VM-ID>/. A failed or interrupted configuration change leaves a host and/or guest pending marker; do not delete these, overwrite existing files, bypass SSH trust or repeat the mutation to make a test pass. An interrupted acquisition retains its partial artifact directory for review. No automatic rollback, forced power off, destructive disk operation or AWX deployment is performed. After all steps pass, rerunning reports previous completion, not fresh verification.
+The controller retains AWX-006-Step-01.json through AWX-006-Step-07.json in the existing installation Verification directory. Step 2 stores verified artifacts and Manifest.json in the installation-specific K3s-R02-<run token> directory; retain these until subsequent verification. Guest evidence and root-owned artifacts are under /var/lib/secureheadway-awx-006/<VM-ID>/. A failed or interrupted configuration change leaves a host and/or guest pending marker; do not delete these, overwrite existing files, bypass SSH trust or repeat the mutation to make a test pass. An interrupted acquisition retains its partial artifact directory for review. No automatic rollback, forced power off, destructive disk operation or AWX deployment is performed. After all steps pass, rerunning reports previous completion, not fresh verification.
 
 **Historical R02 Step 5 recovery (archived revision set):** R01 Step 5 started K3s but incorrectly required the active executable to be the launcher. A read-only diagnostic confirmed the expected extracted runtime and healthy API, node, system pods and mount. R02 preserves completed R01 records and rechecks the manifest, VM, storage, guest identity and matching pending start markers. Only an already-enabled, active service on the same boot as the dependency evidence may resume. The operator authorizes verification; no restart, reinstall or service enablement is repeated. The original guest and host pending bytes are archived before the respective pending markers are removed after successful evidence publication. Other interrupted steps remain blocked for review. The artifact directory and manifest retain their R01 format for continuity.
 
 Development validation: Bash syntax and embedded Python compilation PASS. Isolated fixtures passed for checksum syntax and digest rejection (HTML, duplicate, malformed, wrong filename, mismatch); ELF64 amd64 identity; generated storage guard with mocked valid, wrong UUID/type/mode/source, duplicate UUID and absent partition inputs; approved StorageClass/PV specifications; compressed transport and correct/incorrect hash wrapper; host/guest pin, stage and evidence consistency. These are not live host, block-device, Kubernetes readiness, download or SCP tests. Windows PowerShell syntax is checked by the launcher. R01 Steps 1–4 passed in the reference environment. R02 adds passing synthetic fixtures for embedded Zstandard archive/runtime derivation, wrong/duplicate/truncated archive rejection, missing/duplicate member rejection, and pending-start identity validation (wrong stage/status/attempt/boot/VM/version rejected). No live R02 PowerShell, real release archive, Hyper-V or Kubernetes recovery execution was available during development; the operator must validate R02 Step 5 and remaining steps in the reference environment.
+
+**A.4 R05 / guest R03:** offline fixture validation only; actual vendor archive OCI layout, native containerd/CRI output, sandbox identity, first start and restart/import, and clean capacity/runtime qualification pending. Historical R01/R02 runtime evidence unchanged.
