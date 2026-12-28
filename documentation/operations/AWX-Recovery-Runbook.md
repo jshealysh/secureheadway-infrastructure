@@ -1,3 +1,193 @@
-# AWX recovery runbook
+# AWX Recovery Runbook
 
-Status: preparation pending; not executable. No recovery action authorized. Local AWX only; protect ubuntu-awx-01. Develop independently executable, approved backup, restore, restart and recovery procedures for ubuntu-awx-02. Historical restart fingerprint evidence (not backup/restore validation) is in [implementation history](../history/AWX-Implementation-History.md), section 10. Existing [network recovery procedure](2026-11-30-hyper-v-external-switch-migration-and-awx-recovery.md) remains historical/conditional; review applicability before use. No credentials or unsanitized database evidence in public GitHub.
+**Revision R01 | 2026-12-28 | Approved design and native procedure contract published. NOT YET EXECUTABLE AS AN INDEPENDENT RECOVERY RUNBOOK.** Implementation of the safe recovery branch and protected export/import, native backup/restore qualification and release-only qualification remain pending. No backup, restore, infrastructure modification or destructive action is authorized by design publication.
+
+## 1. Purpose and applicability
+
+Provide an independently executable means of preserving and restoring the installed AWX application following loss of its VM, operating system, Kubernetes cluster or PostgreSQL database. The recovered controller must be bootstrapped by the same authoritative installation implementation, using an authorized backup held outside the failed environment. It must not depend on the original AWX instance, a separately installed Ansible environment, an operational PKI service or access to the internal development repository in the eventual customer release.
+
+CD-F07.1–07.5, native Operator backup/restore and the defaults below were approved on 2026-12-28. Apply CLIENT-014 and REL-009; reuse the authoritative installation rather than constructing a separate customer implementation. Existing AWX-009 restart PASS is not disaster recovery. Protect the original AWX/PKI VMs, and distinguish a controlled application restore from a failed-installation reset, network repair or reboot. No public logs containing secrets or raw sensitive backup data.
+
+Historical [implementation history](../history/AWX-Implementation-History.md), section 10, contains restart fingerprint evidence only. The [network recovery procedure](2026-11-30-hyper-v-external-switch-migration-and-awx-recovery.md) remains historical/conditional. Refer to the [A.6 approval and implementation gate record](../AWX-Client-Distribution/AWX-CD-001A.6-Independent-Recovery-Remediation-Approval-R01.md).
+
+## 2. Approved recovery mechanism — native AWX Operator
+
+Reviewed upstream AWX Operator 2.19.1 at approved immutable source commit dd37ebd440edf953d822f2c134833a44a8e77532, not devel/latest. The exact upstream roles and CRD schemas support AWXBackup and AWXRestore. The Operator already performs native application backup/restore. No need to create custom SQL dump/restore logic, separate client installation scripts, a custom Ansible orchestration environment, full VM imaging service, or a new backup server just to satisfy this local development/test requirement.
+
+The native backup role uses PostgreSQL custom-format pg_dump without table exclusions by default, captures the deployment spec and associated secrets, and records its output claim and directory. At the pinned source, the backup directory contains:
+
+| File | Purpose |
+|---|---|
+| tower.db | Custom-format logical PostgreSQL application database dump. |
+| awx_object | AWX deployment spec and previous deployment name. |
+| secrets.yml | Required generated AWX secrets and relevant referenced secrets handled by the role. |
+
+The role gathers the AWX secret key, admin password secret, websocket and PostgreSQL configuration secrets, and specified TLS/pull/receptor secrets according to its code. Treat all three files, plus associated metadata, as sensitive. The original AWX encryption key is essential for decrypting previously stored automation credentials; a new key with an old database is not equivalent recovery. Local login must be verified; the upstream restore README warns that the admin password secret may replace the admin user's password. Verify effective login without exposing either password.
+
+The logical dump is a database snapshot, not point-in-time recovery, continuous log replication, a complete PostgreSQL server/roles/tablespaces dump or a VM backup. The Operator creates future event-table partitions by default before the dump; backup is an authorized operation with expected database/cluster writes, not read-only verification. Ensure the controller is idle and configuration/credential changes are paused for a consistent backup window spanning dump and spec/secret capture.
+
+The upstream restore role can restore a new deployment directly from a staged PVC and backup directory without the original AWXBackup resource. It creates the AWX resource itself; for the managed DB it rewrites the database service identity and then performs pg_restore --clean --if-exists. This is destructive to a target database if misdirected. The first supported recovery scope must be a new, empty, explicitly isolated recovery target, not in-place repair of the original controller. Do not use upstream delete-old-CR/PVC instructions against the reference or customer source. Do not authorize force_drop_db.
+
+Native application backup is the approved approach over copying a running PostgreSQL VHDX or making a Hyper-V checkpoint. A separately approved consistent full-VM backup can supplement it later, but is not required for this independently executable application recovery. It would not replace the release bootstrap or a verified independent restore test.
+
+**Important actual source finding:** Both backup and restore management pods choose their PostgreSQL image through their own image fields or Operator RELATED_IMAGE/default. They do not inherently inherit the AWX CR's approved PostgreSQL child digest. The exact CRD accepts postgres_image and postgres_image_version. Explicitly specify and verify the current already-approved PostgreSQL image for both operations (and any export/import helper); no new pin:
+
+- Repository: quay.io/sclorg/postgresql-15-c9s
+- Version field: latest@sha256:394cafe20183a52936d4f596150ccdc8b405eb7bc9bce90f3af3c24cfe3b32a4 (the existing reviewed tag combined with the immutable Linux amd64 manifest digest; never use latest alone).
+- Approved index: 60d26c871acef3980287384c0d0dbd8cdddcbbac367ff40f88c15553cc387599
+- Approved config: 3d129c5da5d9b17489beb2bbfd069916404c143370a3509f8fa2f0586a78a0b0
+
+Verify the actual rendered management pod image and job-correlated runtime identity while observable, using the installed approved image contract. An allowed tag alone, success condition alone, or config hash without matching manifest context is insufficient. Retain no_log true. Image availability and native backup/restore behavior remain untested. No dependency versions changed.
+
+## 3. Approved recovery objectives and customer choices
+
+RPO (Recovery Point Objective): maximum acceptable loss of data measured in time relative to a recoverable backup. RTO (Recovery Time Objective): targeted time from declared loss to verified usable recovered AWX. Neither is a guarantee from a restart test. The administrator approved the following starting values on 2026-12-28 for the current local development/test implementation:
+
+| Classification | Recommended policy |
+|---|---|
+| Default backup frequency | After initial AWX-010 success, after meaningful configuration/credential/project changes, before upgrades or maintenance, and at least daily on active-use days. Manual for this phase; scheduler automation deferred. |
+| Default RPO | 24 hours of activity, conditional on successful protected backup export at the required frequency and availability of the restore key. A missed, unverified or unreachable backup cannot satisfy it. |
+| Default RTO | 8 working hours (one working day), an approved planning target to measure during an isolated full restore, not an established capability or SLA. Includes access to release and backup, substrate bootstrap, restore, HTTPS, smoke execution and verification. |
+| Default retention | Keep at least two successfully exported, independently verified recovery points as a starting recommendation; review frequency, retention and available storage with the customer. Do not automatically prune or overwrite the last good backup. |
+| Minimum requirements | Complete authorized backup payload plus required secrets and metadata, independently accessible protected copy, reviewed compatible versions, actual capacity, integrity and provenance verification, isolated recovery target, restored data/identity/function verification. |
+| Customer-specific values | Backup destination outside VM, access controls, encryption and independently available key custody, acceptable data loss/time targets, backup window, retention, target VM identity and network, TLS trust and actual paths. |
+| Discovered values | Source deployment identity, versions, actual backup directory/claim/PV, observed dump and archive sizes, free storage, actual backup time, backup age and measured recovery elapsed time. |
+
+These are recommended starting values, not new enforced VM sizes or universal customer requirements. Do not change prior approved CPU, RAM, database VHDX defaults/ranges or fixed PV gates. These defaults are approved; customer-specific alternatives remain allowed. This workstream does not introduce automated backup management, commercial SLAs or high availability.
+
+## 4. Approved recovery procedure design (implementation and qualification pending)
+
+### 4.1 Prepare and capture a recoverable backup
+
+1. On the authorized controller, verify applicable AWX-009/010 readiness, identity, installed approved versions, dedicated DB mount and current authoritative configuration. Select a changed-but-idle controller and designated backup window. A historical PASS for a different environment/revision is not sufficient. For initial qualification choose disposable test source with synthetic test data, not the reference AWX or PKI VM.
+2. Confirm no active or queued user jobs; pause scheduled jobs, notifications and configuration/credential changes by approved native administration methods as needed. Record private selected application-object baseline and source backup snapshot time. Native backup updates its own CR, management pod and can precreate partitions.
+3. Use an explicit dedicated backup staging PVC, not the PostgreSQL PVC. The existing K3s local-path StorageClass may provide temporary staging if its actual location, PV, permissions and filesystem headroom are verified; do not assume the requested PVC size is a quota or reserve. Calculate space from observed database and retained/exported archive sizes, concurrency and measured overhead; preserve required installation/runtime free-space guards. If insufficient, stop and propose a separate suitable backup storage location with customer approval; no new universal VM disk. The temporary staging copy is not an independent backup. Avoid silently using a default StorageClass.
+4. Apply a unique, reviewed AWXBackup CR referencing the actual intended deployment and dedicated claim (or explicit reviewed staging class and measured capacity if creating a claim). Explicitly set the approved postgres_image and postgres_image_version values, no_log true, empty pg_dump_suffix (complete backup), no automatic cleanup on deletion, expected pull settings. Do not set backup_pvc_namespace to a different namespace for this first scoped solution. Validate supported CRD schema and server dry-run first; capture actual management pod image identity, selected claim and results; allow bounded progress, not unlimited retries. Status backupDirectory and backupClaim are set after successful role completion; verify and record actual values, operator health and absence of failure conditions. Do not invent a backupComplete field in this version.
+5. Validate the complete directory and expected three regular nonempty files, safe paths and permissions, expected managed DB configuration and known image pins without outputting secret data. Where appropriate, use the same approved PostgreSQL utility image to inspect pg_restore --list privately as a readability check (not proof of functional restore). Ensure actual required secret names/key material are present; verify privately, do not print secret value or include secrets.yml in logs. No automated deletion of prior recoverable points. Resume source schedules/changes only after approved backup window closes and safe source state confirmed.
+
+### 4.2 Export and protect the backup
+
+The Operator's own transient PostgreSQL management pod is removed after successful capture. Access the verified staging volume separately using an approved native method, for example a tightly scoped transient read-only helper pod using the same already-approved PostgreSQL image; verify access mode, image and observation, not an arbitrary new image. Stream/copy only the identified backup directory without a TTY or credentials in commands, check transfer exit statuses and complete integrity. Use existing trusted tools wherever possible. Do not expose the cluster admin API or attach the PostgreSQL PV for this export.
+
+Create a private authenticated/trusted recovery record, including source installation/revision identity, approved versions/digests, observed backup timestamp and directory, file sizes/hashes, private selected object baseline, site-specific configuration necessary to rebuild, and exact approved dependency/release identity. Verify filenames, relative paths, regular files only, no symlinks/special files, no unsafe archive traversal or extraneous files. Protect the record with the same confidentiality/access control as the backup. Integrity hashes detect corruption; obtain expected identity through a trusted independently held record, not an untrusted self-declared hash or forwarded archive.
+
+Store the complete backup and its metadata encrypted at rest outside the AWX VM, ideally outside the Hyper-V host's failure domain with an independent copy. Use a customer-approved independently accessible encrypted archive or storage mechanism (e.g. an existing managed encrypted backup destination; a standard GnuPG encrypted archive is a candidate if required and approved/available on both ends). Validate native tool provenance, encryption/decryption behavior and a recovery key/passphrase custody and retrieval method independent of AWX or future PKI. Do not roll new crypto or impose an unreviewed tool install. No password in arguments, logs, persistent environment variables or repository. Use verified SSH and strictly scoped temporary staging only, root/admin permissions and protected originals; avoid claiming secure physical erasure from SSDs. Kubernetes Secret base64 and logical database credential encryption are not substitute for encrypting the backup payload; the backup also contains the encryption key.
+
+Verify byte integrity after export, protected destination access, actual decryptability/readability by the authorized recovery operator and independently available key; a matching ciphertext hash alone is not proof of recoverability. Retain at least the approved number of protected points, do not automatically delete or remove the original/last verified copy. File-level export and approved recovery utility choices require implementation and native qualification during implementation. No actual protected artifact exists from this review.
+
+Required private companion material: client installation configuration excluding plaintext credentials from public distribution, release/version manifest, backup identity/hashes, approved project source resolution and any manually managed project content/custom files not captured in AWX DB. Do not assume a project checkout/cache is durable (projects_persistence false), or that arbitrary external credentials, external services, host NGINX files or external CA private keys are included in Operator backup. Use same playbook and approved project source from release; recreate host-specific NGINX and temporary certificate through the authoritative configuration path, not by copying the old guest OS, trust store or certificate blindly. Where later PKI is present, restore trust/certificate through its separate approved workflow; independently verified temporary HTTPS remains available for bootstrap.
+
+### 4.3 Independently rebuild and restore
+
+1. Select a unique isolated recovery VM, VHDX paths, hostname/IP and verified administration identity. Never boot another controller at the same active address or route it to the same targets. Enforce Hyper-V/network isolation before the restored AWX resource starts (restored schedules, notifications, queued automation and credentials may otherwise trigger external effects). Deny access to managed systems and external services except explicitly necessary read-only approved dependencies/verification source in the qualification phase. Record the isolation and absence of source-controller dependencies. Prestage approved dependencies if necessary. No ref-controller shutdown/deletion, reformat or reset for the test.
+2. Retrieve the authenticated approved release components, protected backup and independent key. During development AWX-CD-001B may use reviewed exact development source; eventual AWX-CD-002 release test must block internal repository access. Reuse AWX-001 through AWX-007 on the new target with chosen unique values, existing approved image/disk/persistence guards and new target identity. New physical VM, machine ID, root/DB filesystem UUIDs, Kubernetes node/PV/PVC UIDs and PostgreSQL system identifier are expected for a logical restore; do not copy old identifiers or pretend they are unchanged.
+3. Establish the new empty dedicated database PV and AWX namespace/Operator. Confirm no AWX CR, active database PVC or deployment on the recovery target (and no other colliding objects). Stage the independently verified backup into a separate PVC in the new namespace, with controlled extraction and exact file/manifest checks; keep encrypted original outside target unchanged. A temporary writable helper is limited to import; after validation remove only its authorized transient objects when appropriate, never delete the only backup. Keep explicit backup claim separate from the dedicated database PV.
+4. AWX-008 recovery-specific branch must reuse compatible preflight, registry/image/manifest generation and HTTPS/config verification; differ only at the application restore action and necessary evidence/adaptation. Use the new target's approved application spec including fixed internal names required by the existing scripts (namespace/deployment awx, dedicated PV, standard managed PostgreSQL 15 and 80 GiB claim), with the new customer IP in trusted CSRF origin. Review backed-up spec in private; merge approved target-specific overrides including extra_settings list as a whole (upstream spec_overrides is shallow), image and storage config, no external database targets. Preserve critical restored secrets and verify managed DB identity; do not blindly reuse old connection values. Never restore an untrusted/tampered dump, as restore executes its database objects. Use explicit immutable pins and no external/latest fallback.
+5. Apply a unique reviewed AWXRestore CR to that new isolated target, with backup_pvc and actual backup_dir as source, deployment_name awx, explicit approved PostgreSQL image, reviewed spec_overrides, no_log true and force_drop_db false. This path does not require original AWXBackup object or live controller. The role creates the restored AWX CR and performs pg_restore. Do not also run the current normal AWX-008 deploy step, create empty app first, or delete anything from the reference. Validate CR schema and target scope, then await status.restoreComplete true, operator health, actual management image, restored deployment and PostgreSQL binding. Stop on error: preserve evidence and the recovery copy; no automatic reapply/drop/deletion.
+6. Adapt necessary readback guards/evidence intentionally. Current AWX-008 guest accepts recovery=="no", expects strict stage lineage and compares saved manifest and live AWX CR; restored spec contains restored secret references. AWX-009 verifies an AWX-008 PASS evidence chain and original live identities. Extra backup/restore resources may affect current namespace inventory allowlists. Do not loosen all allowlists, hand-edit PASS records or reuse baseline evidence. Implement exact recovery branch and evidence lineage plus narrowly enumerated backup/restore PVC/CR resources, reusing actual validation logic. Assess guest/host wrapper and consumer revisions together; no forced change to other unrelated steps. Normal fresh-install behavior remains unchanged. Decide precise source impact during detailed recovery-mode implementation.
+7. Recreate HTTPS through existing guarded AWX-008 components, validate new target TLS identity independently and use the appropriate approved local trust method; no bypass. Validate login, exact AWX/PostgreSQL/operator versions, exact approved images and new persistent storage. Compare privately selected restored application objects/state (organizations, inventories, users/teams, projects, templates, credential metadata, known records) against backup snapshot. Privately compare original/recovered AWX encryption-key identity and demonstrate decryptability of a synthetic nonproduction credential by a supported controlled verification that yields only pass/fail, without displaying secret data or calling real systems. Key presence, metadata count, login or a credential-free smoke job alone does not prove credentials decrypt.
+8. Preserve and inspect restored schedules/integrations without enabling unintended actions. Use the unchanged A.5 AWX-010 localhost smoke playbook and verified source, no job credentials or managed hosts. Record new job/SCM revision/actual EE image/recap, check expected saved objects survived rather than create an apparently working empty controller. Perform applicable AWX-009 restart/persistence verification using the *new* target's pre-restart evidence after restore. Verify automatic recovery, stable recovered filesystem/database identities and selected data across its reboot, not equality to lost device IDs.
+9. Measure actual recoverable backup age and elapsed restoration time, document observed deviations from selected RPO/RTO, and preserve protected test evidence. Keep target isolated until explicit authorized decision about cutover. In-place restore, reuse of original VM/disk/IP, or reconnecting real credentials/schedules/managed targets requires separate review and explicit approval. No automatic failover, destructive reset or cutover in initial qualification.
+
+## 5. Native resource contract (reviewed templates; not executable recovery instructions)
+
+The following illustrative manifests use the already-installed `awx.ansible.com/v1beta1` resource schemas from the pinned Operator. They must be rendered with verified target, unique resource names, discovered source values and a reviewed recovery specification. They are intentionally not standalone scripts. Do not apply them to any live controller based on publication of this design. The approved authoritatively integrated procedure, actual storage capacity, encryption/export implementation, evidence contract and isolated target authorization must be available before application. Native server dry-run with strict validation is required on the authorized target, but a dry-run is not proof of execution.
+
+### 5.1 Native backup resource
+
+```yaml
+apiVersion: awx.ansible.com/v1beta1
+kind: AWXBackup
+metadata:
+  name: <unique-backup-resource-name>
+  namespace: awx
+spec:
+  deployment_name: awx
+  backup_pvc: <dedicated-backup-staging-claim>
+  postgres_image: quay.io/sclorg/postgresql-15-c9s
+  postgres_image_version: "latest@sha256:394cafe20183a52936d4f596150ccdc8b405eb7bc9bce90f3af3c24cfe3b32a4"
+  image_pull_policy: IfNotPresent
+  clean_backup_on_delete: false
+  pg_dump_suffix: ""
+  no_log: true
+```
+
+The pre-created dedicated backup claim must be independently verified and distinct from PostgreSQL data storage. A storage request does not establish free space. The existing installation's namespace and deployment names are fixed internal values, not customer hostnames. Source identity, existing AWX readiness and a quiet backup window are required. Before application, review the target and check the rendered manifest with `sudo k3s kubectl create --dry-run=server --validate=strict -f <reviewed-backup-manifest>`. Rendered manifests must not contain literal placeholders. Do not use update/reapply to retry a failed backup automatically.
+
+On an authorized native run, completion evidence includes the actual `status.backupClaim`, `status.backupDirectory`, successful reconciliation, actual management pod image and exact directory/file verification. Read only the selected resource's status; do not dump secrets or broad cluster records. Capture the image while the management pod exists; this Operator removes the pod at completion. Use the exact three files and private recovery metadata from the approved design; export and encrypt to the chosen independent destination before classifying the backup as recoverable.
+
+### 5.2 Native restore resource
+
+```yaml
+apiVersion: awx.ansible.com/v1beta1
+kind: AWXRestore
+metadata:
+  name: <unique-restore-resource-name>
+  namespace: awx
+spec:
+  deployment_name: awx
+  backup_source: PVC
+  backup_pvc: <verified-staged-recovery-claim>
+  backup_dir: <verified-native-backup-directory-under-/backups>
+  postgres_image: quay.io/sclorg/postgresql-15-c9s
+  postgres_image_version: "latest@sha256:394cafe20183a52936d4f596150ccdc8b405eb7bc9bce90f3af3c24cfe3b32a4"
+  image_pull_policy: IfNotPresent
+  force_drop_db: false
+  no_log: true
+  spec_overrides:
+    # Render from the shared, reviewed target application specification.
+    # Includes the exact compatible image/storage settings and complete
+    # target-specific extra_settings (CSRF origin). No secrets in this file.
+    # Not an empty or arbitrary operator-provided override.
+```
+
+Do not apply this example: the complete reviewed spec_overrides object has not been rendered and the target must be empty, isolated and authorized. Bind the actual staged backup directory to the same claim in the new environment. The original AWXBackup custom resource is not required; use its verified exported payload. The backup claim is not the target PostgreSQL claim. Validate the exact effective spec (shallow merge), managed database secret/service identity and image chain before launch. The approved recovery-mode orchestrator must prevent conflicting AWX-008 fresh deployment and maintain new target evidence. Strict server dry-run only after target verification; no force drop, existing controller/PVC deletion or reference cutover. Actual `status.restoreComplete: true`, operator reconciliation, data/credential validation and V01–V08 are required. Do not mark restoration verified just because this status is true.
+
+
+## 6. Approved independent verification gates
+
+| ID | Required evidence |
+|---|---|
+| CD-A6-V01 | Authorized source identity, compatible versions, readiness, idle backup window, selected recovery objectives and capacity. |
+| CD-A6-V02 | Native Operator backup completes, actual claim/directory, approved management image and complete expected payload. |
+| CD-A6-V03 | Independently accessible encrypted exported backup + trusted integrity/provenance record; verified after export and successful key retrieval/decryption/readability. |
+| CD-A6-V04 | Isolated new target, clean bootstrap verified through AWX-007, separate staged backup claim, expected backup payload, dedicated empty target storage; source inaccessible for recovery. |
+| CD-A6-V05 | Native restoreComplete true and actual image/managed database/storage/target identity/restore lineage verified. No force drop or external database. |
+| CD-A6-V06 | Correct new HTTPS trust and admin login; restored selected application data, preserved actual key identity and synthetic credential decryptability verified privately. |
+| CD-A6-V07 | AWX-010 smoke job PASS with exact reviewed project and image plus applicable AWX-009 recovered-target restart/persistence PASS and selected data retained (normal installation evidence not fabricated). |
+| CD-A6-V08 | RPO/RTO measured against approved targets, sanitized evidence retained; expected negatives (tampered/wrong identity, unavailable key, insufficient capacity, wrong target, wrong image, missing source files) block before destructive or dependent actions. |
+| CD-A6-V09 | Repeat with authenticated customer release and independently protected backup, no access to internal repo, old AWX/controller Ansible or PKI service. Separate release qualification; not accepted at A.6 source review. |
+
+Stop dependent work on FAIL or REVIEW REQUIRED; unexecuted, unobserved or not independently correlated checks must not be marked PASS. Restore test requires explicit target and scope authorization. Do not destroy the reference to test recovery.
+
+## 7. Implementation gate and continuation
+
+Before this runbook can be marked executable:
+
+- Design and publish the narrow, compatible recovery branch within the existing AWX-008 host and guest implementation (or shared authoritative orchestration) rather than duplicating its registry, storage, manifest, HTTPS and validation mechanisms. Precisely review each affected downstream consumer, including AWX-009 and its required AWX-008 evidence. Keep fresh installation unchanged.
+- Implement reviewed protected export/import, including actual backup staging access, independently available encryption/key custody contract, archive integrity and safe extraction. Select and validate an approved customer-specific encryption method without introducing unreviewed tools or hard-coded destination requirements.
+- Review manifest/evidence lineage, actual source changes and SHA-256/pins together. Verify static positive/negative fixtures and native PowerShell/Linux parsing where applicable. No invented PASS status or bypass of prior guards.
+- Approve and execute an isolated recovery qualification with synthetic data, source controller unreachable during recovery, distinct target and controlled network. Verify V01–V08 against actual evidence, including measurement against the approved RPO/RTO. AWX-CD-001B must demonstrate clean corrected-baseline install and recovery; AWX-CD-002 separately qualifies V09 with release-only resolution. Protect originals.
+- Do not advance to client release readiness until the implementation and qualification gates are complete. Keep PKI workstream separate and preserve all already approved dependencies and existing historical evidence.
+
+## 8. Reviewed sources
+
+Secure Headway immutable development baseline:
+
+- [Current State Index](https://github.com/jshealysh/secureheadway-infrastructure/blob/203744d8bb25c48ebe0e8ce2a17db3de133d7cc5/documentation/current-state-index.md)
+- [Remediation Plan R02 (CD-F07)](https://github.com/jshealysh/secureheadway-infrastructure/blob/203744d8bb25c48ebe0e8ce2a17db3de133d7cc5/documentation/AWX-Client-Distribution/AWX-Existing-Implementation-Remediation-Plan-R02.md)
+- [Existing recovery runbook](https://github.com/jshealysh/secureheadway-infrastructure/blob/203744d8bb25c48ebe0e8ce2a17db3de133d7cc5/documentation/operations/AWX-Recovery-Runbook.md)
+- [REL-009 release design](https://github.com/jshealysh/secureheadway-infrastructure/blob/203744d8bb25c48ebe0e8ce2a17db3de133d7cc5/documentation/architecture/Infrastructure-Release-and-Distribution-Design.md)
+- [Existing approved dependencies](https://github.com/jshealysh/secureheadway-infrastructure/blob/203744d8bb25c48ebe0e8ce2a17db3de133d7cc5/documentation/architecture/AWX-External-Dependencies.md)
+- [AWX-006 guest R03](https://github.com/jshealysh/secureheadway-infrastructure/blob/203744d8bb25c48ebe0e8ce2a17db3de133d7cc5/documentation/installation/installation-runbook-scripts/AWX-006-Guest-R03.sh), [AWX-007 guest R02](https://github.com/jshealysh/secureheadway-infrastructure/blob/203744d8bb25c48ebe0e8ce2a17db3de133d7cc5/documentation/installation/installation-runbook-scripts/AWX-007-Guest-R02.sh), [AWX-008 guest R04](https://github.com/jshealysh/secureheadway-infrastructure/blob/203744d8bb25c48ebe0e8ce2a17db3de133d7cc5/documentation/installation/installation-runbook-scripts/AWX-008-Guest-R04.sh), [AWX-009 guest R01](https://github.com/jshealysh/secureheadway-infrastructure/blob/203744d8bb25c48ebe0e8ce2a17db3de133d7cc5/documentation/installation/installation-runbook-scripts/AWX-009-Guest-R01.sh)
+- [AWX-010 verification guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/203744d8bb25c48ebe0e8ce2a17db3de133d7cc5/documentation/installation/AWX-Smoke-Job-Verification-Guide.md)
+
+Upstream pinned Operator 2.19.1, immutable commit dd37ebd440edf953d822f2c134833a44a8e77532, fetched through repository connector:
+
+- [Backup README](https://github.com/ansible/awx-operator/blob/dd37ebd440edf953d822f2c134833a44a8e77532/roles/backup/README.md), [Restore README](https://github.com/ansible/awx-operator/blob/dd37ebd440edf953d822f2c134833a44a8e77532/roles/restore/README.md)
+- [Backup CRD schema](https://github.com/ansible/awx-operator/blob/dd37ebd440edf953d822f2c134833a44a8e77532/config/crd/bases/awx.ansible.com_awxbackups.yaml), [Restore CRD schema](https://github.com/ansible/awx-operator/blob/dd37ebd440edf953d822f2c134833a44a8e77532/config/crd/bases/awx.ansible.com_awxrestores.yaml)
+- [Backup role tasks](https://github.com/ansible/awx-operator/tree/dd37ebd440edf953d822f2c134833a44a8e77532/roles/backup/tasks), [Restore role tasks](https://github.com/ansible/awx-operator/tree/dd37ebd440edf953d822f2c134833a44a8e77532/roles/restore/tasks) — fetched init, postgres, secrets, awx-cro/import_vars, deploy_awx, cleanup and update_status tasks as applicable; reviewed management pod templates, image selection, status fields and restore spec overrides.
+- [AWX 24.6.1 secret handling](https://docs.ansible.com/projects/awx/en/24.6.1/administration/secret_handling.html) and [credentials](https://docs.ansible.com/projects/awx/en/24.6.1/userguide/credentials.html)
+- [PostgreSQL 15 logical dump documentation](https://www.postgresql.org/docs/15/backup-dump.html)
+
+**Status:** Approved design and publication only. No actual backup or restore performed. No authoritative executable recovery mode, protected export/import implementation, native verification or customer release qualification yet completed.
