@@ -2,7 +2,7 @@
 
 > **Active PKI continuation:** [PKI-001 planning completion and continuation (2026-12-27)](#2026-12-27--pki-001-planning-completion-and-continuation). The independent AWX client-distribution planning workstream is tracked separately below; PKI sequencing is unchanged.
 >
-> **AWX client distribution continuation:** [AWX-CD-001A.4 dependency remediation (2026-12-27)](#2026-12-27--awx-cd-001a4-pinned-external-dependency-remediation). Use the latest relevant checkpoint for each workstream; earlier AWX reference-execution records remain historical.
+> **AWX client distribution continuation:** [AWX-CD-001A.5 smoke job remediation (2026-12-28)](#2026-12-28--awx-cd-001a5-awx-smoke-job-remediation). Use the latest relevant checkpoint for each workstream; earlier AWX reference-execution records remain historical.
 
 ## Overview
 
@@ -1793,3 +1793,14 @@ Approved governing principle:
 - Source revision set 9a98ecd5cc529a0f52e7e3ae6798a39f9b816728; seven offline fixture tests and Bash/Python syntax PASS. No native Windows PowerShell parser/runtime, actual checksum/archive/binary, OCI import or no-fallback test, native APT or registry/image security qualification performed. Live sandbox metadata and actual image snapshot capacity require isolated qualification. No claim of end-to-end or client-release readiness.
 
 **Next: AWX-CD-001A.5 — AWX Smoke Job Remediation.** Review AWX-010 controller/project/job design and preserve scoped PKI-004 sequencing; approval required before controller configuration or job execution. Remaining A.6–A.8 then AWX-CD-001B corrected-baseline isolated validation; AWX-CD-002 independent packaging remains separate per REL-009. No actual client bundle created or source-repository independence claim.
+
+## 2026-12-28 — AWX-CD-001A.5 AWX smoke job remediation
+
+**CD-F06.1–06.5 approved; development documentation correction complete; actual AWX-010 runtime and independent release qualification pending.** Reviewed baseline `f85c5a61e9fa6880b70f26a43e0fba8afb48a800`. CLIENT-014 single authoritative implementation applies; existing playbook unchanged, existing versions and pins unchanged. No live controller, job, credential, VM, or managed infrastructure changes.
+
+- [AWX-010 R01 Smoke Job Verification Guide](installation/AWX-Smoke-Job-Verification-Guide.md) — native UI configuration, exact reviewed SCM source, explicit local-only inventory, approved digest-bound EE, credential-free template, actual job and output verification, V01–V08 plus separate V09 release gate.
+- [AWX runbook Section 13](installation/AWX-Installation-Runbook.md#13-configure-and-test-awx-awx-010) — linked R01 procedure and installation sequence.
+- [A.5 implementation record](AWX-Client-Distribution/AWX-CD-001A.5-AWX-Smoke-Job-Remediation-Implementation-R01.md) — approved dispositions, source and limitations.
+- [Existing immutable playbook](https://github.com/jshealysh/secureheadway-infrastructure/blob/f85c5a61e9fa6880b70f26a43e0fba8afb48a800/ansible/playbooks/awx-smoke-test.yml) — 720 bytes, SHA-256 `16618f2857b92d3cdbc0603bd4bdd2c6707d055892b0791ea42b3b32063669e5`, Git blob `d2cb19fc17ebb6d959fcf9f3a501c74b4356ac11`. Static review PASS; historical Job 3 is not current runtime evidence. Actual intended controller execution requires separate authorization.
+
+**Next: AWX-CD-001A.6 — Independent Recovery Remediation.** Retain current reference AWX-001–009 evidence and PKI sequencing; actual AWX-010 verification remains pending and must be repeated for AWX-CD-001B corrected clean installation. A.7 final verification and A.8 cumulative readback remain pending. AWX-CD-002 must deliver and qualify the same playbook using release-only source resolution without internal repository access. No actual customer bundle or operational release acceptance.
