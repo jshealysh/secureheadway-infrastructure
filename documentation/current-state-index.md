@@ -2,7 +2,7 @@
 
 > **Active PKI continuation:** [PKI-001 planning completion and continuation (2026-12-27)](#2026-12-27--pki-001-planning-completion-and-continuation). The independent AWX client-distribution planning workstream is tracked separately below; PKI sequencing is unchanged.
 >
-> **AWX client distribution continuation:** [AWX-CD-001A.5 smoke job remediation (2026-12-28)](#2026-12-28--awx-cd-001a5-awx-smoke-job-remediation). Use the latest relevant checkpoint for each workstream; earlier AWX reference-execution records remain historical.
+> **AWX client distribution continuation:** [AWX-CD-001A.6 independent recovery remediation (2026-12-28)](#2026-12-28--awx-cd-001a6-independent-recovery-remediation). Use the latest relevant checkpoint for each workstream; earlier AWX reference-execution records remain historical.
 
 ## Overview
 
@@ -1804,3 +1804,14 @@ Approved governing principle:
 - [Existing immutable playbook](https://github.com/jshealysh/secureheadway-infrastructure/blob/f85c5a61e9fa6880b70f26a43e0fba8afb48a800/ansible/playbooks/awx-smoke-test.yml) — 720 bytes, SHA-256 `16618f2857b92d3cdbc0603bd4bdd2c6707d055892b0791ea42b3b32063669e5`, Git blob `d2cb19fc17ebb6d959fcf9f3a501c74b4356ac11`. Static review PASS; historical Job 3 is not current runtime evidence. Actual intended controller execution requires separate authorization.
 
 **Next: AWX-CD-001A.6 — Independent Recovery Remediation.** Retain current reference AWX-001–009 evidence and PKI sequencing; actual AWX-010 verification remains pending and must be repeated for AWX-CD-001B corrected clean installation. A.7 final verification and A.8 cumulative readback remain pending. AWX-CD-002 must deliver and qualify the same playbook using release-only source resolution without internal repository access. No actual customer bundle or operational release acceptance.
+
+## 2026-12-28 — AWX-CD-001A.6 independent recovery remediation
+
+**CD-F07.1–07.5, native AWX Operator recovery and default objectives approved; design and native resource contracts published. Executable recovery branch, protected export/import and actual isolated qualification remain pending.** Reviewed development baseline `203744d8bb25c48ebe0e8ce2a17db3de133d7cc5`. CLIENT-014 and REL-009 apply. No dependency version/pin, executable script, playbook, normal install logic, reference runtime evidence, PKI sequence, live controller, backup, credential or infrastructure changes.
+
+- [AWX Recovery Runbook R01](operations/AWX-Recovery-Runbook.md) — approved native AWXBackup/AWXRestore contract with exact approved PostgreSQL image, staged payload (tower.db, awx_object, secrets.yml), protected independent access and recovery key, fresh isolated target, exact restore lineage, V01–V08 plus separate V09 release gate. Design only, not executable.
+- [A.6 approval and implementation gate record](AWX-Client-Distribution/AWX-CD-001A.6-Independent-Recovery-Remediation-Approval-R01.md) — individual CD-F07 dispositions and actual implementation blocker.
+- [AWX Installation Runbook](installation/AWX-Installation-Runbook.md) — cross-linked approved recovery design; regular installation sequence unchanged.
+- Approved **defaults**, not mandatory sizing or guaranteed performance: manual backup after initial AWX-010 success, material changes and before maintenance, daily on active-use days; RPO 24 hours and RTO 8 working hours; retain at least two independently protected recovery points. Customer-controlled encrypted destination/key custody and actual capacity remain customer-specific. Historical AWX-009 restart PASS is not disaster recovery.
+
+**Next: complete AWX-CD-001A.6 executable recovery integration** (narrow AWX-008 recovery branch, compatible AWX-009 evidence and protected export/import), publish and independently verify exact code revisions before marking CD-F07 implemented. Then AWX-CD-001A.7 final verification and A.8 cumulative readback. AWX-CD-001B isolated clean install/recovery qualification must preserve reference and PKI VMs; AWX-CD-002 qualifies recovery with release-only sources, no internal repository or old AWX/Ansible/PKI dependence. Scope and runtime authorization remain separate. No actual customer bundle or demonstrated restore.
