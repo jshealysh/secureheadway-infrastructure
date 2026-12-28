@@ -1,6 +1,6 @@
 # Secure Headway — AWX Database Storage Configuration Guide
 
-> **AWX-CD-001A.3 fresh-install development revision set:** R11 readiness, R09 VM preparation, R08 verification and compatible subsequent controllers. Native Windows syntax and clean runtime qualification remain pending. Historical reference PASS evidence remains unchanged: use the [A.2 archived guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/a303ba5a9c0c319ad8f9abe7db7da3c2d6fb8094/documentation/installation/AWX-Database-Storage-Configuration-Guide.md) for A.2 partial installations or [earlier reference guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/62ef54b0ef8d6b52b84046eea18192e274182fbe/documentation/installation/AWX-Database-Storage-Configuration-Guide.md) for their original compatible evidence. Never mix revision sets; do not run fresh-install procedures on the reference AWX or PKI VMs.
+> **AWX-CD-001A.4 fresh-install development revision set:** R02 ISO trust/acquisition, R11 readiness, R09 VM preparation, R08 verification, AWX-006 R05 / AWX-007 R05 / AWX-008 R06 / AWX-009 R04; compatible earlier controllers unchanged. Native Windows syntax and clean runtime qualification remain pending. Historical reference PASS evidence remains unchanged: use the [A.3 archived guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/3a02314eb5d18762c95ff6a12d9100ade8f1381f/documentation/installation/AWX-Database-Storage-Configuration-Guide.md) for A.3 partial installations, the [A.2 archived guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/a303ba5a9c0c319ad8f9abe7db7da3c2d6fb8094/documentation/installation/AWX-Database-Storage-Configuration-Guide.md) for A.2 partial installations or [earlier reference guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/62ef54b0ef8d6b52b84046eea18192e274182fbe/documentation/installation/AWX-Database-Storage-Configuration-Guide.md) for their original compatible evidence. Never mix revision sets; do not run fresh-install procedures on the reference AWX or PKI VMs.
 
 Supporting procedure for [Section 7 of the AWX Installation Runbook](AWX-Installation-Runbook.md#7-configure-dedicated-database-storage-awx-004).
 
@@ -30,7 +30,7 @@ The 40 GiB disk and 30 GiB PV described in the [research architecture](../archit
 - No database VHDX or database filesystem may already exist at the recorded destination when starting AWX-004.
 - The target drive must have physical free space for the configured maximum database capacity. The VHDX remains dynamically allocated.
 
-Ubuntu must have Python 3 and the standard storage utilities. If AWX-004.1 reports that sgdisk is missing, use the verified Ubuntu login and install the gdisk package with `sudo apt update` and `sudo apt install gdisk`, then repeat the read-only prerequisite step. Do not change unrelated packages or storage configuration.
+Ubuntu must have Python 3 and the standard storage utilities. If AWX-004.1 reports that sgdisk is missing, use the verified Ubuntu login and follow the [conditional signed Ubuntu utility procedure](../architecture/AWX-External-Dependencies.md#conditional-ubuntu-utilities) for gdisk only; record its actual version and repeat the read-only prerequisite step. Do not change unrelated packages or storage configuration.
 
 <a id="3-run-awx-004-r01"></a>
 
