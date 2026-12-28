@@ -1,6 +1,6 @@
 # Secure Headway — AWX Ubuntu Installation Preparation Guide
 
-> **AWX-CD-001A.3 fresh-install development revision set:** R11 readiness, R09 VM preparation, R08 verification and compatible subsequent controllers. Native Windows syntax and clean runtime qualification remain pending. Historical reference PASS evidence remains unchanged: use the [A.2 archived guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/a303ba5a9c0c319ad8f9abe7db7da3c2d6fb8094/documentation/installation/AWX-Ubuntu-Installation-Preparation-Guide.md) for A.2 partial installations or [earlier reference guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/62ef54b0ef8d6b52b84046eea18192e274182fbe/documentation/installation/AWX-Ubuntu-Installation-Preparation-Guide.md) for their original compatible evidence. Never mix revision sets; do not run fresh-install procedures on the reference AWX or PKI VMs.
+> **AWX-CD-001A.4 fresh-install development revision set:** R02 ISO trust/acquisition, R11 readiness, R09 VM preparation, R08 verification, AWX-006 R05 / AWX-007 R05 / AWX-008 R06 / AWX-009 R04; compatible earlier controllers unchanged. Native Windows syntax and clean runtime qualification remain pending. Historical reference PASS evidence remains unchanged: use the [A.3 archived guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/3a02314eb5d18762c95ff6a12d9100ade8f1381f/documentation/installation/AWX-Ubuntu-Installation-Preparation-Guide.md) for A.3 partial installations, the [A.2 archived guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/a303ba5a9c0c319ad8f9abe7db7da3c2d6fb8094/documentation/installation/AWX-Ubuntu-Installation-Preparation-Guide.md) for A.2 partial installations or [earlier reference guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/62ef54b0ef8d6b52b84046eea18192e274182fbe/documentation/installation/AWX-Ubuntu-Installation-Preparation-Guide.md) for their original compatible evidence. Never mix revision sets; do not run fresh-install procedures on the reference AWX or PKI VMs.
 
 This guide contains the executable preparation procedures for [Section 4 of the AWX Installation Runbook](AWX-Installation-Runbook.md#4-prepare-ubuntu-installation-artifacts-awx-002). Complete the applicable preparation and verification activities before creating the virtual machine. The Ubuntu Installation ISO remains unmodified; the Seed ISO is generated automatically. Supporting technical explanations may be read as needed. The existing Git for Windows reuse path is documented; conditional Git installation or upgrade procedures remain incomplete.
 
@@ -1094,12 +1094,12 @@ Review the active configuration, official HTTPS sources and destinations. Confir
         if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw 'Elevation required.' }
     } finally { $identity.Dispose() }
     # Fixed release references; do not change the expected checksum.
-    $Commit = '35a073a82873439a436cddf1886bde230e8fb737'
-    $ExpectedSHA256 = '52A8093EFF372DC2E35F669DDA18B7C7EE0E230744C157DAAE6989196D29FD82'
-    $RelativePath = 'documentation/installation/installation-runbook-scripts/AWX-002.4-R01.ps1'
+    $Commit = '9a98ecd5cc529a0f52e7e3ae6798a39f9b816728'
+    $ExpectedSHA256 = 'FD374F368DDAE531E6D4F282F6130D51A70E0C1270D48E47E3489479571B368C'
+    $RelativePath = 'documentation/installation/installation-runbook-scripts/AWX-002.4-R02.ps1'
     $Url = "https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/$Commit/$RelativePath"
     # Download exact bytes to a unique temporary file.
-    $ScriptPath = Join-Path $env:TEMP ('AWX-002.4-R01-' + [guid]::NewGuid().ToString() + '.ps1')
+    $ScriptPath = Join-Path $env:TEMP ('AWX-002.4-R02-' + [guid]::NewGuid().ToString() + '.ps1')
     Invoke-WebRequest -Uri $Url -OutFile $ScriptPath -UseBasicParsing
     if ((Get-FileHash -LiteralPath $ScriptPath -Algorithm SHA256).Hash -ne $ExpectedSHA256) { throw 'Checksum mismatch.' }
     # Parse before execution; never bypass execution policy.
@@ -1118,14 +1118,14 @@ Review the active configuration, official HTTPS sources and destinations. Confir
 
 #### Expected results
 
-TRUST-V01 configuration, V02 directories, V03 tools, V04 keyring, V05 manifest, V06 signature, V07 approved key, V08 authentication, V09 signing identity, V10 exact ISO checksum, V11 evidence, V12 temporary cleanup: all PASS. Three trust files in Ubuntu/24.04.5/Trust and UbuntuTrustVerification.json in Ubuntu/24.04.5/Verification. Environment pointers reported and retained. Final marker: `=== END AWX-002.4 R01 | PASS ===`. Retain console output locally. AWX-002.5 must revalidate actual trust artifacts, not merely trust JSON. No VM or ISO creation. Windows runtime accepted for the demonstrated normal path; recovery and negative-path tests remain pending.
+TRUST-V01 configuration, V02 directories, V03 tools, V04 keyring, V05 manifest, V06 signature, V07 approved key, V08 authentication, V09 signing identity, V10 exact ISO checksum, V11 evidence, V12 temporary cleanup: all PASS. Three trust files in Ubuntu/24.04.5/Trust and UbuntuTrustVerification.json in Ubuntu/24.04.5/Verification. Environment pointers reported and retained. Final marker: `=== END AWX-002.4 R02 | PASS ===`. Retain console output locally. AWX-002.5 must revalidate actual trust artifacts, not merely trust JSON. No VM or ISO creation. Historical R01 normal-path acceptance remains; R02 Windows syntax/runtime and negative-path qualification pending.
 
 
 ### AWX-002.5 — Download and verify the original Ubuntu ISO
 
 Run on the physical Hyper-V host in elevated Windows PowerShell 5.1 x64 under the same account. Complete AWX-002.2–4 first. Use a private administrator-controlled NTFS workspace. No normal configuration inputs; missing/conflicting pointers or missing configuration file prompt for full path (Q cancels); invalid contents stop, see AWX-002.3. Multiple Git candidates require intended GitExecutablePath; see AWX-002.2.3.2. Review source, destination and authorization for replacement of invalid ISO/partial files. Do not run simultaneous installation activities. The ISO-specific exclusive lock protects cooperating ISO acquisitions, not other activities.
 
-The script independently authenticates snapshots of the existing trust artifacts, compares the evidence, and verifies permanent trust hashes again before completion. It reuses a valid final ISO, promotes a valid partial, or attempts resume then fresh acquisition. At least 20 GiB free for download; valid existing images/partials can be reused without that reserve. A corrupt final is preserved until a verified replacement is available. Failed fresh downloads or checksum mismatches retain the partial for later recovery. A fresh download can take several minutes or longer; native curl output is captured, not streamed. Timeout two hours per attempt, 10 GiB download ceiling. No ISO modification, VM creation or trust artifact replacement. Old ISO evidence removed before acquisition/reverification; do not proceed on failure even if older evidence exists.
+The R02 scripts require both authenticated signed metadata and the already approved Ubuntu ISO SHA-256 (97F3D7FFB032C3EB3B23D2C8BE9CC76E60C2C1F2C0146BA5BA9FE01CAFAE0FD8). A different authenticated hash stops before trust promotion or ISO acquisition; no automatic newer ISO. The acquisition script independently authenticates snapshots of the existing trust artifacts, compares the evidence, and verifies permanent trust hashes again before completion. It reuses a valid final ISO, promotes a valid partial, or attempts resume then fresh acquisition. At least 20 GiB free for download; valid existing images/partials can be reused without that reserve. A corrupt final is preserved until a verified replacement is available. Failed fresh downloads or checksum mismatches retain the partial for later recovery. A fresh download can take several minutes or longer; native curl output is captured, not streamed. Timeout two hours per attempt, 10 GiB download ceiling. No ISO modification, VM creation or trust artifact replacement. Old ISO evidence removed before acquisition/reverification; do not proceed on failure even if older evidence exists.
 
 #### Execution
 
@@ -1143,12 +1143,12 @@ The script independently authenticates snapshots of the existing trust artifacts
         if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw 'Elevation required.' }
     } finally { $identity.Dispose() }
     # Fixed release references; do not change the expected checksum.
-    $Commit = 'c7539dc963dff4d00c0847a33a65d484259ba541'
-    $ExpectedSHA256 = '1B5D4EB343840F65B25AB5224D753DE29CEBC0C2D20F1EB3D31797A39369208E'
-    $RelativePath = 'documentation/installation/installation-runbook-scripts/AWX-002.5-R01.ps1'
+    $Commit = '9a98ecd5cc529a0f52e7e3ae6798a39f9b816728'
+    $ExpectedSHA256 = '83D73C937EE46F1F1EEAE228FAD29A7AA24313417BC6B882FCF67DA7F8BDE850'
+    $RelativePath = 'documentation/installation/installation-runbook-scripts/AWX-002.5-R02.ps1'
     $Url = "https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/$Commit/$RelativePath"
     # Download exact bytes to a unique temporary file.
-    $ScriptPath = Join-Path $env:TEMP ('AWX-002.5-R01-' + [guid]::NewGuid().ToString() + '.ps1')
+    $ScriptPath = Join-Path $env:TEMP ('AWX-002.5-R02-' + [guid]::NewGuid().ToString() + '.ps1')
     Invoke-WebRequest -Uri $Url -OutFile $ScriptPath -UseBasicParsing
     if ((Get-FileHash -LiteralPath $ScriptPath -Algorithm SHA256).Hash -ne $ExpectedSHA256) { throw 'Checksum mismatch.' }
     # Parse before execution; never bypass execution policy.
@@ -1167,7 +1167,7 @@ The script independently authenticates snapshots of the existing trust artifacts
 
 #### Expected results
 
-ISO-V01 configuration, V02 directories/tools, V03 trust artifacts, V04 approved key, V05 signature, V06 signing identity, V07 checksum extraction, V08 trust evidence, V09 storage, V10 existing state, V11 acquisition/reuse, V12 prepromotion hash, V13 permanent hash, V14 evidence, V15 cleanup: all PASS. Permanent ubuntu-24.04.5-live-server-amd64.iso in Ubuntu/24.04.5/Original; UbuntuISOVerification.json in Ubuntu/24.04.5/Verification. No partial or temporary trust snapshot on success. Final marker: `=== END AWX-002.5 R01 | PASS ===`. Retain console output locally. Windows syntax/runtime validated on the demonstrated fresh-download path. Resume, reuse, replacement and negative-path tests remain pending. Continue to the consolidated AWX-002.6–12 procedure when its instructions are available. Do not create or start the VM yet.
+ISO-V01 configuration, V02 directories/tools, V03 trust artifacts, V04 approved key, V05 signature, V06 signing identity, V07 checksum extraction, V08 trust evidence, V09 storage, V10 existing state, V11 acquisition/reuse, V12 prepromotion hash, V13 permanent hash, V14 evidence, V15 cleanup: all PASS. Permanent ubuntu-24.04.5-live-server-amd64.iso in Ubuntu/24.04.5/Original; UbuntuISOVerification.json in Ubuntu/24.04.5/Verification. No partial or temporary trust snapshot on success. Final marker: `=== END AWX-002.5 R02 | PASS ===`. Retain console output locally. Historical R01 fresh-download acceptance remains; R02 native Windows, resume, reuse, replacement and negative-path qualification pending. Continue to the consolidated AWX-002.6–12 procedure when its instructions are available. Do not create or start the VM yet.
 
 
 <a id="awx-002612-r09--prepare-installation-artifacts"></a>
@@ -1203,4 +1203,3 @@ try {
 **Capacity selection:** Enter at least four vCPUs (up to host logical processors). Static startup RAM must be at least 8 GiB; 12 GiB is recommended because assigned memory is not necessarily guest-visible memory. At least 1 GiB additional host RAM reserve is required (8 GiB recommended); the sum must fit actual available RAM. OS VHDX remains 25–65536 GiB with 80 GiB recommended. The database default, configured range and downstream database gates are unchanged. Invalid saved numeric suggestions are explained and removed from the prompt, not silently clamped; enter a valid value or cancel. AWX-003 and AWX-003V verify allocation and actual guest capacity.
 
 Require `PWD-V05: PASS` and `READY_FOR_INSTALLATION` (readiness R11) before continuing. Actual installer acceptance is verified in AWX-003.
-
