@@ -2,6 +2,8 @@
 
 > **AWX-CD-001A.4 fresh-install development revision set:** R02 ISO trust/acquisition, R11 readiness, R09 VM preparation, R08 verification, AWX-006 R05 / AWX-007 R05 / AWX-008 R06 / AWX-009 R04; compatible earlier controllers unchanged. Native Windows syntax and clean runtime qualification remain pending. Historical reference PASS evidence remains unchanged: use the [A.3 archived guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/3a02314eb5d18762c95ff6a12d9100ade8f1381f/documentation/installation/AWX-Installation-Runbook.md) for A.3 partial installations, the [A.2 archived guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/a303ba5a9c0c319ad8f9abe7db7da3c2d6fb8094/documentation/installation/AWX-Installation-Runbook.md) for A.2 partial installations or [earlier reference guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/62ef54b0ef8d6b52b84046eea18192e274182fbe/documentation/installation/AWX-Installation-Runbook.md) for their original compatible evidence. Never mix revision sets; do not run fresh-install procedures on the reference AWX or PKI VMs.
 
+> **AWX-CD-001A.5:** [AWX-010 R01 manual smoke job verification](AWX-Smoke-Job-Verification-Guide.md) is approved for the authoritative installation; actual controller execution and clean qualification remain pending. No installer or playbook revision changed.
+
 ## 1. Overview
 
 [Approved external dependency inventory and controlled acquisition/change procedure](../architecture/AWX-External-Dependencies.md) applies to the single authoritative implementation (CLIENT-014). Use current pinned execution procedures, not separate client-side installation logic. R02 ISO authentication/acquisition enforces the exact established ISO digest; AWX-006 R05 acquires and validates the release-matched vendor system-image archive; AWX-008 R06 preflights exact signed NGINX packages before AWX deployment and rechecks immediately before installation. Native clean-runtime qualification is pending.
@@ -106,7 +108,7 @@ Each activity provides instructions for completing and verifying its associated 
 | AWX-007     | [Install the AWX Operator](#10-install-the-awx-operator-awx-007) | Establish the operator responsible for deploying and managing AWX.                              |
 | AWX-008     | Deploy AWX                                                                                          | Deploy AWX and PostgreSQL, and establish administrative access.                                 |
 | AWX-009     | Verify restart and recovery                                                                         | Verify that AWX and its database remain operational following a restart.                        |
-| AWX-010     | Configure and test AWX                                                                              | Perform initial AWX configuration and execute a test job.                                       |
+| AWX-010     | [Configure and test AWX](#13-configure-and-test-awx-awx-010)                                                                              | Perform initial AWX configuration and execute a test job.                                       |
 | AWX-011/012 | Perform final verification                                                                          | Verify the completed AWX environment.                                                           |
 
 ### 2.2 Installation workflow
@@ -733,7 +735,7 @@ Deploy the AWX application and its dedicated PostgreSQL database, and provide se
 - AWX and PostgreSQL operational using the existing dedicated persistent storage.
 - AWX accessible from the local LAN using NGINX and HTTPS, without an SSH tunnel.
 - Successful administrator login.
-- Temporary server certificate verified and trusted on the applicable workstation. PKI implementation deferred until AWX-010 is complete.
+- Temporary server certificate verified and trusted on the applicable workstation. PKI remains a separately governed workstream; applicable AWX-010 results may support the scoped PKI-004 readiness checks.
 
 Proceed to **AWX-009 — Verify restart and persistence** only after all eight activities pass.
 
@@ -774,14 +776,52 @@ Verify that AWX and PostgreSQL remain operational after restarting the virtual m
 - The original database and persistent storage identities and selected database records remain unchanged.
 - HTTPS access and administrator login succeed.
 
-Proceed to **AWX-010 — Configure AWX and execute a test job** after all three activities pass.
+Proceed to [**AWX-010 — Configure AWX and execute a test job**](#13-configure-and-test-awx-awx-010) after all three activities pass.
 
 ### 12.4 Supporting documentation
 
 [AWX Restart and Persistence Verification Guide](AWX-Restart-Persistence-Verification-Guide.md) — Launcher, verification activities and stop conditions.
 
+## 13. Configure and Test AWX (AWX-010)
+
+Verify that the operational controller can execute a real Ansible job in the approved execution environment without changing managed infrastructure.
+
+### 13.1 Prerequisites
+
+- Applicable AWX-009 has passed for the intended installation.
+- Verified HTTPS access and an authorized controller administrator account.
+- Approved immutable project source, exact existing playbook and approved execution environment available.
+- Confirm authorization before saving configuration, synchronizing the project or launching a job.
+
+### 13.2 Installation activities
+
+| Step | Activity |
+|---|---|
+| AWX-010.1 | [Verify controller readiness and authorized target](AWX-Smoke-Job-Verification-Guide.md#awx-0101--verify-controller-readiness-and-authorized-target) |
+| AWX-010.2 | [Configure or verify smoke project and execution environment](AWX-Smoke-Job-Verification-Guide.md#awx-0102--configure-or-verify-smoke-project-and-execution-environment) |
+| AWX-010.3 | [Configure isolated inventory and job template](AWX-Smoke-Job-Verification-Guide.md#awx-0103--configure-isolated-inventory-and-job-template) |
+| AWX-010.4 | [Execute one controlled job](AWX-Smoke-Job-Verification-Guide.md#awx-0104--execute-one-controlled-job) |
+| AWX-010.5 | [Verify and retain evidence](AWX-Smoke-Job-Verification-Guide.md#awx-0105--verify-and-retain-evidence) |
+
+**Execute [AWX-010 R01](AWX-Smoke-Job-Verification-Guide.md)** through the verified native AWX web interface, supplemented only by the documented read-only verification where necessary. Reuse the unchanged approved playbook; do not launch a job against a managed infrastructure inventory. No new PowerShell installer or separate customer implementation.
+
+**Execution status:** Approved procedure published; runtime PENDING. Historical research smoke success is not proof of this reference controller or the corrected fresh-install revision set.
+
+### 13.3 Expected results
+
+- Exact approved project revision, verified successful sync and approved execution image identity.
+- Explicit localhost-only inventory, credential-free Run job template and verified job-correlated runtime identity.
+- New job Successful, all five expected tasks and exact localhost recap: ok=5 changed=0 unreachable=0 failed=0, with zero skips/rescues/ignored where exposed.
+- Actual Ansible and Python versions and sanitized job evidence retained. CD-A5-V01–V08 PASS before further final verification. CD-A5-V09 independent release gate remains separate.
+
+Stop on FAIL or REVIEW REQUIRED. AWX-011/012 and recovery remain separate gates, not implemented by this smoke test.
+
+### 13.4 Supporting documentation
+
+[AWX Smoke Job Verification Guide](AWX-Smoke-Job-Verification-Guide.md) — Native UI steps, immutable source, expected output, independent criteria and failure actions. Independent customer source delivery is resolved and qualified in AWX-CD-002, not by requiring the internal development repository.
+
 **Target:** A new, client-configured local Hyper-V AWX VM. Choose a unique hostname and configuration for your environment.  
-**Availability:** This guide provides executable procedures through AWX restart and persistence verification (AWX-009 R04); later milestones are not yet available. Read-only procedures execute after automated checks; configuration-changing procedures require separate authorization.
+**Availability:** This guide provides procedures through AWX-010 R01 smoke job verification; AWX-010 native/runtime and clean-baseline qualification are pending. AWX-011/012 remain unavailable. Read-only procedures execute after automated checks; configuration-changing procedures require separate authorization.
 
 ## Current Ubuntu installation procedures
 
@@ -795,6 +835,7 @@ Proceed to **AWX-010 — Configure AWX and execute a test job** after all three 
 - [AWX-007 R05 — Install AWX Operator](#10-install-the-awx-operator-awx-007)
 - [AWX-008 R06 — Deploy AWX and PostgreSQL](#11-deploy-awx-and-postgresql-awx-008)
 - [AWX-009 R04 — Verify restart and persistence](#12-verify-restart-and-persistence-awx-009)
+- [AWX-010 R01 — Configure and test AWX](#13-configure-and-test-awx-awx-010)
 
 Complete applicable prerequisites first. For a fresh installation, skip reset. Historical procedures are in [implementation history](../history/AWX-Implementation-History.md), not executable instructions here.
 
@@ -846,7 +887,7 @@ Complete each applicable procedure on your own host and resolve its required ver
 | AWX-007                    | Install AWX Operator                                                                                              | Approved rendered manifests, images, CRDs and rollout                                                        |
 | AWX-008                    | [Deploy AWX and PostgreSQL; configure administrative access](#11-deploy-awx-and-postgresql-awx-008)                                                        | Workloads ready, PV/PVC Bound, application conditions, authenticated access                                  |
 | AWX-009                    | [Controlled restart and recovery](#12-verify-restart-and-persistence-awx-009)                                                                                | Mount and database persistence; automatic recovery and HTTPS login                                             |
-| AWX-010                    | Configure controller and isolated localhost smoke test                                                            | Reviewed SCM revision, successful job and sanitized output                                                   |
+| AWX-010                    | [Configure controller and isolated localhost smoke test](#13-configure-and-test-awx-awx-010) | Exact source, EE runtime identity, localhost-only successful job and sanitized output |
 | AWX-011/012                | Final independent verification and acceptance                                                                     | All applicable required checks resolved                                                                      |
 
 <a id="4-installation-safety-requirements"></a>
