@@ -4,6 +4,8 @@
 
 > **AWX-CD-001A.5:** [AWX-010 R01 manual smoke job verification](AWX-Smoke-Job-Verification-Guide.md) is approved for the authoritative installation; actual controller execution and clean qualification remain pending. No installer or playbook revision changed.
 
+> **AWX-CD-001A.6:** [Independent recovery R01](../operations/AWX-Recovery-Runbook.md) is the approved native backup/restore design. Manual backup/export/import and a compatible authoritative recovery-mode branch require implementation and isolated qualification before execution. Ordinary restart verification is not disaster recovery; no normal-install script revision changed by the design publication.
+
 ## 1. Overview
 
 [Approved external dependency inventory and controlled acquisition/change procedure](../architecture/AWX-External-Dependencies.md) applies to the single authoritative implementation (CLIENT-014). Use current pinned execution procedures, not separate client-side installation logic. R02 ISO authentication/acquisition enforces the exact established ISO digest; AWX-006 R05 acquires and validates the release-matched vendor system-image archive; AWX-008 R06 preflights exact signed NGINX packages before AWX deployment and rechecks immediately before installation. Native clean-runtime qualification is pending.
@@ -814,14 +816,14 @@ Verify that the operational controller can execute a real Ansible job in the app
 - New job Successful, all five expected tasks and exact localhost recap: ok=5 changed=0 unreachable=0 failed=0, with zero skips/rescues/ignored where exposed.
 - Actual Ansible and Python versions and sanitized job evidence retained. CD-A5-V01–V08 PASS before further final verification. CD-A5-V09 independent release gate remains separate.
 
-Stop on FAIL or REVIEW REQUIRED. AWX-011/012 and recovery remain separate gates, not implemented by this smoke test.
+Stop on FAIL or REVIEW REQUIRED. AWX-011/012 and [independent recovery](../operations/AWX-Recovery-Runbook.md) remain separate gates, not implemented by this smoke test. Recovery design R01 uses the existing Operator AWXBackup/AWXRestore and requires an independently protected backup and a verified isolated restore, but its executable integration remains pending.
 
 ### 13.4 Supporting documentation
 
 [AWX Smoke Job Verification Guide](AWX-Smoke-Job-Verification-Guide.md) — Native UI steps, immutable source, expected output, independent criteria and failure actions. Independent customer source delivery is resolved and qualified in AWX-CD-002, not by requiring the internal development repository.
 
 **Target:** A new, client-configured local Hyper-V AWX VM. Choose a unique hostname and configuration for your environment.  
-**Availability:** This guide provides procedures through AWX-010 R01 smoke job verification; AWX-010 native/runtime and clean-baseline qualification are pending. AWX-011/012 remain unavailable. Read-only procedures execute after automated checks; configuration-changing procedures require separate authorization.
+**Availability:** This guide provides procedures through AWX-010 R01 smoke job verification; AWX-010 native/runtime and clean-baseline qualification are pending. AWX-011/012 remain unavailable. [Recovery R01](../operations/AWX-Recovery-Runbook.md) is approved design only; executable recovery mode, export/import and native qualification are pending. Read-only procedures execute after automated checks; configuration-changing procedures require separate authorization.
 
 ## Current Ubuntu installation procedures
 
