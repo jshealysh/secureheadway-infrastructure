@@ -1,6 +1,6 @@
 # AWX Restart and Persistence Verification Guide
 
-> **AWX-CD-001A.8 — Qualification blocked:** [Remediation reconciliation R01](../AWX-Client-Distribution/AWX-CD-001A.8-Remediation-Reconciliation-R01.md) reviewed AWX-002.4/.5 R02, AWX-002.6–12 R11, AWX-003 R09, AWX-003V R08, AWX-004 R04, AWX-005 R03, AWX-006 R05, AWX-007 R05, AWX-008 R07, AWX-009 R05, AWX-010 R01 and AWX-011/012 R01 (recovery R02 runbook / utility R01). These published development revisions are **not a compatible execution set**: AWX-003V R08 produces 32 results while seven downstream controllers still require 29. Do not begin the clean installation/recovery test until the coordinated evidence-lineage correction is approved, published and reconciled. Native Windows and isolated runtime qualification remain pending.
+> **AWX-CD-001A.8.1 — Corrected development source (native qualification pending):** [Evidence lineage correction R01](../AWX-Client-Distribution/AWX-CD-001A.8.1-Evidence-Lineage-Correction-Implementation-R01.md) resolves CD-A8-F01 using AWX-003V R08's exact 32 unique PASS IDs. Current sequence: AWX-002.4/.5 R02, AWX-002.6–12 R11, AWX-003 R09, AWX-003V R08, AWX-004 R05, AWX-005 R04, AWX-006 R06, AWX-007 R06, AWX-008 R08, AWX-009 R06, AWX-010 R01 and AWX-011/012 R02 (recovery R02 runbook / utility R01). Do not mix earlier evidence revisions. Offline source reconciliation passed; native Windows PowerShell and isolated installation/recovery qualification remain pending under separately authorized AWX-CD-001B. Never execute this candidate on existing reference or PKI VMs.
 >
 > Prior A.4 partial-installation evidence requires its matching archived guides; never mix revision sets. Do not run candidate procedures on existing reference or PKI VMs. [Archived A.4 persistence guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/03096c3686e37d97d9f6465f76b5f7048a11aeda/documentation/installation/AWX-Restart-Persistence-Verification-Guide.md).
 
@@ -12,29 +12,29 @@ Verify that the installed AWX environment comes back automatically after a norma
 
 ## 2. Prerequisites
 
-- AWX-008 R07 Step 8 PASS; retain all installation configuration and verification records.
+- AWX-008 R08 Step 8 PASS; retain all installation configuration and verification records.
 - The target Ubuntu VM and AWX are running. Use the same Windows account and verified SSH trust as installation.
 - The Hyper-V host account trusts the AWX certificate. Browser access works without a TLS warning.
 - Before the restart, ensure no other users, running or queued jobs, or schedules will use AWX during the test. Do not restart other VMs or the Hyper-V host.
 
 A previous successful manual restart is useful functional evidence, but does not replace the pre/post database comparison.
 
-## 3. Run AWX-009 R05
+## 3. Run AWX-009 R06
 
 On the physical Hyper-V host, open elevated Windows PowerShell 5.1 x64. Run the **same launcher once per activity**, three times in total. Review each PASS before proceeding. Enter SSH passphrases/passwords and sudo passwords only at native prompts.
 
 <a id="run-awx-009-r01"></a>
-<a id="run-awx-009-r05"></a>
+<a id="run-awx-009-r06"></a>
 
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
-    $commit = '5527c7d283c6f7ed943b56f768f56884d7ede4c6'
+    $commit = 'b14fbdaa7cfc5a211e7adcf9d329f3426bb2267f'
     $base = "https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/$commit/documentation/installation/installation-runbook-scripts"
     $dir = Join-Path $env:TEMP ('AWX-009-' + [guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Path $dir | Out-Null
     $pins = @{
-        'AWX-009-R05.ps1' = 'BD9F9E79A6E947BC359E0844A0C2469A8E6DDF090E714C0EC531388E9EDBB547'
+        'AWX-009-R06.ps1' = 'A099AF0FB5145DD89E5FC4E46FC0B2D70FC27EBDAE085F9686E86744BC0B1FB6'
         'AWX-009-Guest-R02.sh' = '83F6139A85751D1AE4704ECE73E00CCEA4253F21C652A7A52ECFEA7788E02F3B'
     }
     try {
@@ -45,7 +45,7 @@ On the physical Hyper-V host, open elevated Windows PowerShell 5.1 x64. Run the 
                 throw "Checksum mismatch: $name"
             }
         }
-        $controller = Join-Path $dir 'AWX-009-R05.ps1'
+        $controller = Join-Path $dir 'AWX-009-R06.ps1'
         $guest = Join-Path $dir 'AWX-009-Guest-R02.sh'
         $tokens = $null; $errors = $null
         $null = [System.Management.Automation.Language.Parser]::ParseFile($controller,[ref]$tokens,[ref]$errors)
@@ -55,7 +55,7 @@ On the physical Hyper-V host, open elevated Windows PowerShell 5.1 x64. Run the 
                 throw "Pre-execution checksum mismatch: $name"
             }
         }
-        Write-Host 'AWX-009 R05 script integrity and PowerShell syntax: PASS'
+        Write-Host 'AWX-009 R06 script integrity and PowerShell syntax: PASS'
         & $controller -GuestScriptPath $guest
     } finally { Remove-Item -LiteralPath $dir -Recurse -Force }
 }
@@ -71,7 +71,7 @@ The immutable commit includes both scripts. The controller checks the guest scri
 
 Run the launcher. It discovers the target from the existing installation configuration and evidence, checks VM/disk identity, OS and filesystem mount, K3s and operator readiness, AWX, PostgreSQL storage and images, NGINX, and guest/Windows HTTPS. It uses read-only PostgreSQL checks to record the database cluster system identifier, AWX database OID, fingerprint of the existing active administrator's record identity and fingerprint/count of migration history. No passwords, password hashes or application data are exported; the checks use only the credential environment already supplied to the PostgreSQL container. Active or queued jobs block preparation.
 
-Expected: `=== END AWX-009 R05 | Step 1 | PASS ===`
+Expected: `=== END AWX-009 R06 | Step 1 | PASS ===`
 
 <a id="awx-009-step-2"></a>
 
@@ -79,7 +79,7 @@ Expected: `=== END AWX-009 R05 | Step 1 | PASS ===`
 
 Run the launcher again. Review the target and authorize the normal shutdown and startup only when the system is idle. The script repeats the checks, compares the baseline, records a pending restart marker, and gracefully shuts down and starts only the target VM. It does not force power off or start/repair individual services.
 
-Expected: `=== END AWX-009 R05 | Step 2 | PASS ===`
+Expected: `=== END AWX-009 R06 | Step 2 | PASS ===`
 
 Step 2 PASS confirms the authorized Hyper-V shutdown/start and saved pre-restart guest proof; it is not yet the final recovery result.
 
@@ -91,7 +91,7 @@ Run the launcher again. Wait until Ubuntu has booted, then press Enter without m
 
 When prompted, open the normal browser at the displayed HTTPS URL and sign in as the AWX administrator. Confirm only if the login succeeded without a TLS warning; never enter the password into the script or ChatGPT.
 
-Expected: `=== END AWX-009 R05 | Step 3 | PASS ===`
+Expected: `=== END AWX-009 R06 | Step 3 | PASS ===`
 
 ## 5. Evidence and stop conditions
 
@@ -105,4 +105,4 @@ R01 reuses the validated AWX-008 R03 guest readiness checks without the software
 
 After Step 3 PASS, proceed to AWX-010 controller configuration and isolated test job.
 
-R05 consumes matching R05 K3s/Operator and R07 application evidence, including the unchanged K3s and NGINX pins. R02 guest preserves all normal persistence checks and revalidates the exact native restore receipt, bound staging claim, restored AWX identity and private encryption-key identity for recovery mode. The recovered target gets its own pre-restart baseline; old VM/database infrastructure IDs need not match the source. Native qualification is pending.
+R06 consumes matching R06 K3s/Operator and R08 application evidence, including the unchanged K3s and NGINX pins. R02 guest preserves all normal persistence checks and revalidates the exact native restore receipt, bound staging claim, restored AWX identity and private encryption-key identity for recovery mode. The recovered target gets its own pre-restart baseline; old VM/database infrastructure IDs need not match the source. Native qualification is pending.
