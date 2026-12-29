@@ -2,7 +2,7 @@
 
 > **Active PKI continuation:** [PKI-001 planning completion and continuation (2026-12-27)](#2026-12-27--pki-001-planning-completion-and-continuation). The independent AWX client-distribution planning workstream is tracked separately below; PKI sequencing is unchanged.
 >
-> **AWX client distribution continuation:** [AWX-CD-001A.6 executable recovery integration (2026-12-28)](#2026-12-28--awx-cd-001a6-executable-recovery-integration). Use the latest relevant checkpoint for each workstream; earlier AWX reference-execution records remain historical.
+> **AWX client distribution continuation:** [AWX-CD-001A.7 final verification remediation (2026-12-28)](#2026-12-28--awx-cd-001a7-final-verification-remediation). Use the latest relevant checkpoint for each workstream; earlier AWX reference-execution records remain historical.
 
 ## Overview
 
@@ -1825,3 +1825,14 @@ Approved governing principle:
 - [Application R07/guest R05](installation/AWX-Application-Installation-Guide.md#run-awx-008-r07) and [restart R05/guest R02](installation/AWX-Restart-Persistence-Verification-Guide.md#run-awx-009-r05) — coherent normal/recovery chain, exact trusted archive and actual receipt, no duplicate client installation logic. A.4/A.5 partial installations use archived guides at `03096c3686e37d97d9f6465f76b5f7048a11aeda`; do not mix. Native Windows syntax and clean runtime not executed.
 
 **Next: AWX-CD-001A.7 — Final Verification Remediation.** A.6 implementation candidate, not runtime PASS. A.8 cumulative readback; AWX-CD-001B separately authorized isolated clean install and recovery qualification, including actual staging/data/credential/restore and negative-case evidence, measured RPO/RTO and controlled staging retirement. AWX-CD-002 independent source resolution and packaging, no access to internal repository or original AWX/Ansible/PKI. Preserve reference and PKI sequencing. No customer bundle or operational recovery acceptance.
+
+
+## 2026-12-28 — AWX-CD-001A.7 final verification remediation
+
+**CD-F06.6–06.8, CD-F08.1–08.2 and consolidated AWX-011/012 approved; development candidate source published, static/source fixture tests PASS, native operation pending.** Baseline `cf4532de7ff37c2e67c98040c5b21753bb10fb24`, [immutable source commit 0677968b5457591d0cad742a8431114578645663](https://github.com/jshealysh/secureheadway-infrastructure/commit/0677968b5457591d0cad742a8431114578645663).
+
+- [Implementation R01](AWX-Client-Distribution/AWX-CD-001A.7-Final-Verification-Remediation-Implementation-R01.md) — exact pins, nine tests, limitations and dispositions.
+- [Final verification and closure R01](installation/AWX-Final-Verification-and-Closure-Guide.md) — current evidence, actual smoke-job record, read-only health observation and confirmed ENV-014–020 cleanup; no separate customer installer or existing revision changes.
+- Historical reference PASS is distinct from candidate source checks. No native Windows parsing/execution, live Hyper-V/SSH/AWX, cleanup, restore or customer bundle demonstrated. Restore staging retirement, independent protected recovery and negative-case qualification remain pending; preserve reference and PKI VMs and sequencing.
+
+**Next: AWX-CD-001A.8 — Remediation Reconciliation.** Then separately authorized AWX-CD-001B clean corrected-baseline install and isolated native recovery/cleanup qualification; AWX-CD-002 client bundle and independent release-only resolution. No actual release qualification implied.
