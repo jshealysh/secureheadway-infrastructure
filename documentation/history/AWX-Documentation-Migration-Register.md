@@ -246,3 +246,8 @@ Manual classification by source section and revision relationship; not a line-by
 | 3950–4214 | bash | Research / reference verification |
 
 Total: 63 blocks. No execution or promotion authorized.
+
+
+## 2026-12-29 — Customer-facing AWX runbook cleanup
+
+Under CLIENT-016, the active [AWX Installation Runbook](../installation/AWX-Installation-Runbook.md) retains procedural and safety requirements; removed engineering context and the exact immutable original are indexed in the [runbook engineering reference](AWX-Installation-Runbook-Engineering-Reference.md). The retired hardware verification redirect was moved to [history](AWX-Hardware-Verification.md); the active Host Preparation Guide remains unchanged. The existing installation and hardware script directories, executable paths, revision pins, security checks and historical evidence remain unchanged. Documentation-only reconciliation; native qualification is not implied.

@@ -1,15 +1,5 @@
 # Secure Headway — AWX Installation Runbook
 
-> **AWX-CD-001A.8.1 — Corrected development source (native qualification pending):** [Evidence lineage correction R01](../AWX-Client-Distribution/AWX-CD-001A.8.1-Evidence-Lineage-Correction-Implementation-R01.md) resolves CD-A8-F01 using AWX-003V R08's exact 32 unique PASS IDs. Current sequence: AWX-002.4/.5 R02, AWX-002.6–12 R11, AWX-003 R09, AWX-003V R08, AWX-004 R05, AWX-005 R04, AWX-006 R06, AWX-007 R06, AWX-008 R08, AWX-009 R06, AWX-010 R01 and AWX-011/012 R02 (recovery R02 runbook / utility R01). Do not mix earlier evidence revisions. Offline source reconciliation passed; native Windows PowerShell and isolated installation/recovery qualification remain pending under separately authorized AWX-CD-001B. Never execute this candidate on existing reference or PKI VMs.
->
-> Prior A.4 partial-installation evidence requires its matching archived guides; never mix revision sets. Do not run candidate procedures on existing reference or PKI VMs. [Archived A.4/A.5 installation runbook](https://github.com/jshealysh/secureheadway-infrastructure/blob/03096c3686e37d97d9f6465f76b5f7048a11aeda/documentation/installation/AWX-Installation-Runbook.md).
-
-> **AWX-CD-001A.5:** [AWX-010 R01 manual smoke job verification](AWX-Smoke-Job-Verification-Guide.md) is approved for the authoritative installation; actual controller execution and clean qualification remain pending. No installer or playbook revision changed.
-
-> **AWX-CD-001A.6:** [Recovery R02 candidate](../operations/AWX-Recovery-Runbook.md#candidate-execution-procedure) integrates native backup/export/import with an explicit receipt-bound application restore path. Static verification PASS; no actual backup, restore, native Windows parsing or isolated qualification performed. Ordinary restart verification is not disaster recovery.
-
-> **AWX-CD-001A.7:** [Final verification and closure R02](AWX-Final-Verification-and-Closure-Guide.md) supersedes the A.7 R01 controller with corrected A.8.1 evidence lineage. Native PowerShell and isolated runtime qualification pending.
-
 ## 1. Overview
 
 Review the [AWX external dependencies](../architecture/AWX-External-Dependencies.md) for the required software, versions, prerequisite checks and installation activities. Reuse suitable existing host software; follow the applicable installation procedures for managed components and resolve missing or untrusted dependencies before continuing.
@@ -18,7 +8,7 @@ This runbook provides step-by-step instructions for installing, configuring and 
 
 AWX provides a centralized platform for managing and executing Ansible automation. It enables administrators to manage infrastructure, execute playbooks, schedule automation tasks and monitor execution results through a web-based interface.
 
-Upon completion, the administrator will have a fully operational AWX environment ready to support future infrastructure automation.
+After all required installation and verification activities pass, the administrator will have an operational AWX environment ready to support future infrastructure automation.
 
 ### 1.1 Target architecture
 
@@ -65,23 +55,14 @@ The installation process will establish:
 
 ### 1.3 Implementation scope
 
-This runbook focuses on establishing a local AWX environment for development and testing.
+Use this runbook for a new, dedicated local AWX VM for development and testing. Do not execute these procedures against an existing AWX, PKI or other unrelated VM. Use matching procedure and evidence revisions throughout; if resuming an installation from another revision, stop and obtain its matching instructions before continuing. These instructions are for isolated installation and verification, not a production-qualified release.
 
 The development and implementation of Ansible automation, management of additional infrastructure and cloud deployment are outside the scope of this runbook.
 
 ### 1.4 Supporting documentation
 
-The following documents provide additional information about the architecture, configuration and implementation approach.
+Review the [AWX external dependencies](../architecture/AWX-External-Dependencies.md) and follow the activity-specific guides linked in Section 2. Determine installation parameters for your own environment.
 
-| Document                                                                                                    | Description                                                      |
-| ----------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| [Secure Headway Infrastructure Architecture](../architecture/SecureHeadway-Infrastructure-Architecture.md)  | Overall infrastructure architecture and component relationships. |
-| [AWX Architecture](../architecture/AWX-Architecture.md)                                                     | Detailed AWX architecture, networking and storage.               |
-| [AWX Configuration Baseline](../configuration/AWX-Configuration-Baseline.md)                                | Reference environment configuration.                             |
-| [Implementation Approach](../SecureHeadway-Ansible-AWX-Implementation-Approach.md)                          | Implementation strategy and governing requirements.              |
-| [Ansible Target Infrastructure Architecture](../architecture/Ansible-Target-Infrastructure-Architecture.md) | Infrastructure intended for future Ansible automation.           |
-
-The configuration baseline provides a reference for planning. Installation parameters will be determined by the administrator's environment.
 
 | Configuration | Recommended starting value | Actual constraints |
 |---|---:|---|
@@ -89,9 +70,9 @@ The configuration baseline provides a reference for planning. Installation param
 | Static startup RAM | 12 GiB | Necessary configured floor 8 GiB; actual guest MemTotal at least 8 GiB, measured after installation |
 | Additional host RAM reserve | 8 GiB | Existing minimum 1 GiB; total selected RAM plus reserve within actual available host RAM |
 | OS VHDX | 80 GiB | Existing configured range 25–65536 GiB; actual root available space at least 15 GiB before AWX application, checked initially in AWX-003V |
-| Database VHDX | Existing default and range unchanged | Existing database selection, storage verification and AWX-006 100 GiB minimum/80 GiB PV gate unchanged; a smaller configured disk may stop at AWX-006 |
+| Database VHDX | 100 GiB or larger for full AWX installation | AWX-006 requires a dedicated disk of at least 100 GiB with at least 80 GiB available for the 80 GiB PostgreSQL PersistentVolume. The existing 40 GiB planning default does not satisfy this later gate. |
 
-Host name, network/switch, storage paths, login settings and other site-specific inputs are customer-selected or discovered rather than inferred from the reference installation. Recommended RAM and OS disk values are not mandatory minimums.
+Select or discover the hostname, network/switch, storage paths, login settings and other site-specific inputs for your environment. Recommended RAM and OS disk values are not mandatory minimums.
 
 ## 2. Installation Roadmap
 
@@ -101,9 +82,9 @@ Each activity provides instructions for completing and verifying its associated 
 
 ### 2.1 Installation activities
 
-Start with AWX-001 and follow the applicable activities in order. Each activity and its supporting guide provides links back to this roadmap and to the next applicable activity. Follow the required verification gates before continuing. AWX-003V opens the current VM verification procedure; independent backup/restore is separate from AWX-009 restart verification.
+Start with AWX-001 and follow the applicable activities in order. Open the linked activity guides and complete the required verification checks before continuing. AWX-003V verifies the installed VM. Independent backup and restoration are separate from AWX-009 restart verification.
 
-Documentation navigation uses relative Markdown links and heading destinations; preserve the folder structure when using a local copy. In Visual Studio Code, open this runbook in Markdown preview and follow the links. Historical archived documents and immutable development-source references are retained for Secure Headway development provenance; they are not the customer documentation navigation path. Release-only component retrieval and local packaged documentation qualification remain AWX-CD-002 tasks.
+When using a local copy, preserve the documentation folder structure. In Visual Studio Code, open this runbook in Markdown preview and follow the relative links.
 
 | Step        | Activity                                                                                            | Objective                                                                                       |
 | ----------- | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
@@ -219,7 +200,7 @@ Following host verification, determine the configuration requirements for the AW
 | Virtual network switch | Connects the virtual machine to the local network.                        |
 | Network configuration  | Establishes network connectivity and addressing.                          |
 
-These values will be used during the subsequent installation activities. No virtual machine is created during this planning activity.
+These values will be used during subsequent installation activities. No virtual machine is created during this planning activity. For the complete AWX installation, plan for the dedicated database capacity in Section 1.4, even if the initial planning default is smaller. Budget host storage for the selected disk capacities.
 
 ### 3.4 Expected results
 
@@ -240,8 +221,7 @@ Proceed to [**AWX-002 — Prepare Ubuntu Installation Artifacts**](#4-prepare-ub
 | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
 | [AWX Host Preparation Guide](AWX-Host-Preparation-Guide.md)                                          | Detailed execution instructions and verification procedures for AWX-001. |
 | [Optional Hardware Troubleshooting](AWX-Host-Preparation-Guide.md#optional-hardware-troubleshooting) | Additional hardware verification and troubleshooting information.        |
-| [AWX Architecture](../architecture/AWX-Architecture.md)                                              | Detailed AWX architecture and infrastructure requirements.               |
-| [AWX Configuration Baseline](../configuration/AWX-Configuration-Baseline.md)                         | Reference virtual machine configuration.                                 |
+
 
 **Navigation:** [Installation roadmap](#21-installation-activities) · [Next after PASS: AWX-002](#4-prepare-ubuntu-installation-artifacts-awx-002)
 
@@ -302,9 +282,9 @@ Perform the following activities on the Hyper-V host.
 | <a id="awx-0025--download-and-verify-the-original-ubuntu-iso"></a>AWX-002.5                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | [Download and verify the Ubuntu Installation ISO](AWX-Ubuntu-Installation-Preparation-Guide.md#awx-0025--download-and-verify-the-original-ubuntu-iso)                 | Obtain or reuse a verified Ubuntu installation image.                                      |
 | <a id="awx-002612-r09--prepare-installation-artifacts"></a><a id="awx-002612-r08--prepare-installation-artifacts"></a>AWX-002.6–12                                                                                                                                                                                                                                                                                                                                                                                                                                          | [Prepare installation artifacts](AWX-Ubuntu-Installation-Preparation-Guide.md#awx-002612-r11--prepare-installation-artifacts)                                         | Collect configuration parameters, generate the Seed ISO and verify installation readiness. |
 
-AWX-002.6–12 is performed as a single consolidated procedure. Carry the same administrator-trusted Git path reported READY by AWX-002.2.3.2 through AWX-002.4, AWX-002.5 and AWX-002.6–12. The host preparation guide includes the conditional Hyper-V and external-switch paths; the Ubuntu preparation guide includes the conditional authenticated Git installation/upgrade path. These new-host paths are not yet Windows-qualified.
+AWX-002.6–12 is performed as a single consolidated procedure. Carry the same administrator-trusted Git path reported READY by AWX-002.2.3.2 through AWX-002.4, AWX-002.5 and AWX-002.6–12. Follow the conditional Hyper-V and external-switch procedures in the host preparation guide when applicable.
 
-If Git for Windows is missing or requires an upgrade, stop before dependent activities. The conditional acquisition and installation procedures are not yet complete in the supporting guide.
+If Git for Windows is missing or requires an upgrade, follow [AWX-002.2.3.3 — Select the approved installer](AWX-Ubuntu-Installation-Preparation-Guide.md#awx-002233--select-the-approved-git-installer-conditional), including acquisition and authentication, and [AWX-002.2.4 — Install or upgrade Git](AWX-Ubuntu-Installation-Preparation-Guide.md#awx-00224--install-or-upgrade-git-conditional-separate-authorization). Recheck readiness and stop before dependent activities if it is not READY.
 
 ### 4.4 Installation configuration
 
@@ -349,7 +329,7 @@ No virtual machine or virtual hard disks are created during this activity. Keep 
 | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | [AWX Ubuntu Installation Preparation Guide](AWX-Ubuntu-Installation-Preparation-Guide.md) | Detailed execution instructions, configuration parameters, software requirements and troubleshooting. |
 | [AWX Host Preparation Guide](AWX-Host-Preparation-Guide.md)                               | Hardware preparation and virtual machine configuration planning.                                      |
-| [AWX Architecture](../architecture/AWX-Architecture.md)                                   | Detailed architecture and component relationships.                                                    |
+
 
 **Navigation:** [Installation roadmap](#21-installation-activities) · [Previous: AWX-001](#3-prepare-the-hyper-v-host-awx-001) · [Next after PASS: AWX-003](#5-create-and-install-the-ubuntu-virtual-machine-awx-003)
 
@@ -442,7 +422,7 @@ If a failed installation requires the virtual machine to be recreated, follow th
 | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
 | [AWX Ubuntu Virtual Machine Installation Guide](AWX-Ubuntu-VM-Installation-Guide.md)      | Detailed installation, completion, verification and recovery instructions. |
 | [AWX Ubuntu Installation Preparation Guide](AWX-Ubuntu-Installation-Preparation-Guide.md) | Installation media and configuration preparation.                          |
-| [AWX Architecture](../architecture/AWX-Architecture.md)                                   | Virtual machine architecture and configuration design.                     |
+
 
 **Navigation:** [Installation roadmap](#21-installation-activities) · [AWX-003V verification](AWX-Ubuntu-VM-Installation-Guide.md#awx-003v-r08--verify-ubuntu-vm-installation) · [Optional SSH access (after AWX-003V PASS)](#6-configure-ssh-key-access--optional) · [AWX-004 (after AWX-003V PASS; skip optional SSH)](#7-configure-dedicated-database-storage-awx-004)
 
@@ -562,12 +542,12 @@ Create and configure a separate virtual disk for the AWX PostgreSQL database. Ke
 
 ### 7.1 Prerequisites
 
-- AWX-003V R08 has passed for the corrected fresh-install chain.
+- AWX-003V R08 has passed for the intended installation.
 - The Ubuntu VM is running.
 - The database disk capacity and location were recorded during AWX-002.
 - The original database disk is not yet created or attached.
 
-The permanent reference installation selects **100 GiB** of dynamic VHDX capacity. The stored installation configuration determines the actual capacity and location for each customer.
+Select the dedicated database disk capacity and location from your recorded installation configuration. For the complete AWX installation, the downstream AWX-006 gate requires at least 100 GiB disk capacity and 80 GiB available space.
 
 ### 7.2 Installation activities
 
@@ -601,7 +581,7 @@ Proceed to [**AWX-005 — Prepare Ubuntu for Kubernetes**](#8-prepare-ubuntu-for
 | Document | Description |
 |---|---|
 | [AWX Database Storage Configuration Guide](AWX-Database-Storage-Configuration-Guide.md) | Execution instructions, verified script references and storage verification. |
-| [AWX Architecture](../architecture/AWX-Architecture.md#4-storage-and-startup-dependencies) | Storage design and historical reference implementation. |
+
 
 **Navigation:** [Installation roadmap](#21-installation-activities) · [Previous: SSH-KEY](#6-configure-ssh-key-access--optional) · [Next after PASS: AWX-005](#8-prepare-ubuntu-for-kubernetes-awx-005)
 
@@ -664,6 +644,7 @@ Install a single-node K3s Kubernetes environment and configure persistent storag
 - The Ubuntu VM is running.
 - SSH and administrative access are available.
 - Dedicated PostgreSQL storage is mounted at `/var/lib/awx-postgresql`.
+- The dedicated database disk is at least 100 GiB and has at least 80 GiB available space.
 - K3s has not been installed.
 
 ### 9.2 Installation activities
@@ -680,7 +661,6 @@ Install a single-node K3s Kubernetes environment and configure persistent storag
 
 Use the [AWX-006 R06 launcher](AWX-K3s-Installation-Guide.md#4-run-awx-006-r06) on the Hyper-V host for each activity. The script automatically selects the next step and executes Ubuntu operations through verified SSH.
 
-**Execution status:** PASS — R01 Steps 1–4 and R02 Steps 5–7 verified on the permanent reference installation. See [verification evidence](../../verification/AWX-Clean-Rebuild-Verification.md#2026-12-25--awx-006-permanent-reference-k3s-and-persistent-storage-verification).
 
 ### 9.3 Expected results
 
@@ -699,7 +679,7 @@ Proceed to [**AWX-007 — Install the AWX Operator**](#10-install-the-awx-operat
 | Document | Description |
 |---|---|
 | [AWX K3s Installation Guide](AWX-K3s-Installation-Guide.md) | Execution instructions, software verification and Kubernetes configuration. |
-| [AWX Architecture](../architecture/AWX-Architecture.md) | Architecture and storage design. |
+
 
 **Navigation:** [Installation roadmap](#21-installation-activities) · [Previous: AWX-005](#8-prepare-ubuntu-for-kubernetes-awx-005) · [Next after PASS: AWX-007](#10-install-the-awx-operator-awx-007)
 
@@ -731,7 +711,7 @@ Install the AWX Operator in the dedicated Kubernetes environment. The operator m
 
 **Execute [AWX-007 R06](AWX-Operator-Installation-Guide.md#run-awx-007-r06)** on the physical Hyper-V host using elevated Windows PowerShell 5.1 x64. Run the same launcher once per activity; it selects the next incomplete step automatically. Review each PASS result before continuing. Stop on failure. The approved release and pins are documented in the guide; fresh registry verification is mandatory before deployment.
 
-**Execution status:** Reference installation PASS — all seven activities completed, R01 Steps 1–4 and R02 Steps 5–7. R02 verified the existing operator without redeployment and passed automatic restart verification. Use R04 for new AWX-007 installations; do not remove pending markers.
+Do not remove pending markers or substitute a different procedure revision. Resolve interrupted activities before continuing.
 
 ### 10.3 Expected results
 
@@ -748,7 +728,7 @@ Proceed to [**AWX-008 — Deploy AWX**](#11-deploy-awx-and-postgresql-awx-008) o
 | Document | Description |
 |---|---|
 | [AWX Operator Installation Guide](AWX-Operator-Installation-Guide.md) | Release review, installation activities and verification requirements. |
-| [AWX Architecture](../architecture/AWX-Architecture.md) | Architecture and component relationships. |
+
 
 **Navigation:** [Installation roadmap](#21-installation-activities) · [Previous: AWX-006](#9-install-and-configure-k3s-awx-006) · [Next after PASS: AWX-008](#11-deploy-awx-and-postgresql-awx-008)
 
@@ -762,7 +742,7 @@ Deploy the AWX application and its dedicated PostgreSQL database, and provide se
 ### 11.1 Prerequisites
 
 - AWX-007 has passed and the VM is running.
-- The 80 GiB PostgreSQL PersistentVolume is Available on the dedicated 100 GiB database disk.
+- The 80 GiB PostgreSQL PersistentVolume is Available on the dedicated database disk of at least 100 GiB.
 - A stable static guest IPv4 address, verified SSH access and administrative privileges are available.
 
 ### 11.2 Installation activities
@@ -780,14 +760,14 @@ Deploy the AWX application and its dedicated PostgreSQL database, and provide se
 
 **Execute [AWX-008 R08](AWX-Application-Installation-Guide.md#3-run-awx-008-r08)** on the physical Hyper-V host using elevated Windows PowerShell 5.1 x64. Run the same launcher once per activity. Review each PASS result before continuing. Stop on failure. Review the release and trust choices before installing software.
 
-**Execution status:** Reference installation PASS — all eight activities completed, R01 Steps 1–4, R02 Steps 5–6 and R03 Steps 7–8. PostgreSQL, HTTPS and administrator browser login verified. Use R07 candidate for new isolated corrected-baseline qualification; use the archived matching revision for partial installations. Do not remove pending markers.
+Do not remove pending markers or substitute a different procedure revision. Resolve interrupted activities before continuing.
 
 ### 11.3 Expected results
 
 - AWX and PostgreSQL operational using the existing dedicated persistent storage.
 - AWX accessible from the local LAN using NGINX and HTTPS, without an SSH tunnel.
 - Successful administrator login.
-- Temporary server certificate verified and trusted on the applicable workstation. PKI remains a separately governed workstream; applicable AWX-010 results may support the scoped PKI-004 readiness checks.
+- Temporary server certificate verified and trusted on the applicable workstation.
 
 Proceed to [**AWX-009 — Verify restart and persistence**](#12-verify-restart-and-persistence-awx-009) only after all eight activities pass.
 
@@ -797,7 +777,7 @@ Proceed to [**AWX-009 — Verify restart and persistence**](#12-verify-restart-a
 |---|---|
 | [AWX Application Installation Guide](AWX-Application-Installation-Guide.md) | Release references, launcher and detailed installation activities. |
 | [AWX Web Access Configuration Guide](AWX-Web-Access-Configuration-Guide.md) | Certificate trust and administrator login. |
-| [AWX Architecture](../architecture/AWX-Architecture.md) | Architecture and component relationships. |
+
 
 **Navigation:** [Installation roadmap](#21-installation-activities) · [Previous: AWX-007](#10-install-the-awx-operator-awx-007) · [Next after PASS: AWX-009](#12-verify-restart-and-persistence-awx-009)
 
@@ -824,7 +804,6 @@ Verify that AWX and PostgreSQL remain operational after restarting the virtual m
 
 **Execute [AWX-009 R06](AWX-Restart-Persistence-Verification-Guide.md#3-run-awx-009-r06)** on the physical Hyper-V host using elevated Windows PowerShell 5.1 x64. Run the same launcher once per activity. Continue only after PASS. Authorize the restart in Step 2. Do not manually start services or mount disks.
 
-**Execution status:** Reference installation PASS — all three AWX-009 R01 activities completed. Automatic restart recovery, original PostgreSQL identity and selected existing data, HTTPS and administrator login verified.
 
 ### 12.3 Expected results
 
@@ -865,25 +844,22 @@ Verify that the operational controller can execute a real Ansible job in the app
 | AWX-010.4 | [Execute one controlled job](AWX-Smoke-Job-Verification-Guide.md#awx-0104--execute-one-controlled-job) |
 | AWX-010.5 | [Verify and retain evidence](AWX-Smoke-Job-Verification-Guide.md#awx-0105--verify-and-retain-evidence) |
 
-**Execute [AWX-010 R01](AWX-Smoke-Job-Verification-Guide.md)** through the verified native AWX web interface, supplemented only by the documented read-only verification where necessary. Reuse the unchanged approved playbook; do not launch a job against a managed infrastructure inventory. No new PowerShell installer or separate customer implementation.
+**Execute [AWX-010 R01](AWX-Smoke-Job-Verification-Guide.md)** through the verified native AWX web interface, supplemented only by the documented read-only verification where necessary. Reuse the unchanged approved playbook; do not launch a job against a managed infrastructure inventory.
 
-**Execution status:** Approved procedure published; runtime PENDING. Historical research smoke success is not proof of this reference controller or the corrected fresh-install revision set.
 
 ### 13.3 Expected results
 
 - Exact approved project revision, verified successful sync and approved execution image identity.
 - Explicit localhost-only inventory, credential-free Run job template and verified job-correlated runtime identity.
 - New job Successful, all five expected tasks and exact localhost recap: ok=5 changed=0 unreachable=0 failed=0, with zero skips/rescues/ignored where exposed.
-- Actual Ansible and Python versions and sanitized job evidence retained. CD-A5-V01–V08 PASS before further final verification. CD-A5-V09 independent release gate remains separate.
+- Actual Ansible and Python versions and sanitized job evidence retained. All eight required smoke checks (CD-A5-V01–V08 in the observation record) must PASS before final verification.
 
-Stop on FAIL or REVIEW REQUIRED. AWX-011/012 and [independent recovery](../operations/AWX-Recovery-Runbook.md) remain separate gates, not implemented by this smoke test. Recovery R02 candidate uses the existing Operator AWXBackup/AWXRestore and requires an independently protected backup and a verified isolated restore, but candidate executable integration is published; native qualification remains pending.
+Stop on FAIL or REVIEW REQUIRED. AWX-011/012 and [independent recovery](../operations/AWX-Recovery-Runbook.md) are separate from the smoke job and restart verification. After AWX-010, creating an independently protected initial backup is recommended; follow the [backup procedure](../operations/AWX-Recovery-Runbook.md#candidate-execution-procedure) or record the actual deferred/not verified status in AWX-011/012. A fresh installation does not require restoration of its own backup. If a backup is made, complete independent export and transient staging finalization before final verification. Do not bypass failed recovery or unresolved staging. Establish recovery capability through a verified isolated restore; a restart alone is not disaster recovery.
 
 ### 13.4 Supporting documentation
 
-[AWX Smoke Job Verification Guide](AWX-Smoke-Job-Verification-Guide.md) — Native UI steps, immutable source, expected output, independent criteria and failure actions. Independent customer source delivery is resolved and qualified in AWX-CD-002, not by requiring the internal development repository.
+[AWX Smoke Job Verification Guide](AWX-Smoke-Job-Verification-Guide.md) — Native UI steps, immutable source, expected output, verification criteria and failure actions.
 
-**Target:** A new, client-configured local Hyper-V AWX VM. Choose a unique hostname and configuration for your environment.  
-**Availability:** This guide provides procedures through AWX-011/012 R02 final verification and closure; AWX-010 and AWX-011/012 native/runtime and clean-baseline qualification are pending. [Recovery R02](../operations/AWX-Recovery-Runbook.md) has candidate source published and offline verification; isolated native qualification and release-only resolution remain pending. Read-only procedures execute after automated checks; configuration-changing procedures require separate authorization.
 
 **Navigation:** [Installation roadmap](#21-installation-activities) · [Previous: AWX-009](#12-verify-restart-and-persistence-awx-009) · [Next after PASS: AWX-011/012](#14-final-installation-verification-and-closure-awx-011012)
 
@@ -895,7 +871,7 @@ Stop on FAIL or REVIEW REQUIRED. AWX-011/012 and [independent recovery](../opera
 - [AWX-011 Verify](AWX-Final-Verification-and-Closure-Guide.md#4-awx-011--verify): review the exact current evidence, actual AWX-010 results and current read-only health. No repeat reboot or smoke job.
 - [AWX-012 Close](AWX-Final-Verification-and-Closure-Guide.md#5-awx-012--close): after verified PASS, recheck actual evidence and health, display and confirm exact installation pointer removal from Process/User only. Retain all installation artifacts and support validated reestablishment.
 
-Use the [immutable R01 launcher and complete local observation instructions](AWX-Final-Verification-and-Closure-Guide.md). Distinguish fresh installation from receipt-bound recovery and record actual protected-backup status. No internal customer signatures or claim of release qualification. Stop on unresolved required verification checks; explicit cleanup decline is DEFERRED. Candidate code published, native Windows and isolated qualification pending.
+Use the [AWX-011/012 R02 launcher and local observation instructions](AWX-Final-Verification-and-Closure-Guide.md). Distinguish fresh installation from receipt-bound recovery and record the actual protected-backup status. Stop on unresolved required verification checks; explicit cleanup decline is DEFERRED.
 
 **Navigation:** [Installation roadmap](#21-installation-activities) · [Previous: AWX-010](#13-configure-and-test-awx-awx-010)
 
@@ -915,27 +891,28 @@ Use the [immutable R01 launcher and complete local observation instructions](AWX
 - [AWX-010 R01 — Configure and test AWX](#13-configure-and-test-awx-awx-010)
 - [AWX-011/012 R02 — Verify and close installation](#14-final-installation-verification-and-closure-awx-011012)
 
-Complete applicable prerequisites first. For a fresh installation, skip reset. Historical procedures are in [implementation history](../history/AWX-Implementation-History.md), not executable instructions here.
+Complete applicable prerequisites first. For a fresh installation, skip reset. Use only matching procedure and evidence revisions.
 
 <a id="1-installation-controls"></a>
 
 ## Installation controls
 
-Protect all existing VMs, clusters and workloads on the client host. AWX remains local, outside the target cluster; no OPNsense involvement. No cloning, Ansible provisioning or AWS-hosted AWX. Confirm intended target, selected configuration and impact before infrastructure creation, configuration changes, destructive actions and restarts. Customer milestone acceptance and internal publication verification are not required. Read-only verification and diagnostics may execute directly after prerequisite and integrity checks. Each procedure must contain a stable ID/revision, target/account, prerequisites, purpose, expected outcome, complete commented script or manual instructions, BEGIN/END markers, independent PASS/FAIL gates, stop conditions and acceptance criteria. Stop dependent work on failure. Record actual sanitized evidence separately; never publish secrets. Only one approved current revision per step. Pending validation is not verified. Corrected scripts must explain relevant correction rationale in comments and reference history; never edit historical executed bytes.
+Protect all existing VMs, clusters and workloads on the host. AWX remains local, outside the target cluster; no OPNsense involvement. No cloning, Ansible provisioning or AWS-hosted AWX is performed here. Confirm the intended target, account, selected configuration and impact before infrastructure creation, configuration changes, destructive actions and restarts. Read-only verification and diagnostics may execute after prerequisite and integrity checks. Follow the procedure's revision, prerequisites, execution instructions, expected results and verification criteria. Check actual BEGIN/END markers and PASS/FAIL results where provided. Stop dependent work on failure or unresolved review. Retain actual sanitized local evidence; never disclose secrets. Do not edit a script, its integrity hash, pending marker or evidence record to bypass a required check. Pending validation is not verified.
 
 <a id="2-required-installation-inputs"></a>
 
 ## Required installation inputs
 
-| Input                                                                  | Status                                                        |
-| ---------------------------------------------------------------------- | ------------------------------------------------------------- |
-| Hostname                                                               | Choose a unique client VM hostname                            |
-| Hyper-V host and external switch                                       | Verify and approve                                            |
-| Gen2, 4 vCPU, 12 GiB static memory, 80 GiB OS and 100 GiB database disk | Permanent reference configuration; customer selects capacity during AWX-002 |
-| IPv4, gateway, DNS, MAC, disk paths, SSH public key                    | Approve unique target-specific values                         |
-| Ubuntu release and verified media                                      | Pending approval                                              |
-| K3s release, immutable installer and binary hashes                     | Pending provenance acceptance                                 |
-| AWX Operator, AWX, PostgreSQL and image references                     | Pending compatibility and manifest review                     |
+| Input | Requirement |
+|---|---|
+| Hostname | Choose a unique VM hostname. |
+| Hyper-V host and external switch | Verify the host and select the appropriate switch; confirm changes before applying them. |
+| VM generation and resources | Gen2; recommended 4 vCPU, 12 GiB static memory, 80 GiB OS disk; dedicated database disk at least 100 GiB for complete AWX installation. Apply the actual constraints in Section 1.4. |
+| IPv4, gateway, DNS, MAC, disk paths, SSH public key | Select or discover unique target-specific values and verify them before proceeding. |
+| Ubuntu release and verified media | Ubuntu Server 24.04.5 LTS amd64; authenticate the release and original ISO in AWX-002.4/.5. |
+| K3s release, immutable installer and binary hashes | v1.37.4+k3s1; verify the exact pinned software in AWX-006. |
+| AWX Operator, AWX, PostgreSQL and image references | Operator 2.19.1, AWX 24.6.1, PostgreSQL 15; verify the pinned manifests and images in AWX-007/008. See [external dependencies](../architecture/AWX-External-Dependencies.md). |
+
 
 Never reuse another VM's addresses, UUIDs, device names or credentials as new VM constants.
 
@@ -943,9 +920,9 @@ Never reuse another VM's addresses, UUIDs, device names or credentials as new VM
 
 ## Installation sequence
 
-Complete each applicable procedure on your own host and resolve its required verification checks before proceeding. Later milestones without complete procedures are not ready for execution.
+Complete each applicable procedure on your own host and resolve its required verification checks before proceeding. Do not begin a dependent activity until its prerequisites pass.
 
-| ID                         | Required procedure                                                                                                | Independent gate                                                                                             |
+| ID                         | Required procedure                                                                                                | Required verification result                                                                                             |
 | -------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | AWX-001.1                  | Hardware and infrastructure planning                                                                              | Determine client hardware and configuration requirements                                                     |
 | AWX-001.2                  | Windows OS prerequisites                                                                                          | HOST READINESS: PASS                                                                                         |
@@ -975,7 +952,7 @@ Complete each applicable procedure on your own host and resolve its required ver
 - Attach only the OS disk during Ubuntu installation: smallest-disk selection can otherwise target the database disk.
 - Independently identify the database disk before partitioning or formatting. Preserve root exclusion and narrow approved OS-backed swap allowlist; reject ambiguous or target-backed swap. No automatic remediation.
 - Use actual filesystem UUID in persistent mount configuration. Verify dedicated mount before K3s startup; configure the service dependency before initial startup.
-- Verify immutable K3s installer and binary provenance, architecture, checksum and trust limitations; no mutable curl-to-shell installation. Preserve all approved F.5 P01–P08 gates.
+- Verify immutable K3s installer and binary provenance, architecture, checksum and trust limitations; no mutable curl-to-shell installation. Complete all required provenance and runtime checks in the [K3s installation guide](AWX-K3s-Installation-Guide.md).
 - Dedicated PostgreSQL storage must precede AWX application deployment. Retain is not backup.
 - Use the verified local HTTPS endpoint and validate the server certificate; protect credentials and verify host identity.
 - No procedure may require access to a reference or previously installed AWX VM.
@@ -984,4 +961,4 @@ Complete each applicable procedure on your own host and resolve its required ver
 
 ## Procedure readiness
 
-Current customer procedures appear below; remaining procedures will be added incrementally after research and review. Do not use historical scripts as installation instructions. Record actual rebuild results in [clean-rebuild verification](../../verification/AWX-Clean-Rebuild-Verification.md). Track requirements in [validation register](../../verification/Clean-Rebuild-Validation-Register.md). Operational recovery procedures belong in [recovery runbook](../operations/AWX-Recovery-Runbook.md).
+Installation is complete only after applicable verification activities pass and AWX-012 records the actual closure status. Retain local installation and verification evidence. For independent backup and restoration, follow the [AWX Recovery Runbook](../operations/AWX-Recovery-Runbook.md).
