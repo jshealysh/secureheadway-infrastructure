@@ -1,6 +1,8 @@
 # AWX Application Installation Guide
 
-> **AWX-CD-001A.6 development candidate:** AWX-008 R07 / guest R05 and AWX-009 R05 / guest R02 are the coherent fresh-install and explicit recovery qualification set. AWX-001–007 dependencies/revisions unchanged from A.4. Native Windows and isolated runtime verification pending. Existing A.4 partial installations must use their matching archived guides, never mix evidence revisions. Do not run this candidate on the existing reference or PKI VMs. [Archived A.4 application guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/03096c3686e37d97d9f6465f76b5f7048a11aeda/documentation/installation/AWX-Application-Installation-Guide.md).
+> **AWX-CD-001A.8 — Qualification blocked:** [Remediation reconciliation R01](../AWX-Client-Distribution/AWX-CD-001A.8-Remediation-Reconciliation-R01.md) reviewed AWX-002.4/.5 R02, AWX-002.6–12 R11, AWX-003 R09, AWX-003V R08, AWX-004 R04, AWX-005 R03, AWX-006 R05, AWX-007 R05, AWX-008 R07, AWX-009 R05, AWX-010 R01 and AWX-011/012 R01 (recovery R02 runbook / utility R01). These published development revisions are **not a compatible execution set**: AWX-003V R08 produces 32 results while seven downstream controllers still require 29. Do not begin the clean installation/recovery test until the coordinated evidence-lineage correction is approved, published and reconciled. Native Windows and isolated runtime qualification remain pending.
+>
+> Prior A.4 partial-installation evidence requires its matching archived guides; never mix revision sets. Do not run candidate procedures on existing reference or PKI VMs. [Archived A.4 application guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/03096c3686e37d97d9f6465f76b5f7048a11aeda/documentation/installation/AWX-Application-Installation-Guide.md).
 
 [Return to Section 11](AWX-Installation-Runbook.md#11-deploy-awx-and-postgresql-awx-008)
 
