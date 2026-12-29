@@ -1,6 +1,6 @@
 # AWX K3s Installation Guide
 
-> **AWX-CD-001A.8 — Qualification blocked:** [Remediation reconciliation R01](../AWX-Client-Distribution/AWX-CD-001A.8-Remediation-Reconciliation-R01.md) reviewed AWX-002.4/.5 R02, AWX-002.6–12 R11, AWX-003 R09, AWX-003V R08, AWX-004 R04, AWX-005 R03, AWX-006 R05, AWX-007 R05, AWX-008 R07, AWX-009 R05, AWX-010 R01 and AWX-011/012 R01 (recovery R02 runbook / utility R01). These published development revisions are **not a compatible execution set**: AWX-003V R08 produces 32 results while seven downstream controllers still require 29. Do not begin the clean installation/recovery test until the coordinated evidence-lineage correction is approved, published and reconciled. Native Windows and isolated runtime qualification remain pending.
+> **AWX-CD-001A.8.1 — Corrected development source (native qualification pending):** [Evidence lineage correction R01](../AWX-Client-Distribution/AWX-CD-001A.8.1-Evidence-Lineage-Correction-Implementation-R01.md) resolves CD-A8-F01 using AWX-003V R08's exact 32 unique PASS IDs. Current sequence: AWX-002.4/.5 R02, AWX-002.6–12 R11, AWX-003 R09, AWX-003V R08, AWX-004 R05, AWX-005 R04, AWX-006 R06, AWX-007 R06, AWX-008 R08, AWX-009 R06, AWX-010 R01 and AWX-011/012 R02 (recovery R02 runbook / utility R01). Do not mix earlier evidence revisions. Offline source reconciliation passed; native Windows PowerShell and isolated installation/recovery qualification remain pending under separately authorized AWX-CD-001B. Never execute this candidate on existing reference or PKI VMs.
 >
 > Historical reference PASS evidence remains unchanged: use the [A.3 archived guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/3a02314eb5d18762c95ff6a12d9100ade8f1381f/documentation/installation/AWX-K3s-Installation-Guide.md) for A.3 partial installations, the [A.2 archived guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/a303ba5a9c0c319ad8f9abe7db7da3c2d6fb8094/documentation/installation/AWX-K3s-Installation-Guide.md) for A.2 partial installations or [earlier reference guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/62ef54b0ef8d6b52b84046eea18192e274182fbe/documentation/installation/AWX-K3s-Installation-Guide.md) for their original compatible evidence. Never mix revision sets; do not run fresh-install procedures on the reference AWX or PKI VMs.
 
@@ -68,13 +68,13 @@ These approved ancillary asset identities came from official release metadata; t
 
 ### Installer behavior
 
-Pinned installer source and [official installation environment variable documentation](https://docs.k3s.io/reference/env-variables) support skip-download, skip-enable and skip-start controls. Inspect exact root-controlled execution, clean environment and path assumptions during development; stage verified binary and installer, rehash before use. Use skip-download, skip-enable and skip-start together so service activation is deferred until the storage check. Do not use a mutable curl-to-shell installer. R05 stages the approved vendor system-image archive for native K3s import before startup; subsequent AWX image pulls still require registry availability. This is not an offline AWX installation.
+Pinned installer source and [official installation environment variable documentation](https://docs.k3s.io/reference/env-variables) support skip-download, skip-enable and skip-start controls. Inspect exact root-controlled execution, clean environment and path assumptions during development; stage verified binary and installer, rehash before use. Use skip-download, skip-enable and skip-start together so service activation is deferred until the storage check. Do not use a mutable curl-to-shell installer. R06 stages the approved vendor system-image archive for native K3s import before startup; subsequent AWX image pulls still require registry availability. This is not an offline AWX installation.
 
 <a id="4-run-awx-006-r01"></a>
 
 <a id="4-run-awx-006-r02"></a>
 
-## 4. Run AWX-006 R05
+## 4. Run AWX-006 R06
 
 **Execution location:** Physical Hyper-V host, elevated Windows PowerShell 5.1 x64, under the Windows installation account. The Ubuntu VM must be running. Use the approved dedicated 100 GiB or larger database disk with at least 80 GiB available space. The target IPv4 must remain unchanged through this milestone; stop for review if the address changes.
 
@@ -100,7 +100,7 @@ Execute the same launcher once per activity. It identifies the next incomplete s
     $baseUri = 'https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/'
     $relativePath = 'documentation/installation/installation-runbook-scripts/'
     $files = @(
-        @{ Name = 'AWX-006-R05.ps1'; Commit = '9a98ecd5cc529a0f52e7e3ae6798a39f9b816728'; SHA256 = 'E8A97F908DB22056B2E2C890B82C521C89EA9F6FF1BE03EE6DE8A0A76287B0F4' }
+        @{ Name = 'AWX-006-R06.ps1'; Commit = 'b14fbdaa7cfc5a211e7adcf9d329f3426bb2267f'; SHA256 = 'C5E4628E2536312A1A945AE12DA215D6DD96E097FD5AE9AA220E5DC62A032D8B' }
         @{ Name = 'AWX-006-Guest-R03.sh'; Commit = '9a98ecd5cc529a0f52e7e3ae6798a39f9b816728'; SHA256 = '62DB7FABAE55A393D133DBF4EA6A3F6FEFF587170A484EC895EA31AE51E29057' }
     )
     $dir = Join-Path $env:TEMP ('AWX-006-' + [guid]::NewGuid().ToString('N'))
@@ -114,7 +114,7 @@ Execute the same launcher once per activity. It identifies the next incomplete s
                 throw "Checksum mismatch: $($source.Name)"
             }
         }
-        $controller = Join-Path $dir 'AWX-006-R05.ps1'
+        $controller = Join-Path $dir 'AWX-006-R06.ps1'
         $guest = Join-Path $dir 'AWX-006-Guest-R03.sh'
         $tokens = $null
         $errors = $null
@@ -127,7 +127,7 @@ Execute the same launcher once per activity. It identifies the next incomplete s
                 throw "Pre-execution checksum mismatch: $($source.Name)"
             }
         }
-        Write-Host 'AWX-006 R05 script integrity and PowerShell syntax: PASS'
+        Write-Host 'AWX-006 R06 script integrity and PowerShell syntax: PASS'
         & $controller -GuestScriptPath $guest
     } finally {
         Remove-Item -LiteralPath $dir -Recurse -Force
@@ -135,7 +135,7 @@ Execute the same launcher once per activity. It identifies the next incomplete s
 }
 ```
 
-For a new installation, complete **AWX-006.1** first and review the output. R05 accepts only the corrected chain and matching R05 evidence, including its existing guarded verification-only Step 5 recovery. For historical R01/R02 evidence use the archived procedure; do not repeat installation or remove pending markers. Repeat the same launcher for steps 2–7. Authorize each acquisition or state-changing activity when prompted. The completion marker is `=== END AWX-006 R05 | Step n | PASS ===`. Do not treat failure or cancellation as completion.
+For a new installation, complete **AWX-006.1** first and review the output. R06 accepts only the corrected chain and matching R06 evidence, including its existing guarded verification-only Step 5 recovery. For historical R01/R02 evidence use the archived procedure; do not repeat installation or remove pending markers. Repeat the same launcher for steps 2–7. Authorize each acquisition or state-changing activity when prompted. The completion marker is `=== END AWX-006 R06 | Step n | PASS ===`. Do not treat failure or cancellation as completion.
 
 At steps 5–7, verify containerd target digests and CRI configuration IDs against the verified OCI archive, running kube-system pod image IDs and available sandbox container references, and require Traefik/ServiceLB remain disabled. Local-path helper image is verified in imported inventory; actual helper execution may not occur. Registry-independent import and sandbox identity/live metadata must be demonstrated on an isolated host with registry access blocked for K3s boot; the script itself does not change network/firewall policy. Do not claim no upstream fallback occurred merely from a final identity match.
 
