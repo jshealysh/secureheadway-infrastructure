@@ -1,5 +1,7 @@
 # Secure Headway — AWX-010 Smoke Job Verification Guide
 
+**Navigation:** [Installation roadmap](AWX-Installation-Runbook.md#21-installation-activities) · [Return to AWX-010 activity list](AWX-Installation-Runbook.md#132-installation-activities) · [Previous: AWX-009](AWX-Installation-Runbook.md#12-verify-restart-and-persistence-awx-009)
+
 **Revision:** R01 | **Date:** 2026-12-28 | **Status:** Approved manual procedure; native controller execution and clean-release qualification pending.
 
 **Purpose:** Verify that the newly installed AWX controller can retrieve the approved project, execute Ansible and Python in the approved execution environment, and report a successful isolated job. This is a readiness test, not provisioning of managed infrastructure.
@@ -144,3 +146,5 @@ PKI-004 may reuse applicable valid smoke-test evidence for controller/project/jo
 - [AWX External Dependencies](../architecture/AWX-External-Dependencies.md)
 - [Remediation implementation record](../AWX-Client-Distribution/AWX-CD-001A.5-AWX-Smoke-Job-Remediation-Implementation-R01.md)
 - AWX 24.6.1 native [Projects](https://docs.ansible.com/projects/awx/en/24.6.1/userguide/projects.html), [Job Templates](https://docs.ansible.com/projects/awx/en/24.6.1/userguide/job_templates.html), [Execution Environments](https://docs.ansible.com/projects/awx/en/24.6.1/userguide/execution_environments.html), [Jobs](https://docs.ansible.com/projects/awx/en/24.6.1/userguide/jobs.html), [API Reference](https://docs.ansible.com/projects/awx/en/24.6.1/rest_api/api_ref.html).
+
+**Navigation:** [Installation roadmap](AWX-Installation-Runbook.md#21-installation-activities) · [Return to AWX-010 activity list](AWX-Installation-Runbook.md#132-installation-activities) · [Previous: AWX-009](AWX-Installation-Runbook.md#12-verify-restart-and-persistence-awx-009) · [Next after PASS: AWX-011/012 (review backup recommendation)](AWX-Installation-Runbook.md#14-final-installation-verification-and-closure-awx-011012) · [Independent backup/recovery guidance](../operations/AWX-Recovery-Runbook.md#candidate-execution-procedure)

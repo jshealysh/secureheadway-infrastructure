@@ -1,5 +1,7 @@
 # Secure Headway — AWX SSH Client Configuration Guide
 
+**Navigation:** [Installation roadmap](AWX-Installation-Runbook.md#21-installation-activities) · [Return to SSH-KEY activity list](AWX-Installation-Runbook.md#61-access-scenarios) · [Previous: AWX-003V](AWX-Ubuntu-VM-Installation-Guide.md#awx-003v-r08--verify-ubuntu-vm-installation)
+
 This optional supporting guide contains the SSH key authorization and client configuration procedures for [Section 6 of the AWX Installation Runbook](AWX-Installation-Runbook.md#6-configure-ssh-key-access--optional). If password authentication was selected and no SSH key access is required, skip this guide.
 
 <a id="ssh-key-workflow--reference-testing"></a>
@@ -10,8 +12,8 @@ After AWX-003V returns PASS, choose one or both scenarios. Neither requires rein
 
 | Scenario | Where development takes place | Key requirement |
 |---|---|---|
-| [A — Hyper-V host](#scenario-a--use-the-key-already-generated-on-the-hyper-v-host) | On the Hyper-V host | Use the existing installation authentication; no additional key generation or transfer. |
-| [B — Separate development workstation](#scenario-b--authorize-a-separate-development-workstation) | Another Windows computer with network access to the guest | Generate a separate key pair on that workstation and transfer only its public key to the Hyper-V host. |
+| [A — Hyper-V host](#2-scenario-a--configure-ssh-access-from-the-hyper-v-host) | On the Hyper-V host | Use the existing installation authentication; no additional key generation or transfer. |
+| [B — Separate development workstation](#3-scenario-b--configure-ssh-access-from-a-separate-development-workstation) | Another Windows computer with network access to the guest | Generate a separate key pair on that workstation and transfer only its public key to the Hyper-V host. |
 
 Each workstation retains its own private key. Never transfer private keys, embed them in installers or publish them. Use a passphrase for each key. Keep the Ubuntu account password for sudo; it is separate from the key passphrase.
 
@@ -186,6 +188,9 @@ Confirm that the intended VM is reached, the correct authentication method works
 If any check fails, investigate before accepting this scenario. Do not regenerate the VM.
 
 Scenario A is complete. Proceed to AWX-004 after verifying any additional access scenario you choose to configure.
+
+**Navigation:** [Installation roadmap](AWX-Installation-Runbook.md#21-installation-activities) · [Return to SSH-KEY activity list](AWX-Installation-Runbook.md#61-access-scenarios) · [Scenario B (only if needed)](#3-scenario-b--configure-ssh-access-from-a-separate-development-workstation) · [AWX-004 (after selected SSH checks pass)](AWX-Installation-Runbook.md#7-configure-dedicated-database-storage-awx-004)
+
 
 <a id="scenario-b--authorize-a-separate-development-workstation"></a>
 ## 3. Scenario B — Configure SSH access from a separate development workstation
@@ -518,6 +523,9 @@ Retain sanitized PASS/FAIL results locally without publishing private keys, key 
 
 Scenario B is complete. Repeat this section for each additional development workstation requiring independent access. Proceed to AWX-004 once all selected scenarios are verified.
 
+**Navigation:** [Installation roadmap](AWX-Installation-Runbook.md#21-installation-activities) · [Return to SSH-KEY activity list](AWX-Installation-Runbook.md#61-access-scenarios) · [Next after selected SSH checks pass, or skip: AWX-004](AWX-Installation-Runbook.md#7-configure-dedicated-database-storage-awx-004)
+
+
 ## 4. Troubleshooting and references
 
 | Issue | Action |
@@ -537,8 +545,8 @@ To withdraw a workstation's access later, use a still-authorized administrative 
 <a id="other-ssh-clients--optional-alternatives"></a>
 ### Client configuration by scenario
 
-- [A.3 — Configure the preferred SSH client on the Hyper-V host](#scenario-a-step-3)
-- [B.7 — Configure the preferred SSH client on the development workstation](#scenario-b-step-7)
+- [A.3 — Configure the preferred SSH client on the Hyper-V host](#a3--configure-the-preferred-ssh-client)
+- [B.7 — Configure the preferred SSH client on the development workstation](#b7--configure-the-preferred-ssh-client)
 
 ### Official client documentation
 
@@ -553,3 +561,5 @@ Start at R11 only for a fresh installation or after a completed reset when no VM
 Reference result: AWX-003V R06 returned 29 PASS, 0 failed and 0 unresolved for the static-IP, key-mode reference installation. The existing host key authenticated during workstation public-key authorization; the new development key subsequently authenticated with Windows OpenSSH, returned the correct user and hostname, and exited 0. MobaXterm access was then reported successful. The generalized runbook commands still require customer-side execution; DHCP and alternative clients are not separately validated. No automated graphical client setup or credential distribution is necessary.
 
 Reference verification: separate development workstation, MobaXterm Professional Edition 26.6, real workstation ED25519 private key, successful interactive login reported by the operator. The installer-based MobaXterm integration is not required.
+
+**Navigation:** [Installation roadmap](AWX-Installation-Runbook.md#21-installation-activities) · [Return to SSH-KEY activity list](AWX-Installation-Runbook.md#61-access-scenarios) · [Next after selected SSH checks pass, or skip: AWX-004](AWX-Installation-Runbook.md#7-configure-dedicated-database-storage-awx-004)

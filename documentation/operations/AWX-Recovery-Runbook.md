@@ -1,5 +1,7 @@
 # AWX Recovery Runbook
 
+**Navigation:** [Installation roadmap](../installation/AWX-Installation-Runbook.md#21-installation-activities) · [Return to AWX-010](../installation/AWX-Installation-Runbook.md#13-configure-and-test-awx-awx-010) · [Final verification and closure](../installation/AWX-Final-Verification-and-Closure-Guide.md)
+
 **Revision R02 | 2026-12-28 | Approved design with executable development candidate published; native qualification pending.** Use the candidate execution procedure below only after explicit authorization of an isolated target. Do not use for recovery of a working reference system or as a qualified customer release.
 
 ## 1. Purpose and applicability
@@ -256,3 +258,5 @@ Upstream pinned Operator 2.19.1, immutable commit dd37ebd440edf953d822f2c134833a
 - [PostgreSQL 15 logical dump documentation](https://www.postgresql.org/docs/15/backup-dump.html)
 
 **Status:** Approved design preserved; R02 executable candidate integrated with AWX-008 R08 and AWX-009 R06. Offline fixture verification only. Native Windows parsing, actual GnuPG/package provenance, staging/dump/export/import, management image evidence, restored data/credential and isolated restart/smoke qualification remain pending. Retire restore staging safely before release. Release-only qualification remains separate.
+
+**Navigation:** [Installation roadmap](../installation/AWX-Installation-Runbook.md#21-installation-activities) · [Return to AWX-010](../installation/AWX-Installation-Runbook.md#13-configure-and-test-awx-awx-010) · [Final verification and closure](../installation/AWX-Final-Verification-and-Closure-Guide.md)

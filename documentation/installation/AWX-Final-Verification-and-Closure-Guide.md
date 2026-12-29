@@ -1,5 +1,7 @@
 # AWX-011/012 — Final Verification and Installation Closure Guide
 
+**Navigation:** [Installation roadmap](AWX-Installation-Runbook.md#21-installation-activities) · [Return to AWX-011/012 activity list](AWX-Installation-Runbook.md#14-final-installation-verification-and-closure-awx-011012) · [Previous: AWX-010](AWX-Installation-Runbook.md#13-configure-and-test-awx-awx-010)
+
 R02 | Development candidate | 2026-12-29
 
 > **AWX-CD-001A.8.1 — Corrected development source (native qualification pending):** [Evidence lineage correction R01](../AWX-Client-Distribution/AWX-CD-001A.8.1-Evidence-Lineage-Correction-Implementation-R01.md) resolves CD-A8-F01 using AWX-003V R08's exact 32 unique PASS IDs. Current sequence: AWX-002.4/.5 R02, AWX-002.6–12 R11, AWX-003 R09, AWX-003V R08, AWX-004 R05, AWX-005 R04, AWX-006 R06, AWX-007 R06, AWX-008 R08, AWX-009 R06, AWX-010 R01 and AWX-011/012 R02 (recovery R02 runbook / utility R01). Do not mix earlier evidence revisions. Offline source reconciliation passed; native Windows PowerShell and isolated installation/recovery qualification remain pending under separately authorized AWX-CD-001B. Never execute this candidate on existing reference or PKI VMs.
@@ -171,3 +173,5 @@ Expected: `AWX-012-Closure-<unique-id>.json`, actual ProcessAbsent/UserAbsent ch
 | CD-A7-V08 | Immutable development pins, coherent guides, explicit separate runtime and release gates |
 
 Offline: Python compilation and nine static/source/fixture tests PASS. Native Windows PowerShell parsing/execution, native SSH and sudo, Hyper-V live checks, AWX output formatting / evidence collection and actual Process/User cleanup/reestablishment not executed. Test these on the isolated corrected-baseline target in AWX-CD-001B (including decline, wrong target, missing/mixed records, tampered hashes, pending marker, partial cleanup and restore); customer release qualification in AWX-CD-002. No changes to reference/PKI VMs, prior script revisions or smoke playbook. No new hardware/software minimum, no new dependency version, no automatic staging retirement or backup deletion.
+
+**Navigation:** [Installation roadmap](AWX-Installation-Runbook.md#21-installation-activities) · [Return to AWX-011/012 activity list](AWX-Installation-Runbook.md#14-final-installation-verification-and-closure-awx-011012) · [Previous: AWX-010](AWX-Installation-Runbook.md#13-configure-and-test-awx-awx-010)

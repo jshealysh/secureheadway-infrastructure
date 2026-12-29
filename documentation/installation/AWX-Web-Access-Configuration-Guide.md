@@ -1,6 +1,8 @@
 # AWX Web Access Configuration Guide
 
-[Return to AWX application installation](AWX-Application-Installation-Guide.md#awx-008-step-7) · [Return to Section 11](AWX-Installation-Runbook.md#11-deploy-awx-and-postgresql-awx-008)
+**Navigation:** [Installation roadmap](AWX-Installation-Runbook.md#21-installation-activities) · [Return to AWX-008 activities](AWX-Installation-Runbook.md#112-installation-activities)
+
+[Return to AWX application installation](AWX-Application-Installation-Guide.md#awx-0087--configure-nginx-and-https-access) · [Return to Section 11](AWX-Installation-Runbook.md#11-deploy-awx-and-postgresql-awx-008)
 
 ## Overview
 
@@ -68,7 +70,7 @@ Use the password directly in the browser. Do not copy it into documentation or c
 2. Check that the browser reports no TLS certificate warning.
 3. Sign in as `admin` with the generated password.
 4. Verify that the AWX dashboard opens.
-5. Return to the Hyper-V host and run the [AWX-008 R08 fresh-install launcher](AWX-Application-Installation-Guide.md#run-awx-008-r08) (use the archived R03 guide for historical evidence) for Step 8. Confirm successful browser login only if you actually completed it.
+5. Return to the Hyper-V host and run the [AWX-008 R08 fresh-install launcher](AWX-Application-Installation-Guide.md#3-run-awx-008-r08) (use the archived R03 guide for historical evidence) for Step 8. Confirm successful browser login only if you actually completed it.
 
 If Microsoft Edge still shows a certificate warning after the correct certificate has been imported into the browser user's Windows trust store, first verify the certificate and confirm the HTTPS API responds successfully without bypassing certificate checks. If InPrivate works without a warning but the normal browser session does not, save any open work, enter `edge://restart` in the Edge address bar, and reopen the AWX URL. This resolved the reference installation's stale browser trust state without deleting browsing history or changing security settings. If the warning persists, stop and review; do not sign in until it is resolved.
 
@@ -77,3 +79,5 @@ If the browser cannot connect, reports a certificate warning, or rejects the cre
 ## 5. Future PKI
 
 The temporary certificate is scoped to the verified static IP and expires after 365 days. Replacing it with a customer/PKI-issued certificate and a stable DNS name is deferred to a separate reviewed change after AWX-010. No PKI installation is required for this reference test. Do not expose this local development system publicly.
+
+**Navigation:** [Installation roadmap](AWX-Installation-Runbook.md#21-installation-activities) · [Return to AWX-008 activities](AWX-Installation-Runbook.md#112-installation-activities) · [Next after successful browser login: AWX-008.8](AWX-Application-Installation-Guide.md#awx-0088--verify-browser-access-and-administrator-login)

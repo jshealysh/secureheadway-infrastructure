@@ -1002,3 +1002,15 @@ Begin PKI planning with the smallest client-independent/documentation-first slic
 > Secure Headway shall maintain a single authoritative AWX installation implementation for both internal use and customer distribution. Identified installation deficiencies shall be corrected and verified within the authoritative implementation before release packaging. Customer distribution shall reuse approved installation components without introducing separate installation logic, except where explicitly required for packaging, distribution or independent execution.
 
 This supplements CLIENT-001–013 and REL-001–009. Apply approved AWX-CD-001A corrections to the existing authoritative installation scripts and documentation; verify the corrected development baseline in AWX-CD-001B before packaging. AWX-CD-002 may adapt dependency resolution and delivery for independent execution without duplicating installation or verification logic. Preserve the configuration governing principle, historical reference evidence, implementation approval boundaries, and separate infrastructure execution authorization. CLIENT-014 approval does not approve the individual CD-F05.1–05.5 proposals, new dependency pins, or packaging execution. See [remediation plan](AWX-Client-Distribution/AWX-Existing-Implementation-Remediation-Plan-R02.md), [release design](architecture/Infrastructure-Release-and-Distribution-Design.md) and [current checkpoint](current-state-index.md#2026-12-27--client-014-single-installation-implementation).
+
+## 2026-12-29 — Approved independent documentation navigation (CLIENT-015)
+
+**CLIENT-015 — Independent documentation navigation**
+
+> Secure Headway installation documentation shall provide consistent, bidirectional navigation between installation roadmaps, installation activities and supporting documentation.
+>
+> Internal documentation links shall use relative file paths and section anchors that function independently of the Secure Headway development repository.
+>
+> Documentation navigation shall be verified using the locally packaged customer documentation in Visual Studio Code before customer distribution.
+
+This supplements CLIENT-001–014 and REL-001–009. Use current Markdown heading links and preserve old explicit anchors solely for backward compatibility. Retain immutable development-source and historical references for internal provenance; do not substitute mutable paths for approved component pins. These references are not required customer navigation. Package all required documentation with its relative link structure and independently verify the actual local customer bundle without access to the internal repository in AWX-CD-002; development-source navigation checks do not constitute release qualification. See the [installation roadmap](installation/AWX-Installation-Runbook.md#21-installation-activities) and [release/distribution design](architecture/Infrastructure-Release-and-Distribution-Design.md).

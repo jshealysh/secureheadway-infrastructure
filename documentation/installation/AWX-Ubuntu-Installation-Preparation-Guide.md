@@ -1,5 +1,7 @@
 # Secure Headway — AWX Ubuntu Installation Preparation Guide
 
+**Navigation:** [Installation roadmap](AWX-Installation-Runbook.md#21-installation-activities) · [Return to AWX-002 activity list](AWX-Installation-Runbook.md#43-installation-preparation-activities) · [Previous: AWX-001](AWX-Installation-Runbook.md#3-prepare-the-hyper-v-host-awx-001)
+
 > **AWX-CD-001A.8.1 — Corrected development source (native qualification pending):** [Evidence lineage correction R01](../AWX-Client-Distribution/AWX-CD-001A.8.1-Evidence-Lineage-Correction-Implementation-R01.md) resolves CD-A8-F01 using AWX-003V R08's exact 32 unique PASS IDs. Current sequence: AWX-002.4/.5 R02, AWX-002.6–12 R11, AWX-003 R09, AWX-003V R08, AWX-004 R05, AWX-005 R04, AWX-006 R06, AWX-007 R06, AWX-008 R08, AWX-009 R06, AWX-010 R01 and AWX-011/012 R02 (recovery R02 runbook / utility R01). Do not mix earlier evidence revisions. Offline source reconciliation passed; native Windows PowerShell and isolated installation/recovery qualification remain pending under separately authorized AWX-CD-001B. Never execute this candidate on existing reference or PKI VMs.
 >
 > Historical reference PASS evidence remains unchanged: use the [A.3 archived guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/3a02314eb5d18762c95ff6a12d9100ade8f1381f/documentation/installation/AWX-Ubuntu-Installation-Preparation-Guide.md) for A.3 partial installations, the [A.2 archived guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/a303ba5a9c0c319ad8f9abe7db7da3c2d6fb8094/documentation/installation/AWX-Ubuntu-Installation-Preparation-Guide.md) for A.2 partial installations or [earlier reference guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/62ef54b0ef8d6b52b84046eea18192e274182fbe/documentation/installation/AWX-Ubuntu-Installation-Preparation-Guide.md) for their original compatible evidence. Never mix revision sets; do not run fresh-install procedures on the reference AWX or PKI VMs.
@@ -13,11 +15,11 @@ Prepare both required media from scratch using PowerShell-driven procedures. A v
 | Step | Objective |
 |---|---|
 | AWX-002.1 | [Explain the two-ISO installation architecture](#awx-0021--explain-the-two-iso-installation-architecture) |
-| AWX-002.2 | Establish installation prerequisites and tools |
-| AWX-002.3 | Establish installation directory structure |
-| AWX-002.4 | Acquire and authenticate Ubuntu release trust artifacts |
-| AWX-002.5 | Download and verify original Ubuntu ISO |
-| AWX-002.6–12 | Prepare and verify machine-specific installation configuration and NoCloud seed (one customer execution; internal phases below) |
+| AWX-002.2 | [Establish installation prerequisites and tools](#awx-0022--establish-installation-prerequisites-and-tools) |
+| AWX-002.3 | [Establish installation directory structure](#awx-0023--establish-the-installation-directory-structure) |
+| AWX-002.4 | [Acquire and authenticate Ubuntu release trust artifacts](#awx-0024--acquire-and-authenticate-ubuntu-release-trust-artifacts) |
+| AWX-002.5 | [Download and verify original Ubuntu ISO](#awx-0025--download-and-verify-the-original-ubuntu-iso) |
+| AWX-002.6–12 | [Prepare and verify machine-specific installation configuration and NoCloud seed (one customer execution; internal phases below)](#awx-002612-r11--prepare-installation-artifacts) |
 | AWX-002.6 | Internal phase: collect and validate machine-specific parameters |
 | AWX-002.7 | Internal phase: Generate Linux installation account password hash |
 | AWX-002.8 | Internal phase: Generate and validate user-data |
@@ -35,6 +37,9 @@ Exact tool/release pins, executable procedures and formal runtime validation are
 Read [AWX-001.8.0 — Installation objective, architecture and parameter overview](AWX-Host-Preparation-Guide.md#awx-00180--installation-objective-architecture-and-parameter-overview), including the diagram, NoCloud files and parameter tables. Keep the verified original Ubuntu ISO unchanged; generate a new CIDATA seed for the intended VM. Attach both in AWX-003, with only the OS disk present. Keep the database disk disconnected until AWX-004.
 
 **Expected outcome:** Understand the purpose, creation and attachment of each ISO, the distinction between Hyper-V virtual hardware and Ubuntu installation settings, and the need to protect machine-specific configuration. Continue to AWX-002.2 when its instructions are available. No formal customer acceptance or script is required.
+
+**Navigation:** [Installation roadmap](AWX-Installation-Runbook.md#21-installation-activities) · [Return to AWX-002 activity list](AWX-Installation-Runbook.md#43-installation-preparation-activities) · [Next after applicable checks: AWX-002.2](#awx-0022--establish-installation-prerequisites-and-tools)
+
 
 
 ### AWX-002.2 — Establish installation prerequisites and tools
@@ -961,6 +966,9 @@ An existing R02 READY result satisfies this prerequisite activity; do not repeat
 
 Reuse the successful Windows capability results from AWX-002.2.2 (PRE-001–005 and PRE-012) and Git readiness results from AWX-002.2.3.2 (PRE-006–011). If both procedures passed and Git reports READY, proceed directly to AWX-002.3 — Establish the installation directory structure. Otherwise resolve the reported issue before proceeding. No additional script, repeated tests or formal customer acceptance required. Actual ISO authentication and seed creation remain later tasks.
 
+**Navigation:** [Installation roadmap](AWX-Installation-Runbook.md#21-installation-activities) · [Return to AWX-002 activity list](AWX-Installation-Runbook.md#43-installation-preparation-activities) · [Next after applicable checks: AWX-002.3](#awx-0023--establish-the-installation-directory-structure)
+
+
 
 ### AWX-002.3 — Establish the installation directory structure
 
@@ -1073,6 +1081,9 @@ Write-Host 'User pointer and configuration existence: PASS'
 
 Process scope may already be populated by the new shell's parent or may be absent; neither alone is a failure. User scope must contain the expected path. This read-only test checks persistence and file existence, not full configuration authentication. Subsequent activities perform full validation. If environment persistence fails after directory creation, inspect the reported pointers and rerun R02; no automatic deletion or rollback. R01 remains historical accepted evidence; R02 runtime and fresh-shell persistence accepted on the demonstrated host; subsequent recovery validation pending.
 
+**Navigation:** [Installation roadmap](AWX-Installation-Runbook.md#21-installation-activities) · [Return to AWX-002 activity list](AWX-Installation-Runbook.md#43-installation-preparation-activities) · [Next after applicable checks: AWX-002.4](#awx-0024--acquire-and-authenticate-ubuntu-release-trust-artifacts)
+
+
 
 ### AWX-002.4 — Acquire and authenticate Ubuntu release trust artifacts
 
@@ -1121,6 +1132,9 @@ Review the active configuration, official HTTPS sources and destinations. Confir
 #### Expected results
 
 TRUST-V01 configuration, V02 directories, V03 tools, V04 keyring, V05 manifest, V06 signature, V07 approved key, V08 authentication, V09 signing identity, V10 exact ISO checksum, V11 evidence, V12 temporary cleanup: all PASS. Three trust files in Ubuntu/24.04.5/Trust and UbuntuTrustVerification.json in Ubuntu/24.04.5/Verification. Environment pointers reported and retained. Final marker: `=== END AWX-002.4 R02 | PASS ===`. Retain console output locally. AWX-002.5 must revalidate actual trust artifacts, not merely trust JSON. No VM or ISO creation. Historical R01 normal-path acceptance remains; R02 Windows syntax/runtime and negative-path qualification pending.
+
+**Navigation:** [Installation roadmap](AWX-Installation-Runbook.md#21-installation-activities) · [Return to AWX-002 activity list](AWX-Installation-Runbook.md#43-installation-preparation-activities) · [Next after applicable checks: AWX-002.5](#awx-0025--download-and-verify-the-original-ubuntu-iso)
+
 
 
 ### AWX-002.5 — Download and verify the original Ubuntu ISO
@@ -1171,6 +1185,9 @@ The R02 scripts require both authenticated signed metadata and the already appro
 
 ISO-V01 configuration, V02 directories/tools, V03 trust artifacts, V04 approved key, V05 signature, V06 signing identity, V07 checksum extraction, V08 trust evidence, V09 storage, V10 existing state, V11 acquisition/reuse, V12 prepromotion hash, V13 permanent hash, V14 evidence, V15 cleanup: all PASS. Permanent ubuntu-24.04.5-live-server-amd64.iso in Ubuntu/24.04.5/Original; UbuntuISOVerification.json in Ubuntu/24.04.5/Verification. No partial or temporary trust snapshot on success. Final marker: `=== END AWX-002.5 R02 | PASS ===`. Retain console output locally. Historical R01 fresh-download acceptance remains; R02 native Windows, resume, reuse, replacement and negative-path qualification pending. Continue to the consolidated AWX-002.6–12 procedure when its instructions are available. Do not create or start the VM yet.
 
+**Navigation:** [Installation roadmap](AWX-Installation-Runbook.md#21-installation-activities) · [Return to AWX-002 activity list](AWX-Installation-Runbook.md#43-installation-preparation-activities) · [Next after applicable checks: AWX-002.6–12](#awx-002612-r11--prepare-installation-artifacts)
+
+
 
 <a id="awx-002612-r09--prepare-installation-artifacts"></a>
 
@@ -1205,3 +1222,5 @@ try {
 **Capacity selection:** Enter at least four vCPUs (up to host logical processors). Static startup RAM must be at least 8 GiB; 12 GiB is recommended because assigned memory is not necessarily guest-visible memory. At least 1 GiB additional host RAM reserve is required (8 GiB recommended); the sum must fit actual available RAM. OS VHDX remains 25–65536 GiB with 80 GiB recommended. The database default, configured range and downstream database gates are unchanged. Invalid saved numeric suggestions are explained and removed from the prompt, not silently clamped; enter a valid value or cancel. AWX-003 and AWX-003V verify allocation and actual guest capacity.
 
 Require `PWD-V05: PASS` and `READY_FOR_INSTALLATION` (readiness R11) before continuing. Actual installer acceptance is verified in AWX-003.
+
+**Navigation:** [Installation roadmap](AWX-Installation-Runbook.md#21-installation-activities) · [Return to AWX-002 activity list](AWX-Installation-Runbook.md#43-installation-preparation-activities) · [Previous: AWX-001](AWX-Installation-Runbook.md#3-prepare-the-hyper-v-host-awx-001) · [Next after PASS: AWX-003](AWX-Installation-Runbook.md#5-create-and-install-the-ubuntu-virtual-machine-awx-003)

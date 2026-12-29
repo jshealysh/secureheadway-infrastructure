@@ -18,3 +18,5 @@ This document is retained only to preserve existing links. Its active procedures
 The [hardware event investigation (AWX-001.1.1 R03)](AWX-Host-Preparation-Guide.md#awx-00111-r03--hardware-event-investigation) retains its original executable instructions, pinned source commits and integrity checks.
 
 [Historical version before consolidation](https://github.com/jshealysh/secureheadway-infrastructure/blob/3a835347018cb49917535bb176722fb7af6bc91d/documentation/installation/AWX-Hardware-Verification.md). Use the current guide for execution.
+
+**Navigation:** [Installation roadmap](AWX-Installation-Runbook.md#21-installation-activities) · [Return to AWX-001 activities](AWX-Installation-Runbook.md#32-host-preparation-activities)

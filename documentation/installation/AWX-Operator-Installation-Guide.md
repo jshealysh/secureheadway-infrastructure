@@ -1,5 +1,7 @@
 # AWX Operator Installation Guide
 
+**Navigation:** [Installation roadmap](AWX-Installation-Runbook.md#21-installation-activities) · [Return to AWX-007 activity list](AWX-Installation-Runbook.md#102-installation-activities) · [Previous: AWX-006](AWX-Installation-Runbook.md#9-install-and-configure-k3s-awx-006)
+
 > **AWX-CD-001A.8.1 — Corrected development source (native qualification pending):** [Evidence lineage correction R01](../AWX-Client-Distribution/AWX-CD-001A.8.1-Evidence-Lineage-Correction-Implementation-R01.md) resolves CD-A8-F01 using AWX-003V R08's exact 32 unique PASS IDs. Current sequence: AWX-002.4/.5 R02, AWX-002.6–12 R11, AWX-003 R09, AWX-003V R08, AWX-004 R05, AWX-005 R04, AWX-006 R06, AWX-007 R06, AWX-008 R08, AWX-009 R06, AWX-010 R01 and AWX-011/012 R02 (recovery R02 runbook / utility R01). Do not mix earlier evidence revisions. Offline source reconciliation passed; native Windows PowerShell and isolated installation/recovery qualification remain pending under separately authorized AWX-CD-001B. Never execute this candidate on existing reference or PKI VMs.
 >
 > Historical reference PASS evidence remains unchanged: use the [A.3 archived guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/3a02314eb5d18762c95ff6a12d9100ade8f1381f/documentation/installation/AWX-Operator-Installation-Guide.md) for A.3 partial installations, the [A.2 archived guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/a303ba5a9c0c319ad8f9abe7db7da3c2d6fb8094/documentation/installation/AWX-Operator-Installation-Guide.md) for A.2 partial installations or [earlier reference guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/62ef54b0ef8d6b52b84046eea18192e274182fbe/documentation/installation/AWX-Operator-Installation-Guide.md) for their original compatible evidence. Never mix revision sets; do not run fresh-install procedures on the reference AWX or PKI VMs.
@@ -165,6 +167,9 @@ Authorize graceful VM restart. Verify new boot, automatic mount and K3s startup,
 
 Operator is operational and remains operational after VM restart, existing Kubernetes/storage configuration is preserved, PostgreSQL PV remains Available, approved artifacts and sanitized step evidence are retained. Only after AWX-007 PASS proceed to separate AWX-008 design and release review. A successful operator rollout is not proof that AWX application reconciliation and database storage binding work.
 
+**Navigation:** [Installation roadmap](AWX-Installation-Runbook.md#21-installation-activities) · [Return to AWX-007 activity list](AWX-Installation-Runbook.md#102-installation-activities) · [Previous: AWX-006](AWX-Installation-Runbook.md#9-install-and-configure-k3s-awx-006) · [Next after PASS: AWX-008](AWX-Installation-Runbook.md#11-deploy-awx-and-postgresql-awx-008)
+
+
 ## Appendix A — Approved immutable source manifest
 
 All paths are relative to ansible/awx-operator at dd37ebd440edf953d822f2c134833a44a8e77532. Each file was retrieved by tag and full commit with byte equality; local Git blob SHA-1 recomputation matched GitHub blob identity. SHA-256 values pin the exact UTF-8 bytes including line endings. Only these files are required by the pinned default Kustomize dependency tree.
@@ -193,3 +198,5 @@ All paths are relative to ansible/awx-operator at dd37ebd440edf953d822f2c134833a
 | `config/rbac/auth_proxy_client_clusterrole.yaml` | 150 | `265C1A9EB994019C6F8CF3F919A83452BB3615893D15BEDFE65399BC369D7F6F` |
 
 Source and image pins approved. Live registry and Kubernetes verification remain mandatory.
+
+**Navigation:** [Installation roadmap](AWX-Installation-Runbook.md#21-installation-activities) · [Return to AWX-007 activity list](AWX-Installation-Runbook.md#102-installation-activities) · [Previous: AWX-006](AWX-Installation-Runbook.md#9-install-and-configure-k3s-awx-006) · [Next after PASS: AWX-008](AWX-Installation-Runbook.md#11-deploy-awx-and-postgresql-awx-008)

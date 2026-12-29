@@ -101,19 +101,23 @@ Each activity provides instructions for completing and verifying its associated 
 
 ### 2.1 Installation activities
 
+Start with AWX-001 and follow the applicable activities in order. Each activity and its supporting guide provides links back to this roadmap and to the next applicable activity. Follow the required verification gates before continuing. AWX-003V opens the current VM verification procedure; independent backup/restore is separate from AWX-009 restart verification.
+
+Documentation navigation uses relative Markdown links and heading destinations; preserve the folder structure when using a local copy. In Visual Studio Code, open this runbook in Markdown preview and follow the links. Historical archived documents and immutable development-source references are retained for Secure Headway development provenance; they are not the customer documentation navigation path. Release-only component retrieval and local packaged documentation qualification remain AWX-CD-002 tasks.
+
 | Step        | Activity                                                                                            | Objective                                                                                       |
 | ----------- | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| AWX-001     | [Prepare the Hyper-V host](#awx-0011--hardware-and-infrastructure-planning)                         | Verify hardware, operating system and Hyper-V readiness.                                        |
-| AWX-002     | [Prepare Ubuntu installation artifacts](#awx-002--original-ubuntu-iso-and-nocloud-seed-preparation) | Collect installation parameters and prepare the Ubuntu installation media.                      |
-| AWX-003     | [Create and install the Ubuntu virtual machine](#awx-003--create-and-install-ubuntu-vm-r07)         | Create the virtual machine and install Ubuntu.                                                  |
-| AWX-003V    | [Verify the Ubuntu installation](#awx-003v-r06--verify-ubuntu-vm-installation-reference-test)       | Verify the virtual machine, operating system, networking and SSH connectivity.                  |
-| SSH-KEY     | [Configure additional SSH key access — optional](#ssh-key-workflow--reference-testing)              | Authorize and configure SSH key access from separate development workstations.                  |
+| AWX-001     | [Prepare the Hyper-V host](#3-prepare-the-hyper-v-host-awx-001)                         | Verify hardware, operating system and Hyper-V readiness.                                        |
+| AWX-002     | [Prepare Ubuntu installation artifacts](#4-prepare-ubuntu-installation-artifacts-awx-002) | Collect installation parameters and prepare the Ubuntu installation media.                      |
+| AWX-003     | [Create and install the Ubuntu virtual machine](#5-create-and-install-the-ubuntu-virtual-machine-awx-003)         | Create the virtual machine and install Ubuntu.                                                  |
+| AWX-003V    | [Verify the Ubuntu installation](AWX-Ubuntu-VM-Installation-Guide.md#awx-003v-r08--verify-ubuntu-vm-installation)       | Verify the virtual machine, operating system, networking and SSH connectivity.                  |
+| SSH-KEY     | [Configure additional SSH key access — optional](#6-configure-ssh-key-access--optional)              | Authorize and configure SSH key access from separate development workstations.                  |
 | AWX-004     | [Configure dedicated database storage](#7-configure-dedicated-database-storage-awx-004)                                                                | Create, attach and configure persistent database storage.                                       |
 | AWX-005     | [Prepare Ubuntu for Kubernetes](#8-prepare-ubuntu-for-kubernetes-awx-005)                                                                       | Configure the operating system prerequisites for Kubernetes.                                    |
 | AWX-006     | [Install and configure K3s](#9-install-and-configure-k3s-awx-006)                                                                           | Establish a single-node Kubernetes environment and configure persistent storage for PostgreSQL. |
 | AWX-007     | [Install the AWX Operator](#10-install-the-awx-operator-awx-007) | Establish the operator responsible for deploying and managing AWX.                              |
-| AWX-008     | Deploy AWX                                                                                          | Deploy AWX and PostgreSQL, and establish administrative access.                                 |
-| AWX-009     | Verify restart and recovery                                                                         | Verify that AWX and its database remain operational following a restart.                        |
+| AWX-008     | [Deploy AWX](#11-deploy-awx-and-postgresql-awx-008)                                                                                          | Deploy AWX and PostgreSQL, and establish administrative access.                                 |
+| AWX-009     | [Verify restart and persistence](#12-verify-restart-and-persistence-awx-009)                                                                         | Verify that AWX and its database remain operational following a restart.                        |
 | AWX-010     | [Configure and test AWX](#13-configure-and-test-awx-awx-010)                                                                              | Perform initial AWX configuration and execute a test job.                                       |
 | AWX-011/012 | [Perform final verification and closure](#14-final-installation-verification-and-closure-awx-011012)                                                                          | Verify the completed AWX environment.                                                           |
 
@@ -153,6 +157,8 @@ Each installation activity includes verification procedures to confirm successfu
 
 ## 3. Prepare the Hyper-V Host (AWX-001)
 
+**Navigation:** [Installation roadmap](#21-installation-activities)
+
 Before installing AWX, ensure that the Windows host has sufficient resources and is configured to support Hyper-V virtual machines.
 
 Choose the applicable scenario:
@@ -181,7 +187,7 @@ Follow the applicable activities on the Windows host that will contain the AWX v
 | Step                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | Activity                                                                                                                               | Objective                                                                      |
 | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
 | AWX-001.1                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | [Hardware and infrastructure planning](AWX-Host-Preparation-Guide.md#awx-0011--hardware-and-infrastructure-planning)                   | Determine the resources required to host AWX.                                  |
-| <a id="awx-0012-r07--windows-operating-system-prerequisites"></a><a id="awx-00122-r06--customer-caller"></a>AWX-001.2                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | [Windows operating system verification](AWX-Host-Preparation-Guide.md#awx-0012-r07--windows-operating-system-prerequisites)            | Verify Windows compatibility, updates and operating system readiness.          |
+| <a id="awx-0012-r07--windows-operating-system-prerequisites"></a><a id="awx-00122-r06--customer-caller"></a>AWX-001.2                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | [Windows operating system verification](AWX-Host-Preparation-Guide.md#awx-0012-r09--windows-operating-system-prerequisites)            | Verify Windows compatibility, updates and operating system readiness.          |
 | <a id="awx-0013--host-hardware-health-verification"></a><a id="awx-00135-r07--customer-caller"></a><a id="awx-00137-independent-verification"></a><a id="awx-00138-troubleshooting"></a><a id="awx-00139-verify-readiness-and-continue"></a>AWX-001.3                                                                                                                                                                                                                                                                                                                                              | [Host hardware health verification](AWX-Host-Preparation-Guide.md#awx-0013--host-hardware-health-verification)                         | Verify hardware resources and identify potential hardware issues.              |
 | <a id="awx-0014-r01--hardware-virtualization-verification"></a><a id="awx-00142-r01--customer-caller"></a>AWX-001.4                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | [Hardware virtualization verification](AWX-Host-Preparation-Guide.md#awx-0014-r01--hardware-virtualization-verification)               | Verify hardware support for virtualization.                                    |
 | <a id="awx-0015-r01--hyper-v-installation-or-verification"></a><a id="awx-00152-r01--customer-caller"></a>AWX-001.5                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | [Hyper-V installation or verification](AWX-Host-Preparation-Guide.md#awx-0015-r01--hyper-v-installation-or-verification)               | Install Hyper-V if required, or verify the existing installation.              |
@@ -226,7 +232,7 @@ Upon completion of AWX-001:
 - An appropriate external virtual switch has been identified.
 - The AWX virtual machine configuration requirements have been determined.
 
-Proceed to **AWX-002 — Prepare Ubuntu Installation Artifacts** after the required verification checks have been satisfied.
+Proceed to [**AWX-002 — Prepare Ubuntu Installation Artifacts**](#4-prepare-ubuntu-installation-artifacts-awx-002) after the required verification checks have been satisfied.
 
 ### 3.5 Supporting documentation
 
@@ -237,9 +243,14 @@ Proceed to **AWX-002 — Prepare Ubuntu Installation Artifacts** after the requi
 | [AWX Architecture](../architecture/AWX-Architecture.md)                                              | Detailed AWX architecture and infrastructure requirements.               |
 | [AWX Configuration Baseline](../configuration/AWX-Configuration-Baseline.md)                         | Reference virtual machine configuration.                                 |
 
+**Navigation:** [Installation roadmap](#21-installation-activities) · [Next after PASS: AWX-002](#4-prepare-ubuntu-installation-artifacts-awx-002)
+
+
 <a id="awx-002--original-ubuntu-iso-and-nocloud-seed-preparation"></a>
 
 ## 4. Prepare Ubuntu Installation Artifacts (AWX-002)
+
+**Navigation:** [Installation roadmap](#21-installation-activities) · [Previous: AWX-001](#3-prepare-the-hyper-v-host-awx-001)
 
 The objective of this activity is to prepare the installation media and configuration required to create the Ubuntu virtual machine that will host AWX.
 
@@ -328,7 +339,7 @@ PWD-V05: PASS
 READY_FOR_INSTALLATION
 ```
 
-Proceed to **AWX-003 — Create and Install the Ubuntu Virtual Machine**.
+Proceed to [**AWX-003 — Create and Install the Ubuntu Virtual Machine**](#5-create-and-install-the-ubuntu-virtual-machine-awx-003).
 
 No virtual machine or virtual hard disks are created during this activity. Keep generated configuration, installation credentials and seed media private.
 
@@ -340,10 +351,15 @@ No virtual machine or virtual hard disks are created during this activity. Keep 
 | [AWX Host Preparation Guide](AWX-Host-Preparation-Guide.md)                               | Hardware preparation and virtual machine configuration planning.                                      |
 | [AWX Architecture](../architecture/AWX-Architecture.md)                                   | Detailed architecture and component relationships.                                                    |
 
+**Navigation:** [Installation roadmap](#21-installation-activities) · [Previous: AWX-001](#3-prepare-the-hyper-v-host-awx-001) · [Next after PASS: AWX-003](#5-create-and-install-the-ubuntu-virtual-machine-awx-003)
+
+
 <a id="awx-003--create-and-install-ubuntu-vm-r07"></a>
 <a id="awx-003--create-and-install-ubuntu-vm-r06"></a>
 
 ## 5. Create and Install the Ubuntu Virtual Machine (AWX-003)
+
+**Navigation:** [Installation roadmap](#21-installation-activities) · [Previous: AWX-002](#4-prepare-ubuntu-installation-artifacts-awx-002)
 
 The objective of this activity is to create a dedicated Hyper-V virtual machine, install Ubuntu and verify that the operating system is ready for the subsequent AWX installation activities.
 
@@ -364,7 +380,7 @@ Perform the following activities on the Hyper-V host using elevated Windows Powe
 | Step                                                                                                                                   | Activity                                                                                                                         | Objective                                                                                                                     |
 | -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | AWX-003                                                                                                                                | [Create and install the Ubuntu virtual machine](AWX-Ubuntu-VM-Installation-Guide.md#awx-003--create-and-install-ubuntu-vm-r09)   | Create the virtual machine and operating system disk, attach both ISO images and start the Ubuntu installation.               |
-| <a id="awx-003c-r01--complete-ubuntu-vm-installation"></a><a id="manual-completion-and-troubleshooting-fallback-only"></a>AWX-003C     | [Complete the Ubuntu installation](AWX-Ubuntu-VM-Installation-Guide.md#awx-003c-r01--complete-ubuntu-vm-installation)            | Shut down the VM following successful Ubuntu installation, detach both ISO images and restart from the operating system disk. |
+| <a id="awx-003c-r01--complete-ubuntu-vm-installation"></a><a id="manual-completion-and-troubleshooting-fallback-only"></a>AWX-003C     | [Complete the Ubuntu installation](AWX-Ubuntu-VM-Installation-Guide.md#awx-003c-r02--complete-ubuntu-vm-installation)            | Shut down the VM following successful Ubuntu installation, detach both ISO images and restart from the operating system disk. |
 | <a id="awx-003v-r06--verify-ubuntu-vm-installation-reference-test"></a><a id="ssh-trust-during-installation-verification"></a>AWX-003V | [Verify the Ubuntu installation](AWX-Ubuntu-VM-Installation-Guide.md#awx-003v-r08--verify-ubuntu-vm-installation) | Verify virtual machine configuration, operating system, networking and SSH connectivity.                                      |
 
 ### 5.3 Installation workflow
@@ -428,13 +444,18 @@ If a failed installation requires the virtual machine to be recreated, follow th
 | [AWX Ubuntu Installation Preparation Guide](AWX-Ubuntu-Installation-Preparation-Guide.md) | Installation media and configuration preparation.                          |
 | [AWX Architecture](../architecture/AWX-Architecture.md)                                   | Virtual machine architecture and configuration design.                     |
 
+**Navigation:** [Installation roadmap](#21-installation-activities) · [AWX-003V verification](AWX-Ubuntu-VM-Installation-Guide.md#awx-003v-r08--verify-ubuntu-vm-installation) · [Optional SSH access (after AWX-003V PASS)](#6-configure-ssh-key-access--optional) · [AWX-004 (after AWX-003V PASS; skip optional SSH)](#7-configure-dedicated-database-storage-awx-004)
+
+
 <a id="ssh-key-workflow--reference-testing"></a>
 
 ## 6. Configure SSH Key Access — Optional
 
+**Navigation:** [Installation roadmap](#21-installation-activities) · [Previous: AWX-003V](AWX-Ubuntu-VM-Installation-Guide.md#awx-003v-r08--verify-ubuntu-vm-installation)
+
 This activity provides instructions for configuring SSH key access to the Ubuntu virtual machine from the Hyper-V host or a separate development workstation.
 
-If password authentication was selected and SSH key access is not required, skip this activity and proceed to AWX-004.
+If password authentication was selected and SSH key access is not required, skip this activity and proceed to [AWX-004](#7-configure-dedicated-database-storage-awx-004).
 
 <a id="purpose-and-supported-scenarios"></a>
 
@@ -470,12 +491,12 @@ No additional key generation is required for an existing key-based installation.
 
 | Step | Activity | Execution location | VM must be running |
 |---|---|---|---|
-| A.1 | [Verify existing SSH access](AWX-SSH-Client-Configuration-Guide.md#scenario-a-step-1) | Hyper-V host | Yes |
-| A.2 | [Identify the connection information](AWX-SSH-Client-Configuration-Guide.md#scenario-a-step-2) | Hyper-V host | Yes |
-| A.3 | [Configure the preferred SSH client](AWX-SSH-Client-Configuration-Guide.md#scenario-a-step-3) | Hyper-V host | Yes |
-| A.4 | [Verify successful SSH access](AWX-SSH-Client-Configuration-Guide.md#scenario-a-step-4) | Hyper-V host | Yes |
+| A.1 | [Verify existing SSH access](AWX-SSH-Client-Configuration-Guide.md#a1--verify-existing-ssh-access-ssh-key-000) | Hyper-V host | Yes |
+| A.2 | [Identify the connection information](AWX-SSH-Client-Configuration-Guide.md#a2--identify-the-connection-information) | Hyper-V host | Yes |
+| A.3 | [Configure the preferred SSH client](AWX-SSH-Client-Configuration-Guide.md#a3--configure-the-preferred-ssh-client) | Hyper-V host | Yes |
+| A.4 | [Verify successful SSH access](AWX-SSH-Client-Configuration-Guide.md#a4--verify-successful-ssh-access-ssh-key-005) | Hyper-V host | Yes |
 
-[Detailed Scenario A instructions](AWX-SSH-Client-Configuration-Guide.md#scenario-a--use-the-key-already-generated-on-the-hyper-v-host)
+[Detailed Scenario A instructions](AWX-SSH-Client-Configuration-Guide.md#2-scenario-a--configure-ssh-access-from-the-hyper-v-host)
 
 <a id="scenario-b--authorize-a-separate-development-workstation"></a>
 
@@ -485,16 +506,16 @@ Follow the steps in order. Scenario A does not need to be completed first.
 
 | Step | Activity | Execution location | VM must be running |
 |---|---|---|---|
-| <a id="ssh-key-001--generate-the-development-workstation-ssh-key-pair"></a>B.1 | [Generate a new SSH key pair](AWX-SSH-Client-Configuration-Guide.md#scenario-b-step-1) | Development workstation | No |
-| <a id="ssh-key-002--transfer-only-the-public-key"></a>B.2 | [Transfer the public key](AWX-SSH-Client-Configuration-Guide.md#scenario-b-step-2) | Development workstation to Hyper-V host | No |
-| B.3 | [Verify the received public key](AWX-SSH-Client-Configuration-Guide.md#scenario-b-step-3) | Hyper-V host | No |
-| <a id="ssh-key-000--identify-the-installed-vm-and-the-hosts-existing-ssh-identity"></a>B.4 | [Verify existing SSH access from the Hyper-V host](AWX-SSH-Client-Configuration-Guide.md#scenario-b-step-4) | Hyper-V host | Yes |
-| <a id="ssh-key-003--authorize-the-workstation-public-key-on-ubuntu"></a>B.5 | [Authorize the development workstation's public key](AWX-SSH-Client-Configuration-Guide.md#scenario-b-step-5) | Hyper-V host | Yes |
-| <a id="ssh-key-004--verify-ssh-from-the-development-workstation"></a>B.6 | [Verify SSH authentication](AWX-SSH-Client-Configuration-Guide.md#scenario-b-step-6) | Development workstation | Yes |
-| B.7 | [Configure the preferred SSH client](AWX-SSH-Client-Configuration-Guide.md#scenario-b-step-7) | Development workstation | Yes |
-| <a id="ssh-key-005--confirm-access-and-proceed"></a>B.8 | [Confirm successful access](AWX-SSH-Client-Configuration-Guide.md#scenario-b-step-8) | Both workstations | Yes |
+| <a id="ssh-key-001--generate-the-development-workstation-ssh-key-pair"></a>B.1 | [Generate a new SSH key pair](AWX-SSH-Client-Configuration-Guide.md#b1--generate-a-new-ssh-key-pair-ssh-key-001) | Development workstation | No |
+| <a id="ssh-key-002--transfer-only-the-public-key"></a>B.2 | [Transfer the public key](AWX-SSH-Client-Configuration-Guide.md#b2--transfer-the-public-key-ssh-key-002-transfer) | Development workstation to Hyper-V host | No |
+| B.3 | [Verify the received public key](AWX-SSH-Client-Configuration-Guide.md#b3--verify-the-received-public-key-ssh-key-002-verification) | Hyper-V host | No |
+| <a id="ssh-key-000--identify-the-installed-vm-and-the-hosts-existing-ssh-identity"></a>B.4 | [Verify existing SSH access from the Hyper-V host](AWX-SSH-Client-Configuration-Guide.md#b4--verify-existing-ssh-access-from-the-hyper-v-host-ssh-key-000) | Hyper-V host | Yes |
+| <a id="ssh-key-003--authorize-the-workstation-public-key-on-ubuntu"></a>B.5 | [Authorize the development workstation's public key](AWX-SSH-Client-Configuration-Guide.md#b5--authorize-the-development-workstations-public-key-ssh-key-003) | Hyper-V host | Yes |
+| <a id="ssh-key-004--verify-ssh-from-the-development-workstation"></a>B.6 | [Verify SSH authentication](AWX-SSH-Client-Configuration-Guide.md#b6--verify-ssh-authentication-ssh-key-004) | Development workstation | Yes |
+| B.7 | [Configure the preferred SSH client](AWX-SSH-Client-Configuration-Guide.md#b7--configure-the-preferred-ssh-client) | Development workstation | Yes |
+| <a id="ssh-key-005--confirm-access-and-proceed"></a>B.8 | [Confirm successful access](AWX-SSH-Client-Configuration-Guide.md#b8--confirm-successful-access-ssh-key-005) | Both workstations | Yes |
 
-[Detailed Scenario B instructions](AWX-SSH-Client-Configuration-Guide.md#scenario-b--authorize-a-separate-development-workstation)
+[Detailed Scenario B instructions](AWX-SSH-Client-Configuration-Guide.md#3-scenario-b--configure-ssh-access-from-a-separate-development-workstation)
 
 Repeat this process for each additional workstation requiring independent SSH key access.
 
@@ -507,8 +528,8 @@ Repeat this process for each additional workstation requiring independent SSH ke
 
 Client configuration is included within the selected scenario:
 
-- [A.3 — Configure the preferred SSH client on the Hyper-V host](AWX-SSH-Client-Configuration-Guide.md#scenario-a-step-3)
-- [B.7 — Configure the preferred SSH client on the development workstation](AWX-SSH-Client-Configuration-Guide.md#scenario-b-step-7)
+- [A.3 — Configure the preferred SSH client on the Hyper-V host](AWX-SSH-Client-Configuration-Guide.md#a3--configure-the-preferred-ssh-client)
+- [B.7 — Configure the preferred SSH client on the development workstation](AWX-SSH-Client-Configuration-Guide.md#b7--configure-the-preferred-ssh-client)
 
 For help, see the [SSH troubleshooting instructions](AWX-SSH-Client-Configuration-Guide.md#4-troubleshooting-and-references).
 
@@ -521,7 +542,7 @@ For each selected scenario:
 - Existing authorized SSH access preserved.
 - Private keys retained on their respective workstations.
 
-Proceed to **AWX-004 — Configure Dedicated Database Storage**.
+Proceed to [**AWX-004 — Configure Dedicated Database Storage**](#7-configure-dedicated-database-storage-awx-004).
 
 ### 6.6 Supporting documentation
 
@@ -530,7 +551,12 @@ Proceed to **AWX-004 — Configure Dedicated Database Storage**.
 | [AWX SSH Client Configuration Guide](AWX-SSH-Client-Configuration-Guide.md)          | Detailed SSH key generation, authorization, client configuration and verification instructions. |
 | [AWX Ubuntu Virtual Machine Installation Guide](AWX-Ubuntu-VM-Installation-Guide.md) | Ubuntu installation and initial SSH verification.                                               |
 
+**Navigation:** [Installation roadmap](#21-installation-activities) · [Previous: AWX-003V](AWX-Ubuntu-VM-Installation-Guide.md#awx-003v-r08--verify-ubuntu-vm-installation) · [Next after selected SSH checks pass, or skip: AWX-004](#7-configure-dedicated-database-storage-awx-004)
+
+
 ## 7. Configure Dedicated Database Storage (AWX-004)
+
+**Navigation:** [Installation roadmap](#21-installation-activities) · [Previous: SSH-KEY](#6-configure-ssh-key-access--optional)
 
 Create and configure a separate virtual disk for the AWX PostgreSQL database. Keep the Ubuntu OS disk unchanged.
 
@@ -547,13 +573,13 @@ The permanent reference installation selects **100 GiB** of dynamic VHDX capacit
 
 | Step | Activity | Execution location |
 |---|---|---|
-| AWX-004.1 | [Verify prerequisites and existing storage](AWX-Database-Storage-Configuration-Guide.md#awx-004-step-1) | Hyper-V host and Ubuntu |
-| AWX-004.2 | [Create and attach the database VHDX](AWX-Database-Storage-Configuration-Guide.md#awx-004-step-2) | Hyper-V host |
-| AWX-004.3 | [Identify and verify the new database disk](AWX-Database-Storage-Configuration-Guide.md#awx-004-step-3) | Ubuntu |
-| AWX-004.4 | [Create the GPT partition](AWX-Database-Storage-Configuration-Guide.md#awx-004-step-4) | Ubuntu |
-| AWX-004.5 | [Format the partition as ext4](AWX-Database-Storage-Configuration-Guide.md#awx-004-step-5) | Ubuntu |
-| AWX-004.6 | [Configure the persistent filesystem mount](AWX-Database-Storage-Configuration-Guide.md#awx-004-step-6) | Ubuntu |
-| AWX-004.7 | [Restart the VM and verify persistent storage](AWX-Database-Storage-Configuration-Guide.md#awx-004-step-7) | Hyper-V host and Ubuntu |
+| AWX-004.1 | [Verify prerequisites and existing storage](AWX-Database-Storage-Configuration-Guide.md#awx-0041--verify-prerequisites-and-existing-storage) | Hyper-V host and Ubuntu |
+| AWX-004.2 | [Create and attach the database VHDX](AWX-Database-Storage-Configuration-Guide.md#awx-0042--create-and-attach-the-database-vhdx) | Hyper-V host |
+| AWX-004.3 | [Identify and verify the new database disk](AWX-Database-Storage-Configuration-Guide.md#awx-0043--identify-and-verify-the-new-database-disk) | Ubuntu |
+| AWX-004.4 | [Create the GPT partition](AWX-Database-Storage-Configuration-Guide.md#awx-0044--create-the-gpt-partition) | Ubuntu |
+| AWX-004.5 | [Format the partition as ext4](AWX-Database-Storage-Configuration-Guide.md#awx-0045--format-the-partition-as-ext4) | Ubuntu |
+| AWX-004.6 | [Configure the persistent filesystem mount](AWX-Database-Storage-Configuration-Guide.md#awx-0046--configure-the-persistent-filesystem-mount) | Ubuntu |
+| AWX-004.7 | [Restart the VM and verify persistent storage](AWX-Database-Storage-Configuration-Guide.md#awx-0047--restart-the-vm-and-verify-persistent-storage) | Hyper-V host and Ubuntu |
 
 Use the [AWX-004 R05 launcher](AWX-Database-Storage-Configuration-Guide.md#3-run-awx-004-r05) on the Hyper-V host for each activity. It selects the next step automatically and executes guest operations over verified SSH. Review the result before continuing. The R05 guard requires AWX-002.6–12 R11, AWX-003 R09 and all 32 uniquely identified AWX-003V R08 PASS results. Do not revert to older evidence.
 
@@ -568,7 +594,7 @@ Never partition or format a disk solely on the basis of its device name or capac
 - Existing operating system disk and SSH access preserved.
 - Local verification evidence recorded.
 
-Proceed to **AWX-005 — Prepare Ubuntu for Kubernetes** once AWX-004 passes.
+Proceed to [**AWX-005 — Prepare Ubuntu for Kubernetes**](#8-prepare-ubuntu-for-kubernetes-awx-005) once AWX-004 passes.
 
 ### 7.4 Supporting documentation
 
@@ -577,7 +603,12 @@ Proceed to **AWX-005 — Prepare Ubuntu for Kubernetes** once AWX-004 passes.
 | [AWX Database Storage Configuration Guide](AWX-Database-Storage-Configuration-Guide.md) | Execution instructions, verified script references and storage verification. |
 | [AWX Architecture](../architecture/AWX-Architecture.md#4-storage-and-startup-dependencies) | Storage design and historical reference implementation. |
 
+**Navigation:** [Installation roadmap](#21-installation-activities) · [Previous: SSH-KEY](#6-configure-ssh-key-access--optional) · [Next after PASS: AWX-005](#8-prepare-ubuntu-for-kubernetes-awx-005)
+
+
 ## 8. Prepare Ubuntu for Kubernetes (AWX-005)
+
+**Navigation:** [Installation roadmap](#21-installation-activities) · [Previous: AWX-004](#7-configure-dedicated-database-storage-awx-004)
 
 Configure the Ubuntu operating system prerequisites required to support the single-node Kubernetes environment used by AWX.
 
@@ -593,11 +624,11 @@ Configure the Ubuntu operating system prerequisites required to support the sing
 
 | Step | Activity | Execution location |
 |---|---|---|
-| AWX-005.1 | [Verify operating system prerequisites](AWX-Kubernetes-Preparation-Guide.md#awx-005-step-1) | Hyper-V host and Ubuntu |
-| AWX-005.2 | [Disable swap](AWX-Kubernetes-Preparation-Guide.md#awx-005-step-2) | Ubuntu |
-| AWX-005.3 | [Configure persistent kernel modules](AWX-Kubernetes-Preparation-Guide.md#awx-005-step-3) | Ubuntu |
-| AWX-005.4 | [Configure persistent kernel network parameters](AWX-Kubernetes-Preparation-Guide.md#awx-005-step-4) | Ubuntu |
-| AWX-005.5 | [Restart the VM and verify the configuration](AWX-Kubernetes-Preparation-Guide.md#awx-005-step-5) | Hyper-V host and Ubuntu |
+| AWX-005.1 | [Verify operating system prerequisites](AWX-Kubernetes-Preparation-Guide.md#awx-0051--verify-operating-system-prerequisites) | Hyper-V host and Ubuntu |
+| AWX-005.2 | [Disable swap](AWX-Kubernetes-Preparation-Guide.md#awx-0052--disable-swap) | Ubuntu |
+| AWX-005.3 | [Configure persistent kernel modules](AWX-Kubernetes-Preparation-Guide.md#awx-0053--configure-persistent-kernel-modules) | Ubuntu |
+| AWX-005.4 | [Configure persistent kernel network parameters](AWX-Kubernetes-Preparation-Guide.md#awx-0054--configure-persistent-kernel-network-parameters) | Ubuntu |
+| AWX-005.5 | [Restart the VM and verify the configuration](AWX-Kubernetes-Preparation-Guide.md#awx-0055--restart-the-vm-and-verify-the-configuration) | Hyper-V host and Ubuntu |
 
 Use the [AWX-005 R04 launcher](AWX-Kubernetes-Preparation-Guide.md#3-run-awx-005-r04) on the Hyper-V host for each activity. The script automatically selects the next step and executes Ubuntu operations through verified SSH. The R04 guard requires AWX-002.6–12 R11, AWX-003 R09 and all 32 uniquely identified AWX-003V R08 PASS results.
 
@@ -610,7 +641,7 @@ Use the [AWX-005 R04 launcher](AWX-Kubernetes-Preparation-Guide.md#3-run-awx-005
 - SSH access remains operational.
 - Local verification evidence is recorded.
 
-Proceed to **AWX-006 — Install and Configure K3s** once AWX-005 passes.
+Proceed to [**AWX-006 — Install and Configure K3s**](#9-install-and-configure-k3s-awx-006) once AWX-005 passes.
 
 ### 8.4 Supporting documentation
 
@@ -618,7 +649,12 @@ Proceed to **AWX-006 — Install and Configure K3s** once AWX-005 passes.
 |---|---|
 | [AWX Kubernetes Preparation Guide](AWX-Kubernetes-Preparation-Guide.md) | Detailed execution instructions, configuration settings and verification. |
 
+**Navigation:** [Installation roadmap](#21-installation-activities) · [Previous: AWX-004](#7-configure-dedicated-database-storage-awx-004) · [Next after PASS: AWX-006](#9-install-and-configure-k3s-awx-006)
+
+
 ## 9. Install and Configure K3s (AWX-006)
+
+**Navigation:** [Installation roadmap](#21-installation-activities) · [Previous: AWX-005](#8-prepare-ubuntu-for-kubernetes-awx-005)
 
 Install a single-node K3s Kubernetes environment and configure persistent storage for the AWX PostgreSQL database.
 
@@ -634,13 +670,13 @@ Install a single-node K3s Kubernetes environment and configure persistent storag
 
 | Step | Activity | Execution location |
 |---|---|---|
-| AWX-006.1 | [Verify installation prerequisites](AWX-K3s-Installation-Guide.md#awx-006-step-1) | Hyper-V host and Ubuntu |
-| AWX-006.2 | [Acquire and verify approved K3s installation software](AWX-K3s-Installation-Guide.md#awx-006-step-2) | Hyper-V host |
-| AWX-006.3 | [Install K3s without starting the service](AWX-K3s-Installation-Guide.md#awx-006-step-3) | Ubuntu |
-| AWX-006.4 | [Configure the K3s storage startup dependency](AWX-K3s-Installation-Guide.md#awx-006-step-4) | Ubuntu |
-| AWX-006.5 | [Start K3s and verify Kubernetes readiness](AWX-K3s-Installation-Guide.md#awx-006-step-5) | Ubuntu |
-| AWX-006.6 | [Configure dedicated PostgreSQL persistent storage](AWX-K3s-Installation-Guide.md#awx-006-step-6) | Ubuntu |
-| AWX-006.7 | [Restart the VM and verify the Kubernetes environment](AWX-K3s-Installation-Guide.md#awx-006-step-7) | Hyper-V host and Ubuntu |
+| AWX-006.1 | [Verify installation prerequisites](AWX-K3s-Installation-Guide.md#awx-0061--verify-installation-prerequisites) | Hyper-V host and Ubuntu |
+| AWX-006.2 | [Acquire and verify approved K3s installation software](AWX-K3s-Installation-Guide.md#awx-0062--acquire-and-verify-approved-k3s-installation-software) | Hyper-V host |
+| AWX-006.3 | [Install K3s without starting the service](AWX-K3s-Installation-Guide.md#awx-0063--install-k3s-without-starting-the-service) | Ubuntu |
+| AWX-006.4 | [Configure the K3s storage startup dependency](AWX-K3s-Installation-Guide.md#awx-0064--configure-the-k3s-storage-startup-dependency) | Ubuntu |
+| AWX-006.5 | [Start K3s and verify Kubernetes readiness](AWX-K3s-Installation-Guide.md#awx-0065--start-k3s-and-verify-kubernetes-readiness) | Ubuntu |
+| AWX-006.6 | [Configure dedicated PostgreSQL persistent storage](AWX-K3s-Installation-Guide.md#awx-0066--configure-dedicated-postgresql-persistent-storage) | Ubuntu |
+| AWX-006.7 | [Restart the VM and verify the Kubernetes environment](AWX-K3s-Installation-Guide.md#awx-0067--restart-the-vm-and-verify-the-kubernetes-environment) | Hyper-V host and Ubuntu |
 
 Use the [AWX-006 R06 launcher](AWX-K3s-Installation-Guide.md#4-run-awx-006-r06) on the Hyper-V host for each activity. The script automatically selects the next step and executes Ubuntu operations through verified SSH.
 
@@ -656,7 +692,7 @@ Use the [AWX-006 R06 launcher](AWX-K3s-Installation-Guide.md#4-run-awx-006-r06) 
 - Kubernetes configuration persists after restarting the VM.
 - Local verification evidence is recorded.
 
-Proceed to **AWX-007 — Install the AWX Operator** once AWX-006 passes.
+Proceed to [**AWX-007 — Install the AWX Operator**](#10-install-the-awx-operator-awx-007) once AWX-006 passes.
 
 ### 9.4 Supporting documentation
 
@@ -665,7 +701,12 @@ Proceed to **AWX-007 — Install the AWX Operator** once AWX-006 passes.
 | [AWX K3s Installation Guide](AWX-K3s-Installation-Guide.md) | Execution instructions, software verification and Kubernetes configuration. |
 | [AWX Architecture](../architecture/AWX-Architecture.md) | Architecture and storage design. |
 
+**Navigation:** [Installation roadmap](#21-installation-activities) · [Previous: AWX-005](#8-prepare-ubuntu-for-kubernetes-awx-005) · [Next after PASS: AWX-007](#10-install-the-awx-operator-awx-007)
+
+
 ## 10. Install the AWX Operator (AWX-007)
+
+**Navigation:** [Installation roadmap](#21-installation-activities) · [Previous: AWX-006](#9-install-and-configure-k3s-awx-006)
 
 Install the AWX Operator in the dedicated Kubernetes environment. The operator manages the deployment and lifecycle of AWX. The AWX application and PostgreSQL database are deployed separately in AWX-008.
 
@@ -680,13 +721,13 @@ Install the AWX Operator in the dedicated Kubernetes environment. The operator m
 
 | Step | Activity | Execution location |
 |---|---|---|
-| AWX-007.1 | [Verify Kubernetes prerequisites](AWX-Operator-Installation-Guide.md#awx-007-step-1) | Hyper-V host and Ubuntu |
-| AWX-007.2 | [Verify approved operator release](AWX-Operator-Installation-Guide.md#awx-007-step-2) | Hyper-V host and Ubuntu |
-| AWX-007.3 | [Acquire and verify installation artifacts](AWX-Operator-Installation-Guide.md#awx-007-step-3) | Hyper-V host and Ubuntu |
-| AWX-007.4 | [Create the AWX namespace](AWX-Operator-Installation-Guide.md#awx-007-step-4) | Hyper-V host (guest operation) |
-| AWX-007.5 | [Deploy the AWX Operator](AWX-Operator-Installation-Guide.md#awx-007-step-5) | Hyper-V host (guest operation) |
-| AWX-007.6 | [Verify operator readiness](AWX-Operator-Installation-Guide.md#awx-007-step-6) | Hyper-V host (guest operation) |
-| AWX-007.7 | [Restart and verify persistence](AWX-Operator-Installation-Guide.md#awx-007-step-7) | Hyper-V host and Ubuntu |
+| AWX-007.1 | [Verify Kubernetes prerequisites](AWX-Operator-Installation-Guide.md#awx-0071--verify-kubernetes-prerequisites) | Hyper-V host and Ubuntu |
+| AWX-007.2 | [Verify approved operator release](AWX-Operator-Installation-Guide.md#awx-0072--verify-approved-operator-release) | Hyper-V host and Ubuntu |
+| AWX-007.3 | [Acquire and verify installation artifacts](AWX-Operator-Installation-Guide.md#awx-0073--acquire-and-verify-installation-artifacts) | Hyper-V host and Ubuntu |
+| AWX-007.4 | [Create the AWX namespace](AWX-Operator-Installation-Guide.md#awx-0074--create-awx-namespace) | Hyper-V host (guest operation) |
+| AWX-007.5 | [Deploy the AWX Operator](AWX-Operator-Installation-Guide.md#awx-0075--deploy-awx-operator) | Hyper-V host (guest operation) |
+| AWX-007.6 | [Verify operator readiness](AWX-Operator-Installation-Guide.md#awx-0076--verify-operator-readiness) | Hyper-V host (guest operation) |
+| AWX-007.7 | [Restart and verify persistence](AWX-Operator-Installation-Guide.md#awx-0077--restart-and-verify) | Hyper-V host and Ubuntu |
 
 **Execute [AWX-007 R06](AWX-Operator-Installation-Guide.md#run-awx-007-r06)** on the physical Hyper-V host using elevated Windows PowerShell 5.1 x64. Run the same launcher once per activity; it selects the next incomplete step automatically. Review each PASS result before continuing. Stop on failure. The approved release and pins are documented in the guide; fresh registry verification is mandatory before deployment.
 
@@ -700,7 +741,7 @@ Install the AWX Operator in the dedicated Kubernetes environment. The operator m
 - K3s and dedicated PostgreSQL storage remain verified.
 - No AWX application or PostgreSQL workload deployed.
 
-Proceed to **AWX-008 — Deploy AWX** once AWX-007 passes.
+Proceed to [**AWX-008 — Deploy AWX**](#11-deploy-awx-and-postgresql-awx-008) once AWX-007 passes.
 
 ### 10.4 Supporting documentation
 
@@ -709,7 +750,12 @@ Proceed to **AWX-008 — Deploy AWX** once AWX-007 passes.
 | [AWX Operator Installation Guide](AWX-Operator-Installation-Guide.md) | Release review, installation activities and verification requirements. |
 | [AWX Architecture](../architecture/AWX-Architecture.md) | Architecture and component relationships. |
 
+**Navigation:** [Installation roadmap](#21-installation-activities) · [Previous: AWX-006](#9-install-and-configure-k3s-awx-006) · [Next after PASS: AWX-008](#11-deploy-awx-and-postgresql-awx-008)
+
+
 ## 11. Deploy AWX and PostgreSQL (AWX-008)
+
+**Navigation:** [Installation roadmap](#21-installation-activities) · [Previous: AWX-007](#10-install-the-awx-operator-awx-007)
 
 Deploy the AWX application and its dedicated PostgreSQL database, and provide secure browser access from the Hyper-V host or a separate development workstation.
 
@@ -723,16 +769,16 @@ Deploy the AWX application and its dedicated PostgreSQL database, and provide se
 
 | Step | Activity |
 |---|---|
-| AWX-008.1 | [Verify prerequisites](AWX-Application-Installation-Guide.md#awx-008-step-1) |
-| AWX-008.2 | [Verify approved software releases](AWX-Application-Installation-Guide.md#awx-008-step-2) |
-| AWX-008.3 | [Prepare deployment configuration](AWX-Application-Installation-Guide.md#awx-008-step-3) |
-| AWX-008.4 | [Deploy AWX and PostgreSQL](AWX-Application-Installation-Guide.md#awx-008-step-4) |
-| AWX-008.5 | [Verify PostgreSQL and persistent storage](AWX-Application-Installation-Guide.md#awx-008-step-5) |
-| AWX-008.6 | [Verify AWX application readiness](AWX-Application-Installation-Guide.md#awx-008-step-6) |
-| AWX-008.7 | [Configure NGINX and HTTPS access](AWX-Application-Installation-Guide.md#awx-008-step-7) |
-| AWX-008.8 | [Verify browser access and administrator login](AWX-Application-Installation-Guide.md#awx-008-step-8) |
+| AWX-008.1 | [Verify prerequisites](AWX-Application-Installation-Guide.md#awx-0081--verify-prerequisites) |
+| AWX-008.2 | [Verify approved software releases](AWX-Application-Installation-Guide.md#awx-0082--verify-approved-software-releases) |
+| AWX-008.3 | [Prepare deployment configuration](AWX-Application-Installation-Guide.md#awx-0083--prepare-deployment-configuration) |
+| AWX-008.4 | [Deploy AWX and PostgreSQL](AWX-Application-Installation-Guide.md#awx-0084--deploy-awx-and-postgresql) |
+| AWX-008.5 | [Verify PostgreSQL and persistent storage](AWX-Application-Installation-Guide.md#awx-0085--verify-postgresql-and-persistent-storage) |
+| AWX-008.6 | [Verify AWX application readiness](AWX-Application-Installation-Guide.md#awx-0086--verify-awx-application-readiness) |
+| AWX-008.7 | [Configure NGINX and HTTPS access](AWX-Application-Installation-Guide.md#awx-0087--configure-nginx-and-https-access) |
+| AWX-008.8 | [Verify browser access and administrator login](AWX-Application-Installation-Guide.md#awx-0088--verify-browser-access-and-administrator-login) |
 
-**Execute [AWX-008 R08](AWX-Application-Installation-Guide.md#run-awx-008-r08)** on the physical Hyper-V host using elevated Windows PowerShell 5.1 x64. Run the same launcher once per activity. Review each PASS result before continuing. Stop on failure. Review the release and trust choices before installing software.
+**Execute [AWX-008 R08](AWX-Application-Installation-Guide.md#3-run-awx-008-r08)** on the physical Hyper-V host using elevated Windows PowerShell 5.1 x64. Run the same launcher once per activity. Review each PASS result before continuing. Stop on failure. Review the release and trust choices before installing software.
 
 **Execution status:** Reference installation PASS — all eight activities completed, R01 Steps 1–4, R02 Steps 5–6 and R03 Steps 7–8. PostgreSQL, HTTPS and administrator browser login verified. Use R07 candidate for new isolated corrected-baseline qualification; use the archived matching revision for partial installations. Do not remove pending markers.
 
@@ -743,7 +789,7 @@ Deploy the AWX application and its dedicated PostgreSQL database, and provide se
 - Successful administrator login.
 - Temporary server certificate verified and trusted on the applicable workstation. PKI remains a separately governed workstream; applicable AWX-010 results may support the scoped PKI-004 readiness checks.
 
-Proceed to **AWX-009 — Verify restart and persistence** only after all eight activities pass.
+Proceed to [**AWX-009 — Verify restart and persistence**](#12-verify-restart-and-persistence-awx-009) only after all eight activities pass.
 
 ### 11.4 Supporting documentation
 
@@ -753,7 +799,12 @@ Proceed to **AWX-009 — Verify restart and persistence** only after all eight a
 | [AWX Web Access Configuration Guide](AWX-Web-Access-Configuration-Guide.md) | Certificate trust and administrator login. |
 | [AWX Architecture](../architecture/AWX-Architecture.md) | Architecture and component relationships. |
 
+**Navigation:** [Installation roadmap](#21-installation-activities) · [Previous: AWX-007](#10-install-the-awx-operator-awx-007) · [Next after PASS: AWX-009](#12-verify-restart-and-persistence-awx-009)
+
+
 ## 12. Verify Restart and Persistence (AWX-009)
+
+**Navigation:** [Installation roadmap](#21-installation-activities) · [Previous: AWX-008](#11-deploy-awx-and-postgresql-awx-008)
 
 Verify that AWX and PostgreSQL remain operational after restarting the virtual machine, with the existing database and HTTPS access preserved.
 
@@ -767,11 +818,11 @@ Verify that AWX and PostgreSQL remain operational after restarting the virtual m
 
 | Step | Activity |
 |---|---|
-| AWX-009.1 | [Verify prerequisites and record the existing application and database state](AWX-Restart-Persistence-Verification-Guide.md#awx-009-step-1) |
-| AWX-009.2 | [Restart the virtual machine](AWX-Restart-Persistence-Verification-Guide.md#awx-009-step-2) |
-| AWX-009.3 | [Verify automatic service recovery and database persistence](AWX-Restart-Persistence-Verification-Guide.md#awx-009-step-3) |
+| AWX-009.1 | [Verify prerequisites and record the existing application and database state](AWX-Restart-Persistence-Verification-Guide.md#awx-0091--verify-prerequisites-and-record-existing-state) |
+| AWX-009.2 | [Restart the virtual machine](AWX-Restart-Persistence-Verification-Guide.md#awx-0092--restart-the-virtual-machine) |
+| AWX-009.3 | [Verify automatic service recovery and database persistence](AWX-Restart-Persistence-Verification-Guide.md#awx-0093--verify-automatic-recovery-and-database-persistence) |
 
-**Execute [AWX-009 R06](AWX-Restart-Persistence-Verification-Guide.md#run-awx-009-r06)** on the physical Hyper-V host using elevated Windows PowerShell 5.1 x64. Run the same launcher once per activity. Continue only after PASS. Authorize the restart in Step 2. Do not manually start services or mount disks.
+**Execute [AWX-009 R06](AWX-Restart-Persistence-Verification-Guide.md#3-run-awx-009-r06)** on the physical Hyper-V host using elevated Windows PowerShell 5.1 x64. Run the same launcher once per activity. Continue only after PASS. Authorize the restart in Step 2. Do not manually start services or mount disks.
 
 **Execution status:** Reference installation PASS — all three AWX-009 R01 activities completed. Automatic restart recovery, original PostgreSQL identity and selected existing data, HTTPS and administrator login verified.
 
@@ -788,7 +839,12 @@ Proceed to [**AWX-010 — Configure AWX and execute a test job**](#13-configure-
 
 [AWX Restart and Persistence Verification Guide](AWX-Restart-Persistence-Verification-Guide.md) — Launcher, verification activities and stop conditions.
 
+**Navigation:** [Installation roadmap](#21-installation-activities) · [Previous: AWX-008](#11-deploy-awx-and-postgresql-awx-008) · [Next after PASS: AWX-010](#13-configure-and-test-awx-awx-010)
+
+
 ## 13. Configure and Test AWX (AWX-010)
+
+**Navigation:** [Installation roadmap](#21-installation-activities) · [Previous: AWX-009](#12-verify-restart-and-persistence-awx-009)
 
 Verify that the operational controller can execute a real Ansible job in the approved execution environment without changing managed infrastructure.
 
@@ -829,19 +885,27 @@ Stop on FAIL or REVIEW REQUIRED. AWX-011/012 and [independent recovery](../opera
 **Target:** A new, client-configured local Hyper-V AWX VM. Choose a unique hostname and configuration for your environment.  
 **Availability:** This guide provides procedures through AWX-011/012 R02 final verification and closure; AWX-010 and AWX-011/012 native/runtime and clean-baseline qualification are pending. [Recovery R02](../operations/AWX-Recovery-Runbook.md) has candidate source published and offline verification; isolated native qualification and release-only resolution remain pending. Read-only procedures execute after automated checks; configuration-changing procedures require separate authorization.
 
+**Navigation:** [Installation roadmap](#21-installation-activities) · [Previous: AWX-009](#12-verify-restart-and-persistence-awx-009) · [Next after PASS: AWX-011/012](#14-final-installation-verification-and-closure-awx-011012)
+
+
 ## 14. Final Installation Verification and Closure (AWX-011/012)
+
+**Navigation:** [Installation roadmap](#21-installation-activities) · [Previous: AWX-010](#13-configure-and-test-awx-awx-010)
 
 - [AWX-011 Verify](AWX-Final-Verification-and-Closure-Guide.md#4-awx-011--verify): review the exact current evidence, actual AWX-010 results and current read-only health. No repeat reboot or smoke job.
 - [AWX-012 Close](AWX-Final-Verification-and-Closure-Guide.md#5-awx-012--close): after verified PASS, recheck actual evidence and health, display and confirm exact installation pointer removal from Process/User only. Retain all installation artifacts and support validated reestablishment.
 
 Use the [immutable R01 launcher and complete local observation instructions](AWX-Final-Verification-and-Closure-Guide.md). Distinguish fresh installation from receipt-bound recovery and record actual protected-backup status. No internal customer signatures or claim of release qualification. Stop on unresolved required verification checks; explicit cleanup decline is DEFERRED. Candidate code published, native Windows and isolated qualification pending.
 
+**Navigation:** [Installation roadmap](#21-installation-activities) · [Previous: AWX-010](#13-configure-and-test-awx-awx-010)
+
+
 ## Current Ubuntu installation procedures
 
-- [AWX-002.6–12 R11 — Prepare installation artifacts](#awx-002612-r08--prepare-installation-artifacts)
-- [AWX-003 R09 — Create and install Ubuntu VM](#awx-003--create-and-install-ubuntu-vm-r06)
-- [AWX-003 Reset R03 — Failed installation recovery (only if needed)](#awx-003-reset-r03--failed-installation-recovery)
-- [SSH client configuration and access — Scenario A / B](#ssh-key-workflow--reference-testing)
+- [AWX-002.6–12 R11 — Prepare installation artifacts](AWX-Ubuntu-Installation-Preparation-Guide.md#awx-002612-r11--prepare-installation-artifacts)
+- [AWX-003 R09 — Create and install Ubuntu VM](#5-create-and-install-the-ubuntu-virtual-machine-awx-003)
+- [AWX-003 Reset R03 — Failed installation recovery (only if needed)](AWX-Ubuntu-VM-Installation-Guide.md#awx-003-reset-r03--failed-installation-recovery)
+- [SSH client configuration and access — Scenario A / B](#6-configure-ssh-key-access--optional)
 - [AWX-004 R05 — Configure dedicated database storage](#7-configure-dedicated-database-storage-awx-004)
 - [AWX-005 R04 — Prepare Ubuntu for Kubernetes](#8-prepare-ubuntu-for-kubernetes-awx-005)
 - [AWX-006 R06 — Install and configure K3s](#9-install-and-configure-k3s-awx-006)
@@ -886,14 +950,14 @@ Complete each applicable procedure on your own host and resolve its required ver
 | AWX-001.1                  | Hardware and infrastructure planning                                                                              | Determine client hardware and configuration requirements                                                     |
 | AWX-001.2                  | Windows OS prerequisites                                                                                          | HOST READINESS: PASS                                                                                         |
 | AWX-001.3                  | Host hardware health verification                                                                                 | Resolve required hardware checks and review restrictions                                                     |
-| AWX-001.4                  | [Hardware virtualization verification](#awx-0014-r01--hardware-virtualization-verification)                       | Complete the procedure and verify required checks                                                            |
-| AWX-001.5                  | [Hyper-V installation or verification](#awx-0015-r01--hyper-v-installation-or-verification)                       | Complete the procedure and verify required checks                                                            |
-| AWX-001.6                  | [Hyper-V host configuration verification](#awx-0016-r01--hyper-v-host-configuration-verification)                 | Verify host configuration and selected placement                                                             |
-| AWX-001.7                  | [Cumulative independent verification](#awx-0017--cumulative-independent-verification)                             | Resolve applicable prerequisite checks                                                                       |
-| AWX-001.8                  | [Final host preparation and configuration planning](#awx-0018--final-host-preparation-and-configuration-planning) | Follow instructions; verify readiness                                                                        |
-| AWX-002                    | [Original Ubuntu ISO and NoCloud seed](#awx-002--original-ubuntu-iso-and-nocloud-seed-preparation)                | Source provenance, IMAPI seed, exact root filenames and CIDATA label; actual installer acceptance in AWX-003 |
-| AWX-003                    | [Provision VM and install Ubuntu with OS disk only](#awx-003--create-and-install-ubuntu-vm-r06)                   | Preboot identity; OS boot, network, SSH                                                                      |
-| SSH-KEY-000–005 (optional) | [Configure local or separate-workstation SSH access](#ssh-key-workflow--reference-testing)                        | Selected clients authenticate independently                                                                  |
+| AWX-001.4                  | [Hardware virtualization verification](AWX-Host-Preparation-Guide.md#awx-0014-r01--hardware-virtualization-verification)                       | Complete the procedure and verify required checks                                                            |
+| AWX-001.5                  | [Hyper-V installation or verification](AWX-Host-Preparation-Guide.md#awx-0015-r01--hyper-v-installation-or-verification)                       | Complete the procedure and verify required checks                                                            |
+| AWX-001.6                  | [Hyper-V host configuration verification](AWX-Host-Preparation-Guide.md#awx-0016-r02--hyper-v-host-configuration-verification)                 | Verify host configuration and selected placement                                                             |
+| AWX-001.7                  | [Cumulative independent verification](#32-host-preparation-activities)                             | Resolve applicable prerequisite checks                                                                       |
+| AWX-001.8                  | [Final host preparation and configuration planning](AWX-Host-Preparation-Guide.md#awx-0018--final-host-preparation-and-configuration-planning) | Follow instructions; verify readiness                                                                        |
+| AWX-002                    | [Original Ubuntu ISO and NoCloud seed](#4-prepare-ubuntu-installation-artifacts-awx-002)                | Source provenance, IMAPI seed, exact root filenames and CIDATA label; actual installer acceptance in AWX-003 |
+| AWX-003                    | [Provision VM and install Ubuntu with OS disk only](#5-create-and-install-the-ubuntu-virtual-machine-awx-003)                   | Preboot identity; OS boot, network, SSH                                                                      |
+| SSH-KEY-000–005 (optional) | [Configure local or separate-workstation SSH access](#6-configure-ssh-key-access--optional)                        | Selected clients authenticate independently                                                                  |
 | AWX-004                    | Attach dedicated database disk after OS boot; identify, partition, format, mount                                  | Host/guest correlation, root exclusion, approved swap guards, actual UUID and persistence                    |
 | AWX-005                    | Disable swap, configure persistent modules and sysctls                                                            | Independent checks after approved reboot                                                                     |
 | AWX-006                    | Acquire verified K3s, guarded installation without initial startup, configure mount dependency, then start        | Provenance, mount identity, API/node readiness, persistence and safe negative tests                          |

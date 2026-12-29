@@ -1,5 +1,7 @@
 # AWX Restart and Persistence Verification Guide
 
+**Navigation:** [Installation roadmap](AWX-Installation-Runbook.md#21-installation-activities) · [Return to AWX-009 activity list](AWX-Installation-Runbook.md#122-verification-activities) · [Previous: AWX-008](AWX-Installation-Runbook.md#11-deploy-awx-and-postgresql-awx-008)
+
 > **AWX-CD-001A.8.1 — Corrected development source (native qualification pending):** [Evidence lineage correction R01](../AWX-Client-Distribution/AWX-CD-001A.8.1-Evidence-Lineage-Correction-Implementation-R01.md) resolves CD-A8-F01 using AWX-003V R08's exact 32 unique PASS IDs. Current sequence: AWX-002.4/.5 R02, AWX-002.6–12 R11, AWX-003 R09, AWX-003V R08, AWX-004 R05, AWX-005 R04, AWX-006 R06, AWX-007 R06, AWX-008 R08, AWX-009 R06, AWX-010 R01 and AWX-011/012 R02 (recovery R02 runbook / utility R01). Do not mix earlier evidence revisions. Offline source reconciliation passed; native Windows PowerShell and isolated installation/recovery qualification remain pending under separately authorized AWX-CD-001B. Never execute this candidate on existing reference or PKI VMs.
 >
 > Prior A.4 partial-installation evidence requires its matching archived guides; never mix revision sets. Do not run candidate procedures on existing reference or PKI VMs. [Archived A.4 persistence guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/03096c3686e37d97d9f6465f76b5f7048a11aeda/documentation/installation/AWX-Restart-Persistence-Verification-Guide.md).
@@ -106,3 +108,5 @@ R01 reuses the validated AWX-008 R03 guest readiness checks without the software
 After Step 3 PASS, proceed to AWX-010 controller configuration and isolated test job.
 
 R06 consumes matching R06 K3s/Operator and R08 application evidence, including the unchanged K3s and NGINX pins. R02 guest preserves all normal persistence checks and revalidates the exact native restore receipt, bound staging claim, restored AWX identity and private encryption-key identity for recovery mode. The recovered target gets its own pre-restart baseline; old VM/database infrastructure IDs need not match the source. Native qualification is pending.
+
+**Navigation:** [Installation roadmap](AWX-Installation-Runbook.md#21-installation-activities) · [Return to AWX-009 activity list](AWX-Installation-Runbook.md#122-verification-activities) · [Previous: AWX-008](AWX-Installation-Runbook.md#11-deploy-awx-and-postgresql-awx-008) · [Next after PASS: AWX-010](AWX-Installation-Runbook.md#13-configure-and-test-awx-awx-010)
