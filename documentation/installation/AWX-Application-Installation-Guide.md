@@ -1,12 +1,12 @@
 # AWX Application Installation Guide
 
-> **AWX-CD-001A.8 — Qualification blocked:** [Remediation reconciliation R01](../AWX-Client-Distribution/AWX-CD-001A.8-Remediation-Reconciliation-R01.md) reviewed AWX-002.4/.5 R02, AWX-002.6–12 R11, AWX-003 R09, AWX-003V R08, AWX-004 R04, AWX-005 R03, AWX-006 R05, AWX-007 R05, AWX-008 R07, AWX-009 R05, AWX-010 R01 and AWX-011/012 R01 (recovery R02 runbook / utility R01). These published development revisions are **not a compatible execution set**: AWX-003V R08 produces 32 results while seven downstream controllers still require 29. Do not begin the clean installation/recovery test until the coordinated evidence-lineage correction is approved, published and reconciled. Native Windows and isolated runtime qualification remain pending.
+> **AWX-CD-001A.8.1 — Corrected development source (native qualification pending):** [Evidence lineage correction R01](../AWX-Client-Distribution/AWX-CD-001A.8.1-Evidence-Lineage-Correction-Implementation-R01.md) resolves CD-A8-F01 using AWX-003V R08's exact 32 unique PASS IDs. Current sequence: AWX-002.4/.5 R02, AWX-002.6–12 R11, AWX-003 R09, AWX-003V R08, AWX-004 R05, AWX-005 R04, AWX-006 R06, AWX-007 R06, AWX-008 R08, AWX-009 R06, AWX-010 R01 and AWX-011/012 R02 (recovery R02 runbook / utility R01). Do not mix earlier evidence revisions. Offline source reconciliation passed; native Windows PowerShell and isolated installation/recovery qualification remain pending under separately authorized AWX-CD-001B. Never execute this candidate on existing reference or PKI VMs.
 >
 > Prior A.4 partial-installation evidence requires its matching archived guides; never mix revision sets. Do not run candidate procedures on existing reference or PKI VMs. [Archived A.4 application guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/03096c3686e37d97d9f6465f76b5f7048a11aeda/documentation/installation/AWX-Application-Installation-Guide.md).
 
 [Return to Section 11](AWX-Installation-Runbook.md#11-deploy-awx-and-postgresql-awx-008)
 
-**Historical reference status: R01 Steps 1–4, R02 Steps 5–6, R03 Steps 7–8 passed (see validation history below). R07 is the corrected fresh-install/recovery candidate; revised runtime verification pending.**
+**Historical reference status: R01 Steps 1–4, R02 Steps 5–6, R03 Steps 7–8 passed (see validation history below). R08 is the corrected fresh-install/recovery candidate; revised runtime verification pending.**
 
 ## 1. Overview
 
@@ -41,28 +41,28 @@ The following public image references were retrieved on 2026-12-26; the captured
 
 Trust limits: official registry HTTPS and content digests are used, not publisher signature or vulnerability attestations. AWX 24.6.1 and Operator 2.19.1 are aged releases. Compatibility with the target Kubernetes release must be established by the actual reference test; no production-support or security-certification claim. NGINX package trust is through the existing trusted Ubuntu archive keyring and signed package checksums; dependencies are reviewed from the current signed APT plan, not individually frozen here. If the pinned release is unavailable or packages would be removed/upgraded, stop for review rather than substitute software.
 
-## 3. Run AWX-008 R07
+## 3. Run AWX-008 R08
 
-On the physical Hyper-V host, open elevated Windows PowerShell 5.1 x64 using the same Windows account as the installation. The VM must be running. AWX-007 must have passed. Keep the verified installation configuration and evidence; R07 uses those artifacts instead of asking for the VM name, address, SSH key or disk path again.
+On the physical Hyper-V host, open elevated Windows PowerShell 5.1 x64 using the same Windows account as the installation. The VM must be running. AWX-007 must have passed. Keep the verified installation configuration and evidence; R08 uses those artifacts instead of asking for the VM name, address, SSH key or disk path again.
 
-For a fresh R07 installation, begin at Step 1. R07 accepts only the corrected new evidence lineage. Recovery steps must follow the R02 recovery runbook; do not use the normal deployment instructions in recovery mode. If a pending mutation exists, stop and preserve the records; R02-specific HTTPS recovery remains available only in the archived R03 procedure. Do not redeploy, restart, unmount, remove pending markers or repeat a failed mutation. Run the **same launcher once per activity**. Continue only after the current step reports PASS. Read displayed approvals and enter credentials only at native SSH/sudo prompts.
+For a fresh R08 installation, begin at Step 1. R08 accepts only the corrected new evidence lineage. Recovery steps must follow the R02 recovery runbook; do not use the normal deployment instructions in recovery mode. If a pending mutation exists, stop and preserve the records; R02-specific HTTPS recovery remains available only in the archived R03 procedure. Do not redeploy, restart, unmount, remove pending markers or repeat a failed mutation. Run the **same launcher once per activity**. Continue only after the current step reports PASS. Read displayed approvals and enter credentials only at native SSH/sudo prompts.
 
 <a id="run-awx-008-r01"></a>
 <a id="run-awx-008-r02"></a>
 <a id="run-awx-008-r03"></a>
-<a id="run-awx-008-r07"></a>
+<a id="run-awx-008-r08"></a>
 
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
     # Leave empty for normal new installation; recovery only: set independently verified ciphertext SHA-256 for EVERY step.
     $recoveryArchiveSHA256 = ''
-    $commit = '5527c7d283c6f7ed943b56f768f56884d7ede4c6'
+    $commit = 'b14fbdaa7cfc5a211e7adcf9d329f3426bb2267f'
     $base = "https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/$commit/documentation/installation/installation-runbook-scripts"
     $dir = Join-Path $env:TEMP ('AWX-008-' + [guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Path $dir | Out-Null
     $pins = @{
-        'AWX-008-R07.ps1' = '5190716A0D57C0F9C8C716E1C1E50E36DA51D311AF4045642600FFF7691A704F'
+        'AWX-008-R08.ps1' = 'A181A4412446201D296D336ADA138763B2DFD12CB4513B7593D0B732AEE0085C'
         'AWX-008-Guest-R05.sh' = '4A06AD927A0FD66E07E6F10A291DF54DBD01F54327325D66D8FCB6EE134AE9FC'
     }
     try {
@@ -73,7 +73,7 @@ For a fresh R07 installation, begin at Step 1. R07 accepts only the corrected ne
                 throw "Checksum mismatch: $name"
             }
         }
-        $controller = Join-Path $dir 'AWX-008-R07.ps1'
+        $controller = Join-Path $dir 'AWX-008-R08.ps1'
         $guest = Join-Path $dir 'AWX-008-Guest-R05.sh'
         $tokens = $null; $errors = $null
         $null = [System.Management.Automation.Language.Parser]::ParseFile($controller,[ref]$tokens,[ref]$errors)
@@ -83,7 +83,7 @@ For a fresh R07 installation, begin at Step 1. R07 accepts only the corrected ne
                 throw "Pre-execution checksum mismatch: $name"
             }
         }
-        Write-Host 'AWX-008 R07 script integrity and PowerShell syntax: PASS'
+        Write-Host 'AWX-008 R08 script integrity and PowerShell syntax: PASS'
         if ($recoveryArchiveSHA256) {
             & $controller -GuestScriptPath $guest -RecoveryArchiveSHA256 $recoveryArchiveSHA256
         } else {
@@ -141,7 +141,7 @@ Check AWX resource reconciliation, web/task workloads, migration job, expected i
 
 Review the discovered LAN subnet and signed Ubuntu package plan. Install the approved NGINX and nginx-common version 1.24.0-2ubuntu7.23 only if no conflicting listener, package or configuration exists. This is an Ubuntu 24.04 Noble package revision, not an OS upgrade. The R04 guest repeats a fresh signed exact-version simulation immediately before HTTPS package installation, displays bounded APT errors and rejects missing exact installs, removals or upgrades before asking for package-plan approval. It checks the plan again immediately before installation. An earlier preflight PASS does not guarantee later availability. Create a non-CA server certificate with guest IP SAN, keep the private key root-only on Ubuntu, and configure NGINX on the guest IPv4 address at port 443. No HTTP listener, firewall changes, public ingress or tunnel. Verify certificate identity and HTTPS API locally. Export only the public certificate to the host's installation Verification directory.
 
-Follow the [AWX Web Access Configuration Guide](AWX-Web-Access-Configuration-Guide.md) before proceeding to Step 8. Another CA-issued or customer-provided certificate is a separate reviewed change, not an R07 option.
+Follow the [AWX Web Access Configuration Guide](AWX-Web-Access-Configuration-Guide.md) before proceeding to Step 8. Another CA-issued or customer-provided certificate is a separate reviewed change, not an R08 option.
 
 <a id="awx-008-step-8"></a>
 
