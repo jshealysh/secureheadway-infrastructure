@@ -1,6 +1,6 @@
 # Secure Headway — AWX Database Storage Configuration Guide
 
-> **AWX-CD-001A.8 — Qualification blocked:** [Remediation reconciliation R01](../AWX-Client-Distribution/AWX-CD-001A.8-Remediation-Reconciliation-R01.md) reviewed AWX-002.4/.5 R02, AWX-002.6–12 R11, AWX-003 R09, AWX-003V R08, AWX-004 R04, AWX-005 R03, AWX-006 R05, AWX-007 R05, AWX-008 R07, AWX-009 R05, AWX-010 R01 and AWX-011/012 R01 (recovery R02 runbook / utility R01). These published development revisions are **not a compatible execution set**: AWX-003V R08 produces 32 results while seven downstream controllers still require 29. Do not begin the clean installation/recovery test until the coordinated evidence-lineage correction is approved, published and reconciled. Native Windows and isolated runtime qualification remain pending.
+> **AWX-CD-001A.8.1 — Corrected development source (native qualification pending):** [Evidence lineage correction R01](../AWX-Client-Distribution/AWX-CD-001A.8.1-Evidence-Lineage-Correction-Implementation-R01.md) resolves CD-A8-F01 using AWX-003V R08's exact 32 unique PASS IDs. Current sequence: AWX-002.4/.5 R02, AWX-002.6–12 R11, AWX-003 R09, AWX-003V R08, AWX-004 R05, AWX-005 R04, AWX-006 R06, AWX-007 R06, AWX-008 R08, AWX-009 R06, AWX-010 R01 and AWX-011/012 R02 (recovery R02 runbook / utility R01). Do not mix earlier evidence revisions. Offline source reconciliation passed; native Windows PowerShell and isolated installation/recovery qualification remain pending under separately authorized AWX-CD-001B. Never execute this candidate on existing reference or PKI VMs.
 >
 > Historical reference PASS evidence remains unchanged: use the [A.3 archived guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/3a02314eb5d18762c95ff6a12d9100ade8f1381f/documentation/installation/AWX-Database-Storage-Configuration-Guide.md) for A.3 partial installations, the [A.2 archived guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/a303ba5a9c0c319ad8f9abe7db7da3c2d6fb8094/documentation/installation/AWX-Database-Storage-Configuration-Guide.md) for A.2 partial installations or [earlier reference guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/62ef54b0ef8d6b52b84046eea18192e274182fbe/documentation/installation/AWX-Database-Storage-Configuration-Guide.md) for their original compatible evidence. Never mix revision sets; do not run fresh-install procedures on the reference AWX or PKI VMs.
 
@@ -38,7 +38,7 @@ Ubuntu must have Python 3 and the standard storage utilities. If AWX-004.1 repor
 
 <a id="3-run-awx-004-r02"></a>
 
-## 3. Run AWX-004 R04
+## 3. Run AWX-004 R05
 
 **Execution location:** Hyper-V host, elevated Windows PowerShell 5.1 x64.
 
@@ -66,7 +66,7 @@ The launcher downloads both exact published sources, checks SHA-256, parses the 
     $baseUri = 'https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/'
     $relativePath = 'documentation/installation/installation-runbook-scripts/'
     $files = @(
-        @{ Name = 'AWX-004-R04.ps1'; Commit = 'e44a2fc6994f1d0a042bdbe683e11c9a52a008ef'; SHA256 = '74E6852AC0D4815378087456BC98ED222D9BDCBFA2D7172F8748B1AC34F01023' }
+        @{ Name = 'AWX-004-R05.ps1'; Commit = 'b14fbdaa7cfc5a211e7adcf9d329f3426bb2267f'; SHA256 = '4A8FB6111C772F6276E82434AB4B01EFCE58AB7B7529E37C2240F9DAB3B4EE4C' }
         @{ Name = 'AWX-004-Guest-R02.sh'; Commit = '23e4a3245565dd4d8f32f2603b9bc54c6c9e34c3'; SHA256 = '9AA9BF0EDE2272F22A0DFE2C903C71015405D3AF3036432055029D5E2BE25223' }
     )
     $dir = Join-Path $env:TEMP ('AWX-004-' + [guid]::NewGuid().ToString('N'))
@@ -80,7 +80,7 @@ The launcher downloads both exact published sources, checks SHA-256, parses the 
                 throw "Checksum mismatch: $($source.Name)"
             }
         }
-        $controller = Join-Path $dir 'AWX-004-R04.ps1'
+        $controller = Join-Path $dir 'AWX-004-R05.ps1'
         $guest = Join-Path $dir 'AWX-004-Guest-R02.sh'
         $tokens = $null
         $errors = $null
@@ -93,7 +93,7 @@ The launcher downloads both exact published sources, checks SHA-256, parses the 
                 throw "Pre-execution checksum mismatch: $($source.Name)"
             }
         }
-        Write-Host 'AWX-004 R04 script integrity and PowerShell syntax: PASS'
+        Write-Host 'AWX-004 R05 script integrity and PowerShell syntax: PASS'
         & $controller -GuestScriptPath $guest
     } finally {
         Remove-Item -LiteralPath $dir -Recurse -Force
@@ -105,7 +105,7 @@ The launcher downloads both exact published sources, checks SHA-256, parses the 
 
 **First execution:** complete AWX-004.1 only and review the output. For the permanent reference installation, the displayed database capacity must be 100 GiB. If the recorded capacity is different, stop and review the recorded configuration; do not edit its JSON or checksum manually. For R02's initial customer-side validation, review each result before starting the next step, especially the blank-disk correlation before partitioning and the partition identity before formatting.
 
-Each successfully completed invocation ends with `=== END AWX-004 R04 | Step n | PASS ===`. A failed or cancelled invocation must not be treated as completion. Reusing the launcher after seven completed steps reports previous completion, not a fresh storage verification.
+Each successfully completed invocation ends with `=== END AWX-004 R05 | Step n | PASS ===`. A failed or cancelled invocation must not be treated as completion. Reusing the launcher after seven completed steps reports previous completion, not a fresh storage verification.
 
 ## 4. Installation steps
 
@@ -182,7 +182,7 @@ On failure, stop; do not delete evidence, recreate the VM, remove trust files, m
 
 | Source | Immutable revision | SHA-256 |
 |---|---|---|
-| [AWX-004-R04.ps1](installation-runbook-scripts/AWX-004-R04.ps1) | e44a2fc6994f1d0a042bdbe683e11c9a52a008ef | 74E6852AC0D4815378087456BC98ED222D9BDCBFA2D7172F8748B1AC34F01023 |
+| [AWX-004-R05.ps1](installation-runbook-scripts/AWX-004-R05.ps1) | b14fbdaa7cfc5a211e7adcf9d329f3426bb2267f | 4A8FB6111C772F6276E82434AB4B01EFCE58AB7B7529E37C2240F9DAB3B4EE4C |
 | [AWX-004-Guest-R02.sh](installation-runbook-scripts/AWX-004-Guest-R02.sh) | 23e4a3245565dd4d8f32f2603b9bc54c6c9e34c3 | 9AA9BF0EDE2272F22A0DFE2C903C71015405D3AF3036432055029D5E2BE25223 |
 
 R02 development checks: Bash syntax PASS; embedded Python syntax PASS; 19 non-destructive synthetic guard fixtures PASS (including exact swapon column selection, verified root-backed swap, wrong backing device, symlink, multiple sources, malformed output and failed probe); root delivery wrapper syntax and correct/incorrect SHA-256 fixtures PASS. [Fixture source](installation-runbook-scripts/tests/AWX-004-Guest-R02.Tests.py) is for development testing, not customer installation. The Linux development environment does not expose a usable Hyper-V host or test block devices and does not provide Windows PowerShell 5.1. PowerShell syntax is checked on the customer host by the launcher. R01 passed Windows PowerShell syntax, Hyper-V identity and native SSH/sudo login on the permanent installation, then stopped at the swap probe. R02 permanent reference runtime verification passed, including Hyper-V attachment, guest disk identification, partitioning, ext4 formatting (inferred from subsequent sequential PASS), fstab configuration and reboot persistence. The historical reference procedures are documented in [Appendix D](../history/AWX-Implementation-History.md#appendix-d--postgresql-disk-configuration-awx-012c34); they are not current executable instructions.
