@@ -1,20 +1,31 @@
 # Secure Headway — AWX Host Preparation Guide
 
-> **AWX-CD-001A.8.1 — Corrected development source (native qualification pending):** [Evidence lineage correction R01](../AWX-Client-Distribution/AWX-CD-001A.8.1-Evidence-Lineage-Correction-Implementation-R01.md) resolves CD-A8-F01 using AWX-003V R08's exact 32 unique PASS IDs. Current sequence: AWX-002.4/.5 R02, AWX-002.6–12 R11, AWX-003 R09, AWX-003V R08, AWX-004 R05, AWX-005 R04, AWX-006 R06, AWX-007 R06, AWX-008 R08, AWX-009 R06, AWX-010 R01 and AWX-011/012 R02 (recovery R02 runbook / utility R01). Do not mix earlier evidence revisions. Offline source reconciliation passed; native Windows PowerShell and isolated installation/recovery qualification remain pending under separately authorized AWX-CD-001B. Never execute this candidate on existing reference or PKI VMs.
->
-> Historical reference PASS evidence remains unchanged: use the [A.3 archived guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/3a02314eb5d18762c95ff6a12d9100ade8f1381f/documentation/installation/AWX-Host-Preparation-Guide.md) for A.3 partial installations, the [A.2 archived guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/a303ba5a9c0c319ad8f9abe7db7da3c2d6fb8094/documentation/installation/AWX-Host-Preparation-Guide.md) for A.2 partial installations or [earlier reference guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/62ef54b0ef8d6b52b84046eea18192e274182fbe/documentation/installation/AWX-Host-Preparation-Guide.md) for their original compatible evidence. Never mix revision sets; do not run fresh-install procedures on the reference AWX or PKI VMs.
+Use this guide to prepare a Windows Hyper-V host for a new, dedicated AWX VM.
 
-This supporting guide is optional for administrators with an existing, verified Hyper-V host. Follow the applicable procedures if preparing a new host or if host readiness is uncertain.
+- **Existing verified Hyper-V host:** Reuse current, applicable verification results. Repeat only checks affected by host changes or unresolved findings.
+- **New or unverified host:** Complete the applicable AWX-001.1–001.7 procedures in order.
+- **All installations:** Complete AWX-001.8 to determine the VM configuration and network values needed for AWX-002 and AWX-003.
 
-Existing, applicable verification results may be reused. References below to completing host checks can be satisfied by current, applicable results; repeat checks when relevant host conditions change or results are uncertain. Required prerequisites, unresolved blocking hardware findings and installation safety checks must still be addressed. Configuration-changing actions require separate authorization.
+Resolve blocking hardware and prerequisite findings before proceeding. Confirm that you are working on the intended physical host. Obtain separate authorization for configuration changes and restarts. Protect existing VMs and workloads. Do not mix verification records from different procedure revisions; if resuming an older installation, use its matching procedure revisions. These procedures are for an isolated local development/test installation, not a production-qualified release.
 
-All administrators must determine the virtual machine configuration values needed for AWX-002 and AWX-003. See [Section 3 of the AWX Installation Runbook](AWX-Installation-Runbook.md#3-prepare-the-hyper-v-host-awx-001) and [AWX-001.8](AWX-Host-Preparation-Guide.md#awx-0018--final-host-preparation-and-configuration-planning) for planning assistance.
+For scripted checks, run the complete PowerShell block under the specified account on the intended host. It retrieves and verifies the exact associated scripts automatically. The associated file references identify the verified script versions; there is no need to open each link to run the procedure. Do not modify source pins, integrity hashes or downloaded script bytes.
 
 ## Host preparation procedures
 
 ## AWX-001.1 — Hardware and infrastructure planning
 
-Review the [proposed resource allocation](AWX-Installation-Runbook.md#required-installation-inputs) against actual concurrent workloads using AWX-001.3. Verify sufficient CPU, memory, disk capacity and network availability; approve unique identity and storage placement before provisioning. Existing-host planning accepted conditionally; final configuration values remain pending. Optional investigation is in [Optional Hardware Troubleshooting](#optional-hardware-troubleshooting).
+Plan the resources and network for the new AWX VM. Use these starting values when checking your host capacity:
+
+| Configuration | Recommended starting value / requirement |
+|---|---|
+| Virtual processors | 4 vCPU; at least 4 |
+| Startup memory | 12 GiB static RAM; at least 8 GiB configured and 8 GiB guest-visible memory |
+| Additional host memory reserve | 8 GiB recommended; 1 GiB minimum |
+| Operating system disk | 80 GiB recommended; configured range 25–65536 GiB |
+| Dedicated database disk | Select at least 100 GiB for the complete AWX installation; AWX-006 requires at least 80 GiB available space for its 80 GiB PostgreSQL PersistentVolume |
+| Network | Suitable external Hyper-V switch; unique VM name, hostname, IP address and MAC |
+
+Verify sufficient CPU, memory, disk capacity and network availability against actual concurrent workloads using AWX-001.3. Confirm the unique identity and storage placement before provisioning. Final configuration selection takes place in AWX-001.8. Use the Optional Hardware Troubleshooting section only when investigating hardware findings.
 
 
 <a id="awx-0012-r07--windows-operating-system-prerequisites"></a>
@@ -22,7 +33,7 @@ Review the [proposed resource allocation](AWX-Installation-Runbook.md#required-i
 
 ## AWX-001.2 R09 — Windows operating system prerequisites
 
-Objective: perform read-only OS checks for Windows 11 Pro/Enterprise x64. Review hardware planning. Windows lifecycle verification remains required; Windows Update results are advisory only. The customer decides whether and when to install updates. Disabled Hyper-V is a valid fresh-host path; pending restart blocks progression. No update, restart or feature enablement. Verify OS-V01–11 below. Official references: https://learn.microsoft.com/en-us/windows/release-health/windows11-release-information and https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/host-hardware-requirements.
+Verify whether the physical Windows host meets the operating system prerequisites for AWX. This is a read-only check of Windows 11 Pro or Enterprise x64. It checks Windows lifecycle and OS-V01–11, reports available updates for your review, and identifies blocking conditions. A host with Hyper-V disabled may follow the new-host installation path. A pending restart blocks progression. This procedure does not install updates, enable features or restart the computer.
 
 ### Parameter acquisition and approval
 
@@ -144,7 +155,7 @@ OS-V01 verifies local NetBIOS name consistency, not independent physical host id
 
 For OS-V06 REVIEW REQUIRED, review the applicable [Home and Pro lifecycle](https://learn.microsoft.com/en-us/lifecycle/products/windows-11-home-and-pro) or [Enterprise and Education lifecycle](https://learn.microsoft.com/en-us/lifecycle/products/windows-11-enterprise-and-education). Resolve required findings before continuing. Lifecycle and build HTML parsing are best-effort. Counts distinguish nine required checks and one advisory; OS-V11 is the aggregate of required checks only.
 
-A terminating error or missing summary is not readiness PASS. No formal customer acceptance declaration is required. Maintenance and restarts require separate authorization; rerun after maintenance. Keep actual output private. The final required customer actions section lists only blocking findings and the rerun instruction. See [implementation history](../history/AWX-Implementation-History.md#2026-12-22--awx-0012-r09-physical-host-review) for the revision rationale.
+A terminating error or missing summary is not readiness PASS. No formal customer acceptance declaration is required. Maintenance and restarts require separate authorization; rerun after maintenance. Keep actual output private. The final required customer actions section lists only blocking findings and the rerun instruction.
 
 
 ## AWX-001.3 — Host hardware health verification
@@ -397,7 +408,7 @@ Both integrity and syntax checks PASS, pre-execution integrity PASS, executable 
 | VT-V05 | Existing host: vmms running and local Get-VMHost succeeds; fresh host: all three processor capability flags true |
 | VT-V06 | Review path limitations and readiness before dependent work |
 
-Status: existing-host runtime verified; fresh-host and negative-path verification pending. No infrastructure changes authorized.
+This read-only verification does not authorize changes to firmware, features or services.
 
 
 
@@ -414,7 +425,7 @@ Existing installed host: run the read-only caller below directly. Fresh host wit
 Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V -All -NoRestart -ErrorAction Stop
 ```
 
-Review the returned state and RestartNeeded value. Stop on failure or ambiguous state; do not automatically retry. If restart required, save work, shut down affected workloads safely and obtain explicit restart authorization before restarting through Windows. Ensure a planned way to recover host access before restarting. After restart, rerun AWX-001.2 and AWX-001.4, then the AWX-001.5 verification caller below. Continue only after verification PASS. This manual installation path is not runtime validated; do not execute it on the existing reference host. Pending or partially installed features require manual review, not automatic remediation. AWX-001.4 R01 stops when a hypervisor is active but full Hyper-V is disabled. VBS/memory integrity may use the Windows hypervisor independently; document observed feature, physical-host and VBS state for manual review, do not disable VBS, bypass the verifier or infer platform readiness. A qualified supported VBS-enabled fresh-host path is still open. Microsoft: https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/oem-vbs.
+Review the returned state and RestartNeeded value. Stop on failure or ambiguous state; do not automatically retry. If restart required, save work, shut down affected workloads safely and obtain explicit restart authorization before restarting through Windows. Ensure a planned way to recover host access before restarting. After restart, rerun AWX-001.2 and AWX-001.4, then the AWX-001.5 verification caller below. Continue only after verification PASS. This new-host installation path must be used only on the intended isolated installation host, not an existing reference or unrelated host. Native qualification is pending. Pending or partially installed features require manual review, not automatic remediation. AWX-001.4 R01 stops when a hypervisor is active but full Hyper-V is disabled. VBS/memory integrity may use the Windows hypervisor independently; document observed feature, physical-host and VBS state for manual review, do not disable VBS, bypass the verifier or infer platform readiness. If this VBS-enabled fresh-host condition occurs, stop for manual review. Microsoft: https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/oem-vbs.
 
 ### Immutable associated files
 
@@ -515,7 +526,7 @@ Copy and execute as published. ComputerName is automatically discovered; indepen
 | HV-V05 | Required Hyper-V cmdlets available; local host, VM and switch queries succeed |
 | HV-V06 | Executable PASS and both outer EXECUTION PASS markers; review limitations |
 
-GUI management client reported but not separately required. Empty VM/switch inventories are valid. Cmdlet discovery does not test creation operations. Restart indicators are not exhaustive. No configuration changes or VM startup by caller. Stop on failure and review. Status: existing-host runtime verified; fresh-host installation and negative-path testing pending.
+GUI management client reported but not separately required. Empty VM/switch inventories are valid. Cmdlet discovery does not test creation operations. Restart indicators are not exhaustive. No configuration changes or VM startup by caller. Stop on failure and review.
 
 
 
@@ -525,7 +536,7 @@ GUI management client reported but not separately required. Empty VM/switch inve
 
 ## AWX-001.6 R02 — Hyper-V host configuration verification
 
-Target: independently confirmed physical Windows Hyper-V host, elevated Windows PowerShell 5.1. Complete AWX-001.2–5 and resolve blocking findings. HTTPS access to GitHub and writable temporary directory required. Read-only discovery; no creation, changes or restarts. ComputerName is automatically discovered; ExecutionApproved defaults true, false optionally prepares only. Proposed planning values in executable: 4 vCPU, 12 GiB startup RAM, 8 GiB additional host reserve, 80 GiB OS and unchanged 40 GiB database disk planning value. No fixed VM name is required. These are planning values, not approved provisioning inputs or evidence of end-to-end capacity; AWX-002 and AWX-003 verify the selected VM name and actual allocated resources.
+Target: independently confirmed physical Windows Hyper-V host, elevated Windows PowerShell 5.1. Complete AWX-001.2–5 and resolve blocking findings. HTTPS access to GitHub and writable temporary directory required. Read-only discovery; no creation, changes or restarts. ComputerName is automatically discovered; ExecutionApproved defaults true, false optionally prepares only. Proposed planning values in executable: 4 vCPU, 12 GiB startup RAM, 8 GiB additional host reserve, 80 GiB OS and the existing 40 GiB database planning default. For a complete AWX installation, select at least 100 GiB for the dedicated database disk in AWX-001.8; AWX-006 requires at least 80 GiB available space. The 40 GiB planning default is unchanged. No fixed VM name is required. These are planning values, not final provisioning inputs or evidence of end-to-end capacity; AWX-002 and AWX-003 verify the selected VM name and actual allocated resources.
 
 Review default VM/VHD paths and existence, disk/partition/volume mapping, free capacity on each selected volume with overhead, external switch and physical adapter association, MAC allocation range and existing VM adapter MACs, existing VM names and memory/CPU snapshot. Default paths need not be selected; missing defaults require review. Do not pool free space across volumes. A separate virtual disk does not imply separate physical media. Confirm selected storage paths and permissions before provisioning. External switch must exist for this gate; if absent, follow the conditional native creation procedure below before running or rerunning discovery. Adapter status, teaming and actual LAN connectivity require manual review. Local VM MAC inventory does not establish LAN-wide uniqueness; check router reservations and approved inventory before selecting IP/MAC. Startup memory sum is not maximum dynamic memory usage; preserve host overhead and concurrent workload restrictions. No final placement or network identity approval implied by collection PASS.
 
@@ -547,7 +558,7 @@ Confirm a unique switch name, suitable unbound physical adapter with an active l
 
 **Separate authorization required:** creating an external switch may temporarily disconnect the host or guests. Have local console or independently verified out-of-band recovery access and an authorized maintenance window; do not perform the adapter binding change from an RDP-only session. With these conditions met, use Hyper-V Manager > Virtual Switch Manager > New virtual network switch > External > Create Virtual Switch. Enter the customer-selected name and choose the confirmed physical adapter. If the host needs that NIC for its management connection, retain **Allow management operating system to share this network adapter**. A dedicated unshared NIC is appropriate only when independent management connectivity has been verified. Review the selection and accept the native network-disruption warning only with authorization.
 
-After creation, rerun the read-only inventory and verify the named switch is External, bound to the intended adapter, with the selected management sharing. Verify restored host management connectivity, intended gateway/LAN reachability and DNS resolution; arrange administrator-controlled recovery if the network is not restored. Do not automate IP/DNS/VLAN/firewall or OPNsense changes, switch removal, adapter rebinding or rollback. Rerun AWX-001.6 below after verification; do not proceed on failure. This new-host creation branch is documented but not yet runtime qualified (AWX-CD-001B). Microsoft reference: https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/get-started/create-a-virtual-switch-for-hyper-v-virtual-machines.
+After creation, rerun the read-only inventory and verify the named switch is External, bound to the intended adapter, with the selected management sharing. Verify restored host management connectivity, intended gateway/LAN reachability and DNS resolution; arrange administrator-controlled recovery if the network is not restored. Do not automate IP/DNS/VLAN/firewall or OPNsense changes, switch removal, adapter rebinding or rollback. Rerun AWX-001.6 below after verification; do not proceed on failure. Native qualification of this new-host creation branch is pending; use it only on the intended isolated host. Microsoft reference: https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/get-started/create-a-virtual-switch-for-hyper-v-virtual-machines.
 
 ### Immutable associated files
 
@@ -645,15 +656,30 @@ Copy and execute the complete block as published; no edits or separate preparati
 |---|---|
 | HC-V01 | Target, shell, elevation, immutable source, syntax and completion markers |
 | HC-V02 | Default paths and MAC range discovered; review path existence |
-| HC-V03 | Disk/partition/volume mapping and capacity reviewed; final placement pending approval |
+| HC-V03 | Disk/partition/volume mapping and capacity reviewed; confirm final placement before provisioning |
 | HC-V04 | External switch present; physical adapter association reviewed |
 | HC-V05 | Existing VM name and adapter MAC inventory reviewed; actual selected name validated in AWX-002 and AWX-003 |
 | HC-V06 | Current CPU/RAM snapshot, necessary host floors (4 logical processors, 9 GiB available including minimum reserve), recommendation warning and concurrent workload restrictions reviewed |
-| HC-V07 | Final placement, network identity and resource approval explicitly tracked before provisioning |
+| HC-V07 | Final placement, network identity and resource confirmed before provisioning |
 
-Expected executable PASS and both outer EXECUTION PASS markers; review all actual observations. Collection PASS is not final provisioning readiness. Stop on failure. Keep actual inventory private. Historical R01 existing-host runtime verified; R02 clean-host execution, final placement and negative-path validation pending.
+Expected executable PASS and both outer EXECUTION PASS markers; review all actual observations. Collection PASS is not final provisioning readiness. Stop on failure. Keep actual inventory private.
 
 
+
+<a id="internal-verification-and-historical-records"></a>
+<a id="governing-requirements-and-historical-traceability"></a>
+
+## AWX-001.7 — Cumulative independent verification
+
+Review the applicable results from AWX-001.1–001.6 before completing configuration planning. No additional script, formal approval form or repeat execution is required when current, applicable results already establish readiness.
+
+- Confirm intended physical host identity, supported Windows edition and no unresolved required OS or restart findings.
+- Confirm required hardware, virtualization and Hyper-V checks passed; review actual results and any concurrent workload restrictions, not only outer execution markers.
+- Confirm that available CPU, memory, storage, switch and VM inventory are sufficient for configuration planning.
+- Resolve any unresolved blocking hardware or prerequisite findings. If host conditions have changed, repeat the relevant read-only checks.
+- Keep actual output private. Confirm the final storage placement, unique network identity and resource choices in AWX-001.8 before provisioning.
+
+Proceed to AWX-001.8 after the applicable checks have passed.
 
 ## AWX-001.8 — Final host preparation and configuration planning
 
@@ -742,7 +768,7 @@ The following tables explain what each value does, where it is consumed and when
 | Dynamic memory | Controls changing guest allocation | Reference disabled; 8.2 |
 | VM configuration directory | Stores VM configuration | Select in 8.3 |
 | OS VHDX path and capacity | Ubuntu system disk | Select path; reference 80 GiB; 8.3 |
-| Database VHDX path and capacity | Dedicated PostgreSQL disk, not attached during OS installation | Select path; reference 40 GiB; 8.3; attach AWX-004 |
+| Database VHDX path and capacity | Dedicated PostgreSQL disk, not attached during OS installation | Select path; at least 100 GiB for complete AWX installation (existing planning default 40 GiB); 8.3; attach AWX-004 |
 | External switch | Connects guest to intended LAN | Exact switch name; 8.4 |
 | Static MAC | Stable NIC identity; also used in user-data network match | Select and validate in 8.5 |
 | Automatic checkpoints | Controls automatic checkpoint creation | Reference disabled; 8.6 |
@@ -837,7 +863,7 @@ AWX-001.8 collects host and network planning values using the following instruct
 
 ### AWX-001.8.1 — Review prerequisite verification results
 
-Complete AWX-001.1–001.6 using the applicable host paths. Review the actual outputs, not just the outer PASS markers. Confirm the intended physical host, supported Windows edition, active Hyper-V and management tools, absence of reported pending restart indicators, healthy reported storage, adequate resources, available external switch and existing VM inventory. Select and verify an unused customer VM name during configuration and provisioning. Review hardware event findings if applicable. AWX-001.7 is internal publication/evidence review; customers need not reproduce it. If a required check fails, return to that procedure and resolve the cause before continuing. A successful inventory query is not proof of hardware stability. Unresolved instability or unexplained recurring critical errors that could affect installation require investigation; do not proceed with a known blocking issue. Refresh AWX-001.6 if hardware, VM inventory or workload state changes.
+Complete AWX-001.1–001.6 using the applicable host paths. Review the actual outputs, not just the outer PASS markers. Confirm the intended physical host, supported Windows edition, active Hyper-V and management tools, absence of reported pending restart indicators, healthy reported storage, adequate resources, available external switch and existing VM inventory. Select and verify an unused customer VM name during configuration and provisioning. Review hardware event findings if applicable. Use the readiness checklist in AWX-001.7; do not repeat valid checks unnecessarily. If a required check fails, return to that procedure and resolve the cause before continuing. A successful inventory query is not proof of hardware stability. Unresolved instability or unexplained recurring critical errors that could affect installation require investigation; do not proceed with a known blocking issue. Refresh AWX-001.6 if hardware, VM inventory or workload state changes.
 
 ### AWX-001.8.2 — Determine CPU and memory allocation
 
@@ -847,9 +873,9 @@ Calculate estimated remaining available memory = currently available RAM minus p
 
 ### AWX-001.8.3 — Determine storage capacity and placement
 
-Use Get-Disk, Get-Partition and Get-Volume results already collected by AWX-001.6. Match DiskNumber to the partition DriveLetter and then the volume FreeGiB. Two drive letters do not necessarily represent separate physical disks. Select healthy online storage accessible to Hyper-V. Use 80 GiB OS and 40 GiB database VHDX as reference capacities. Allow for VM configuration, runtime files, installation media, checkpoints if any, growth and other workloads. Budget full configured disk capacity even for dynamically expanding VHDX. If both disks use one volume, budget at least 120 GiB plus overhead and reserve on that volume; if separate, budget 80 and 40 GiB plus respective overhead and reserve. Separate physical drives are optional and do not provide redundancy or backup.
+Use Get-Disk, Get-Partition and Get-Volume results already collected by AWX-001.6. Match DiskNumber to the partition DriveLetter and then the volume FreeGiB. Two drive letters do not necessarily represent separate physical disks. Select healthy online storage accessible to Hyper-V. Use 80 GiB OS as the recommended starting capacity and select a dedicated database VHDX of at least 100 GiB for the complete AWX installation. The existing 40 GiB database planning default is not sufficient for the AWX-006 gate of at least 100 GiB disk capacity and 80 GiB available space. Allow for VM configuration, runtime files, installation media, checkpoints if any, growth and other workloads. Budget full configured disk capacity even for dynamically expanding VHDX. If both disks use one volume, budget the combined selected capacities (180 GiB for an 80 GiB OS disk plus 100 GiB database disk) plus overhead and reserve on that volume; if separate, budget each selected capacity plus respective overhead and reserve. Separate physical drives are optional and do not provide redundancy or backup.
 
-In File Explorer inspect the selected parent directories, existing VM folders and free space. In Hyper-V Manager inspect Hyper-V Settings > Virtual Hard Disks and Virtual Machines for defaults; you may choose other suitable locations. Example paths only: C:\Hyper-V\VMs\ubuntu-awx-02, C:\Hyper-V\Disks\ubuntu-awx-02-os.vhdx and E:\Hyper-V\Disks\ubuntu-awx-02-db.vhdx. Select distinct absolute paths, ensure intended parent storage is accessible to the host and Hyper-V service, and ensure no existing VM or VHDX will be overwritten. Do not create directories or change permissions here; R10 creates missing storage parents after confirmation, and actual access and collision checks belong to provisioning. If capacity or access is uncertain, choose another location or resolve the issue before provisioning. Attach only the OS disk during Ubuntu installation; the database disk is attached later in AWX-004.
+In File Explorer inspect the selected parent directories, existing VM folders and free space. In Hyper-V Manager inspect Hyper-V Settings > Virtual Hard Disks and Virtual Machines for defaults; you may choose other suitable locations. Example paths only: C:\Hyper-V\VMs\ubuntu-awx-02, C:\Hyper-V\Disks\ubuntu-awx-02-os.vhdx and E:\Hyper-V\Disks\ubuntu-awx-02-db.vhdx. Select distinct absolute paths, ensure intended parent storage is accessible to the host and Hyper-V service, and ensure no existing VM or VHDX will be overwritten. Do not create directories or change permissions here; AWX-002.6–12 R11 creates missing storage parents after confirmation, and actual access and collision checks belong to provisioning. If capacity or access is uncertain, choose another location or resolve the issue before provisioning. Attach only the OS disk during Ubuntu installation; the database disk is attached later in AWX-004.
 
 ### AWX-001.8.4 — Select the external virtual switch
 
@@ -872,7 +898,7 @@ Keep the following values in local working notes for use in AWX-002 and AWX-003.
 | VM hostname | ubuntu-awx-02; choose unused valid hostname, use consistently |
 | Generation | 2 (UEFI) |
 | vCPU / startup RAM | 4 / 12 GiB static recommended; 4 CPU minimum and actual guest-visible memory gate; section 8.2 |
-| OS / database disk | 80 / 40 GiB VHDX; section 8.3 |
+| OS / database disk | 80 GiB OS recommended / 100 GiB or larger database for complete installation; AWX-001.8.3 |
 | VM directory / OS VHDX / database VHDX | Distinct absolute paths; section 8.3 |
 | Automatic checkpoints | Disabled for reference design; not a backup substitute |
 | External switch | Exact selected switch name; section 8.4 |
@@ -891,11 +917,11 @@ Continue to AWX-002 when required host checks pass, no unresolved blocking hardw
 
 ### Customer hardware verification guidance
 
-These procedures are read-only and intended for customer use. Confirm the intended physical host and use the current caller; no manual IP or name entry. Review the current applicable inventory results first, or complete [AWX-001.3](#awx-0013--host-hardware-health-verification) if they are unavailable. Use the optional event investigation only when needed. Review Windows edition, virtualization, available memory, disk capacity and reported device health against planned workloads. A running hypervisor can mask firmware capability fields. A collection PASS is not a hardware health certification. Historical events require context; unresolved instability should block dependent installation. Keep actual customer outputs and troubleshooting history private. Do not publish unique device identifiers, event counts or customer-specific incident details. The current corrected revisions passed existing-host runtime validation; fresh-host and negative-path coverage remain outstanding.
+These procedures are read-only and intended for customer use. Confirm the intended physical host and use the current caller; no manual IP or name entry. Review the current applicable inventory results first, or complete [AWX-001.3](#awx-0013--host-hardware-health-verification) if they are unavailable. Use the optional event investigation only when needed. Review Windows edition, virtualization, available memory, disk capacity and reported device health against planned workloads. A running hypervisor can mask firmware capability fields. A collection PASS is not a hardware health certification. Historical events require context; unresolved instability should block dependent installation. Keep actual customer outputs and troubleshooting history private. Do not publish unique device identifiers, event counts or customer-specific incident details.
 
 ### AWX-001.1.1 R03 — Hardware event investigation
 
-Status: existing-host runtime verified; current read-only caller defaults to execution. Optional read-only diagnostic after inventory, included in planned validation. Requires System event access and PnpDevice cmdlets. Review event time bounds, PCI identifiers and recurrence; root port identity does not prove downstream cause. No hardware stability certification, changes or restart.
+Optional read-only diagnostic after inventory. The current read-only caller defaults to execution. Requires System event access and PnpDevice cmdlets. Review event time bounds, PCI identifiers and recurrence; root port identity does not prove downstream cause. No hardware stability certification, changes or restart.
 
 #### Parameter acquisition and approval
 
@@ -916,7 +942,7 @@ To inspect the automatically discovered value manually, use `$env:COMPUTERNAME` 
 | [AWX-001.1.1 R03](https://github.com/jshealysh/secureheadway-infrastructure/blob/7095bee890491a9787806aa3aeb96a5463f66ccc/documentation/installation/hardware-verification-scripts/AWX-001.1.1-R03.ps1) | `7095bee890491a9787806aa3aeb96a5463f66ccc` | `3B9F109C68545072CD4B6FD771DA7559B206198594AF411AB21D744AF6871AAE` |
 | [AWX-001.1.1.1 R02](https://github.com/jshealysh/secureheadway-infrastructure/blob/15fae955beda50addfe3f7ec60ec5e4aac32e090/documentation/installation/hardware-verification-scripts/AWX-001.1.1.1-R02.ps1) | `15fae955beda50addfe3f7ec60ec5e4aac32e090` | `038C1256FE39ACC9EB05D97EAD851128992FD610CD3A48EA49A54AF32A394784` |
 
-Historical source: [R01 procedure](https://github.com/jshealysh/secureheadway-infrastructure/blob/e8629ac05f937e518fd4b275cabed01474e0436f/documentation/installation/AWX-Hardware-Verification.md). Do not execute historical revisions. Exact downloaded bytes are verified; do not re-save.
+Exact downloaded bytes are verified; do not re-save or use older script revisions.
 
 #### AWX-001.1.1.2 R04 — Customer caller
 
@@ -1008,29 +1034,13 @@ Review both associated files. Copy and run this complete block as published; no 
 
 #### Expected results and verification
 
-Optional preparation: caller and invocation BEGIN/END PREPARATION PASS, both digests and syntax checks PASS, executable execution NOT PERFORMED, no AWX-001.1.1 R03 child BEGIN. Default execution: perform all checks; child BEGIN/END PASS, caller and invocation EXECUTION PASS. Review actual child outputs; outer markers alone do not establish acceptance. Stop on any failure, unexpected result or unresolved readiness concern. Keep actual outputs, discovered name, approved inputs and execution evidence private. Published revisions, source commits and digests are public metadata. No automatic remediation or execution policy bypass. Existing-host runtime verified; fresh-host and negative paths remain pending.
+Optional preparation: caller and invocation BEGIN/END PREPARATION PASS, both digests and syntax checks PASS, executable execution NOT PERFORMED, no AWX-001.1.1 R03 child BEGIN. Default execution: perform all checks; child BEGIN/END PASS, caller and invocation EXECUTION PASS. Review actual child outputs; outer markers alone do not establish acceptance. Stop on any failure, unexpected result or unresolved readiness concern. Keep actual outputs, discovered name, approved inputs and execution evidence private. Published revisions, source commits and digests are public metadata. No automatic remediation or execution policy bypass.
 
 ### Diagnostic acceptance
 
-Review the required inventory criteria in [AWX-001.3](#awx-0013--host-hardware-health-verification). Diagnostic criteria: HW-V01 intended target; HW-V02 successful event retrieval; HW-V03 first/last WHEA timestamps; HW-V04 WHEA distribution by date; HW-V05 reported PCIe identifiers; HW-V06 correlation with installed hardware (qualified); HW-V07 unexpected restart timestamps; HW-V08 recurrence after correction (qualified if correction boundary unknown); HW-V09 overall administrator readiness disposition. These reconcile the historical descriptions; exact original repository wording remains unconfirmed. Empty event results are valid if query succeeds; record not applicable timing/grouping where appropriate. Root port correlation is not root cause. Stop on unresolved blocking issues. Conditional acceptance requires documented restrictions. Review both outer markers and child results; terminating error propagation is relied upon, negative-path testing remains pending.
+Review the required inventory criteria in [AWX-001.3](#awx-0013--host-hardware-health-verification). Diagnostic criteria: HW-V01 intended target; HW-V02 successful event retrieval; HW-V03 first/last WHEA timestamps; HW-V04 WHEA distribution by date; HW-V05 reported PCIe identifiers; HW-V06 correlation with installed hardware (qualified); HW-V07 unexpected restart timestamps; HW-V08 recurrence after correction (qualified if correction boundary unknown); HW-V09 overall administrator readiness disposition. Empty event results are valid if query succeeds; record not applicable timing/grouping where appropriate. Root port correlation is not root cause. Stop on unresolved blocking issues. Conditional acceptance requires documented restrictions. Review both outer markers and child results; a terminating error or missing child result is not PASS.
 
 
-## Internal verification and historical records
+<a id="hardware-investigation--governing-requirements-and-historical-traceability"></a>
 
-These records preserve the implementation and publication history. They are not additional customer execution or approval requirements.
-
-## Governing requirements and historical traceability
-
-Use the complete current read-only caller as published, with Boolean true. Preparation-only mode (false) is optional; no separate preparation run or execution authorization is required. Configuration-changing procedures retain explicit authorization. Standalone invocation and executable files are pinned and verified; do not edit downloaded bytes. Automatically discovered values are consistency checks, not independent target proof. No common execution framework or Ansible dependency. See [Implementation Approach](../SecureHeadway-Ansible-AWX-Implementation-Approach.md), [Documentation Framework](../framework/Documentation-Framework-Design.md), [verification](../../verification/AWX-Clean-Rebuild-Verification.md) and [validation register](../../verification/Clean-Rebuild-Validation-Register.md). DOC-SEP-001–074 remain traceable; standalone architecture supersedes embedded executable extraction. [Historical document at accepted baseline](https://github.com/jshealysh/secureheadway-infrastructure/blob/38d071e922dd8a7edafca481faa732640535e962/documentation/installation/AWX-Installation-Runbook.md) preserves prior decisions and acceptance records; do not execute historical procedures. Fresh-host and negative-path coverage remain outstanding. No private host details belong in public evidence.
-
-
-## AWX-001.7 — Cumulative independent verification
-
-2026-12-07: six current customer callers and twelve associated standalone scripts reviewed. All twelve current standalone files matched their immutable pinned versions in content and Git blob; SHA-256 recalculated from ASCII content and matched all twelve pins. Six caller defaults true and BEGIN identifiers reviewed. Existing-host runtime evidence previously reviewed and recorded in Current State Index. No repeat execution required for this scoped review. CIV-01–03 PASS; CIV-04 current status reconciliation; CIV-05 qualified PASS subject to conditional hardware readiness and concurrent workload restrictions; CIV-06 outstanding requirements tracked; CIV-07 qualified (new records sanitized, historical disclosure/private archive review outstanding); CIV-08 ready for formal conditional host acceptance review, not provisioning approval. Fresh-host and negative-path testing, final storage/network/resource decisions, physical identity and LAN uniqueness confirmation before provisioning remain required as applicable. No clean rebuild requirement closed. Internal project AWX-001 accepted on 2026-12-07 for the existing host and customer documentation, subject to conditional readiness and workload restrictions; customers follow AWX-001.8 without formal milestone acceptance. No infrastructure changes.
-
-
-
-### Hardware investigation — governing requirements and historical traceability
-
-Use the complete current read-only caller as published, with Boolean true. Preparation-only mode (false) is optional; no separate preparation run or execution authorization is required. Configuration-changing procedures retain explicit authorization. Standalone invocation and executable files are pinned and verified; do not edit downloaded bytes. Automatically discovered values are consistency checks, not independent target proof. No common execution framework or Ansible dependency. See [Implementation Approach](../SecureHeadway-Ansible-AWX-Implementation-Approach.md), [Documentation Framework](../framework/Documentation-Framework-Design.md), [verification](../../verification/AWX-Clean-Rebuild-Verification.md) and [validation register](../../verification/Clean-Rebuild-Validation-Register.md). DOC-SEP-001–074 remain traceable; standalone architecture supersedes embedded executable extraction. [Historical document at accepted baseline](https://github.com/jshealysh/secureheadway-infrastructure/blob/38d071e922dd8a7edafca481faa732640535e962/documentation/installation/AWX-Hardware-Verification.md) preserves prior decisions and acceptance records; do not execute historical procedures. Fresh-host and negative-path coverage remain outstanding. No private host details belong in public evidence.
-
+Keep the actual host and diagnostic results private. Use the complete current caller as published; preparation-only mode is optional and does not establish readiness. Verify the intended physical host independently, use the pinned scripts without editing their bytes, and obtain separate authorization for any configuration-changing action. Do not execute historical revisions or bypass verification checks.

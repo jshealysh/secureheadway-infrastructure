@@ -251,3 +251,8 @@ Total: 63 blocks. No execution or promotion authorized.
 ## 2026-12-29 — Customer-facing AWX runbook cleanup
 
 Under CLIENT-016, the active [AWX Installation Runbook](../installation/AWX-Installation-Runbook.md) retains procedural and safety requirements; removed engineering context and the exact immutable original are indexed in the [runbook engineering reference](AWX-Installation-Runbook-Engineering-Reference.md). The retired hardware verification redirect was moved to [history](AWX-Hardware-Verification.md); the active Host Preparation Guide remains unchanged. The existing installation and hardware script directories, executable paths, revision pins, security checks and historical evidence remain unchanged. Documentation-only reconciliation; native qualification is not implied.
+
+
+## 2026-12-29 — Customer-facing AWX host preparation guide cleanup
+
+Under CLIENT-016, the [AWX Host Preparation Guide](../installation/AWX-Host-Preparation-Guide.md) now leads with actionable host paths and directly stated resource guidance. Internal development and approval history, superseded status references and exact original wording are retained in the [host preparation engineering reference](AWX-Host-Preparation-Engineering-Reference.md). AWX-001.7 is an operational readiness review before AWX-001.8; previous internal cumulative verification remains archived. All executable blocks, associated script pins, hashes, anchors, security checks, original defaults and existing constraints remain unchanged. Hardware-specific documentation references and diagnostic links remain where useful. This documentation-only change does not establish native qualification.
