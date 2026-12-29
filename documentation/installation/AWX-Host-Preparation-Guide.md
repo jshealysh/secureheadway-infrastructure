@@ -1,7 +1,5 @@
 # Secure Headway — AWX Host Preparation Guide
 
-**Navigation:** [Installation roadmap](AWX-Installation-Runbook.md#21-installation-activities) · [Return to AWX-001 activity list](AWX-Installation-Runbook.md#32-host-preparation-activities)
-
 > **AWX-CD-001A.8.1 — Corrected development source (native qualification pending):** [Evidence lineage correction R01](../AWX-Client-Distribution/AWX-CD-001A.8.1-Evidence-Lineage-Correction-Implementation-R01.md) resolves CD-A8-F01 using AWX-003V R08's exact 32 unique PASS IDs. Current sequence: AWX-002.4/.5 R02, AWX-002.6–12 R11, AWX-003 R09, AWX-003V R08, AWX-004 R05, AWX-005 R04, AWX-006 R06, AWX-007 R06, AWX-008 R08, AWX-009 R06, AWX-010 R01 and AWX-011/012 R02 (recovery R02 runbook / utility R01). Do not mix earlier evidence revisions. Offline source reconciliation passed; native Windows PowerShell and isolated installation/recovery qualification remain pending under separately authorized AWX-CD-001B. Never execute this candidate on existing reference or PKI VMs.
 >
 > Historical reference PASS evidence remains unchanged: use the [A.3 archived guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/3a02314eb5d18762c95ff6a12d9100ade8f1381f/documentation/installation/AWX-Host-Preparation-Guide.md) for A.3 partial installations, the [A.2 archived guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/a303ba5a9c0c319ad8f9abe7db7da3c2d6fb8094/documentation/installation/AWX-Host-Preparation-Guide.md) for A.2 partial installations or [earlier reference guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/62ef54b0ef8d6b52b84046eea18192e274182fbe/documentation/installation/AWX-Host-Preparation-Guide.md) for their original compatible evidence. Never mix revision sets; do not run fresh-install procedures on the reference AWX or PKI VMs.
@@ -148,8 +146,6 @@ For OS-V06 REVIEW REQUIRED, review the applicable [Home and Pro lifecycle](https
 
 A terminating error or missing summary is not readiness PASS. No formal customer acceptance declaration is required. Maintenance and restarts require separate authorization; rerun after maintenance. Keep actual output private. The final required customer actions section lists only blocking findings and the rerun instruction. See [implementation history](../history/AWX-Implementation-History.md#2026-12-22--awx-0012-r09-physical-host-review) for the revision rationale.
 
-**Navigation:** [Installation roadmap](AWX-Installation-Runbook.md#21-installation-activities) · [Return to AWX-001 activity list](AWX-Installation-Runbook.md#32-host-preparation-activities) · [Next applicable: AWX-001.3](#awx-0013--host-hardware-health-verification)
-
 
 ## AWX-001.3 — Host hardware health verification
 
@@ -293,8 +289,6 @@ Follow REQUIRED CUSTOMER ACTIONS. For relevant events, open Event Viewer > Windo
 
 Require HOST READINESS: PASS and successful execution markers; otherwise resolve required findings and rerun AWX-001.3.5 R08. Proceed to AWX-001.4 only when ready. No formal customer acceptance declaration required.
 
-**Navigation:** [Installation roadmap](AWX-Installation-Runbook.md#21-installation-activities) · [Return to AWX-001 activity list](AWX-Installation-Runbook.md#32-host-preparation-activities) · [Next applicable: AWX-001.4](AWX-Host-Preparation-Guide.md#awx-0014-r01--hardware-virtualization-verification)
-
 
 ## AWX-001.4 R01 — Hardware virtualization verification
 
@@ -404,8 +398,6 @@ Both integrity and syntax checks PASS, pre-execution integrity PASS, executable 
 | VT-V06 | Review path limitations and readiness before dependent work |
 
 Status: existing-host runtime verified; fresh-host and negative-path verification pending. No infrastructure changes authorized.
-
-**Navigation:** [Installation roadmap](AWX-Installation-Runbook.md#21-installation-activities) · [Return to AWX-001 activity list](AWX-Installation-Runbook.md#32-host-preparation-activities) · [Next applicable: AWX-001.5](AWX-Host-Preparation-Guide.md#awx-0015-r01--hyper-v-installation-or-verification)
 
 
 
@@ -524,8 +516,6 @@ Copy and execute as published. ComputerName is automatically discovered; indepen
 | HV-V06 | Executable PASS and both outer EXECUTION PASS markers; review limitations |
 
 GUI management client reported but not separately required. Empty VM/switch inventories are valid. Cmdlet discovery does not test creation operations. Restart indicators are not exhaustive. No configuration changes or VM startup by caller. Stop on failure and review. Status: existing-host runtime verified; fresh-host installation and negative-path testing pending.
-
-**Navigation:** [Installation roadmap](AWX-Installation-Runbook.md#21-installation-activities) · [Return to AWX-001 activity list](AWX-Installation-Runbook.md#32-host-preparation-activities) · [Next applicable: AWX-001.6](#awx-0016-r02--hyper-v-host-configuration-verification)
 
 
 
@@ -662,8 +652,6 @@ Copy and execute the complete block as published; no edits or separate preparati
 | HC-V07 | Final placement, network identity and resource approval explicitly tracked before provisioning |
 
 Expected executable PASS and both outer EXECUTION PASS markers; review all actual observations. Collection PASS is not final provisioning readiness. Stop on failure. Keep actual inventory private. Historical R01 existing-host runtime verified; R02 clean-host execution, final placement and negative-path validation pending.
-
-**Navigation:** [Installation roadmap](AWX-Installation-Runbook.md#21-installation-activities) · [Return to AWX-001 activity list](AWX-Installation-Runbook.md#32-host-preparation-activities) · [Next: review AWX-001.7 results and plan in AWX-001.8](AWX-Host-Preparation-Guide.md#awx-0018--final-host-preparation-and-configuration-planning)
 
 
 
@@ -896,8 +884,6 @@ Keep the following values in local working notes for use in AWX-002 and AWX-003.
 
 Continue to AWX-002 when required host checks pass, no unresolved blocking hardware issue exists, CPU/memory/storage planning is feasible, a suitable external switch is identified, and network configuration values can be established safely. Complete and verify IP, prefix, gateway, DNS and any other seed inputs before generating the NoCloud seed; confirm MAC, final paths, capacity, target identity and collision checks before VM provisioning. If a required value is unknown, resolve it before the dependent task. If host configuration changes, repeat the relevant read-only verification. No formal customer milestone acceptance is required. Next: AWX-002 — Ubuntu ISO and NoCloud seed. Do not create or start the VM yet.
 
-**Navigation:** [Installation roadmap](AWX-Installation-Runbook.md#21-installation-activities) · [Return to AWX-001 activity list](AWX-Installation-Runbook.md#32-host-preparation-activities) · [Next after PASS: AWX-002](AWX-Installation-Runbook.md#4-prepare-ubuntu-installation-artifacts-awx-002)
-
 
 
 
@@ -1048,4 +1034,3 @@ Use the complete current read-only caller as published, with Boolean true. Prepa
 
 Use the complete current read-only caller as published, with Boolean true. Preparation-only mode (false) is optional; no separate preparation run or execution authorization is required. Configuration-changing procedures retain explicit authorization. Standalone invocation and executable files are pinned and verified; do not edit downloaded bytes. Automatically discovered values are consistency checks, not independent target proof. No common execution framework or Ansible dependency. See [Implementation Approach](../SecureHeadway-Ansible-AWX-Implementation-Approach.md), [Documentation Framework](../framework/Documentation-Framework-Design.md), [verification](../../verification/AWX-Clean-Rebuild-Verification.md) and [validation register](../../verification/Clean-Rebuild-Validation-Register.md). DOC-SEP-001–074 remain traceable; standalone architecture supersedes embedded executable extraction. [Historical document at accepted baseline](https://github.com/jshealysh/secureheadway-infrastructure/blob/38d071e922dd8a7edafca481faa732640535e962/documentation/installation/AWX-Hardware-Verification.md) preserves prior decisions and acceptance records; do not execute historical procedures. Fresh-host and negative-path coverage remain outstanding. No private host details belong in public evidence.
 
-**Navigation:** [Installation roadmap](AWX-Installation-Runbook.md#21-installation-activities) · [Return to AWX-001 activity list](AWX-Installation-Runbook.md#32-host-preparation-activities) · [Next after PASS: AWX-002](AWX-Installation-Runbook.md#4-prepare-ubuntu-installation-artifacts-awx-002)
