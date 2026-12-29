@@ -1,14 +1,14 @@
 # Secure Headway — AWX Installation Runbook
 
-> **AWX-CD-001A.4 fresh-install development revision set:** R02 ISO trust/acquisition, R11 readiness, R09 VM preparation, R08 verification, AWX-006 R05 / AWX-007 R05 / AWX-008 R06 / AWX-009 R04; compatible earlier controllers unchanged. Native Windows syntax and clean runtime qualification remain pending. Historical reference PASS evidence remains unchanged: use the [A.3 archived guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/3a02314eb5d18762c95ff6a12d9100ade8f1381f/documentation/installation/AWX-Installation-Runbook.md) for A.3 partial installations, the [A.2 archived guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/a303ba5a9c0c319ad8f9abe7db7da3c2d6fb8094/documentation/installation/AWX-Installation-Runbook.md) for A.2 partial installations or [earlier reference guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/62ef54b0ef8d6b52b84046eea18192e274182fbe/documentation/installation/AWX-Installation-Runbook.md) for their original compatible evidence. Never mix revision sets; do not run fresh-install procedures on the reference AWX or PKI VMs.
+> **AWX-CD-001A.6 development candidate:** AWX-008 R07 / guest R05 and AWX-009 R05 / guest R02 are the coherent fresh-install and explicit recovery qualification set. AWX-001–007 dependencies/revisions unchanged from A.4. Native Windows and isolated runtime verification pending. Existing A.4 partial installations must use their matching archived guides, never mix evidence revisions. Do not run this candidate on the existing reference or PKI VMs. [Archived A.4/A.5 installation runbook](https://github.com/jshealysh/secureheadway-infrastructure/blob/03096c3686e37d97d9f6465f76b5f7048a11aeda/documentation/installation/AWX-Installation-Runbook.md).
 
 > **AWX-CD-001A.5:** [AWX-010 R01 manual smoke job verification](AWX-Smoke-Job-Verification-Guide.md) is approved for the authoritative installation; actual controller execution and clean qualification remain pending. No installer or playbook revision changed.
 
-> **AWX-CD-001A.6:** [Independent recovery R01](../operations/AWX-Recovery-Runbook.md) is the approved native backup/restore design. Manual backup/export/import and a compatible authoritative recovery-mode branch require implementation and isolated qualification before execution. Ordinary restart verification is not disaster recovery; no normal-install script revision changed by the design publication.
+> **AWX-CD-001A.6:** [Recovery R02 candidate](../operations/AWX-Recovery-Runbook.md#candidate-execution-procedure) integrates native backup/export/import with an explicit receipt-bound application restore path. Static verification PASS; no actual backup, restore, native Windows parsing or isolated qualification performed. Ordinary restart verification is not disaster recovery.
 
 ## 1. Overview
 
-[Approved external dependency inventory and controlled acquisition/change procedure](../architecture/AWX-External-Dependencies.md) applies to the single authoritative implementation (CLIENT-014). Use current pinned execution procedures, not separate client-side installation logic. R02 ISO authentication/acquisition enforces the exact established ISO digest; AWX-006 R05 acquires and validates the release-matched vendor system-image archive; AWX-008 R06 preflights exact signed NGINX packages before AWX deployment and rechecks immediately before installation. Native clean-runtime qualification is pending.
+[Approved external dependency inventory and controlled acquisition/change procedure](../architecture/AWX-External-Dependencies.md) applies to the single authoritative implementation (CLIENT-014). Use current pinned execution procedures, not separate client-side installation logic. R02 ISO authentication/acquisition enforces the exact established ISO digest; AWX-006 R05 acquires and validates the release-matched vendor system-image archive; AWX-008 R07 preflights exact signed NGINX packages before AWX deployment and rechecks immediately before installation. Native clean-runtime qualification is pending.
 
 This runbook provides step-by-step instructions for installing, configuring and verifying AWX on a Windows Hyper-V host.
 
@@ -728,9 +728,9 @@ Deploy the AWX application and its dedicated PostgreSQL database, and provide se
 | AWX-008.7 | [Configure NGINX and HTTPS access](AWX-Application-Installation-Guide.md#awx-008-step-7) |
 | AWX-008.8 | [Verify browser access and administrator login](AWX-Application-Installation-Guide.md#awx-008-step-8) |
 
-**Execute [AWX-008 R06](AWX-Application-Installation-Guide.md#run-awx-008-r06)** on the physical Hyper-V host using elevated Windows PowerShell 5.1 x64. Run the same launcher once per activity. Review each PASS result before continuing. Stop on failure. Review the release and trust choices before installing software.
+**Execute [AWX-008 R07](AWX-Application-Installation-Guide.md#run-awx-008-r07)** on the physical Hyper-V host using elevated Windows PowerShell 5.1 x64. Run the same launcher once per activity. Review each PASS result before continuing. Stop on failure. Review the release and trust choices before installing software.
 
-**Execution status:** Reference installation PASS — all eight activities completed, R01 Steps 1–4, R02 Steps 5–6 and R03 Steps 7–8. PostgreSQL, HTTPS and administrator browser login verified. Use R05 for new AWX-008 installations; do not remove pending markers.
+**Execution status:** Reference installation PASS — all eight activities completed, R01 Steps 1–4, R02 Steps 5–6 and R03 Steps 7–8. PostgreSQL, HTTPS and administrator browser login verified. Use R07 candidate for new isolated corrected-baseline qualification; use the archived matching revision for partial installations. Do not remove pending markers.
 
 ### 11.3 Expected results
 
@@ -767,7 +767,7 @@ Verify that AWX and PostgreSQL remain operational after restarting the virtual m
 | AWX-009.2 | [Restart the virtual machine](AWX-Restart-Persistence-Verification-Guide.md#awx-009-step-2) |
 | AWX-009.3 | [Verify automatic service recovery and database persistence](AWX-Restart-Persistence-Verification-Guide.md#awx-009-step-3) |
 
-**Execute [AWX-009 R04](AWX-Restart-Persistence-Verification-Guide.md#run-awx-009-r04)** on the physical Hyper-V host using elevated Windows PowerShell 5.1 x64. Run the same launcher once per activity. Continue only after PASS. Authorize the restart in Step 2. Do not manually start services or mount disks.
+**Execute [AWX-009 R05](AWX-Restart-Persistence-Verification-Guide.md#run-awx-009-r05)** on the physical Hyper-V host using elevated Windows PowerShell 5.1 x64. Run the same launcher once per activity. Continue only after PASS. Authorize the restart in Step 2. Do not manually start services or mount disks.
 
 **Execution status:** Reference installation PASS — all three AWX-009 R01 activities completed. Automatic restart recovery, original PostgreSQL identity and selected existing data, HTTPS and administrator login verified.
 
@@ -816,14 +816,14 @@ Verify that the operational controller can execute a real Ansible job in the app
 - New job Successful, all five expected tasks and exact localhost recap: ok=5 changed=0 unreachable=0 failed=0, with zero skips/rescues/ignored where exposed.
 - Actual Ansible and Python versions and sanitized job evidence retained. CD-A5-V01–V08 PASS before further final verification. CD-A5-V09 independent release gate remains separate.
 
-Stop on FAIL or REVIEW REQUIRED. AWX-011/012 and [independent recovery](../operations/AWX-Recovery-Runbook.md) remain separate gates, not implemented by this smoke test. Recovery design R01 uses the existing Operator AWXBackup/AWXRestore and requires an independently protected backup and a verified isolated restore, but its executable integration remains pending.
+Stop on FAIL or REVIEW REQUIRED. AWX-011/012 and [independent recovery](../operations/AWX-Recovery-Runbook.md) remain separate gates, not implemented by this smoke test. Recovery R02 candidate uses the existing Operator AWXBackup/AWXRestore and requires an independently protected backup and a verified isolated restore, but candidate executable integration is published; native qualification remains pending.
 
 ### 13.4 Supporting documentation
 
 [AWX Smoke Job Verification Guide](AWX-Smoke-Job-Verification-Guide.md) — Native UI steps, immutable source, expected output, independent criteria and failure actions. Independent customer source delivery is resolved and qualified in AWX-CD-002, not by requiring the internal development repository.
 
 **Target:** A new, client-configured local Hyper-V AWX VM. Choose a unique hostname and configuration for your environment.  
-**Availability:** This guide provides procedures through AWX-010 R01 smoke job verification; AWX-010 native/runtime and clean-baseline qualification are pending. AWX-011/012 remain unavailable. [Recovery R01](../operations/AWX-Recovery-Runbook.md) is approved design only; executable recovery mode, export/import and native qualification are pending. Read-only procedures execute after automated checks; configuration-changing procedures require separate authorization.
+**Availability:** This guide provides procedures through AWX-010 R01 smoke job verification; AWX-010 native/runtime and clean-baseline qualification are pending. AWX-011/012 remain unavailable. [Recovery R02](../operations/AWX-Recovery-Runbook.md) has candidate source published and offline verification; isolated native qualification and release-only resolution remain pending. Read-only procedures execute after automated checks; configuration-changing procedures require separate authorization.
 
 ## Current Ubuntu installation procedures
 
@@ -835,8 +835,8 @@ Stop on FAIL or REVIEW REQUIRED. AWX-011/012 and [independent recovery](../opera
 - [AWX-005 R03 — Prepare Ubuntu for Kubernetes](#8-prepare-ubuntu-for-kubernetes-awx-005)
 - [AWX-006 R05 — Install and configure K3s](#9-install-and-configure-k3s-awx-006)
 - [AWX-007 R05 — Install AWX Operator](#10-install-the-awx-operator-awx-007)
-- [AWX-008 R06 — Deploy AWX and PostgreSQL](#11-deploy-awx-and-postgresql-awx-008)
-- [AWX-009 R04 — Verify restart and persistence](#12-verify-restart-and-persistence-awx-009)
+- [AWX-008 R07 — Deploy AWX and PostgreSQL](#11-deploy-awx-and-postgresql-awx-008)
+- [AWX-009 R05 — Verify restart and persistence](#12-verify-restart-and-persistence-awx-009)
 - [AWX-010 R01 — Configure and test AWX](#13-configure-and-test-awx-awx-010)
 
 Complete applicable prerequisites first. For a fresh installation, skip reset. Historical procedures are in [implementation history](../history/AWX-Implementation-History.md), not executable instructions here.
