@@ -12,7 +12,7 @@
 
 ## 1. Overview
 
-[Approved external dependency inventory and controlled acquisition/change procedure](../architecture/AWX-External-Dependencies.md) applies to the single authoritative implementation (CLIENT-014). Use current pinned execution procedures, not separate client-side installation logic. R02 ISO authentication/acquisition enforces the exact established ISO digest; AWX-006 R06 acquires and validates the release-matched vendor system-image archive; AWX-008 R08 preflights exact signed NGINX packages before AWX deployment and rechecks immediately before installation. Native clean-runtime qualification is pending.
+Review the [AWX external dependencies](../architecture/AWX-External-Dependencies.md) for the required software, versions, prerequisite checks and installation activities. Reuse suitable existing host software; follow the applicable installation procedures for managed components and resolve missing or untrusted dependencies before continuing.
 
 This runbook provides step-by-step instructions for installing, configuring and verifying AWX on a Windows Hyper-V host.
 

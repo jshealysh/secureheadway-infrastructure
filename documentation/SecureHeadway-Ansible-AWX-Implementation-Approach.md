@@ -1014,3 +1014,15 @@ This supplements CLIENT-001–013 and REL-001–009. Apply approved AWX-CD-001A 
 > Documentation navigation shall be verified using the locally packaged customer documentation in Visual Studio Code before customer distribution.
 
 This supplements CLIENT-001–014 and REL-001–009. Use current Markdown heading links and preserve old explicit anchors solely for backward compatibility. Retain immutable development-source and historical references for internal provenance; do not substitute mutable paths for approved component pins. These references are not required customer navigation. Package all required documentation with its relative link structure and independently verify the actual local customer bundle without access to the internal repository in AWX-CD-002; development-source navigation checks do not constitute release qualification. See the [installation roadmap](installation/AWX-Installation-Runbook.md#21-installation-activities) and [release/distribution design](architecture/Infrastructure-Release-and-Distribution-Design.md).
+
+## 2026-12-29 — Approved customer-focused installation documentation (CLIENT-016)
+
+**CLIENT-016 — Customer-focused installation documentation**
+
+> Customer-facing installation documentation shall contain only the information necessary to understand, prepare, install, configure, verify, operate and recover the distributed infrastructure.
+>
+> Internal engineering decisions, approval history, development milestones, repository publication procedures and release qualification records shall be maintained separately from customer-facing documentation.
+>
+> Customer instructions shall distinguish between prerequisites requiring administrator action and dependencies automatically managed by the installation implementation.
+
+Apply this across all AWX customer-facing documentation incrementally as installation qualification identifies issues. CLIENT-014 and CLIENT-015 remain in effect: a single authoritative installation implementation and repository-independent documentation navigation. Retain required integrity checks, exact component identities in their authoritative source, supported requirements, safe conditional installation paths, failure handling and actual administrator authorizations; do not reproduce internal approval workflows or require the customer to obtain Secure Headway engineering approval for ordinary documented actions. Internal engineering records remain separately accessible to authorized maintainers. See [customer dependency list](architecture/AWX-External-Dependencies.md) and [internal engineering reference](architecture/AWX-External-Dependency-Engineering-Reference.md); the actual client package remains subject to the separate release qualification.
