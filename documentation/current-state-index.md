@@ -2,7 +2,7 @@
 
 > **Active PKI continuation:** [PKI-001 planning completion and continuation (2026-12-27)](#2026-12-27--pki-001-planning-completion-and-continuation). The independent AWX client-distribution planning workstream is tracked separately below; PKI sequencing is unchanged.
 >
-> **AWX client distribution continuation:** [AWX-CD-001A.7 final verification remediation (2026-12-28)](#2026-12-28--awx-cd-001a7-final-verification-remediation). Use the latest relevant checkpoint for each workstream; earlier AWX reference-execution records remain historical.
+> **AWX client distribution continuation:** [AWX-CD-001A.8 remediation reconciliation (2026-12-29)](#2026-12-29--awx-cd-001a8-remediation-reconciliation) — BLOCKED pending evidence-lineage correction. Use the latest relevant checkpoint for each workstream; earlier AWX reference-execution records remain historical.
 
 ## Overview
 
@@ -1836,3 +1836,12 @@ Approved governing principle:
 - Historical reference PASS is distinct from candidate source checks. No native Windows parsing/execution, live Hyper-V/SSH/AWX, cleanup, restore or customer bundle demonstrated. Restore staging retirement, independent protected recovery and negative-case qualification remain pending; preserve reference and PKI VMs and sequencing.
 
 **Next: AWX-CD-001A.8 — Remediation Reconciliation.** Then separately authorized AWX-CD-001B clean corrected-baseline install and isolated native recovery/cleanup qualification; AWX-CD-002 client bundle and independent release-only resolution. No actual release qualification implied.
+
+
+## 2026-12-29 — AWX-CD-001A.8 remediation reconciliation
+
+[Reconciliation R01](AWX-Client-Distribution/AWX-CD-001A.8-Remediation-Reconciliation-R01.md) — **BLOCKED for compatible candidate acceptance.** Reviewed source baseline a16a0d81f3e9dc062a7291a7840f2bace1553107. Forty immutable references (39 unique files) independently matched exact current baseline bytes, recomputed SHA-256 and Git blob; seven nested launcher pins, six guest/controller digests and final probe/library digests matched. All 35 existing offline fixture tests passed; Bash/Python syntax and smoke YAML parsed in Linux. No native Windows PowerShell, VM or AWX execution performed. Original historical reference results preserved.
+
+**CD-A8-F01:** AWX-003V R08 produces 13 VM + 19 OS results (32). AWX-004 R04, AWX-005 R03, AWX-006 R05, AWX-007 R05, AWX-008 R07, AWX-009 R05 and AWX-011/012 R01 still enforce 29. A successful verification will fail the first downstream guard; do not bypass or edit evidence. The reconciliation documents the proposed coordinated consumer revision, dependent references, exact-ID PASS validation and regression fixture. A.8 publication is evidence of the audit, not acceptance of the incompatible chain. No executable revisions changed.
+
+**Next proposed authorization:** AWX-CD-001A.8.1 — Evidence Lineage Correction. Publish new compatible authoritative revisions and rerun A.8. Then separately authorize AWX-CD-001B (isolated clean install, smoke, backup/restore and final verification; native syntax and branch coverage) before AWX-CD-002 release-local resolver and independent bundle testing. CD-F02.2 and CD-F03.3 remain rejected; select >=100 GiB database capacity for full qualification under unchanged downstream constraint. Existing reference AWX/PKI untouched; PKI sequencing unchanged, actual packaging after PKI-010 unless separately revised. Restore-stage retirement, dependency/security checks and independent release delivery remain pending. Historical verification register remains open.
