@@ -18,8 +18,6 @@ All administrators must determine the virtual machine configuration values neede
 
 Review the [proposed resource allocation](AWX-Installation-Runbook.md#required-installation-inputs) against actual concurrent workloads using AWX-001.3. Verify sufficient CPU, memory, disk capacity and network availability; approve unique identity and storage placement before provisioning. Existing-host planning accepted conditionally; final configuration values remain pending. Optional investigation is in [Optional Hardware Troubleshooting](#optional-hardware-troubleshooting).
 
-**Navigation:** [Installation roadmap](AWX-Installation-Runbook.md#21-installation-activities) · [Return to AWX-001 activity list](AWX-Installation-Runbook.md#32-host-preparation-activities) · [Next applicable: AWX-001.2](#awx-0012-r09--windows-operating-system-prerequisites)
-
 
 <a id="awx-0012-r07--windows-operating-system-prerequisites"></a>
 <a id="awx-0012-r08--windows-operating-system-prerequisites"></a>
