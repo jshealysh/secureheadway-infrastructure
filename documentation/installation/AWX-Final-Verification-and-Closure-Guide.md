@@ -1,14 +1,14 @@
 # AWX-011/012 — Final Verification and Installation Closure Guide
 
-R01 | Development candidate | 2026-12-28
+R02 | Development candidate | 2026-12-29
 
-> **AWX-CD-001A.8 — Qualification blocked:** [Remediation reconciliation R01](../AWX-Client-Distribution/AWX-CD-001A.8-Remediation-Reconciliation-R01.md) reviewed AWX-002.4/.5 R02, AWX-002.6–12 R11, AWX-003 R09, AWX-003V R08, AWX-004 R04, AWX-005 R03, AWX-006 R05, AWX-007 R05, AWX-008 R07, AWX-009 R05, AWX-010 R01 and AWX-011/012 R01 (recovery R02 runbook / utility R01). These published development revisions are **not a compatible execution set**: AWX-003V R08 produces 32 results while seven downstream controllers still require 29. Do not begin the clean installation/recovery test until the coordinated evidence-lineage correction is approved, published and reconciled. Native Windows and isolated runtime qualification remain pending.
+> **AWX-CD-001A.8.1 — Corrected development source (native qualification pending):** [Evidence lineage correction R01](../AWX-Client-Distribution/AWX-CD-001A.8.1-Evidence-Lineage-Correction-Implementation-R01.md) resolves CD-A8-F01 using AWX-003V R08's exact 32 unique PASS IDs. Current sequence: AWX-002.4/.5 R02, AWX-002.6–12 R11, AWX-003 R09, AWX-003V R08, AWX-004 R05, AWX-005 R04, AWX-006 R06, AWX-007 R06, AWX-008 R08, AWX-009 R06, AWX-010 R01 and AWX-011/012 R02 (recovery R02 runbook / utility R01). Do not mix earlier evidence revisions. Offline source reconciliation passed; native Windows PowerShell and isolated installation/recovery qualification remain pending under separately authorized AWX-CD-001B. Never execute this candidate on existing reference or PKI VMs.
 
 [Return to AWX Installation Runbook](AWX-Installation-Runbook.md#14-final-installation-verification-and-closure-awx-011012)
 
 ## 1. When to run
 
-Only after the coherent corrected AWX-001–010 sequence has passed for the **same** intended installation. AWX-002.6–12 R11, AWX-003 R09, AWX-003V R08, AWX-004 R04, AWX-005 R03, AWX-006 R05, AWX-007 R05, AWX-008 R07 and AWX-009 R05 are the evidence producer revisions. AWX-010 R01 manual smoke job remains unchanged. The historical reference result or prior revision does not qualify this chain. Do not run on existing reference or PKI VMs for candidate testing.
+Only after the coherent corrected AWX-001–010 sequence has passed for the **same** intended installation. AWX-002.6–12 R11, AWX-003 R09, AWX-003V R08, AWX-004 R05, AWX-005 R04, AWX-006 R06, AWX-007 R06, AWX-008 R08 and AWX-009 R06 are the evidence producer revisions. AWX-010 R01 manual smoke job remains unchanged. The historical reference result or prior revision does not qualify this chain. Do not run on existing reference or PKI VMs for candidate testing.
 
 Use elevated Windows PowerShell 5.1 x64 on the physical Hyper-V host, under the installation account. Choose your real configuration and evidence paths, not reference examples. Verify requires matching configuration, original evidence, active healthy VM, native SSH/sudo prompts and actual customer-observed host and smoke-test records. It reads existing data and writes new private non-secret verification records only; it does not install, restart, repair, launch jobs or change trust. Close requires an exact AWX-011 PASS record and repeats bounded read-only health observation before requesting consent to remove pointers. No VM or installation artifact is removed.
 
@@ -84,16 +84,16 @@ Use absolute local Windows paths (JSON uses escaped backslashes). For actual has
 
 ## 3. Obtain immutable verified components (development)
 
-The new source revision set is `0677968b5457591d0cad742a8431114578645663`. The original unchanged AWX-009 guest R02 is reused as a **hash-pinned read-only verification library**: AWX-011 guest probe loads only its reviewed definitions, excludes its stage entrypoint and checks actual runtime using the approved functions, preventing duplicate installation logic. Both guest files independently rehashed before root execution and only per-attempt non-secret proof written. No new external dependencies (existing Ubuntu Python 3, Windows/Ubuntu SSH, Hyper-V, K3s and AWX). Syntax and native execution must be qualified on Windows separately; do not use an execution-policy bypass.
+The new source revision set is `b14fbdaa7cfc5a211e7adcf9d329f3426bb2267f`. The original unchanged AWX-009 guest R02 is reused as a **hash-pinned read-only verification library**: AWX-011 guest probe loads only its reviewed definitions, excludes its stage entrypoint and checks actual runtime using the approved functions, preventing duplicate installation logic. Both guest files independently rehashed before root execution and only per-attempt non-secret proof written. No new external dependencies (existing Ubuntu Python 3, Windows/Ubuntu SSH, Hyper-V, K3s and AWX). Syntax and native execution must be qualified on Windows separately; do not use an execution-policy bypass.
 
 ```powershell
 $ErrorActionPreference = 'Stop'
-$source = '0677968b5457591d0cad742a8431114578645663'
+$source = 'b14fbdaa7cfc5a211e7adcf9d329f3426bb2267f'
 $base = "https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/$source/documentation/installation/installation-runbook-scripts"
 $work = Join-Path ([IO.Path]::GetTempPath()) ('AWX-011-012-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $work | Out-Null
 $pins = @{
-    'AWX-011-012-R01.ps1' = '7EA1DF3D920909B6039BAB777A997DFEA270AB659A53DEBD01189C12930B8204'
+    'AWX-011-012-R02.ps1' = '1580704F949AFDC8C2068D240855A1A08641AD95098D8C8357378C2A498E6251'
     'AWX-011-Guest-R01.py' = '5DDD3B8BD5338D79D3A53DEE1C45181DF7C73D5AB880B0F80B4471759079F842'
     'AWX-009-Guest-R02.sh' = '83F6139A85751D1AE4704ECE73E00CCEA4253F21C652A7A52ECFEA7788E02F3B'
 }
@@ -104,7 +104,7 @@ foreach ($file in $pins.Keys) {
         throw "Integrity mismatch: $file"
     }
 }
-$script = Join-Path $work 'AWX-011-012-R01.ps1'
+$script = Join-Path $work 'AWX-011-012-R02.ps1'
 $probe = Join-Path $work 'AWX-011-Guest-R01.py'
 $library = Join-Path $work 'AWX-009-Guest-R02.sh'
 $tokens = $null; $errors = $null
@@ -124,7 +124,7 @@ $observed = Read-Host 'Full path to actual AWX-010-Observed.json'
 
 It checks both existing pointer scopes (never silently switches), current producer records (including host-only steps), actual linked hashes and tokens, absence of pending mutations, matching VM and disk topology, native strict SSH trust, guest/storage/K3s/Operator/AWX live health, database stable identity, HTTPS exact certificate, and correlated historical smoke observations. Historical restart proof is separately checked, not repeated after job activity. Exact pinned AWX-009 validation functions are reused; an incomplete backup or conflicting object may block. Stop on FAIL/REVIEW REQUIRED, retain prior records, correct through the applicable original guide; never edit records to obtain PASS. The final outcome includes actual initial backup disposition (not a recovery guarantee).
 
-Expected: `AWX-011-Verification-<unique-id>.json` within Verification, with R01 PASS only if all required applicable checks pass; retain printed actual path. Verification refers to the selected environment, not independent release acceptance.
+Expected: `AWX-011-Verification-<unique-id>.json` within Verification, with R02 PASS only if all required applicable checks pass; retain printed actual path. Verification refers to the selected environment, not independent release acceptance.
 
 ## 5. AWX-012 — Close
 
