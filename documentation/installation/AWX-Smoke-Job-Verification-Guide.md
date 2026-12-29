@@ -29,7 +29,7 @@ All named objects below are recommended scope/naming defaults, not required Secu
 
 ### AWX-010.1 — Verify controller readiness and authorized target
 
-From the authorized administrator workstation, select the actual installation's verified HTTPS URL (customer-specific). Complete applicable AWX-009 Step 3 and retain its verification evidence. For the current reference, historical AWX-009 R01 PASS is distinct from A.4's R04 qualification. Confirm target identity, expected AWX 24.6.1, trusted temporary certificate or applicable approved CA trust, a normal browser login without a warning, and correct administrator authority. No ignored HTTPS warnings, insecure flags, or password capture. If the certificate changed unexpectedly, independently verify the identity before continuing. Review current organizations, projects, inventory, EE, templates and execution capacity; select the narrow scope. No restart or service repair.
+From the authorized administrator workstation, select the actual installation's verified HTTPS URL (customer-specific). Complete applicable AWX-009 Step 3 and retain its verification evidence. For the current reference, historical AWX-009 R01 PASS is distinct from current AWX-009 R06 qualification. Confirm target identity, expected AWX 24.6.1, trusted temporary certificate or applicable approved CA trust, a normal browser login without a warning, and correct administrator authority. No ignored HTTPS warnings, insecure flags, or password capture. If the certificate changed unexpectedly, independently verify the identity before continuing. Review current organizations, projects, inventory, EE, templates and execution capacity; select the narrow scope. No restart or service repair.
 
 ### AWX-010.2 — Configure or verify smoke project and execution environment
 
@@ -130,7 +130,7 @@ A pass on the historical reference or its newly authorized smoke test does not q
 
 **Result:** Record `=== END AWX-010 R01: PASS ===` in the evidence record only if CD-A5-V01–V08 pass; otherwise record FAIL or REVIEW REQUIRED and stop dependent installation verification. CD-A5-V09 is the distinct release-qualification gate. Do not mark AWX-011/012, release readiness or recovery passed based on this job alone. A prospective customer need only perform the verified steps and retain their private results.
 
-After successful V01–V08, retain the actual private observations and stdout in the local structured record described in [AWX-011/012 R01 final verification and closure](AWX-Final-Verification-and-Closure-Guide.md#2-retain-actual-existing-observations). This does not rerun the job or replace the existing smoke checks. Manual current UI/runtime observations are not inferred from a green status alone. Native qualification pending.
+After successful V01–V08, retain the actual private observations and stdout in the local structured record described in [AWX-011/012 R02 final verification and closure](AWX-Final-Verification-and-Closure-Guide.md#2-retain-actual-existing-observations). This does not rerun the job or replace the existing smoke checks. Manual current UI/runtime observations are not inferred from a green status alone. Native qualification pending.
 
 ## Distribution and PKI relationship
 
