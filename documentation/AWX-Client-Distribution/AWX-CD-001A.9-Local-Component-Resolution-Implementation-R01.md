@@ -43,3 +43,10 @@ The original AWX-011/012 R02 controller requires both ProjectRevision and JobRev
 ## 5. Continuation
 
 AWX-CD-002 builds/authenticates the AWX-only qualification bundle (CD-A9-V08); resolve the smoke SCM identity constraint above before finalizing it. Resume AWX-CD-001B (CD-A9-V09) only with the identical independently authenticated bundle, isolated target, matching evidence and actual runtime/recovery observations. Retain applicable user host results and confirm the missing AWX-001.2 execution evidence. Combined AWX/PKI release remains subject to PKI-010 and later approval. No customer distribution or production qualification is asserted.
+
+## 6. Independent publication readback
+
+- Immutable A.9 source snapshot: [`0a9a8c8eb7c08fbf69e560e8d4a0d8a63b9afcae`](https://github.com/jshealysh/secureheadway-infrastructure/commit/0a9a8c8eb7c08fbf69e560e8d4a0d8a63b9afcae). Use this source snapshot as the packaging input, subject to later approved reconciliation.
+- Main ref was read independently and matched the source commit; recursive tree `9cf992ffed7e2c9b57df620c2e75f1948849650d` was not truncated. All 29 changed paths matched the locally recomputed blob identities, and all 173 other baseline blobs matched their previous identities (no deletions).
+- Read back the launcher, seven local wrappers and source inventory by the immutable commit; exact byte-for-byte equality with the verified local candidate was confirmed for all nine files.
+- CD-A9-V07 publication/readback: PASS. Native Windows parser/fixture and actual package/installation qualification remain explicitly pending. No runtime evidence was created or changed.
