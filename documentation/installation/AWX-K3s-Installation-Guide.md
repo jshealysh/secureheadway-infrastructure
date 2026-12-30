@@ -1,14 +1,13 @@
 # AWX K3s Installation Guide
 
-**Navigation:** [Installation roadmap](AWX-Installation-Runbook.md#21-installation-activities) · [Return to AWX-006 activity list](AWX-Installation-Runbook.md#92-installation-activities) · [Previous: AWX-005](AWX-Installation-Runbook.md#8-prepare-ubuntu-for-kubernetes-awx-005)
+Use the authenticated local installation bundle and matching evidence revisions. Do not run fresh-install procedures on existing reference or PKI VMs. Stop on FAIL or REVIEW REQUIRED. See the [local execution instructions](AWX-Installation-Runbook.md#local-installation-components) before running commands.
 
-> **AWX-CD-001A.8.1 — Corrected development source (native qualification pending):** [Evidence lineage correction R01](../AWX-Client-Distribution/AWX-CD-001A.8.1-Evidence-Lineage-Correction-Implementation-R01.md) resolves CD-A8-F01 using AWX-003V R08's exact 32 unique PASS IDs. Current sequence: AWX-002.4/.5 R02, AWX-002.6–12 R11, AWX-003 R09, AWX-003V R08, AWX-004 R05, AWX-005 R04, AWX-006 R06, AWX-007 R06, AWX-008 R08, AWX-009 R06, AWX-010 R01 and AWX-011/012 R02 (recovery R02 runbook / utility R01). Do not mix earlier evidence revisions. Offline source reconciliation passed; native Windows PowerShell and isolated installation/recovery qualification remain pending under separately authorized AWX-CD-001B. Never execute this candidate on existing reference or PKI VMs.
+
 >
-> Historical reference PASS evidence remains unchanged: use the [A.3 archived guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/3a02314eb5d18762c95ff6a12d9100ade8f1381f/documentation/installation/AWX-K3s-Installation-Guide.md) for A.3 partial installations, the [A.2 archived guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/a303ba5a9c0c319ad8f9abe7db7da3c2d6fb8094/documentation/installation/AWX-K3s-Installation-Guide.md) for A.2 partial installations or [earlier reference guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/62ef54b0ef8d6b52b84046eea18192e274182fbe/documentation/installation/AWX-K3s-Installation-Guide.md) for their original compatible evidence. Never mix revision sets; do not run fresh-install procedures on the reference AWX or PKI VMs.
 
 [Return to the AWX Installation Runbook](AWX-Installation-Runbook.md#9-install-and-configure-k3s-awx-006)
 
-**Status: AWX-006 permanent reference runtime PASS (7/7); R01 Steps 1–4 and R02 Steps 5–7 verified.** See [verification evidence](../../verification/AWX-Clean-Rebuild-Verification.md#2026-12-25--awx-006-permanent-reference-k3s-and-persistent-storage-verification).
+**Status: AWX-006 permanent reference runtime PASS (7/7); R01 Steps 1–4 and R02 Steps 5–7 verified.** See verification evidence (internal engineering record).
 
 ## 1. Overview
 
@@ -56,7 +55,7 @@ The nominal 20 GiB capacity margin is before filesystem overhead; PV capacity is
 | Binary SHA256 reported by [official GitHub release asset metadata](https://github.com/k3s-io/k3s/releases) | AD6B0A993104A25431E33689048DAA021C446E0DBE084DA22AB3EFE4CEA65107 |
 | [Architecture checksum asset](https://github.com/k3s-io/k3s/releases/download/v1.37.4%2Bk3s1/sha256sum-amd64.txt) | sha256sum-amd64.txt |
 
-Research verification: source file retrieved independently by full commit and release tag using GitHub connector; the bytes and blob SHA matched. Locally computed SHA256 and Git blob hash matched the stated values. The official release page links the release commit and release workflow run confirms the short commit and tag. Binary digest is observed release metadata, not a computed hash of acquired binary bytes. The checksum asset could not be read through the research web tool; its exact record and the downloaded binary hash must match the pre-approved digest at acquisition. No binary acquisition or execution took place. Reviewed upstream release workflow checksum generation and repository advisory list; no binary signature/attestation verified. The candidate relies on GitHub/upstream release-account and HTTPS trust if no independently verifiable signature is established; the user has explicitly accepted this limitation for the manual development/test installation. See [F.5 P01–P08](../history/AWX-Implementation-History.md#f5-awx-012c364--pinned-version-installer-and-binary-provenance-policy-review-draft).
+Research verification: source file retrieved independently by full commit and release tag using GitHub connector; the bytes and blob SHA matched. Locally computed SHA256 and Git blob hash matched the stated values. The official release page links the release commit and release workflow run confirms the short commit and tag. Binary digest is observed release metadata, not a computed hash of acquired binary bytes. The checksum asset could not be read through the research web tool; its exact record and the downloaded binary hash must match the pre-approved digest at acquisition. No binary acquisition or execution took place. Reviewed upstream release workflow checksum generation and repository advisory list; no binary signature/attestation verified. The candidate relies on GitHub/upstream release-account and HTTPS trust if no independently verifiable signature is established; the user has explicitly accepted this limitation for the manual development/test installation. See F.5 P01–P08 (internal engineering record).
 
 ### AWX-CD-001A.4 approved system-image artifact
 
@@ -83,58 +82,7 @@ Pinned installer source and [official installation environment variable document
 Execute the same launcher once per activity. It identifies the next incomplete step automatically from local evidence, checks both script hashes and parses the PowerShell source before execution. Enter credentials only at native SSH, SCP and sudo prompts. Step 2 acquires the official binary, checksum and installer on the Hyper-V host; step 3 transfers them using OpenSSH SCP over installation-specific verified SSH. The guest copies and rehashes the files in a root-owned staging directory before execution. No mutable curl-to-shell install or execution-policy bypass.
 
 ```powershell
-& {
-    $ErrorActionPreference = 'Stop'
-    if ($PSVersionTable.PSEdition -ne 'Desktop' -or
-        $PSVersionTable.PSVersion.Major -ne 5 -or
-        $PSVersionTable.PSVersion.Minor -ne 1 -or
-        -not [Environment]::Is64BitProcess) {
-        throw 'Use Windows PowerShell 5.1 x64.'
-    }
-    $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
-    try {
-        $principal = New-Object Security.Principal.WindowsPrincipal($identity)
-        if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
-            throw 'Elevation required.'
-        }
-    } finally { $identity.Dispose() }
-
-    $baseUri = 'https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/'
-    $relativePath = 'documentation/installation/installation-runbook-scripts/'
-    $files = @(
-        @{ Name = 'AWX-006-R06.ps1'; Commit = 'b14fbdaa7cfc5a211e7adcf9d329f3426bb2267f'; SHA256 = 'C5E4628E2536312A1A945AE12DA215D6DD96E097FD5AE9AA220E5DC62A032D8B' }
-        @{ Name = 'AWX-006-Guest-R03.sh'; Commit = '9a98ecd5cc529a0f52e7e3ae6798a39f9b816728'; SHA256 = '62DB7FABAE55A393D133DBF4EA6A3F6FEFF587170A484EC895EA31AE51E29057' }
-    )
-    $dir = Join-Path $env:TEMP ('AWX-006-' + [guid]::NewGuid().ToString('N'))
-    New-Item -ItemType Directory -Path $dir | Out-Null
-    try {
-        foreach ($source in $files) {
-            $url = $baseUri + $source.Commit + '/' + $relativePath + $source.Name
-            $path = Join-Path $dir $source.Name
-            Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $path
-            if ((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -cne $source.SHA256) {
-                throw "Checksum mismatch: $($source.Name)"
-            }
-        }
-        $controller = Join-Path $dir 'AWX-006-R06.ps1'
-        $guest = Join-Path $dir 'AWX-006-Guest-R03.sh'
-        $tokens = $null
-        $errors = $null
-        $null = [System.Management.Automation.Language.Parser]::ParseFile(
-            $controller, [ref]$tokens, [ref]$errors
-        )
-        if ($errors.Count -gt 0) { $errors | Out-Host; throw 'Syntax validation failed.' }
-        foreach ($source in $files) {
-            if ((Get-FileHash -LiteralPath (Join-Path $dir $source.Name) -Algorithm SHA256).Hash -cne $source.SHA256) {
-                throw "Pre-execution checksum mismatch: $($source.Name)"
-            }
-        }
-        Write-Host 'AWX-006 R06 script integrity and PowerShell syntax: PASS'
-        & $controller -GuestScriptPath $guest
-    } finally {
-        Remove-Item -LiteralPath $dir -Recurse -Force
-    }
-}
+.\Invoke-AWXComponent.ps1 -Activity 'AWX-006'
 ```
 
 For a new installation, complete **AWX-006.1** first and review the output. R06 accepts only the corrected chain and matching R06 evidence, including its existing guarded verification-only Step 5 recovery. For historical R01/R02 evidence use the archived procedure; do not repeat installation or remove pending markers. Repeat the same launcher for steps 2–7. Authorize each acquisition or state-changing activity when prompted. The completion marker is `=== END AWX-006 R06 | Step n | PASS ===`. Do not treat failure or cancellation as completion.
@@ -206,4 +154,3 @@ Development validation: Bash syntax and embedded Python compilation PASS. Isolat
 
 **A.4 R05 / guest R03:** offline fixture validation only; actual vendor archive OCI layout, native containerd/CRI output, sandbox identity, first start and restart/import, and clean capacity/runtime qualification pending. Historical R01/R02 runtime evidence unchanged.
 
-**Navigation:** [Installation roadmap](AWX-Installation-Runbook.md#21-installation-activities) · [Return to AWX-006 activity list](AWX-Installation-Runbook.md#92-installation-activities) · [Previous: AWX-005](AWX-Installation-Runbook.md#8-prepare-ubuntu-for-kubernetes-awx-005) · [Next after PASS: AWX-007](AWX-Installation-Runbook.md#10-install-the-awx-operator-awx-007)

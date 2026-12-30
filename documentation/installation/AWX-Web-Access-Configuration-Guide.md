@@ -1,6 +1,5 @@
 # AWX Web Access Configuration Guide
 
-**Navigation:** [Installation roadmap](AWX-Installation-Runbook.md#21-installation-activities) · [Return to AWX-008 activities](AWX-Installation-Runbook.md#112-installation-activities)
 
 [Return to AWX application installation](AWX-Application-Installation-Guide.md#awx-0087--configure-nginx-and-https-access) · [Return to Section 11](AWX-Installation-Runbook.md#11-deploy-awx-and-postgresql-awx-008)
 
@@ -80,4 +79,3 @@ If the browser cannot connect, reports a certificate warning, or rejects the cre
 
 The temporary certificate is scoped to the verified static IP and expires after 365 days. Replacing it with a customer/PKI-issued certificate and a stable DNS name is deferred to a separate reviewed change after AWX-010. No PKI installation is required for this reference test. Do not expose this local development system publicly.
 
-**Navigation:** [Installation roadmap](AWX-Installation-Runbook.md#21-installation-activities) · [Return to AWX-008 activities](AWX-Installation-Runbook.md#112-installation-activities) · [Next after successful browser login: AWX-008.8](AWX-Application-Installation-Guide.md#awx-0088--verify-browser-access-and-administrator-login)

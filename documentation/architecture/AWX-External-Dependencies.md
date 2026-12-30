@@ -1,5 +1,7 @@
 # AWX External Dependencies
 
+Secure Headway installation components come from the authenticated local bundle, not the development repository. Official external software sources listed here remain applicable; no internal repository account or checkout is required.
+
 This list identifies the required software, versions and installation activities. Reuse suitable existing prerequisites. Do not install a component manually when an AWX installation procedure manages it.
 
 [Return to Installation Roadmap](../installation/AWX-Installation-Runbook.md#21-installation-activities)

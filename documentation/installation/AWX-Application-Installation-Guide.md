@@ -1,10 +1,9 @@
 # AWX Application Installation Guide
 
-**Navigation:** [Installation roadmap](AWX-Installation-Runbook.md#21-installation-activities) · [Return to AWX-008 activity list](AWX-Installation-Runbook.md#112-installation-activities) · [Previous: AWX-007](AWX-Installation-Runbook.md#10-install-the-awx-operator-awx-007)
+Use the authenticated local installation bundle and matching evidence revisions. Do not run fresh-install procedures on existing reference or PKI VMs. Stop on FAIL or REVIEW REQUIRED. See the [local execution instructions](AWX-Installation-Runbook.md#local-installation-components) before running commands.
 
-> **AWX-CD-001A.8.1 — Corrected development source (native qualification pending):** [Evidence lineage correction R01](../AWX-Client-Distribution/AWX-CD-001A.8.1-Evidence-Lineage-Correction-Implementation-R01.md) resolves CD-A8-F01 using AWX-003V R08's exact 32 unique PASS IDs. Current sequence: AWX-002.4/.5 R02, AWX-002.6–12 R11, AWX-003 R09, AWX-003V R08, AWX-004 R05, AWX-005 R04, AWX-006 R06, AWX-007 R06, AWX-008 R08, AWX-009 R06, AWX-010 R01 and AWX-011/012 R02 (recovery R02 runbook / utility R01). Do not mix earlier evidence revisions. Offline source reconciliation passed; native Windows PowerShell and isolated installation/recovery qualification remain pending under separately authorized AWX-CD-001B. Never execute this candidate on existing reference or PKI VMs.
+
 >
-> Prior A.4 partial-installation evidence requires its matching archived guides; never mix revision sets. Do not run candidate procedures on existing reference or PKI VMs. [Archived A.4 application guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/03096c3686e37d97d9f6465f76b5f7048a11aeda/documentation/installation/AWX-Application-Installation-Guide.md).
 
 [Return to Section 11](AWX-Installation-Runbook.md#11-deploy-awx-and-postgresql-awx-008)
 
@@ -55,44 +54,9 @@ For a fresh R08 installation, begin at Step 1. R08 accepts only the corrected ne
 <a id="run-awx-008-r08"></a>
 
 ```powershell
-& {
-    $ErrorActionPreference = 'Stop'
-    # Leave empty for normal new installation; recovery only: set independently verified ciphertext SHA-256 for EVERY step.
-    $recoveryArchiveSHA256 = ''
-    $commit = 'b14fbdaa7cfc5a211e7adcf9d329f3426bb2267f'
-    $base = "https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/$commit/documentation/installation/installation-runbook-scripts"
-    $dir = Join-Path $env:TEMP ('AWX-008-' + [guid]::NewGuid().ToString('N'))
-    New-Item -ItemType Directory -Path $dir | Out-Null
-    $pins = @{
-        'AWX-008-R08.ps1' = 'A181A4412446201D296D336ADA138763B2DFD12CB4513B7593D0B732AEE0085C'
-        'AWX-008-Guest-R05.sh' = '4A06AD927A0FD66E07E6F10A291DF54DBD01F54327325D66D8FCB6EE134AE9FC'
-    }
-    try {
-        foreach ($name in $pins.Keys) {
-            $file = Join-Path $dir $name
-            Invoke-WebRequest -UseBasicParsing -Uri "$base/$name" -OutFile $file
-            if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -cne $pins[$name]) {
-                throw "Checksum mismatch: $name"
-            }
-        }
-        $controller = Join-Path $dir 'AWX-008-R08.ps1'
-        $guest = Join-Path $dir 'AWX-008-Guest-R05.sh'
-        $tokens = $null; $errors = $null
-        $null = [System.Management.Automation.Language.Parser]::ParseFile($controller,[ref]$tokens,[ref]$errors)
-        if ($errors.Count -gt 0) { $errors | Out-Host; throw 'Syntax validation failed.' }
-        foreach ($name in $pins.Keys) {
-            if ((Get-FileHash -LiteralPath (Join-Path $dir $name) -Algorithm SHA256).Hash -cne $pins[$name]) {
-                throw "Pre-execution checksum mismatch: $name"
-            }
-        }
-        Write-Host 'AWX-008 R08 script integrity and PowerShell syntax: PASS'
-        if ($recoveryArchiveSHA256) {
-            & $controller -GuestScriptPath $guest -RecoveryArchiveSHA256 $recoveryArchiveSHA256
-        } else {
-            & $controller -GuestScriptPath $guest
-        }
-    } finally { Remove-Item -LiteralPath $dir -Recurse -Force }
-}
+# Normal installation: leave empty. Recovery only: exact independently verified archive hash.
+$recoveryArchiveSHA256 = ''
+.\Invoke-AWXComponent.ps1 -Activity 'AWX-008' -RecoveryArchiveSHA256 $recoveryArchiveSHA256
 ```
 
 The guest payload travels over verified SSH/SCP and is independently rehashed before root execution. No SSH host-key bypass or execution-policy bypass. Evidence is stored in the installation Verification directory as AWX-008-Step-01.json through AWX-008-Step-08.json. These records contain no passwords, private keys, Kubernetes Secrets or session tokens.
@@ -159,4 +123,3 @@ AWX is operational with managed PostgreSQL on the dedicated disk. Browser admini
 
 R01 Steps 1–4 and R02 Steps 5–6 passed on the reference host. R02 corrected the legitimate PostgreSQL mount verification, and application readiness passed. R02 Step 7 stopped at APT; supplied D01 showed no NGINX installed, inactive service, available Noble revision 1.24.0-2ubuntu7.23 and unavailable original revision 1.24.0-2ubuntu7.19. Operator approved .23. R03 local Bash/Python syntax, pending identity, NGINX absence/partial state, service/port guards, package simulation, removal/upgrade rejection, bounded error output and controller continuation checks passed. R03 Steps 7–8 subsequently passed on the reference installation. Guarded recovery archived the prior pending records, installed exactly the approved two signed Ubuntu packages (zero upgrades/removals), and verified HTTPS with the exact certificate and IP. Windows HTTPS/API and operator-confirmed administrator browser login without a TLS warning passed, followed by guest and host revalidation. The browser certificate warning in the existing Edge session was resolved by restarting Edge after certificate trust was established; see the web access guide. Original R01/R02 executable bytes and PASS evidence remain preserved. Reference results are based on operator-supplied transcripts; local JSON files were not independently inspected. Full application restart/persistence remains AWX-009; controller/job verification remains AWX-010. No production readiness or exhaustive compatibility claim.
 
-**Navigation:** [Installation roadmap](AWX-Installation-Runbook.md#21-installation-activities) · [Return to AWX-008 activity list](AWX-Installation-Runbook.md#112-installation-activities) · [Previous: AWX-007](AWX-Installation-Runbook.md#10-install-the-awx-operator-awx-007) · [Next after PASS: AWX-009](AWX-Installation-Runbook.md#12-verify-restart-and-persistence-awx-009)

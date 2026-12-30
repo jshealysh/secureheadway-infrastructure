@@ -1,10 +1,9 @@
 # AWX Kubernetes Preparation Guide
 
-**Navigation:** [Installation roadmap](AWX-Installation-Runbook.md#21-installation-activities) · [Return to AWX-005 activity list](AWX-Installation-Runbook.md#82-installation-activities) · [Previous: AWX-004](AWX-Installation-Runbook.md#7-configure-dedicated-database-storage-awx-004)
+Use the authenticated local installation bundle and matching evidence revisions. Do not run fresh-install procedures on existing reference or PKI VMs. Stop on FAIL or REVIEW REQUIRED. See the [local execution instructions](AWX-Installation-Runbook.md#local-installation-components) before running commands.
 
-> **AWX-CD-001A.8.1 — Corrected development source (native qualification pending):** [Evidence lineage correction R01](../AWX-Client-Distribution/AWX-CD-001A.8.1-Evidence-Lineage-Correction-Implementation-R01.md) resolves CD-A8-F01 using AWX-003V R08's exact 32 unique PASS IDs. Current sequence: AWX-002.4/.5 R02, AWX-002.6–12 R11, AWX-003 R09, AWX-003V R08, AWX-004 R05, AWX-005 R04, AWX-006 R06, AWX-007 R06, AWX-008 R08, AWX-009 R06, AWX-010 R01 and AWX-011/012 R02 (recovery R02 runbook / utility R01). Do not mix earlier evidence revisions. Offline source reconciliation passed; native Windows PowerShell and isolated installation/recovery qualification remain pending under separately authorized AWX-CD-001B. Never execute this candidate on existing reference or PKI VMs.
+
 >
-> Historical reference PASS evidence remains unchanged: use the [A.3 archived guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/3a02314eb5d18762c95ff6a12d9100ade8f1381f/documentation/installation/AWX-Kubernetes-Preparation-Guide.md) for A.3 partial installations, the [A.2 archived guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/a303ba5a9c0c319ad8f9abe7db7da3c2d6fb8094/documentation/installation/AWX-Kubernetes-Preparation-Guide.md) for A.2 partial installations or [earlier reference guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/62ef54b0ef8d6b52b84046eea18192e274182fbe/documentation/installation/AWX-Kubernetes-Preparation-Guide.md) for their original compatible evidence. Never mix revision sets; do not run fresh-install procedures on the reference AWX or PKI VMs.
 
 [Return to the AWX Installation Runbook](AWX-Installation-Runbook.md#8-prepare-ubuntu-for-kubernetes-awx-005)
 
@@ -31,61 +30,10 @@ Do not rerun the original OS-only AWX-003V checks after adding the database disk
 
 Run the same launcher once per activity. It automatically selects the next incomplete step. Enter credentials only at native SSH and sudo prompts. A second SSH connection retrieves the non-secret evidence.
 
-The launcher retrieves immutable copies of both scripts, checks SHA-256, parses the PowerShell source and rechecks the hashes before execution. The controller sends the guest script through verified SSH; the root wrapper verifies the decompressed bytes before execution. No execution policy bypass is used.
+The launcher resolves both immutable local scripts, checks SHA-256, parses the PowerShell source and rechecks the hashes before execution. The controller sends the guest script through verified SSH; the root wrapper verifies the decompressed bytes before execution. No execution policy bypass is used.
 
 ```powershell
-& {
-    $ErrorActionPreference = 'Stop'
-    if ($PSVersionTable.PSEdition -ne 'Desktop' -or
-        $PSVersionTable.PSVersion.Major -ne 5 -or
-        $PSVersionTable.PSVersion.Minor -ne 1 -or
-        -not [Environment]::Is64BitProcess) {
-        throw 'Use Windows PowerShell 5.1 x64.'
-    }
-    $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
-    try {
-        $principal = New-Object Security.Principal.WindowsPrincipal($identity)
-        if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
-            throw 'Elevation required.'
-        }
-    } finally { $identity.Dispose() }
-
-    $baseUri = 'https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/'
-    $relativePath = 'documentation/installation/installation-runbook-scripts/'
-    $files = @(
-        @{ Name = 'AWX-005-R04.ps1'; Commit = 'b14fbdaa7cfc5a211e7adcf9d329f3426bb2267f'; SHA256 = 'A692DE5A9C7D9DD71C17D6249835B7983F08E4805D9375DD7DA1839051FF387E' }
-        @{ Name = 'AWX-005-Guest-R01.sh'; Commit = '0adf896119cc7e04d814437c8ce949047791f9b0'; SHA256 = 'ADA5852A2012C21C490E46B53BAF62D440B02BE06E7AACC3084265787D93B1B3' }
-    )
-    $dir = Join-Path $env:TEMP ('AWX-005-' + [guid]::NewGuid().ToString('N'))
-    New-Item -ItemType Directory -Path $dir | Out-Null
-    try {
-        foreach ($source in $files) {
-            $url = $baseUri + $source.Commit + '/' + $relativePath + $source.Name
-            $path = Join-Path $dir $source.Name
-            Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $path
-            if ((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -cne $source.SHA256) {
-                throw "Checksum mismatch: $($source.Name)"
-            }
-        }
-        $controller = Join-Path $dir 'AWX-005-R04.ps1'
-        $guest = Join-Path $dir 'AWX-005-Guest-R01.sh'
-        $tokens = $null
-        $errors = $null
-        $null = [System.Management.Automation.Language.Parser]::ParseFile(
-            $controller, [ref]$tokens, [ref]$errors
-        )
-        if ($errors.Count -gt 0) { $errors | Out-Host; throw 'Syntax validation failed.' }
-        foreach ($source in $files) {
-            if ((Get-FileHash -LiteralPath (Join-Path $dir $source.Name) -Algorithm SHA256).Hash -cne $source.SHA256) {
-                throw "Pre-execution checksum mismatch: $($source.Name)"
-            }
-        }
-        Write-Host 'AWX-005 R04 script integrity and PowerShell syntax: PASS'
-        & $controller -GuestScriptPath $guest
-    } finally {
-        Remove-Item -LiteralPath $dir -Recurse -Force
-    }
-}
+.\Invoke-AWXComponent.ps1 -Activity 'AWX-005'
 ```
 
 Complete **AWX-005.1** first and review the output. Repeat the same launcher for steps 2–5. Each configuration-changing step requests authorization. A completed step ends with `=== END AWX-005 R04 | Step n | PASS ===`. A cancelled or failed step is not completion.
@@ -169,6 +117,4 @@ Running the launcher again after all five steps pass reports prior completion, n
 
 R01: Bash syntax and embedded Python compilation passed. Isolated fixtures verified the supported swap state, rejection of unexpected and duplicate swap entries and symlinks, byte-preservation of unrelated fstab entries, backup and original file retention, no-overwrite config publication, tamper detection, and compressed transport round-trip. No live Ubuntu configuration or Hyper-V changes were performed during development. Windows PowerShell syntax is checked by the launcher on the host; full Windows/Ubuntu runtime verification remains pending.
 
-Historical reference: [Ubuntu and K3s prerequisites](../history/AWX-Implementation-History.md#appendix-e--ubuntu-and-k3s-prerequisites).
 
-**Navigation:** [Installation roadmap](AWX-Installation-Runbook.md#21-installation-activities) · [Return to AWX-005 activity list](AWX-Installation-Runbook.md#82-installation-activities) · [Previous: AWX-004](AWX-Installation-Runbook.md#7-configure-dedicated-database-storage-awx-004) · [Next after PASS: AWX-006](AWX-Installation-Runbook.md#9-install-and-configure-k3s-awx-006)

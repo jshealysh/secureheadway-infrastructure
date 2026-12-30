@@ -1,10 +1,9 @@
 # AWX Operator Installation Guide
 
-**Navigation:** [Installation roadmap](AWX-Installation-Runbook.md#21-installation-activities) · [Return to AWX-007 activity list](AWX-Installation-Runbook.md#102-installation-activities) · [Previous: AWX-006](AWX-Installation-Runbook.md#9-install-and-configure-k3s-awx-006)
+Use the authenticated local installation bundle and matching evidence revisions. Do not run fresh-install procedures on existing reference or PKI VMs. Stop on FAIL or REVIEW REQUIRED. See the [local execution instructions](AWX-Installation-Runbook.md#local-installation-components) before running commands.
 
-> **AWX-CD-001A.8.1 — Corrected development source (native qualification pending):** [Evidence lineage correction R01](../AWX-Client-Distribution/AWX-CD-001A.8.1-Evidence-Lineage-Correction-Implementation-R01.md) resolves CD-A8-F01 using AWX-003V R08's exact 32 unique PASS IDs. Current sequence: AWX-002.4/.5 R02, AWX-002.6–12 R11, AWX-003 R09, AWX-003V R08, AWX-004 R05, AWX-005 R04, AWX-006 R06, AWX-007 R06, AWX-008 R08, AWX-009 R06, AWX-010 R01 and AWX-011/012 R02 (recovery R02 runbook / utility R01). Do not mix earlier evidence revisions. Offline source reconciliation passed; native Windows PowerShell and isolated installation/recovery qualification remain pending under separately authorized AWX-CD-001B. Never execute this candidate on existing reference or PKI VMs.
+
 >
-> Historical reference PASS evidence remains unchanged: use the [A.3 archived guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/3a02314eb5d18762c95ff6a12d9100ade8f1381f/documentation/installation/AWX-Operator-Installation-Guide.md) for A.3 partial installations, the [A.2 archived guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/a303ba5a9c0c319ad8f9abe7db7da3c2d6fb8094/documentation/installation/AWX-Operator-Installation-Guide.md) for A.2 partial installations or [earlier reference guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/62ef54b0ef8d6b52b84046eea18192e274182fbe/documentation/installation/AWX-Operator-Installation-Guide.md) for their original compatible evidence. Never mix revision sets; do not run fresh-install procedures on the reference AWX or PKI VMs.
 
 [Return to Section 10](AWX-Installation-Runbook.md#10-install-the-awx-operator-awx-007)
 
@@ -51,7 +50,7 @@ The pinned [manager proxy patch](https://github.com/ansible/awx-operator/blob/dd
 
 ## 4. Execution approach
 
-One consolidated PowerShell controller and one guest script, retrieved by immutable repository commits with expected SHA-256 and PowerShell syntax gate. No manual edits to customer scripts. Run once per activity from the physical Hyper-V host with elevated Windows PowerShell 5.1 x64, using the existing verified SSH trust and native authentication prompts. Read-only procedures execute after automated checks; separate authorization before acquisitions, filesystem/cluster changes and restarts.
+One consolidated PowerShell controller and one guest script, resolved from the authenticated local bundle with expected SHA-256 and PowerShell syntax gate. No manual edits to customer scripts. Run once per activity from the physical Hyper-V host with elevated Windows PowerShell 5.1 x64, using the existing verified SSH trust and native authentication prompts. Read-only procedures execute after automated checks; separate authorization before acquisitions, filesystem/cluster changes and restarts.
 
 Use the configuration and local evidence from AWX-006; do not hard-code a customer's VM name, IP, credentials or identifiers. Match the new boot, node and PV identity, K3s embedded executable digest, 100 GiB or approved larger database disk with 80 GiB PV, storage startup guard, mount identity, Kubernetes readiness, and evidence lineage. Preserve all other VMs/clusters. Use root-controlled artifact storage, explicit local kubeconfig and namespace on every operation. Fail on existing conflicting resources, unexpected namespace objects, manifests, images, missing dependencies or stale evidence. Do not automatically delete resources, replay interrupted mutations or bypass verification.
 
@@ -62,65 +61,14 @@ Use the configuration and local evidence from AWX-006; do not hard-code a custom
 On the physical Hyper-V host, open elevated Windows PowerShell 5.1 x64 under the Windows account used for the installation. The Ubuntu VM must be running, with AWX-006 R06 Step 7 passed. Use the same launcher for each of the seven activities. It reads local evidence to select the next incomplete step, verifies both scripts by immutable commit and SHA-256, and parses the controller before execution. Do not edit the scripts or checksum values.
 
 ```powershell
-& {
-    $ErrorActionPreference = 'Stop'
-    if ($PSVersionTable.PSEdition -ne 'Desktop' -or
-        $PSVersionTable.PSVersion.Major -ne 5 -or
-        $PSVersionTable.PSVersion.Minor -ne 1 -or
-        -not [Environment]::Is64BitProcess) {
-        throw 'Use Windows PowerShell 5.1 x64.'
-    }
-    $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
-    try {
-        $principal = New-Object Security.Principal.WindowsPrincipal($identity)
-        if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
-            throw 'Elevation required.'
-        }
-    } finally { $identity.Dispose() }
-
-    $baseUri = 'https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/'
-    $relativePath = 'documentation/installation/installation-runbook-scripts/'
-    $files = @(
-        @{ Name = 'AWX-007-R06.ps1'; Commit = 'b14fbdaa7cfc5a211e7adcf9d329f3426bb2267f'; SHA256 = '7BDF085E1919731CD3B7874BCC521D2DAE8629747F9D7219680BF532DB77D039' }
-        @{ Name = 'AWX-007-Guest-R02.sh'; Commit = '95343c0d2d58f099ace4ce953edf751ce620f19a'; SHA256 = '5685C7B35E2AD9E79E26FA5344A740D2495476972D591840BC972331CB53C858' }
-    )
-    $dir = Join-Path $env:TEMP ('AWX-007-' + [guid]::NewGuid().ToString('N'))
-    New-Item -ItemType Directory -Path $dir | Out-Null
-    try {
-        foreach ($source in $files) {
-            $url = $baseUri + $source.Commit + '/' + $relativePath + $source.Name
-            $path = Join-Path $dir $source.Name
-            Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $path
-            if ((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -cne $source.SHA256) {
-                throw "Checksum mismatch: $($source.Name)"
-            }
-        }
-        $controller = Join-Path $dir 'AWX-007-R06.ps1'
-        $guest = Join-Path $dir 'AWX-007-Guest-R02.sh'
-        $tokens = $null
-        $errors = $null
-        $null = [System.Management.Automation.Language.Parser]::ParseFile(
-            $controller, [ref]$tokens, [ref]$errors
-        )
-        if ($errors.Count -gt 0) { $errors | Out-Host; throw 'Syntax validation failed.' }
-        foreach ($source in $files) {
-            if ((Get-FileHash -LiteralPath (Join-Path $dir $source.Name) -Algorithm SHA256).Hash -cne $source.SHA256) {
-                throw "Pre-execution checksum mismatch: $($source.Name)"
-            }
-        }
-        Write-Host 'AWX-007 R06 script integrity and PowerShell syntax: PASS'
-        & $controller -GuestScriptPath $guest
-    } finally {
-        Remove-Item -LiteralPath $dir -Recurse -Force
-    }
-}
+.\Invoke-AWXComponent.ps1 -Activity 'AWX-007'
 ```
 
 For a new installation, start with AWX-007.1 and review its output. R06 accepts only the corrected chain and matching R06 evidence; matching R06 pending Step 5 may use the existing verification-only recovery. Historical R01/R02 evidence must use the archived procedure. Do not delete resources or pending markers. Run the same launcher again for each subsequent step. Enter SSH passphrase/password and sudo password only at native prompts. A completed step ends with `=== END AWX-007 R06 | Step n | PASS ===`. Stop on failure; do not remove pending markers, delete resources or retry a mutation. After all seven steps pass, a rerun reports prior completion, not renewed verification.
 
 **Implementation and verification details:** Step 1 checks CPU (at least two logical processors), memory (at least 4 GiB reported), OS free disk (5 GiB), Python PyYAML availability and Kubernetes APIs. These are script preflight floors, not production sizing recommendations; the reference VM retains 4 vCPU and 12 GiB. Step 2 accesses public Quay registry manifests by digest and independently hashes the exact index, matching amd64 child and config, without storing authorization tokens. Step 3 downloads exact source files on the host and transfers the ZIP over verified SSH; guest extracts only the allowlisted content with exact byte/hash verification. No mutable tags, remote Kustomize dependencies, or secret changes. Create only the 16 reviewed objects (namespace first, remaining 15 after server-side dry-run). Root-owned source/render/registry proof is retained under `/var/lib/secureheadway-awx-007/<VM-ID>/`; host source and ZIP under `AWX-Operator-R01-<run token>`. Step evidence is retained as `Verification/AWX-007-Step-01.json` through `AWX-007-Step-07.json`. Host and guest pending mutation markers prevent automatic replay. No forced shutdown or automated rollback.
 
-**Development validation:** All 20 source files freshly matched approved hashes. Bash syntax and embedded Python compilation passed. Source-derived 16-resource render fixture and exact three-field change check passed; unexpected resource, altered proxy, unapproved pull-secret reference and image rejection fixtures passed. Mocked registry success and corrupt child/config rejection passed; guest hash and compressed command length checks passed. R01 reference Steps 1–4 passed, including live registry verification, source acquisition and Kustomize render, and namespace creation. Step 5 created the resources, and read-only D01 showed both containers Ready, four CRDs, leader election and internal metrics endpoint. D02 showed that only the API-generated manager Role creationTimestamp differed; all four Role/ClusterRole rule lists were identical. R02 offline regression fixtures passed for the timestamp normalization, rejection of changed RBAC/metadata and mismatched pending recovery identity/stage/status/attempt/boot, and the guarded branch retains the full verifier with no Kubernetes mutation. R02 reference recovery, image identity, separate readiness and automatic restart verification all passed as reported in the operator console transcripts. See [clean-rebuild verification](../../verification/AWX-Clean-Rebuild-Verification.md#2026-12-25--awx-007-permanent-reference-awx-operator-verification). This demonstrates the reference installation, not exhaustive negative-path tests or universal compatibility. The launcher checks PowerShell syntax locally before execution. No infrastructure changes were performed by the assistant.
+**Development validation:** All 20 source files freshly matched approved hashes. Bash syntax and embedded Python compilation passed. Source-derived 16-resource render fixture and exact three-field change check passed; unexpected resource, altered proxy, unapproved pull-secret reference and image rejection fixtures passed. Mocked registry success and corrupt child/config rejection passed; guest hash and compressed command length checks passed. R01 reference Steps 1–4 passed, including live registry verification, source acquisition and Kustomize render, and namespace creation. Step 5 created the resources, and read-only D01 showed both containers Ready, four CRDs, leader election and internal metrics endpoint. D02 showed that only the API-generated manager Role creationTimestamp differed; all four Role/ClusterRole rule lists were identical. R02 offline regression fixtures passed for the timestamp normalization, rejection of changed RBAC/metadata and mismatched pending recovery identity/stage/status/attempt/boot, and the guarded branch retains the full verifier with no Kubernetes mutation. R02 reference recovery, image identity, separate readiness and automatic restart verification all passed as reported in the operator console transcripts. See clean-rebuild verification (internal engineering record). This demonstrates the reference installation, not exhaustive negative-path tests or universal compatibility. The launcher checks PowerShell syntax locally before execution. No infrastructure changes were performed by the assistant.
 
 **Historical R02 recovery (archived revision set):** R01 incorrectly compared the pinned upstream Role's `metadata.creationTimestamp: null` to the API-generated timestamp. R02 recognizes only a valid generated timestamp for a null top-level desired creationTimestamp, without changing the rendered artifact or ignoring other metadata. Role and ClusterRole rules must match exactly; role references remain exact. Readiness waits report the current verification condition periodically. The controller accepts matching R01 Steps 1–4 and matching pending Step 5 host/guest records. Guest recovery requires the same boot, namespace, installation, node and PV identity and independently re-verifies every approved resource and running container image. It does not create, apply, restart, delete or re-pull resources. The original pending records are archived after successful validation; the completed R01 evidence is preserved. Other pending mutations stop for review. No approved image, source or permission changes.
 
@@ -167,7 +115,6 @@ Authorize graceful VM restart. Verify new boot, automatic mount and K3s startup,
 
 Operator is operational and remains operational after VM restart, existing Kubernetes/storage configuration is preserved, PostgreSQL PV remains Available, approved artifacts and sanitized step evidence are retained. Only after AWX-007 PASS proceed to separate AWX-008 design and release review. A successful operator rollout is not proof that AWX application reconciliation and database storage binding work.
 
-**Navigation:** [Installation roadmap](AWX-Installation-Runbook.md#21-installation-activities) · [Return to AWX-007 activity list](AWX-Installation-Runbook.md#102-installation-activities) · [Previous: AWX-006](AWX-Installation-Runbook.md#9-install-and-configure-k3s-awx-006) · [Next after PASS: AWX-008](AWX-Installation-Runbook.md#11-deploy-awx-and-postgresql-awx-008)
 
 
 ## Appendix A — Approved immutable source manifest
@@ -199,4 +146,3 @@ All paths are relative to ansible/awx-operator at dd37ebd440edf953d822f2c134833a
 
 Source and image pins approved. Live registry and Kubernetes verification remain mandatory.
 
-**Navigation:** [Installation roadmap](AWX-Installation-Runbook.md#21-installation-activities) · [Return to AWX-007 activity list](AWX-Installation-Runbook.md#102-installation-activities) · [Previous: AWX-006](AWX-Installation-Runbook.md#9-install-and-configure-k3s-awx-006) · [Next after PASS: AWX-008](AWX-Installation-Runbook.md#11-deploy-awx-and-postgresql-awx-008)

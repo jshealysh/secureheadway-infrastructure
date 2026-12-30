@@ -102,6 +102,27 @@ When using a local copy, preserve the documentation folder structure. In Visual 
 | 13.2    | AWX-010     | [Configure and test AWX](#13-configure-and-test-awx-awx-010)                                                                              | Perform initial AWX configuration and execute a test job.                                       |
 | 14      | AWX-011/012 | [Perform final verification and closure](#14-final-installation-verification-and-closure-awx-011012)                                                                          | Verify the completed AWX environment.                                                           |
 
+<a id="local-installation-components"></a>
+
+#### Local installation components
+
+Extract the authenticated AWX installation bundle on the intended Hyper-V host into a private folder accessible only to trusted administrators. Keep the supplied relative layout and exact file bytes. Use elevated 64-bit Windows PowerShell 5.1. Independently authenticate the package, launcher and manifest using the trusted release delivery instructions before executing anything; a checksum shipped alongside an untrusted package is not independent proof.
+
+```powershell
+Set-Location -LiteralPath (Read-Host 'Full path to the extracted AWX installation folder')
+$env:SECUREHEADWAY_AWX_MANIFEST_SHA256 = Read-Host 'Independently authenticated ReleaseManifest.json SHA-256'
+```
+
+Keep this shell open. Run each applicable command from the installation folder, for example:
+
+```powershell
+.\Invoke-AWXComponent.ps1 -Activity 'AWX-001.2'
+```
+
+Use `-ValidateOnly` for integrity and syntax checks without invoking any installer; for prerequisite wrappers, `-PrepareOnly` validates the child without its capability checks. Review the actual child results; launcher completion does not establish readiness. If a file is missing or altered, stop and obtain a verified bundle. No internal repository access or script download is needed. Official external software acquisitions remain necessary. Do not change execution policy or bypass security controls. Close the shell when finished; the manifest digest is process-scoped.
+
+Source implementation alone is not a release bundle. Do not begin installation using an unqualified source checkout; use the independently authenticated qualification or release bundle supplied for this procedure.
+
 ### 2.2 Installation workflow
 
 ```mermaid

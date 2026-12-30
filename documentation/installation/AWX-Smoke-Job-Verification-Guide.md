@@ -1,6 +1,5 @@
 # Secure Headway — AWX-010 Smoke Job Verification Guide
 
-**Navigation:** [Installation roadmap](AWX-Installation-Runbook.md#21-installation-activities) · [Return to AWX-010 activity list](AWX-Installation-Runbook.md#132-installation-activities) · [Previous: AWX-009](AWX-Installation-Runbook.md#12-verify-restart-and-persistence-awx-009)
 
 **Revision:** R01 | **Date:** 2026-12-28 | **Status:** Approved manual procedure; native controller execution and clean-release qualification pending.
 
@@ -8,15 +7,19 @@
 
 **Operator and target:** Use the authorized administrator workstation, the actual verified HTTPS URL of the installed AWX controller, and its authorized AWX administrator account. Only the intended controller may be changed. AWX-009 must have passed for that installation and compatible revision set. Do not rerun fresh-install steps on an existing reference or PKI VM. Confirm the scope before creating or synchronizing AWX objects or launching a job; no separate internal customer acceptance form is required.
 
-**Source resolution:** The following development reference is for the approved authoritative implementation and AWX-CD-001B qualification. A customer release must use the independently verified source supplied by its release instructions; the Windows bundle does not automatically become an AWX project. If the approved source has not been supplied, stop. Do not require customers to obtain access to the internal development repository. The AWX-CD-002 release delivery method is not yet implemented or qualified.
+**Source resolution:** Before configuring the project, validate the local playbook on the Hyper-V host using the authenticated bundle. The Windows directory is not an AWX project. Use only release-supplied, independently authenticated source delivery preserving approved playbook and required SCM identity. If unavailable, stop; do not use the internal repository.
+
+```powershell
+.\Invoke-AWXComponent.ps1 -Activity 'AWX-010' -ValidateOnly
+```
 
 ## Approved smoke-test identity
 
 | Item | Approved value |
 |---|---|
-| Development SCM URL | https://github.com/jshealysh/secureheadway-infrastructure.git |
-| Development revision | `f85c5a61e9fa6880b70f26a43e0fba8afb48a800` |
-| Playbook | [ansible/playbooks/awx-smoke-test.yml](https://github.com/jshealysh/secureheadway-infrastructure/blob/f85c5a61e9fa6880b70f26a43e0fba8afb48a800/ansible/playbooks/awx-smoke-test.yml) |
+| SCM source | Supplied by authenticated release delivery |
+| Required SCM revision (verification checks this exact value) | `f85c5a61e9fa6880b70f26a43e0fba8afb48a800` |
+| Playbook | `ansible/playbooks/awx-smoke-test.yml` |
 | File size | 720 bytes |
 | SHA-256 | `16618f2857b92d3cdbc0603bd4bdd2c6707d055892b0791ea42b3b32063669e5` |
 | Git blob SHA-1 | `d2cb19fc17ebb6d959fcf9f3a501c74b4356ac11` |
@@ -35,7 +38,7 @@ From the authorized administrator workstation, select the actual installation's 
 
 ### AWX-010.2 — Configure or verify smoke project and execution environment
 
-Suggested project name: AWX Installation Smoke Project. In AWX 24.6.1, open Resources → Projects. Select the matching dedicated project, or select Add and supply the following settings in a designated organization. Source control type Git; approved development SCM URL and exact branch/tag/commit field set to f85c5a61e9fa6880b70f26a43e0fba8afb48a800, not main or HEAD. Git main is the source of the reviewed commit but not the runtime selection. Source-control credential none for public read; if private, only a separately approved scoped read-only source credential, never a PAT in the URL or a job credential. No arbitrary refspec; if commit cannot be checked out, stop and review a controlled source reference. Clean enabled on this dedicated project only. Delete/reclone and track submodules disabled. Recommend Update Revision on Launch disabled after explicit successful exact-revision sync (historical moving-main setting not required); Allow Branch Override disabled. Cache timeout is not relevant with launch updates off. No unapproved changes to shared/global options. Saving a new project can initiate SCM synchronization; authorization to configure and retrieve the approved project is necessary before saving. Wait for successful update; inspect actual SCM revision and update output; verify the expected playbook appears. Record project ID, update job ID, status and full revision. Verify no unexpected dependency imports. Do not use a mutable fallback.
+Suggested project name: AWX Installation Smoke Project. In AWX 24.6.1, open Resources → Projects. Select the matching dedicated project, or select Add and supply the following settings in a designated organization. Source control type Git; approved release-supplied SCM URL and exact branch/tag/commit field set to f85c5a61e9fa6880b70f26a43e0fba8afb48a800, not main or HEAD. Do not use a moving branch or an internal repository. Source-control credential none for public read; if private, only a separately approved scoped read-only source credential, never a PAT in the URL or a job credential. No arbitrary refspec; if commit cannot be checked out, stop and review a controlled source reference. Clean enabled on this dedicated project only. Delete/reclone and track submodules disabled. Recommend Update Revision on Launch disabled after explicit successful exact-revision sync (historical moving-main setting not required); Allow Branch Override disabled. Cache timeout is not relevant with launch updates off. No unapproved changes to shared/global options. Saving a new project can initiate SCM synchronization; authorization to configure and retrieve the approved project is necessary before saving. Wait for successful update; inspect actual SCM revision and update output; verify the expected playbook appears. Record project ID, update job ID, status and full revision. Verify no unexpected dependency imports. Do not use a mutable fallback.
 
 Approved EE identity (unchanged from A.4):
 
@@ -136,7 +139,7 @@ After successful V01–V08, retain the actual private observations and stdout in
 
 ## Distribution and PKI relationship
 
-During A.5/AWX-CD-001B the existing development repository may supply the pinned smoke-test source. This is NOT the client's required source. In AWX-CD-002, resolve the identical approved smoke playbook using a supported release-only source/project delivery method with verified release provenance and byte identity. Do not require access to the development repo, its internal commit IDs as retrieval keys, an existing AWX/Ansible/PKI system, or a separate client-side implementation. Packaging/distribution must include the playbook and its verified identity and document project source preparation; actual approach (e.g., approved versioned release-only Git source or supported manual project staged to the AWX project store) is a separate review and test. A local folder on a client Windows workstation is not automatically available inside AWX. No promise that copying a ZIP alone makes AWX project files available. Retain the same playbook and verification rules.
+Release delivery must provide a usable, independently authenticated AWX project source preserving the exact required SCM revision and playbook content. Until this is supplied and qualified, stop before configuring the project. Do not invent a revision or change evidence guards.
 
 PKI-004 may reuse applicable valid smoke-test evidence for controller/project/job baseline, without authorizing PKI target credentials, discovery, role execution or CA operations. Confirm target and evidence still applicable at that later step. General AWX-to-Ansible transition remains deferred. No change to independent PKI sequencing or REL-009 recovery requirement.
 
@@ -144,7 +147,5 @@ PKI-004 may reuse applicable valid smoke-test evidence for controller/project/jo
 
 - [AWX Installation Runbook](AWX-Installation-Runbook.md)
 - [AWX External Dependencies](../architecture/AWX-External-Dependencies.md)
-- [Remediation implementation record](../AWX-Client-Distribution/AWX-CD-001A.5-AWX-Smoke-Job-Remediation-Implementation-R01.md)
 - AWX 24.6.1 native [Projects](https://docs.ansible.com/projects/awx/en/24.6.1/userguide/projects.html), [Job Templates](https://docs.ansible.com/projects/awx/en/24.6.1/userguide/job_templates.html), [Execution Environments](https://docs.ansible.com/projects/awx/en/24.6.1/userguide/execution_environments.html), [Jobs](https://docs.ansible.com/projects/awx/en/24.6.1/userguide/jobs.html), [API Reference](https://docs.ansible.com/projects/awx/en/24.6.1/rest_api/api_ref.html).
 
-**Navigation:** [Installation roadmap](AWX-Installation-Runbook.md#21-installation-activities) · [Return to AWX-010 activity list](AWX-Installation-Runbook.md#132-installation-activities) · [Previous: AWX-009](AWX-Installation-Runbook.md#12-verify-restart-and-persistence-awx-009) · [Next after PASS: AWX-011/012 (review backup recommendation)](AWX-Installation-Runbook.md#14-final-installation-verification-and-closure-awx-011012) · [Independent backup/recovery guidance](../operations/AWX-Recovery-Runbook.md#candidate-execution-procedure)

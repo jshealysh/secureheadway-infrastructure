@@ -1,10 +1,9 @@
 # Secure Headway — AWX Ubuntu Installation Preparation Guide
 
-**Navigation:** [Installation roadmap](AWX-Installation-Runbook.md#21-installation-activities) · [Return to AWX-002 activity list](AWX-Installation-Runbook.md#43-installation-preparation-activities) · [Previous: AWX-001](AWX-Installation-Runbook.md#3-prepare-the-hyper-v-host-awx-001)
+Use the authenticated local installation bundle and matching evidence revisions. Do not run fresh-install procedures on existing reference or PKI VMs. Stop on FAIL or REVIEW REQUIRED. See the [local execution instructions](AWX-Installation-Runbook.md#local-installation-components) before running commands.
 
-> **AWX-CD-001A.8.1 — Corrected development source (native qualification pending):** [Evidence lineage correction R01](../AWX-Client-Distribution/AWX-CD-001A.8.1-Evidence-Lineage-Correction-Implementation-R01.md) resolves CD-A8-F01 using AWX-003V R08's exact 32 unique PASS IDs. Current sequence: AWX-002.4/.5 R02, AWX-002.6–12 R11, AWX-003 R09, AWX-003V R08, AWX-004 R05, AWX-005 R04, AWX-006 R06, AWX-007 R06, AWX-008 R08, AWX-009 R06, AWX-010 R01 and AWX-011/012 R02 (recovery R02 runbook / utility R01). Do not mix earlier evidence revisions. Offline source reconciliation passed; native Windows PowerShell and isolated installation/recovery qualification remain pending under separately authorized AWX-CD-001B. Never execute this candidate on existing reference or PKI VMs.
+
 >
-> Historical reference PASS evidence remains unchanged: use the [A.3 archived guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/3a02314eb5d18762c95ff6a12d9100ade8f1381f/documentation/installation/AWX-Ubuntu-Installation-Preparation-Guide.md) for A.3 partial installations, the [A.2 archived guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/a303ba5a9c0c319ad8f9abe7db7da3c2d6fb8094/documentation/installation/AWX-Ubuntu-Installation-Preparation-Guide.md) for A.2 partial installations or [earlier reference guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/62ef54b0ef8d6b52b84046eea18192e274182fbe/documentation/installation/AWX-Ubuntu-Installation-Preparation-Guide.md) for their original compatible evidence. Never mix revision sets; do not run fresh-install procedures on the reference AWX or PKI VMs.
 
 This guide contains the executable preparation procedures for [Section 4 of the AWX Installation Runbook](AWX-Installation-Runbook.md#4-prepare-ubuntu-installation-artifacts-awx-002). Complete the applicable preparation and verification activities before creating the virtual machine. The Ubuntu Installation ISO remains unmodified; the Seed ISO is generated automatically. Supporting technical explanations may be read as needed. The existing Git for Windows reuse path and conditional authenticated Git installation or upgrade procedures are documented; the new-host/upgrade branches require native Windows qualification.
 
@@ -38,7 +37,6 @@ Read [AWX-001.8.0 — Installation objective, architecture and parameter overvie
 
 **Expected outcome:** Understand the purpose, creation and attachment of each ISO, the distinction between Hyper-V virtual hardware and Ubuntu installation settings, and the need to protect machine-specific configuration. Continue to AWX-002.2 when its instructions are available. No formal customer acceptance or script is required.
 
-**Navigation:** [Installation roadmap](AWX-Installation-Runbook.md#21-installation-activities) · [Return to AWX-002 activity list](AWX-Installation-Runbook.md#43-installation-preparation-activities) · [Next after applicable checks: AWX-002.2](#awx-0022--establish-installation-prerequisites-and-tools)
 
 
 
@@ -299,11 +297,11 @@ Executable acquisition and verification procedures are provided in AWX-002.4 and
 
 ##### A. Purpose and execution target
 
-Verify the native Windows software capabilities required to acquire, authenticate and prepare Ubuntu installation media and discover existing Git for Windows candidates. Execute on the intended physical Windows Hyper-V host, not inside a VM or on an unrelated workstation. This is read-only capability verification: no software installation, persistent Windows configuration changes, ISO generation or VM provisioning. The caller and invocation download temporary script files for local execution and evidence.
+Verify the native Windows software capabilities required to acquire, authenticate and prepare Ubuntu installation media and discover existing Git for Windows candidates. Execute on the intended physical Windows Hyper-V host, not inside a VM or on an unrelated workstation. This is read-only capability verification: no software installation, persistent Windows configuration changes, ISO generation or VM provisioning. The launcher and invocation verify authenticated local script files.
 
 ##### B. Prerequisites and execution environment
 
-Complete applicable AWX-001 host preparation and AWX-002.2.1. Have an administrative Windows account and HTTPS access to the published GitHub scripts. Git itself is not required to retrieve the scripts. Use 64-bit Windows PowerShell 5.1 Desktop. Later PowerShell compatibility testing is deferred until AWX implementation is complete; this is not a finding of incompatibility.
+Complete applicable AWX-001 host preparation and AWX-002.2.1. Have an administrative Windows account and the authenticated local bundle. Git itself is not required to execute this verification. Use 64-bit Windows PowerShell 5.1 Desktop. Later PowerShell compatibility testing is deferred until AWX implementation is complete; this is not a finding of incompatibility.
 
 Open Start, search for Windows PowerShell (not Windows PowerShell (x86) or PowerShell 7), right-click, select Run as administrator and approve UAC if displayed. Keep the window open.
 
@@ -318,70 +316,19 @@ Expect PSVersion 5.1.x, PSEdition Desktop and True for the 64-bit process check.
 
 ###### B.1 Execution environment, working directory and file destinations
 
-| Requirement | Required value or behavior |
-|---|---|
-| Execution host | Intended physical Windows Hyper-V host |
-| Execution shell | Windows PowerShell 5.1 Desktop, 64-bit |
-| Execution privileges | Run as administrator |
-| Working directory | Any directory; no change of directory required |
-| Local Git repository | Not required |
-| Git for Windows | Not required to execute this verification procedure |
-| Download destination | Current execution account's Windows temporary directory, $env:TEMP |
-| Local permissions | Read and write temporary script files and execute them subject to Windows execution policy |
-| Downloaded script retention | Retained locally for verification and troubleshooting |
+Run the displayed commands from the authenticated bundle root in elevated 64-bit Windows PowerShell 5.1. The launcher resolves files relative to its own location. No GitHub account, local clone, or internal download is required. External dependencies still require their approved official sources.
 
-The default elevated PowerShell prompt, for example `PS C:\WINDOWS\system32>`, is suitable. Do not navigate to a repository or installation directory solely to execute the customer caller. The caller and invocation construct absolute paths to uniquely named temporary script files and execute those paths.
+###### B.2 Local bundle prerequisites
 
-To display the current working directory and actual temporary directory:
+Authenticate the manifest and launcher as explained in the [installation runbook](AWX-Installation-Runbook.md#local-installation-components). Do not bypass execution policy or TLS checks.
+
+###### B.3 Verify local source (optional read-only inspection)
 
 ```powershell
-Get-Location
-$env:TEMP
+.\Invoke-AWXComponent.ps1 -Activity 'AWX-002.2.2' -InspectSource
 ```
 
-An example temporary directory is `C:\Users\Administrator\AppData\Local\Temp`. The actual location depends on the execution account and environment. The directory must exist and be accessible to that account. Both downloaded paths are printed during execution. Retain downloaded files and execution evidence locally; do not publish machine-specific paths or other private evidence.
-
-###### B.2 GitHub access and authentication requirements
-
-The Secure Headway infrastructure repository is public. The customer caller retrieves scripts directly over HTTPS from GitHub using anonymous public read access. It does not use Git commands, a local clone, or GitHub credentials.
-
-| Access requirement | Required? |
-|---|---|
-| GitHub account or sign-in | No |
-| GitHub password, personal access token or SSH key | No |
-| Repository membership or write permissions | No |
-| Internet connectivity to GitHub | Yes, for the published caller |
-| DNS resolution of required endpoints | Yes |
-| Outbound HTTPS (TCP 443), directly or through an authorized proxy | Yes |
-| Valid TLS certificate trust | Yes |
-
-| Endpoint | Purpose |
-|---|---|
-| github.com | Read the published installation runbook and repository documentation online |
-| raw.githubusercontent.com | Retrieve the pinned invocation and implementation script bytes |
-
-Organizations with restrictive firewalls or proxies may need to authorize access to these endpoints. Follow organizational network and proxy policies; do not disable TLS certificate verification or bypass security controls. An authenticated organizational proxy may require its own credentials, even though GitHub itself does not. If the repository becomes private, this anonymous retrieval design must be revised.
-
-###### B.3 Verify network and anonymous download access
-
-From the same elevated Windows PowerShell window, optionally diagnose direct TCP connectivity:
-
-```powershell
-Test-NetConnection -ComputerName raw.githubusercontent.com -Port 443
-```
-
-Expected result for direct connectivity: `TcpTestSucceeded : True`. This does not prove HTTPS retrieval or file authenticity. A proxy-only environment may permit HTTPS retrieval even if the direct TCP test fails.
-
-Verify actual HTTPS access to the published implementation script without saving or executing it:
-
-```powershell
-$Url = 'https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/b0d2b2f9d61636d36bf270a25877b58b2454cd49/documentation/installation/installation-runbook-scripts/AWX-002.2.2-R01.ps1'
-
-$Response = Invoke-WebRequest -Uri $Url -UseBasicParsing -ErrorAction Stop
-$Response.StatusCode
-```
-
-Expected HTTP status: 200. The response is retrieved into memory; this command does not execute the script or save a script file. A successful response establishes access to that resource, not its integrity or authenticity. The published caller and invocation independently enforce their pinned SHA-256 and syntax checks. If retrieval fails, resolve DNS, firewall, proxy, TLS trust or repository access issues before proceeding. No GitHub credentials are required for the public repository.
+The verified local implementation is displayed without execution. Stop if manifest, path, identity, checksum or syntax verification fails.
 
 ##### C. Obtain and validate parameters
 
@@ -398,7 +345,7 @@ $env:COMPUTERNAME
 
 Example: HYPERV-HOST-01. Alternatively open Settings > System > About and locate Device name. Confirm that the displayed name identifies the intended physical host. Automatic discovery is not independent proof of physical identity. The caller assigns the value automatically; no customer edit is required.
 
-**ExecutionApproved:** The caller sets this to the Boolean value shown below.
+**ExecutionApproved:** The launcher supplies true by default; add `-PrepareOnly` for false. The following illustrates the internal Boolean, not a separate command.
 
 ```powershell
 $ExecutionApproved = $true
@@ -425,106 +372,33 @@ Mandatory failures stop subsequent checks. COM cleanup is independently guarded 
 
 ##### E. Script architecture and immutable release references
 
-The customer executes only the caller below. It retrieves the invocation script, verifies SHA-256 and syntax, and rechecks integrity immediately before execution. The invocation repeats these checks for the implementation and passes ComputerName. ExecutionApproved controls execution at the invocation layer. No separate Git clone or manual script download is required.
+The launcher verifies the local invocation and implementation, including SHA-256 and syntax. It passes the observed computer name and a genuine Boolean execution decision. Add `-PrepareOnly` to validate without executing the capability checks.
 
 ```mermaid
 flowchart TD
-    A[Identify host and open elevated PowerShell] --> B[Customer caller AWX-002.2.2.2]
-    B --> C[Retrieve and verify invocation]
+    A[Identify host and open elevated PowerShell] --> B[Local launcher]
+    B --> C[Resolve and verify local invocation]
     C --> D[Invocation AWX-002.2.2.1]
-    D --> E[Retrieve and verify implementation]
+    D --> E[Resolve and verify local implementation]
     E --> F{Execution enabled?}
     F -->|No| G[Preparation only]
     F -->|Yes| H[Implementation AWX-002.2.2]
     H --> I[Review capability results and Git discovery]
 ```
 
-| Script | Immutable commit | SHA-256 of published bytes |
-|---|---|---|
-| [AWX-002.2.2-R01.ps1](https://github.com/jshealysh/secureheadway-infrastructure/blob/b0d2b2f9d61636d36bf270a25877b58b2454cd49/documentation/installation/installation-runbook-scripts/AWX-002.2.2-R01.ps1) | b0d2b2f9d61636d36bf270a25877b58b2454cd49 | F33B5E58B19383F856E895E7E1AA5417E11BD31BA30A381728834A1780A44D4B |
-| [AWX-002.2.2.1-R01.ps1](https://github.com/jshealysh/secureheadway-infrastructure/blob/e67080244f55ce3ca4b0e4e56cf348af51c1eb00/documentation/installation/installation-runbook-scripts/AWX-002.2.2.1-R01.ps1) | e67080244f55ce3ca4b0e4e56cf348af51c1eb00 | 9950647F797ECAF21779F2735EBC279A759F79C869F5E4471DE023180968A08A |
+| Script | SHA-256 of published bytes |
+|---|---|
+| `AWX-002.2.2-R01.ps1` | `F33B5E58B19383F856E895E7E1AA5417E11BD31BA30A381728834A1780A44D4B` |
+| `AWX-002.2.2.1-R02.ps1` | `994FB7DCC8F682AF03411DB96E093B511A42E052C190C8FC2658FB4A9466960E` |
 
-##### F. AWX-002.2.2.2 R01 — Customer caller
+<a id="f-awx-00222-r01--customer-caller"></a>
 
-Copy the entire block into the elevated Windows PowerShell window. Keep release metadata unchanged. No separate preparation run is required.
+##### F. AWX-002.2.2.2 — Local launcher
+
+Run the local command in elevated Windows PowerShell. No separate preparation run is required.
 
 ```powershell
-& {
-    # AWX-002.2.2.2 R01 - Customer caller for the verified invocation.
-    # Run locally in elevated Windows PowerShell 5.1 on the physical host.
-    $ErrorActionPreference = 'Stop'
-    $status = 'FAIL'
-    Write-Host '=== BEGIN AWX-002.2.2.2 R01 | Windows host ==='
-    try {
-        # 1. Automatically discover the local NetBIOS name; do not edit it.
-        # This is an observation, not independent target proof.
-        $ComputerName = $env:COMPUTERNAME
-        # Read-only procedure: true executes after all checks; false optionally prepares only.
-        $ExecutionApproved = $true
-
-        # 2. Reject wrong target, shell, privilege or invalid approval before download.
-        if ($PSVersionTable.PSEdition -ne 'Desktop' -or
-            $PSVersionTable.PSVersion.Major -ne 5 -or
-            $PSVersionTable.PSVersion.Minor -ne 1 -or
-            -not [Environment]::Is64BitProcess) {
-            throw 'Use 64-bit Windows PowerShell 5.1.'
-        }
-        $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
-        $principal = New-Object Security.Principal.WindowsPrincipal($identity)
-        if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
-            throw 'Elevated PowerShell required.'
-        }
-        if ([string]::IsNullOrWhiteSpace($ComputerName) -or
-            $ComputerName -ne $env:COMPUTERNAME) {
-            throw 'Missing or inconsistent observed NetBIOS name.'
-        }
-        if ($ExecutionApproved -isnot [bool]) { throw 'ExecutionApproved must be Boolean.' }
-
-        # 3. RELEASE METADATA - fixed values; never substitute a moving branch.
-        $SourceCommit = 'e67080244f55ce3ca4b0e4e56cf348af51c1eb00'
-        $RelativePath = 'documentation/installation/installation-runbook-scripts/AWX-002.2.2.1-R01.ps1'
-        $ExpectedSHA256 = '9950647F797ECAF21779F2735EBC279A759F79C869F5E4471DE023180968A08A'
-        $Url = "https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/$SourceCommit/$RelativePath"
-
-        # 4. Download exact bytes to a unique temporary file, without editing.
-        $InvocationPath = Join-Path $env:TEMP (
-            'AWX-002.2.2.1-R01-' + [guid]::NewGuid().ToString() + '.ps1'
-        )
-        Invoke-WebRequest -Uri $Url -OutFile $InvocationPath -UseBasicParsing
-        Write-Host "Invocation commit: $SourceCommit"
-        Write-Host "Invocation source: $RelativePath"
-        Write-Host "Invocation local path: $InvocationPath"
-        $actual = (Get-FileHash -LiteralPath $InvocationPath -Algorithm SHA256).Hash
-        Write-Host "Invocation SHA256: $actual"
-        if ($actual -ne $ExpectedSHA256) { throw 'Invocation checksum mismatch.' }
-
-        # 5. Parse without executing; reject any syntax errors.
-        $tokens = $null
-        $errors = $null
-        $null = [System.Management.Automation.Language.Parser]::ParseFile(
-            $InvocationPath, [ref]$tokens, [ref]$errors
-        )
-        if ($null -ne $errors -and $errors.Count -gt 0) {
-            $errors | Out-Host
-            throw 'Invocation syntax validation failed.'
-        }
-        Write-Host 'Invocation integrity and syntax: PASS'
-
-        # 6. Recheck immediately before invocation and pass both values explicitly.
-        # The child performs its own executable integrity and approval checks.
-        # Do not bypass execution policy; retain files for private evidence.
-        if ((Get-FileHash -LiteralPath $InvocationPath -Algorithm SHA256).Hash -ne $ExpectedSHA256) {
-            throw 'Pre-invocation checksum mismatch.'
-        }
-        Write-Host "Observed NetBIOS name: $ComputerName"
-        Write-Host "Execution approved: $ExecutionApproved"
-        & $InvocationPath -ComputerName $ComputerName -ExecutionApproved $ExecutionApproved
-        if ($ExecutionApproved) { $status = 'EXECUTION PASS' }
-        else { $status = 'PREPARATION PASS' }
-    } finally {
-        Write-Host "=== END AWX-002.2.2.2 R01 | Windows host | $status ==="
-    }
-}
+.\Invoke-AWXComponent.ps1 -Activity 'AWX-002.2.2'
 ```
 
 ##### G. Expected results and evidence
@@ -561,7 +435,7 @@ Review all ten individual checks, cleanup and all three completion markers. Reta
 | WIN-V09 | Investigate IMAPI filesystem configuration |
 | WIN-V10 | Investigate discovery errors |
 | COM cleanup | Investigate reported resource release errors |
-| Download, hash or parser failure | Stop; verify access and published source; never replace the expected digest with the observed digest |
+| Local file, manifest, hash or parser failure | Stop; verify trusted bundle and expected identity; never replace the expected digest with the observed digest |
 | Execution policy failure | Follow authorized Windows policy procedures; do not bypass policy or automatically unblock scripts |
 
 FAIL and NOT EXECUTED are distinct; later checks may not run after a failure. Do not continue with dependent procedures until mandatory failures are resolved. Git discovery is not exhaustive, and multiple paths can identify the same installation. curl version output does not establish external connectivity. Authenticode availability does not authenticate an installer. IMAPI configuration does not prove successful ISO generation.
@@ -745,11 +619,11 @@ This is an instructional activity; no PowerShell execution is required. Subseque
 | Execution host | Intended physical Windows Hyper-V host |
 | Execution shell | Windows PowerShell 5.1 Desktop x64 |
 | Execution privileges | Administrator |
-| Working directory | Any directory unless explicitly stated otherwise |
-| GitHub account | Not required for public script retrieval |
-| Repository permissions | Anonymous public read |
+| Working directory | Extracted bundle root |
+| GitHub account | Not required |
+| Bundle permissions | Trusted administrators only |
 | Network access | HTTPS to applicable official distribution endpoints |
-| Script download location | $env:TEMP |
+| Script location | Authenticated local bundle |
 | Installer download location | Established during acquisition |
 | Evidence retention | Retain verification results locally |
 
@@ -793,7 +667,7 @@ flowchart TD
 
 ##### D. Execution environment
 
-Use elevated Windows PowerShell 5.1 Desktop x64 on the intended physical Hyper-V host. Public script retrieval uses HTTPS and unique temporary files under $env:TEMP. Retain console results locally. No GitHub account, persistent JSON report or new installation directory is required.
+Use elevated Windows PowerShell 5.1 Desktop x64 on the intended physical Hyper-V host. Use the authenticated local bundle from its root. Retain console results locally. No GitHub account, persistent JSON report or new installation directory is required.
 
 ##### E. Continue
 
@@ -806,7 +680,7 @@ The minimum project-supported version is 2.56.1.2. Earlier versions require upgr
 
 ##### G. Single-script readiness procedure — R02
 
-Use elevated Windows PowerShell 5.1 x64 on the intended physical Hyper-V host. Any working directory is acceptable. HTTPS access to raw.githubusercontent.com and read/write access to $env:TEMP are required. No manual download, GitHub account, separate invocation or preparation exercise. Run only if existing software was installed from a trusted source; otherwise stop and investigate before any separately authorized acquisition. This replaces independent installed-file auditing and vulnerability assessment for this manual prerequisite. Installer authentication remains required for new installation or upgrade.
+Use elevated Windows PowerShell 5.1 x64 on the intended physical Hyper-V host. Run the displayed command from the extracted bundle root. Use the authenticated local installation bundle; no internal download is required. No manual download, GitHub account, separate invocation or preparation exercise. Run only if existing software was installed from a trusted source; otherwise stop and investigate before any separately authorized acquisition. This replaces independent installed-file auditing and vulnerability assessment for this manual prerequisite. Installer authentication remains required for new installation or upgrade.
 
 Copy the entire block below into the console. For normal unique discovery, no selection is needed for the initial readiness check. If multiple candidates exist, or the trusted custom installation is not discovered, set the session variable to its administrator-confirmed local `cmd\git.exe` path before retrying (replace the example with your actual path):
 
@@ -817,38 +691,8 @@ $AWXGitExecutablePath = 'D:\YourGitLocation\cmd\git.exe'
 After READY, set the same variable using the exact path printed by GIT-V02 before AWX-002.4, AWX-002.5 and AWX-002.6–12 (replace the example path above with that output). Record it locally and restore the variable if you open a new console. No new persistent configuration file or repeated entry is needed. If a later path differs, stop and re-establish trusted READY before continuing. This prevents an already verified distribution being silently replaced by a different discovery candidate.
 
 ```powershell
-& {
-    # Run on the physical Hyper-V host in elevated Windows PowerShell 5.1 x64.
-    $ErrorActionPreference = 'Stop'
-    if ($PSVersionTable.PSEdition -ne 'Desktop' -or
-        $PSVersionTable.PSVersion.Major -ne 5 -or
-        $PSVersionTable.PSVersion.Minor -ne 1 -or
-        -not [Environment]::Is64BitProcess) { throw 'Use Windows PowerShell 5.1 x64.' }
-    $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
-    try {
-        $principal = New-Object Security.Principal.WindowsPrincipal($identity)
-        if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw 'Elevation required.' }
-    } finally { $identity.Dispose() }
-    # Fixed release references; do not change the expected checksum.
-    $Commit = '9c376380d9b4927431416f4a68b2570819e9adfa'
-    $ExpectedSHA256 = 'F35282BA34F6007486B24469B1C046AAD9855C2C1467107624C9A79CA8368C32'
-    $RelativePath = 'documentation/installation/installation-runbook-scripts/AWX-002.2.3.2-R02.ps1'
-    $Url = "https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/$Commit/$RelativePath"
-    # Download exact bytes to a unique temporary file.
-    $ScriptPath = Join-Path $env:TEMP ('AWX-002.2.3.2-R02-' + [guid]::NewGuid().ToString() + '.ps1')
-    Invoke-WebRequest -Uri $Url -OutFile $ScriptPath -UseBasicParsing
-    if ((Get-FileHash -LiteralPath $ScriptPath -Algorithm SHA256).Hash -ne $ExpectedSHA256) { throw 'Checksum mismatch.' }
-    # Parse before execution; never bypass execution policy.
-    $tokens = $null
-    $errors = $null
-    $null = [System.Management.Automation.Language.Parser]::ParseFile($ScriptPath,[ref]$tokens,[ref]$errors)
-    if ($null -ne $errors -and $errors.Count -gt 0) { $errors | Out-Host; throw 'Syntax validation failed.' }
-    if ((Get-FileHash -LiteralPath $ScriptPath -Algorithm SHA256).Hash -ne $ExpectedSHA256) { throw 'Pre-execution checksum mismatch.' }
-    Write-Host 'Script integrity and syntax: PASS'
-    # No separate invocation script or preparation mode.
-    $GitSelection = Get-Variable -Name AWXGitExecutablePath -ValueOnly -ErrorAction SilentlyContinue
-    & $ScriptPath -GitExecutablePath ([string]$GitSelection)
-}
+$GitSelection = Get-Variable -Name AWXGitExecutablePath -ValueOnly -ErrorAction SilentlyContinue
+.\Invoke-AWXComponent.ps1 -Activity 'AWX-002.2.3.2' -GitExecutablePath ([string]$GitSelection)
 ```
 
 Retain BEGIN/END output locally. READY means minimum version and utility startup probes, SHA512 crypt output format and path conversion passed. Full Ubuntu signature verification occurs later. INSTALLATION REQUIRED means no conventional candidate found; confirm no custom installation before installing. UPGRADE REQUIRED means below minimum. VERIFICATION FAILED means stop and investigate. If retrieval, checksum, syntax or execution policy fails, stop; do not bypass controls. No installation or upgrade is performed by this script. R01 preparation evidence is historical only.
@@ -966,13 +810,12 @@ An existing R02 READY result satisfies this prerequisite activity; do not repeat
 
 Reuse the successful Windows capability results from AWX-002.2.2 (PRE-001–005 and PRE-012) and Git readiness results from AWX-002.2.3.2 (PRE-006–011). If both procedures passed and Git reports READY, proceed directly to AWX-002.3 — Establish the installation directory structure. Otherwise resolve the reported issue before proceeding. No additional script, repeated tests or formal customer acceptance required. Actual ISO authentication and seed creation remain later tasks.
 
-**Navigation:** [Installation roadmap](AWX-Installation-Runbook.md#21-installation-activities) · [Return to AWX-002 activity list](AWX-Installation-Runbook.md#43-installation-preparation-activities) · [Next after applicable checks: AWX-002.3](#awx-0023--establish-the-installation-directory-structure)
 
 
 
 ### AWX-002.3 — Establish the installation directory structure
 
-Use elevated Windows PowerShell 5.1 x64 on the physical Hyper-V host. The inline invocation downloads the pinned implementation to a unique temporary file, verifies SHA256 and syntax, then executes it. No script edits required.
+Use elevated Windows PowerShell 5.1 x64 on the physical Hyper-V host. The local launcher verifies approved component identity, SHA-256 and syntax, then executes the verified component. No script edits required.
 
 #### Installation environment and continuation
 
@@ -1024,37 +867,7 @@ Get-VM | Select-Object Name,State
 Copy the entire block below. Enter the requested values; invalid interactive values are retried. Enter Q to cancel (uppercase Q for VM name). Review paths and enter Y to authorize directory/configuration creation. Any other confirmation cancels. Explicit parameters are supported by the implementation but confirmation remains interactive.
 
 ```powershell
-& {
-    # Run on the physical Hyper-V host in elevated Windows PowerShell 5.1 x64.
-    $ErrorActionPreference = 'Stop'
-    if ($PSVersionTable.PSEdition -ne 'Desktop' -or
-        $PSVersionTable.PSVersion.Major -ne 5 -or
-        $PSVersionTable.PSVersion.Minor -ne 1 -or
-        -not [Environment]::Is64BitProcess) { throw 'Use Windows PowerShell 5.1 x64.' }
-    $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
-    try {
-        $principal = New-Object Security.Principal.WindowsPrincipal($identity)
-        if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw 'Elevation required.' }
-    } finally { $identity.Dispose() }
-    # Fixed release references; do not change the expected checksum.
-    $Commit = '8c84c735218ff05fc6f408694326521c1a00d29b'
-    $ExpectedSHA256 = 'E78C6AC8FA5F045767172AD707F5C1D4793BFBF2C59581309DA62AD1439976C6'
-    $RelativePath = 'documentation/installation/installation-runbook-scripts/AWX-002.3-R02.ps1'
-    $Url = "https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/$Commit/$RelativePath"
-    # Download exact bytes to a unique temporary file.
-    $ScriptPath = Join-Path $env:TEMP ('AWX-002.3-R02-' + [guid]::NewGuid().ToString() + '.ps1')
-    Invoke-WebRequest -Uri $Url -OutFile $ScriptPath -UseBasicParsing
-    if ((Get-FileHash -LiteralPath $ScriptPath -Algorithm SHA256).Hash -ne $ExpectedSHA256) { throw 'Checksum mismatch.' }
-    # Parse before execution; never bypass execution policy.
-    $tokens = $null
-    $errors = $null
-    $null = [System.Management.Automation.Language.Parser]::ParseFile($ScriptPath,[ref]$tokens,[ref]$errors)
-    if ($null -ne $errors -and $errors.Count -gt 0) { $errors | Out-Host; throw 'Syntax validation failed.' }
-    if ((Get-FileHash -LiteralPath $ScriptPath -Algorithm SHA256).Hash -ne $ExpectedSHA256) { throw 'Pre-execution checksum mismatch.' }
-    Write-Host 'Script integrity and syntax: PASS'
-    # No separate invocation script or preparation mode.
-    & $ScriptPath
-}
+.\Invoke-AWXComponent.ps1 -Activity 'AWX-002.3'
 ```
 
 #### Expected results
@@ -1081,7 +894,6 @@ Write-Host 'User pointer and configuration existence: PASS'
 
 Process scope may already be populated by the new shell's parent or may be absent; neither alone is a failure. User scope must contain the expected path. This read-only test checks persistence and file existence, not full configuration authentication. Subsequent activities perform full validation. If environment persistence fails after directory creation, inspect the reported pointers and rerun R02; no automatic deletion or rollback. R01 remains historical accepted evidence; R02 runtime and fresh-shell persistence accepted on the demonstrated host; subsequent recovery validation pending.
 
-**Navigation:** [Installation roadmap](AWX-Installation-Runbook.md#21-installation-activities) · [Return to AWX-002 activity list](AWX-Installation-Runbook.md#43-installation-preparation-activities) · [Next after applicable checks: AWX-002.4](#awx-0024--acquire-and-authenticate-ubuntu-release-trust-artifacts)
 
 
 
@@ -1094,46 +906,14 @@ Review the active configuration, official HTTPS sources and destinations. Confir
 #### Execution
 
 ```powershell
-& {
-    # Run on the physical Hyper-V host in elevated Windows PowerShell 5.1 x64.
-    $ErrorActionPreference = 'Stop'
-    if ($PSVersionTable.PSEdition -ne 'Desktop' -or
-        $PSVersionTable.PSVersion.Major -ne 5 -or
-        $PSVersionTable.PSVersion.Minor -ne 1 -or
-        -not [Environment]::Is64BitProcess) { throw 'Use Windows PowerShell 5.1 x64.' }
-    $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
-    try {
-        $principal = New-Object Security.Principal.WindowsPrincipal($identity)
-        if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw 'Elevation required.' }
-    } finally { $identity.Dispose() }
-    # Fixed release references; do not change the expected checksum.
-    $Commit = '9a98ecd5cc529a0f52e7e3ae6798a39f9b816728'
-    $ExpectedSHA256 = 'FD374F368DDAE531E6D4F282F6130D51A70E0C1270D48E47E3489479571B368C'
-    $RelativePath = 'documentation/installation/installation-runbook-scripts/AWX-002.4-R02.ps1'
-    $Url = "https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/$Commit/$RelativePath"
-    # Download exact bytes to a unique temporary file.
-    $ScriptPath = Join-Path $env:TEMP ('AWX-002.4-R02-' + [guid]::NewGuid().ToString() + '.ps1')
-    Invoke-WebRequest -Uri $Url -OutFile $ScriptPath -UseBasicParsing
-    if ((Get-FileHash -LiteralPath $ScriptPath -Algorithm SHA256).Hash -ne $ExpectedSHA256) { throw 'Checksum mismatch.' }
-    # Parse before execution; never bypass execution policy.
-    $tokens = $null
-    $errors = $null
-    $null = [System.Management.Automation.Language.Parser]::ParseFile($ScriptPath,[ref]$tokens,[ref]$errors)
-    if ($null -ne $errors -and $errors.Count -gt 0) { $errors | Out-Host; throw 'Syntax validation failed.' }
-    if ((Get-FileHash -LiteralPath $ScriptPath -Algorithm SHA256).Hash -ne $ExpectedSHA256) { throw 'Pre-execution checksum mismatch.' }
-    Write-Host 'Script integrity and syntax: PASS'
-    # No separate invocation script or preparation mode.
-    $GitSelection = Get-Variable -Name AWXGitExecutablePath -ValueOnly -ErrorAction SilentlyContinue
-    if (-not $GitSelection) { throw 'Set AWXGitExecutablePath to the prior R02 READY path first.' }
-    & $ScriptPath -GitExecutablePath ([string]$GitSelection)
-}
+$GitSelection = Get-Variable -Name AWXGitExecutablePath -ValueOnly -ErrorAction SilentlyContinue
+.\Invoke-AWXComponent.ps1 -Activity 'AWX-002.4' -GitExecutablePath ([string]$GitSelection)
 ```
 
 #### Expected results
 
 TRUST-V01 configuration, V02 directories, V03 tools, V04 keyring, V05 manifest, V06 signature, V07 approved key, V08 authentication, V09 signing identity, V10 exact ISO checksum, V11 evidence, V12 temporary cleanup: all PASS. Three trust files in Ubuntu/24.04.5/Trust and UbuntuTrustVerification.json in Ubuntu/24.04.5/Verification. Environment pointers reported and retained. Final marker: `=== END AWX-002.4 R02 | PASS ===`. Retain console output locally. AWX-002.5 must revalidate actual trust artifacts, not merely trust JSON. No VM or ISO creation. Historical R01 normal-path acceptance remains; R02 Windows syntax/runtime and negative-path qualification pending.
 
-**Navigation:** [Installation roadmap](AWX-Installation-Runbook.md#21-installation-activities) · [Return to AWX-002 activity list](AWX-Installation-Runbook.md#43-installation-preparation-activities) · [Next after applicable checks: AWX-002.5](#awx-0025--download-and-verify-the-original-ubuntu-iso)
 
 
 
@@ -1146,46 +926,14 @@ The R02 scripts require both authenticated signed metadata and the already appro
 #### Execution
 
 ```powershell
-& {
-    # Run on the physical Hyper-V host in elevated Windows PowerShell 5.1 x64.
-    $ErrorActionPreference = 'Stop'
-    if ($PSVersionTable.PSEdition -ne 'Desktop' -or
-        $PSVersionTable.PSVersion.Major -ne 5 -or
-        $PSVersionTable.PSVersion.Minor -ne 1 -or
-        -not [Environment]::Is64BitProcess) { throw 'Use Windows PowerShell 5.1 x64.' }
-    $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
-    try {
-        $principal = New-Object Security.Principal.WindowsPrincipal($identity)
-        if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw 'Elevation required.' }
-    } finally { $identity.Dispose() }
-    # Fixed release references; do not change the expected checksum.
-    $Commit = '9a98ecd5cc529a0f52e7e3ae6798a39f9b816728'
-    $ExpectedSHA256 = '83D73C937EE46F1F1EEAE228FAD29A7AA24313417BC6B882FCF67DA7F8BDE850'
-    $RelativePath = 'documentation/installation/installation-runbook-scripts/AWX-002.5-R02.ps1'
-    $Url = "https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/$Commit/$RelativePath"
-    # Download exact bytes to a unique temporary file.
-    $ScriptPath = Join-Path $env:TEMP ('AWX-002.5-R02-' + [guid]::NewGuid().ToString() + '.ps1')
-    Invoke-WebRequest -Uri $Url -OutFile $ScriptPath -UseBasicParsing
-    if ((Get-FileHash -LiteralPath $ScriptPath -Algorithm SHA256).Hash -ne $ExpectedSHA256) { throw 'Checksum mismatch.' }
-    # Parse before execution; never bypass execution policy.
-    $tokens = $null
-    $errors = $null
-    $null = [System.Management.Automation.Language.Parser]::ParseFile($ScriptPath,[ref]$tokens,[ref]$errors)
-    if ($null -ne $errors -and $errors.Count -gt 0) { $errors | Out-Host; throw 'Syntax validation failed.' }
-    if ((Get-FileHash -LiteralPath $ScriptPath -Algorithm SHA256).Hash -ne $ExpectedSHA256) { throw 'Pre-execution checksum mismatch.' }
-    Write-Host 'Script integrity and syntax: PASS'
-    # No separate invocation script or preparation mode.
-    $GitSelection = Get-Variable -Name AWXGitExecutablePath -ValueOnly -ErrorAction SilentlyContinue
-    if (-not $GitSelection) { throw 'Set AWXGitExecutablePath to the prior R02 READY path first.' }
-    & $ScriptPath -GitExecutablePath ([string]$GitSelection)
-}
+$GitSelection = Get-Variable -Name AWXGitExecutablePath -ValueOnly -ErrorAction SilentlyContinue
+.\Invoke-AWXComponent.ps1 -Activity 'AWX-002.5' -GitExecutablePath ([string]$GitSelection)
 ```
 
 #### Expected results
 
 ISO-V01 configuration, V02 directories/tools, V03 trust artifacts, V04 approved key, V05 signature, V06 signing identity, V07 checksum extraction, V08 trust evidence, V09 storage, V10 existing state, V11 acquisition/reuse, V12 prepromotion hash, V13 permanent hash, V14 evidence, V15 cleanup: all PASS. Permanent ubuntu-24.04.5-live-server-amd64.iso in Ubuntu/24.04.5/Original; UbuntuISOVerification.json in Ubuntu/24.04.5/Verification. No partial or temporary trust snapshot on success. Final marker: `=== END AWX-002.5 R02 | PASS ===`. Retain console output locally. Historical R01 fresh-download acceptance remains; R02 native Windows, resume, reuse, replacement and negative-path qualification pending. Continue to the consolidated AWX-002.6–12 procedure when its instructions are available. Do not create or start the VM yet.
 
-**Navigation:** [Installation roadmap](AWX-Installation-Runbook.md#21-installation-activities) · [Return to AWX-002 activity list](AWX-Installation-Runbook.md#43-installation-preparation-activities) · [Next after applicable checks: AWX-002.6–12](#awx-002612-r11--prepare-installation-artifacts)
 
 
 
@@ -1199,28 +947,11 @@ ISO-V01 configuration, V02 directories/tools, V03 trust artifacts, V04 approved 
 Run in elevated Windows PowerShell 5.1 x64 after AWX-002.1–5. One procedure collects configuration, generates the password hash and NoCloud files, creates and verifies the CIDATA ISO, and records readiness. No VM or VHDX creation. Use the same trusted Git path selected in AWX-002.2; R11 checks candidate layout, fixed local path, static/runtime version and bundled OpenSSL before collecting configuration and retains the exact public password-transport known-answer test. Review saved defaults, available resources, unused paths, external switch, unique IP/MAC and DHCP exclusions. Supply Linux identity, regional settings and SSH method. Key mode requires Ed25519 public key; password must be nonempty, matching, printable ASCII, at most 256 characters. The script lists required storage parents and automatically creates missing directories only after overall configuration confirmation. Use the clickable Select Folder option in a compatible classic Windows PowerShell console, or edit the directory text and press Enter. The native picker can create a folder immediately; cancelling later does not undo that creation. Enter directories separately from VHDX filenames. Existing empty VM directories are accepted; nonempty VM directories and existing disk destinations are rejected. OS and database disks may share a directory but must have distinct filenames. Missing storage parents are created after overall confirmation; empty parents may remain after failure. Do not create VHDX files manually. Confirm replacement when prompted. R11 retains corrected LF transport and requires the public known-answer test. Keep seed and credentials private. Some cross-field, path, MAC and SSH key errors still terminate; stop on failure.
 
 ```powershell
-$ErrorActionPreference = 'Stop'
-$uri = 'https://raw.githubusercontent.com/jshealysh/secureheadway-infrastructure/e44a2fc6994f1d0a042bdbe683e11c9a52a008ef/documentation/installation/installation-runbook-scripts/AWX-002.6-12-R11.ps1'
-$expected = 'B5AA7D001DB3A5C39EC66CED67607077ABC0FA451CA17431251DB94B71C475BB'
-$dir = Join-Path $env:TEMP ('AWX-' + [guid]::NewGuid().ToString('N'))
-New-Item -ItemType Directory -Path $dir | Out-Null
-$file = Join-Path $dir 'install.ps1'
-try {
- Invoke-WebRequest -UseBasicParsing -Uri $uri -OutFile $file
- if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -cne $expected) { throw 'Checksum mismatch.' }
- $tokens=$null; $errors=$null
- $null=[System.Management.Automation.Language.Parser]::ParseFile($file,[ref]$tokens,[ref]$errors)
- if ($errors.Count -gt 0) { $errors | Out-Host; throw 'Syntax validation failed.' }
- if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -cne $expected) { throw 'Pre-execution checksum mismatch.' }
- Write-Host 'Script integrity and syntax: PASS'
- $GitSelection = Get-Variable -Name AWXGitExecutablePath -ValueOnly -ErrorAction SilentlyContinue
- if (-not $GitSelection) { throw 'Set AWXGitExecutablePath to the prior R02 READY path first.' }
- & $file -GitExecutablePath ([string]$GitSelection)
-} finally { Remove-Item -LiteralPath $dir -Recurse -Force }
+$GitSelection = Get-Variable -Name AWXGitExecutablePath -ValueOnly -ErrorAction SilentlyContinue
+.\Invoke-AWXComponent.ps1 -Activity 'AWX-002.6-12' -GitExecutablePath ([string]$GitSelection)
 ```
 
 **Capacity selection:** Enter at least four vCPUs (up to host logical processors). Static startup RAM must be at least 8 GiB; 12 GiB is recommended because assigned memory is not necessarily guest-visible memory. At least 1 GiB additional host RAM reserve is required (8 GiB recommended); the sum must fit actual available RAM. OS VHDX remains 25–65536 GiB with 80 GiB recommended. The database default, configured range and downstream database gates are unchanged. Invalid saved numeric suggestions are explained and removed from the prompt, not silently clamped; enter a valid value or cancel. AWX-003 and AWX-003V verify allocation and actual guest capacity.
 
 Require `PWD-V05: PASS` and `READY_FOR_INSTALLATION` (readiness R11) before continuing. Actual installer acceptance is verified in AWX-003.
 
-**Navigation:** [Installation roadmap](AWX-Installation-Runbook.md#21-installation-activities) · [Return to AWX-002 activity list](AWX-Installation-Runbook.md#43-installation-preparation-activities) · [Previous: AWX-001](AWX-Installation-Runbook.md#3-prepare-the-hyper-v-host-awx-001) · [Next after PASS: AWX-003](AWX-Installation-Runbook.md#5-create-and-install-the-ubuntu-virtual-machine-awx-003)
