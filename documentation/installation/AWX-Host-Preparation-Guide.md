@@ -1,6 +1,6 @@
 # Secure Headway — AWX Host Preparation Guide
 
-Use the authenticated local installation bundle and matching evidence revisions. Do not run fresh-install procedures on existing reference or PKI VMs. Stop on FAIL or REVIEW REQUIRED. See the [local execution instructions](AWX-Installation-Runbook.md#local-installation-components) before running commands.
+Use the authenticated local installation source and matching evidence revisions. Do not run fresh-install procedures on existing reference or PKI VMs. Stop on FAIL or REVIEW REQUIRED. See the [local execution instructions](AWX-Installation-Runbook.md#local-installation-components) before running commands.
 
 Use this guide to prepare a Windows Hyper-V host for a new, dedicated AWX VM.
 
@@ -39,7 +39,7 @@ Verify whether the physical Windows host meets the operating system prerequisite
 
 ### Parameter acquisition and approval
 
-Target: intended physical Windows host, elevated Windows PowerShell 5.1, authenticated local installation bundle. Independently confirm the physical machine using approved inventory and Windows Settings > System > About before running the caller. No existing AWX VM required.
+Target: intended physical Windows host, elevated Windows PowerShell 5.1, authenticated local installation source. Independently confirm the physical machine using approved inventory and Windows Settings > System > About before running the caller. No existing AWX VM required.
 
 | Parameter | Classification | Acquisition and validation |
 |---|---|---|
@@ -95,7 +95,7 @@ Objective: assess reported host hardware health and identify outstanding finding
 
 ### Parameter acquisition and approval
 
-Target: intended physical Windows host, elevated Windows PowerShell 5.1, authenticated local installation bundle. Independently confirm the physical machine using approved inventory and Windows Settings > System > About before running the caller. No existing AWX VM required.
+Target: intended physical Windows host, elevated Windows PowerShell 5.1, authenticated local installation source. Independently confirm the physical machine using approved inventory and Windows Settings > System > About before running the caller. No existing AWX VM required.
 
 | Parameter | Classification | Acquisition and validation |
 |---|---|---|
@@ -156,7 +156,7 @@ Require HOST READINESS: PASS and successful execution markers; otherwise resolve
 
 ## AWX-001.4 R01 — Hardware virtualization verification
 
-Purpose: verify x64 processor, hardware DEP and virtualization prerequisites on the intended physical Windows host. Read-only; no BIOS changes, feature enablement, VM startup or restart. Complete AWX-001.2 and AWX-001.3 first and resolve blocking findings. Independently confirm physical host identity. Elevated Windows PowerShell 5.1, authenticated local installation bundle required. Microsoft reference: https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/host-hardware-requirements.
+Purpose: verify x64 processor, hardware DEP and virtualization prerequisites on the intended physical Windows host. Read-only; no BIOS changes, feature enablement, VM startup or restart. Complete AWX-001.2 and AWX-001.3 first and resolve blocking findings. Independently confirm physical host identity. Elevated Windows PowerShell 5.1, authenticated local installation source required. Microsoft reference: https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/host-hardware-requirements.
 
 Existing active Hyper-V: require enabled full feature, active hypervisor, running vmms and successful local Get-VMHost query. Processor virtualization flags may be masked; report them without claiming independent firmware/SLAT verification. Fresh host: disabled full feature and no active hypervisor; require affirmative firmware virtualization, SLAT and VM monitor extensions on every processor. Both paths require x64 and DEP. Other states stop for manual review (including active hypervisor from VBS without full Hyper-V). No automatic remediation. This is not a guest boot test or overall host readiness acceptance.
 
@@ -196,7 +196,7 @@ This read-only verification does not authorize changes to firmware, features or 
 
 ## AWX-001.5 R01 — Hyper-V installation or verification
 
-Target: intended physical Windows host, elevated Windows PowerShell 5.1. Complete AWX-001.2–4 and resolve blocking findings. Confirm physical identity, authenticated local installation bundle. Purpose: establish installed Hyper-V platform and PowerShell management readiness. Official reference: https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/get-started/install-hyper-v.
+Target: intended physical Windows host, elevated Windows PowerShell 5.1. Complete AWX-001.2–4 and resolve blocking findings. Confirm physical identity, authenticated local installation source. Purpose: establish installed Hyper-V platform and PowerShell management readiness. Official reference: https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/get-started/install-hyper-v.
 
 ### Installation path selection
 
@@ -247,7 +247,7 @@ GUI management client reported but not separately required. Empty VM/switch inve
 
 ## AWX-001.6 R02 — Hyper-V host configuration verification
 
-Target: independently confirmed physical Windows Hyper-V host, elevated Windows PowerShell 5.1. Complete AWX-001.2–5 and resolve blocking findings. authenticated local installation bundle required. Read-only discovery; no creation, changes or restarts. ComputerName is automatically discovered; ExecutionApproved defaults true, false optionally prepares only. Proposed planning values in executable: 4 vCPU, 12 GiB startup RAM, 8 GiB additional host reserve, 80 GiB OS and the existing 40 GiB database planning default. For a complete AWX installation, select at least 100 GiB for the dedicated database disk in AWX-001.8; AWX-006 requires at least 80 GiB available space. The 40 GiB planning default is unchanged. No fixed VM name is required. These are planning values, not final provisioning inputs or evidence of end-to-end capacity; AWX-002 and AWX-003 verify the selected VM name and actual allocated resources.
+Target: independently confirmed physical Windows Hyper-V host, elevated Windows PowerShell 5.1. Complete AWX-001.2–5 and resolve blocking findings. authenticated local installation source required. Read-only discovery; no creation, changes or restarts. ComputerName is automatically discovered; ExecutionApproved defaults true, false optionally prepares only. Proposed planning values in executable: 4 vCPU, 12 GiB startup RAM, 8 GiB additional host reserve, 80 GiB OS and the existing 40 GiB database planning default. For a complete AWX installation, select at least 100 GiB for the dedicated database disk in AWX-001.8; AWX-006 requires at least 80 GiB available space. The 40 GiB planning default is unchanged. No fixed VM name is required. These are planning values, not final provisioning inputs or evidence of end-to-end capacity; AWX-002 and AWX-003 verify the selected VM name and actual allocated resources.
 
 Review default VM/VHD paths and existence, disk/partition/volume mapping, free capacity on each selected volume with overhead, external switch and physical adapter association, MAC allocation range and existing VM adapter MACs, existing VM names and memory/CPU snapshot. Default paths need not be selected; missing defaults require review. Do not pool free space across volumes. A separate virtual disk does not imply separate physical media. Confirm selected storage paths and permissions before provisioning. External switch must exist for this gate; if absent, follow the conditional native creation procedure below before running or rerunning discovery. Adapter status, teaming and actual LAN connectivity require manual review. Local VM MAC inventory does not establish LAN-wide uniqueness; check router reservations and approved inventory before selecting IP/MAC. Startup memory sum is not maximum dynamic memory usage; preserve host overhead and concurrent workload restrictions. No final placement or network identity approval implied by collection PASS.
 
@@ -565,7 +565,7 @@ Optional read-only diagnostic after inventory. The current read-only caller defa
 
 #### Parameter acquisition and approval
 
-Target: intended physical Windows host, elevated Windows PowerShell 5.1, authenticated local installation bundle. Independently confirm the physical machine using approved inventory and Windows Settings > System > About before running the caller. No existing AWX VM required.
+Target: intended physical Windows host, elevated Windows PowerShell 5.1, authenticated local installation source. Independently confirm the physical machine using approved inventory and Windows Settings > System > About before running the caller. No existing AWX VM required.
 
 | Parameter | Classification | Acquisition and validation |
 |---|---|---|

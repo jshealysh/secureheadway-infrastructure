@@ -17,11 +17,11 @@ R03 procedure / R02 utility: encrypted R02 archives bind the approved local smok
 
 **Qualification status:** Source and offline fixtures only. This candidate reuses the normal authoritative AWX-001–007, AWX-008 registry, manifest, storage, HTTPS and readiness checks and AWX-009 restart controls. No actual backup/restore evidence, actual transfer/decryption test, Windows PowerShell parser or K3s execution exists. Do not claim CD-A6-V01–V09 PASS. Scope: isolated development/test source and distinct isolated recovery target. Never delete or shut down the reference.
 
-Use the same authenticated local bundle and matching evidence revisions. Normal mode and recovery share AWX-008 R09 / guest R06 and AWX-009 R07 / guest R03, after AWX-004 R05, AWX-005 R04, AWX-006 R06 and AWX-007 R06. Do not mix evidence revisions.
+Use the same authenticated local installation source (repository or extracted package) and matching evidence revisions. Normal mode and recovery share AWX-008 R09 / guest R06 and AWX-009 R07 / guest R03, after AWX-004 R05, AWX-005 R04, AWX-006 R06 and AWX-007 R06. Do not mix evidence revisions.
 
 ### C1. Obtain verified recovery utility
 
-On the Hyper-V host, from the authenticated local bundle root:
+On the Hyper-V host, from the authenticated local installation root:
 
 ```powershell
 .\Invoke-AWXComponent.ps1 -Activity 'AWX-Recovery' -ValidateOnly

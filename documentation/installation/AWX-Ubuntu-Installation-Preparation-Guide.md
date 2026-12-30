@@ -1,6 +1,6 @@
 # Secure Headway — AWX Ubuntu Installation Preparation Guide
 
-Use the authenticated local installation bundle and matching evidence revisions. Do not run fresh-install procedures on existing reference or PKI VMs. Stop on FAIL or REVIEW REQUIRED. See the [local execution instructions](AWX-Installation-Runbook.md#local-installation-components) before running commands.
+Use the authenticated local installation source and matching evidence revisions. Do not run fresh-install procedures on existing reference or PKI VMs. Stop on FAIL or REVIEW REQUIRED. See the [local execution instructions](AWX-Installation-Runbook.md#local-installation-components) before running commands.
 
 
 >
@@ -301,7 +301,7 @@ Verify the native Windows software capabilities required to acquire, authenticat
 
 ##### B. Prerequisites and execution environment
 
-Complete applicable AWX-001 host preparation and AWX-002.2.1. Have an administrative Windows account and the authenticated local bundle. Git itself is not required to execute this verification. Use 64-bit Windows PowerShell 5.1 Desktop. Later PowerShell compatibility testing is deferred until AWX implementation is complete; this is not a finding of incompatibility.
+Complete applicable AWX-001 host preparation and AWX-002.2.1. Have an administrative Windows account and the authenticated local installation source. Git itself is not required to execute this verification. Use 64-bit Windows PowerShell 5.1 Desktop. Later PowerShell compatibility testing is deferred until AWX implementation is complete; this is not a finding of incompatibility.
 
 Open Start, search for Windows PowerShell (not Windows PowerShell (x86) or PowerShell 7), right-click, select Run as administrator and approve UAC if displayed. Keep the window open.
 
@@ -316,9 +316,9 @@ Expect PSVersion 5.1.x, PSEdition Desktop and True for the 64-bit process check.
 
 ###### B.1 Execution environment, working directory and file destinations
 
-Run the displayed commands from the authenticated bundle root in elevated 64-bit Windows PowerShell 5.1. The launcher resolves files relative to its own location. No GitHub account, local clone, or internal download is required. External dependencies still require their approved official sources.
+Run the displayed commands from the authenticated installation root in elevated 64-bit Windows PowerShell 5.1. The launcher resolves files relative to its own location. No GitHub account, local clone, or internal download is required. External dependencies still require their approved official sources.
 
-###### B.2 Local bundle prerequisites
+###### B.2 Local installation prerequisites
 
 Authenticate the manifest and launcher as explained in the [installation runbook](AWX-Installation-Runbook.md#local-installation-components). Do not bypass execution policy or TLS checks.
 
@@ -435,7 +435,7 @@ Review all ten individual checks, cleanup and all three completion markers. Reta
 | WIN-V09 | Investigate IMAPI filesystem configuration |
 | WIN-V10 | Investigate discovery errors |
 | COM cleanup | Investigate reported resource release errors |
-| Local file, manifest, hash or parser failure | Stop; verify trusted bundle and expected identity; never replace the expected digest with the observed digest |
+| Local file, manifest, hash or parser failure | Stop; verify trusted installation source and expected identity; never replace the expected digest with the observed digest |
 | Execution policy failure | Follow authorized Windows policy procedures; do not bypass policy or automatically unblock scripts |
 
 FAIL and NOT EXECUTED are distinct; later checks may not run after a failure. Do not continue with dependent procedures until mandatory failures are resolved. Git discovery is not exhaustive, and multiple paths can identify the same installation. curl version output does not establish external connectivity. Authenticode availability does not authenticate an installer. IMAPI configuration does not prove successful ISO generation.
@@ -619,9 +619,9 @@ This is an instructional activity; no PowerShell execution is required. Subseque
 | Execution host | Intended physical Windows Hyper-V host |
 | Execution shell | Windows PowerShell 5.1 Desktop x64 |
 | Execution privileges | Administrator |
-| Working directory | Extracted bundle root |
+| Working directory | Local repository or extracted package root |
 | GitHub account | Not required |
-| Bundle permissions | Trusted administrators only |
+| Installation source permissions | Trusted administrators only |
 | Network access | HTTPS to applicable official distribution endpoints |
 | Script location | Authenticated local bundle |
 | Installer download location | Established during acquisition |
@@ -667,7 +667,7 @@ flowchart TD
 
 ##### D. Execution environment
 
-Use elevated Windows PowerShell 5.1 Desktop x64 on the intended physical Hyper-V host. Use the authenticated local bundle from its root. Retain console results locally. No GitHub account, persistent JSON report or new installation directory is required.
+Use elevated Windows PowerShell 5.1 Desktop x64 on the intended physical Hyper-V host. Use the authenticated local installation source from its root. Retain console results locally. No GitHub account, persistent JSON report or new installation directory is required.
 
 ##### E. Continue
 
@@ -680,7 +680,7 @@ The minimum project-supported version is 2.56.1.2. Earlier versions require upgr
 
 ##### G. Single-script readiness procedure — R02
 
-Use elevated Windows PowerShell 5.1 x64 on the intended physical Hyper-V host. Run the displayed command from the extracted bundle root. Use the authenticated local installation bundle; no internal download is required. No manual download, GitHub account, separate invocation or preparation exercise. Run only if existing software was installed from a trusted source; otherwise stop and investigate before any separately authorized acquisition. This replaces independent installed-file auditing and vulnerability assessment for this manual prerequisite. Installer authentication remains required for new installation or upgrade.
+Use elevated Windows PowerShell 5.1 x64 on the intended physical Hyper-V host. Run the displayed command from the installation root. Use the authenticated local installation source; no internal download is required. No manual download, GitHub account, separate invocation or preparation exercise. Run only if existing software was installed from a trusted source; otherwise stop and investigate before any separately authorized acquisition. This replaces independent installed-file auditing and vulnerability assessment for this manual prerequisite. Installer authentication remains required for new installation or upgrade.
 
 Copy the entire block below into the console. For normal unique discovery, no selection is needed for the initial readiness check. If multiple candidates exist, or the trusted custom installation is not discovered, set the session variable to its administrator-confirmed local `cmd\git.exe` path before retrying (replace the example with your actual path):
 

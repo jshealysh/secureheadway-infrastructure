@@ -1,6 +1,6 @@
 # AWX Operator Installation Guide
 
-Use the authenticated local installation bundle and matching evidence revisions. Do not run fresh-install procedures on existing reference or PKI VMs. Stop on FAIL or REVIEW REQUIRED. See the [local execution instructions](AWX-Installation-Runbook.md#local-installation-components) before running commands.
+Use the authenticated local installation source and matching evidence revisions. Do not run fresh-install procedures on existing reference or PKI VMs. Stop on FAIL or REVIEW REQUIRED. See the [local execution instructions](AWX-Installation-Runbook.md#local-installation-components) before running commands.
 
 
 >
@@ -50,7 +50,7 @@ The pinned [manager proxy patch](https://github.com/ansible/awx-operator/blob/dd
 
 ## 4. Execution approach
 
-One consolidated PowerShell controller and one guest script, resolved from the authenticated local bundle with expected SHA-256 and PowerShell syntax gate. No manual edits to customer scripts. Run once per activity from the physical Hyper-V host with elevated Windows PowerShell 5.1 x64, using the existing verified SSH trust and native authentication prompts. Read-only procedures execute after automated checks; separate authorization before acquisitions, filesystem/cluster changes and restarts.
+One consolidated PowerShell controller and one guest script, resolved from the authenticated local installation source with expected SHA-256 and PowerShell syntax gate. No manual edits to customer scripts. Run once per activity from the physical Hyper-V host with elevated Windows PowerShell 5.1 x64, using the existing verified SSH trust and native authentication prompts. Read-only procedures execute after automated checks; separate authorization before acquisitions, filesystem/cluster changes and restarts.
 
 Use the configuration and local evidence from AWX-006; do not hard-code a customer's VM name, IP, credentials or identifiers. Match the new boot, node and PV identity, K3s embedded executable digest, 100 GiB or approved larger database disk with 80 GiB PV, storage startup guard, mount identity, Kubernetes readiness, and evidence lineage. Preserve all other VMs/clusters. Use root-controlled artifact storage, explicit local kubeconfig and namespace on every operation. Fail on existing conflicting resources, unexpected namespace objects, manifests, images, missing dependencies or stale evidence. Do not automatically delete resources, replay interrupted mutations or bypass verification.
 

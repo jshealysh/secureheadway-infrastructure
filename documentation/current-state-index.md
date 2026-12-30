@@ -1,6 +1,8 @@
 # Current Checkpoint File Index
 
-> **Current AWX qualification checkpoint — local smoke source:** authoritative local-resolution launcher R02; AWX-008 R09 / guest R06, AWX-009 R07 / guest R03, AWX-010 R02, AWX-011/012 R03 / guest R02, recovery runbook R03 / utility R02. Earlier records below are historical. Native Windows and isolated clean installation, smoke and recovery qualification remain pending. No client distribution package until qualification. See [local qualification procedure](AWX-Client-Distribution/AWX-Local-Qualification-R01.md).
+> **Current AWX qualification checkpoint — direct local repository execution:** launcher R03 and root ReleaseManifest.json use the same component closure and exact-byte checks for the local repository or an extracted package. No installation staging required on the Hyper-V host. AWX-001 through AWX-012, smoke playbook and recovery executable revisions are unchanged. Native Windows and isolated installation, smoke and recovery qualification remain pending. See [local qualification R02](AWX-Client-Distribution/AWX-Local-Qualification-R02.md). No customer package until qualification.
+
+> **Previous AWX qualification checkpoint — local smoke source:** authoritative local-resolution launcher R02; AWX-008 R09 / guest R06, AWX-009 R07 / guest R03, AWX-010 R02, AWX-011/012 R03 / guest R02, recovery runbook R03 / utility R02. Earlier records below are historical. Native Windows and isolated clean installation, smoke and recovery qualification remain pending. No client distribution package until qualification. See [local qualification procedure](AWX-Client-Distribution/AWX-Local-Qualification-R01.md).
 
 > **Active PKI continuation:** [PKI-001 planning completion and continuation (2026-12-27)](#2026-12-27--pki-001-planning-completion-and-continuation). The independent AWX client-distribution planning workstream is tracked separately below; PKI sequencing is unchanged.
 >

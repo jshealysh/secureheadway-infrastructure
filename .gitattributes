@@ -30,3 +30,40 @@
 *.zip binary
 *.pfx binary
 *.p12 binary
+
+# AWX authoritative installation closure: preserve exact approved Git blob bytes.
+/ReleaseManifest.json text eol=lf
+/Invoke-AWXComponent.ps1 text eol=lf
+/ansible/playbooks/awx-smoke-test.yml text eol=lf
+/documentation/installation/hardware-verification-scripts/AWX-001.1.1-R03.ps1 text eol=lf
+/documentation/installation/hardware-verification-scripts/AWX-001.1.1.1-R03.ps1 text eol=lf
+/documentation/installation/installation-runbook-scripts/AWX-001.2-R09.ps1 text eol=lf
+/documentation/installation/installation-runbook-scripts/AWX-001.2.1-R09.ps1 text eol=lf
+/documentation/installation/installation-runbook-scripts/AWX-001.3.3-R07.ps1 text eol=lf
+/documentation/installation/installation-runbook-scripts/AWX-001.3.4-R06.ps1 text eol=lf
+/documentation/installation/installation-runbook-scripts/AWX-001.4-R01.ps1 text eol=lf
+/documentation/installation/installation-runbook-scripts/AWX-001.4.1-R02.ps1 text eol=lf
+/documentation/installation/installation-runbook-scripts/AWX-001.5-R01.ps1 text eol=lf
+/documentation/installation/installation-runbook-scripts/AWX-001.5.1-R02.ps1 text eol=lf
+/documentation/installation/installation-runbook-scripts/AWX-001.6-R02.ps1 text eol=lf
+/documentation/installation/installation-runbook-scripts/AWX-001.6.1-R03.ps1 text eol=lf
+/documentation/installation/installation-runbook-scripts/AWX-002.2.2-R01.ps1 text eol=lf
+/documentation/installation/installation-runbook-scripts/AWX-002.2.2.1-R02.ps1 text eol=lf
+/documentation/installation/installation-runbook-scripts/AWX-002.2.3.2-R02.ps1 text eol=lf
+/documentation/installation/installation-runbook-scripts/AWX-002.3-R02.ps1 text eol=lf
+/documentation/installation/installation-runbook-scripts/AWX-002.4-R02.ps1 text eol=lf
+/documentation/installation/installation-runbook-scripts/AWX-002.5-R02.ps1 text eol=lf
+/documentation/installation/installation-runbook-scripts/AWX-002.6-12-R11.ps1 text eol=lf
+/documentation/installation/installation-runbook-scripts/AWX-003-R09.ps1 text eol=lf
+/documentation/installation/installation-runbook-scripts/AWX-003-Reset-R03.ps1 text eol=lf
+/documentation/installation/installation-runbook-scripts/AWX-003C-R02.ps1 text eol=lf
+/documentation/installation/installation-runbook-scripts/AWX-003V-R08.ps1 text eol=lf
+/documentation/installation/installation-runbook-scripts/AWX-004-R05.ps1 text eol=lf
+/documentation/installation/installation-runbook-scripts/AWX-005-R04.ps1 text eol=lf
+/documentation/installation/installation-runbook-scripts/AWX-006-R06.ps1 text eol=lf
+/documentation/installation/installation-runbook-scripts/AWX-007-R06.ps1 text eol=lf
+/documentation/installation/installation-runbook-scripts/AWX-008-R09.ps1 text eol=lf
+/documentation/installation/installation-runbook-scripts/AWX-009-R07.ps1 text eol=lf
+/documentation/installation/installation-runbook-scripts/AWX-011-012-R03.ps1 text eol=lf
+/documentation/installation/installation-runbook-scripts/AWX-011-Guest-R02.py text eol=lf
+/documentation/installation/installation-runbook-scripts/AWX-Recovery-R02.py text eol=lf

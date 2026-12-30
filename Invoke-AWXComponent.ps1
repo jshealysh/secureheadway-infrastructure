@@ -1,10 +1,11 @@
-# Secure Headway AWX local component launcher R02.
-# Authenticate the package, launcher and manifest independently BEFORE running.
+# Secure Headway AWX local component launcher R03.
+# Authenticate the installation source, launcher and manifest independently BEFORE running.
 [CmdletBinding()]
 param(
     [Parameter(Mandatory=$true)][string]$Activity,
     [string]$ManifestSHA256 = $env:SECUREHEADWAY_AWX_MANIFEST_SHA256,
     [switch]$ValidateOnly,
+    [switch]$ReconcileCheckoutLineEndings,
     [switch]$PrepareOnly,
     [switch]$InspectSource,
     $LookbackDays = 7,
@@ -18,7 +19,7 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $status = 'FAIL'
-Write-Host "=== BEGIN AWX-LOCAL R02 | $Activity ==="
+Write-Host "=== BEGIN AWX-LOCAL R03 | $Activity ==="
 try {
     if ($PSVersionTable.PSEdition -ne 'Desktop' -or $PSVersionTable.PSVersion.Major -ne 5 -or
         $PSVersionTable.PSVersion.Minor -ne 1 -or -not [Environment]::Is64BitProcess) {
@@ -155,6 +156,22 @@ try {
     if ($PSBoundParameters.ContainsKey('ObservationPath') -and $Activity -ne 'AWX-011') { throw 'ObservationPath not applicable.' }
     if ($PSBoundParameters.ContainsKey('VerificationRecord') -and $Activity -ne 'AWX-012') { throw 'VerificationRecord not applicable.' }
     if ($PSBoundParameters.ContainsKey('RecoveryArchiveSHA256') -and $Activity -ne 'AWX-008') { throw 'RecoveryArchiveSHA256 not applicable.' }
+    # The repository and distributed package use the identical root manifest and
+    # dispatch path. Never fall back to a different manifest or derive trust from
+    # Git metadata. The explicit reconciliation mode is not an installation.
+    if ($ReconcileCheckoutLineEndings) {
+        if ($ValidateOnly -or $PrepareOnly -or $InspectSource) {
+            throw 'Checkout reconciliation is a separate, non-installing operation.'
+        }
+        $gitMarker = Get-Item -LiteralPath (Join-Path $root '.git') -Force -ErrorAction Stop
+        if (-not $gitMarker.PSIsContainer -or ($gitMarker.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+            throw 'Checkout reconciliation requires an ordinary local Git working tree.'
+        }
+        $gitHead = Get-Item -LiteralPath (Join-Path $gitMarker.FullName 'HEAD') -Force -ErrorAction Stop
+        if ($gitHead.PSIsContainer -or ($gitHead.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+            throw 'Invalid local Git checkout marker.'
+        }
+    }
     # Verify manifest bytes exactly before parsing. Reject ambiguous or unsupported entries.
     $manifestPath = Resolve-LocalFile 'ReleaseManifest.json'
     $manifestBytes = [IO.File]::ReadAllBytes($manifestPath)
@@ -168,8 +185,26 @@ try {
         $manifest.Files -isnot [array] -or $manifest.Files.Count -lt ($expected.Count + 1)) {
         throw 'Malformed or incomplete release manifest.'
     }
+    function Get-BytesHash([byte[]]$Bytes) {
+        $sha = [Security.Cryptography.SHA256]::Create()
+        try { return [BitConverter]::ToString($sha.ComputeHash($Bytes)).Replace('-','') }
+        finally { $sha.Dispose() }
+    }
+    function Convert-CheckoutLf([byte[]]$Bytes) {
+        # Remove only CR immediately preceding LF; never decode/re-encode text,
+        # alter a BOM, remove any other byte or accept an approximate checksum.
+        $out = New-Object IO.MemoryStream
+        try {
+            for ($i = 0; $i -lt $Bytes.Length; $i++) {
+                if ($Bytes[$i] -eq 13 -and $i + 1 -lt $Bytes.Length -and $Bytes[$i+1] -eq 10) { continue }
+                $out.WriteByte($Bytes[$i])
+            }
+            return ,($out.ToArray())
+        } finally { $out.Dispose() }
+    }
     $verified = @{}
     $declared = @{}
+    $repairs = @{}
     foreach ($entry in $manifest.Files) {
         if ($entry.Path -isnot [string] -or $entry.SHA256 -isnot [string] -or
             $entry.SHA256 -notmatch '\A[0-9A-Fa-f]{64}\z' -or
@@ -187,9 +222,32 @@ try {
             throw "Unexpected release component: $relative"
         }
         $path = Resolve-LocalFile $relative
-        if ((Get-Item -LiteralPath $path -Force).Length -ne $entry.Bytes) { throw "File length mismatch: $relative" }
-        Assert-Hash $path $entry.SHA256
-        if ($relative.EndsWith('.ps1',[StringComparison]::OrdinalIgnoreCase)) { Assert-Syntax $path }
+        $length = (Get-Item -LiteralPath $path -Force).Length
+        $actualHash = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash
+        if ($length -ne $entry.Bytes -or $actualHash -ne $entry.SHA256) {
+            if (-not $ReconcileCheckoutLineEndings) {
+                if ($length -ne $entry.Bytes) { throw "File length mismatch: $relative. For an older Git checkout see the runbook line-ending reconciliation instructions." }
+                throw "SHA-256 mismatch: $relative"
+            }
+            # Only supported manifest-listed text, and never the running launcher.
+            # Bound reads to the maximum possible LF-to-CRLF expansion.
+            if ($relative -ceq 'Invoke-AWXComponent.ps1' -or
+                $relative -cnotmatch '\.(ps1|sh|py|yml|md)\z' -or
+                $length -le $entry.Bytes -or $length -gt (2 * [long]$entry.Bytes)) {
+                throw "Not an eligible checkout line-ending difference: $relative"
+            }
+            $original = [IO.File]::ReadAllBytes($path)
+            if ($original.Length -ne $length -or (Get-BytesHash $original) -ne $actualHash) {
+                throw "File changed during checkout preflight: $relative"
+            }
+            [byte[]]$canonical = Convert-CheckoutLf $original
+            if ($canonical.Length -ne $entry.Bytes -or (Get-BytesHash $canonical) -ne $entry.SHA256) {
+                throw "Not an exact line-ending-only difference: $relative"
+            }
+            $repairs[$relative] = @{OriginalHash=$actualHash; OriginalLength=$length; Bytes=$canonical}
+        } else {
+            if ($relative.EndsWith('.ps1',[StringComparison]::OrdinalIgnoreCase)) { Assert-Syntax $path }
+        }
         $declared[$relative] = $entry.SHA256
         $verified[$relative] = $path
     }
@@ -197,6 +255,83 @@ try {
         if (-not $verified.ContainsKey($relative)) { throw "Required component absent: $relative" }
     }
     if ($verified['Invoke-AWXComponent.ps1'] -ne $PSCommandPath) { throw 'Launcher identity mismatch.' }
+    if ($ReconcileCheckoutLineEndings) {
+        # Verify the Git index before any write. Git is only used for this
+        # explicitly authorized checkout maintenance, never normal dispatch.
+        $git = (Get-Command git.exe -CommandType Application -ErrorAction Stop).Source
+        $gitRoot = @(& $git -C $root rev-parse --show-toplevel)
+        if ($LASTEXITCODE -ne 0 -or $gitRoot.Count -ne 1 -or
+            [IO.Path]::GetFullPath(([string]$gitRoot[0]).Replace('/','\')) -ine $root) {
+            throw 'Git working tree root does not match the installation root.'
+        }
+        function Get-GitBlobHash([byte[]]$Bytes) {
+            $data = New-Object IO.MemoryStream
+            $sha = [Security.Cryptography.SHA1]::Create()
+            try {
+                $header = [Text.Encoding]::ASCII.GetBytes(('blob '+$Bytes.Length+[char]0))
+                $data.Write($header,0,$header.Length)
+                $data.Write($Bytes,0,$Bytes.Length)
+                $data.Position = 0
+                return [BitConverter]::ToString($sha.ComputeHash($data)).Replace('-','').ToLowerInvariant()
+            } finally { $sha.Dispose(); $data.Dispose() }
+        }
+        function Assert-IndexBlob([string]$Relative,[byte[]]$Bytes) {
+            $expectedBlob = Get-GitBlobHash $Bytes
+            $index = @(& $git -C $root ls-files --stage -- $Relative)
+            if ($LASTEXITCODE -ne 0 -or $index.Count -ne 1 -or
+                $index[0] -cnotmatch ('^100(?:644|755) '+$expectedBlob+' 0\t'+[regex]::Escape($Relative)+'$')) {
+                throw "Git index does not contain the exact approved blob: $Relative"
+            }
+        }
+        foreach ($relative in @($repairs.Keys | Sort-Object)) {
+            Assert-IndexBlob $relative $repairs[$relative].Bytes
+        }
+        # No writes until the entire authenticated manifest has passed preflight.
+        # Re-open only the exact eligible existing file without truncating first;
+        # lock it, recheck original bytes, then write its authenticated LF bytes.
+        foreach ($relative in @($repairs.Keys | Sort-Object)) {
+            $path = Resolve-LocalFile $relative
+            $repair = $repairs[$relative]
+            $stream = [IO.File]::Open($path,[IO.FileMode]::Open,[IO.FileAccess]::ReadWrite,[IO.FileShare]::None)
+            try {
+                if ($stream.Length -ne $repair.OriginalLength) { throw "File changed before reconciliation: $relative" }
+                $buffer = New-Object IO.MemoryStream
+                try {
+                    $stream.CopyTo($buffer)
+                    if ((Get-BytesHash ($buffer.ToArray())) -ne $repair.OriginalHash) {
+                        throw "File changed before reconciliation: $relative"
+                    }
+                } finally { $buffer.Dispose() }
+                $stream.Position = 0
+                $stream.Write($repair.Bytes,0,$repair.Bytes.Length)
+                $stream.SetLength($repair.Bytes.Length)
+                $stream.Flush($true)
+            } finally { $stream.Dispose() }
+            Assert-Hash $path $declared[$relative]
+            # Git can retain the old CRLF stat metadata even when the working
+            # bytes now match the index. Restore only this already verified
+            # path from the independently matched index; do not stage changes.
+            Assert-IndexBlob $relative $repair.Bytes
+            & $git -C $root restore --worktree -- $relative
+            if ($LASTEXITCODE -ne 0) { throw "Git checkout refresh failed: $relative" }
+            Assert-Hash (Resolve-LocalFile $relative) $declared[$relative]
+            Write-Host "Reconciled exact checkout line endings: $relative"
+        }
+        # Repeat complete exact-byte and parser validation, including any file
+        # repaired above. Never dispatch a child in reconciliation mode.
+        foreach ($entry in $manifest.Files) {
+            $path = Resolve-LocalFile $entry.Path
+            if ((Get-Item -LiteralPath $path -Force).Length -ne $entry.Bytes) {
+                throw "File length mismatch after reconciliation: $($entry.Path)"
+            }
+            Assert-Hash $path $entry.SHA256
+            if ($entry.Path.EndsWith('.ps1',[StringComparison]::OrdinalIgnoreCase)) { Assert-Syntax $path }
+        }
+        Assert-Hash $manifestPath $ManifestSHA256
+        Write-Host "Checkout files reconciled: $($repairs.Count); component closure and syntax: PASS"
+        $status = 'RECONCILIATION PASS - NO INSTALLATION EXECUTION'
+        return
+    }
     $selected = @($activities[$Activity])
     foreach ($relative in $selected) {
         $path = Resolve-LocalFile $relative
@@ -245,5 +380,5 @@ try {
     # Child readiness and result markers remain authoritative; never infer readiness.
     $status = 'DISPATCH COMPLETE - REVIEW CHILD RESULT'
 } finally {
-    Write-Host "=== END AWX-LOCAL R02 | $Activity | $status ==="
+    Write-Host "=== END AWX-LOCAL R03 | $Activity | $status ==="
 }
