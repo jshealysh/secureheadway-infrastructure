@@ -1,10 +1,10 @@
 {
   "Schema": "SecureHeadway-AWX-ReleaseManifest-R01",
-  "ReleaseId": "AWX-LOCAL-QUALIFICATION-20261230-R04",
+  "ReleaseId": "AWX-LOCAL-QUALIFICATION-20261230-R05",
   "Files": [
     {
       "Path": "Invoke-AWXComponent.ps1",
-      "SHA256": "F79626BD986F9D0591A0AEA3A6933F59DE2EBB6FE176FD1183B34CFEDFB6147F",
+      "SHA256": "0B9A45034486CDC481C68F35F26602C7B123A3328EEDBC8DA52D45F447B92F15",
       "Bytes": 29331
     },
     {
@@ -34,8 +34,8 @@
     },
     {
       "Path": "documentation/installation/AWX-Host-Preparation-Guide.md",
-      "SHA256": "109C4D7B7D885A10097EFB270A3B38F72BA4B53F0D76AE3D7A9F96D9F4E0985D",
-      "Bytes": 54983
+      "SHA256": "12417E342FCF93CFB03C36CE504730BBA50F078EB2ECED62084EC87D542744B7",
+      "Bytes": 55118
     },
     {
       "Path": "documentation/installation/AWX-Installation-Runbook.md",
@@ -88,13 +88,13 @@
       "Bytes": 6052
     },
     {
-      "Path": "documentation/installation/hardware-verification-scripts/AWX-001.1.1-R03.ps1",
-      "SHA256": "3B9F109C68545072CD4B6FD771DA7559B206198594AF411AB21D744AF6871AAE",
-      "Bytes": 6333
+      "Path": "documentation/installation/hardware-verification-scripts/AWX-001.1.1-R04.ps1",
+      "SHA256": "697962365D0EFA02AC096704C76633B33250063D76FA68E96A3528A46C2AF18A",
+      "Bytes": 7006
     },
     {
-      "Path": "documentation/installation/hardware-verification-scripts/AWX-001.1.1.1-R03.ps1",
-      "SHA256": "0007FA84ABA80F8868C949474CFE2DFF2A0D319BAF57C7696E62278683479771",
+      "Path": "documentation/installation/hardware-verification-scripts/AWX-001.1.1.1-R04.ps1",
+      "SHA256": "39C2796562EF69425131142EAACE6943E05423757450B9BA539923AF4863212F",
       "Bytes": 5108
     },
     {

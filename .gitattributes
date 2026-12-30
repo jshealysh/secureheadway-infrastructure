@@ -67,3 +67,5 @@
 /documentation/installation/installation-runbook-scripts/AWX-011-012-R03.ps1 text eol=lf
 /documentation/installation/installation-runbook-scripts/AWX-011-Guest-R02.py text eol=lf
 /documentation/installation/installation-runbook-scripts/AWX-Recovery-R02.py text eol=lf
+/documentation/installation/hardware-verification-scripts/AWX-001.1.1-R04.ps1 text eol=lf
+/documentation/installation/hardware-verification-scripts/AWX-001.1.1.1-R04.ps1 text eol=lf

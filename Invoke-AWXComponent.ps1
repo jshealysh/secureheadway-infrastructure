@@ -1,4 +1,4 @@
-# Secure Headway AWX local component launcher R03.
+# Secure Headway AWX local component launcher R04.
 # Authenticate the installation source, launcher and manifest independently BEFORE running.
 [CmdletBinding()]
 param(
@@ -19,7 +19,7 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $status = 'FAIL'
-Write-Host "=== BEGIN AWX-LOCAL R03 | $Activity ==="
+Write-Host "=== BEGIN AWX-LOCAL R04 | $Activity ==="
 try {
     if ($PSVersionTable.PSEdition -ne 'Desktop' -or $PSVersionTable.PSVersion.Major -ne 5 -or
         $PSVersionTable.PSVersion.Minor -ne 1 -or -not [Environment]::Is64BitProcess) {
@@ -76,8 +76,8 @@ try {
     # Approved release identities, generated from exact authoritative source bytes.
     $expected = @{
         'ansible/playbooks/awx-smoke-test.yml' = '16618F2857B92D3CDBC0603BD4BDD2C6707D055892B0791EA42B3B32063669E5'
-        'documentation/installation/hardware-verification-scripts/AWX-001.1.1-R03.ps1' = '3B9F109C68545072CD4B6FD771DA7559B206198594AF411AB21D744AF6871AAE'
-        'documentation/installation/hardware-verification-scripts/AWX-001.1.1.1-R03.ps1' = '0007FA84ABA80F8868C949474CFE2DFF2A0D319BAF57C7696E62278683479771'
+        'documentation/installation/hardware-verification-scripts/AWX-001.1.1-R04.ps1' = '697962365D0EFA02AC096704C76633B33250063D76FA68E96A3528A46C2AF18A'
+        'documentation/installation/hardware-verification-scripts/AWX-001.1.1.1-R04.ps1' = '39C2796562EF69425131142EAACE6943E05423757450B9BA539923AF4863212F'
         'documentation/installation/installation-runbook-scripts/AWX-001.2-R09.ps1' = '2D35AFEBAFD1FA411396493E2630D3076B569D85C90A9A23DF4671769AF3D38E'
         'documentation/installation/installation-runbook-scripts/AWX-001.2.1-R09.ps1' = '0801695B374E482DBDD43BEFD8113E4E976025052350D7BC438A85148E09C247'
         'documentation/installation/installation-runbook-scripts/AWX-001.3.3-R07.ps1' = '9FC92858BBDC6845973C26B464823612200A835D35372558975B097C786243FE'
@@ -116,7 +116,7 @@ try {
         'documentation/installation/installation-runbook-scripts/AWX-Recovery-R02.py' = 'B92E5AFEBAB382E91AD8A8AF674D6BE9DC5D44F524A8ED05383677BF05FF3186'
     }
     $activities = @{
-        'AWX-001.1.1' = @('documentation/installation/hardware-verification-scripts/AWX-001.1.1.1-R03.ps1','documentation/installation/hardware-verification-scripts/AWX-001.1.1-R03.ps1')
+        'AWX-001.1.1' = @('documentation/installation/hardware-verification-scripts/AWX-001.1.1.1-R04.ps1','documentation/installation/hardware-verification-scripts/AWX-001.1.1-R04.ps1')
         'AWX-001.2' = @('documentation/installation/installation-runbook-scripts/AWX-001.2.1-R09.ps1','documentation/installation/installation-runbook-scripts/AWX-001.2-R09.ps1')
         'AWX-001.3' = @('documentation/installation/installation-runbook-scripts/AWX-001.3.3-R07.ps1','documentation/installation/installation-runbook-scripts/AWX-001.3.4-R06.ps1')
         'AWX-001.4' = @('documentation/installation/installation-runbook-scripts/AWX-001.4.1-R02.ps1','documentation/installation/installation-runbook-scripts/AWX-001.4-R01.ps1')
@@ -380,5 +380,5 @@ try {
     # Child readiness and result markers remain authoritative; never infer readiness.
     $status = 'DISPATCH COMPLETE - REVIEW CHILD RESULT'
 } finally {
-    Write-Host "=== END AWX-LOCAL R03 | $Activity | $status ==="
+    Write-Host "=== END AWX-LOCAL R04 | $Activity | $status ==="
 }

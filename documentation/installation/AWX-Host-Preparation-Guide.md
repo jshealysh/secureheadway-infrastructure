@@ -559,9 +559,11 @@ Continue to AWX-002 when required host checks pass, no unresolved blocking hardw
 
 These procedures are read-only and intended for customer use. Confirm the intended physical host and use the current caller; no manual IP or name entry. Review the current applicable inventory results first, or complete [AWX-001.3](#awx-0013--host-hardware-health-verification) if they are unavailable. Use the optional event investigation only when needed. Review Windows edition, virtualization, available memory, disk capacity and reported device health against planned workloads. A running hypervisor can mask firmware capability fields. A collection PASS is not a hardware health certification. Historical events require context; unresolved instability should block dependent installation. Keep actual customer outputs and troubleshooting history private. Do not publish unique device identifiers, event counts or customer-specific incident details.
 
-### AWX-001.1.1 R03 — Hardware event investigation
+<a id="awx-00111-r03--hardware-event-investigation"></a>
 
-Optional read-only diagnostic after inventory. The current read-only caller defaults to execution. Requires System event access and PnpDevice cmdlets. Review event time bounds, PCI identifiers and recurrence; root port identity does not prove downstream cause. No hardware stability certification, changes or restart.
+### AWX-001.1.1 R04 — Hardware event investigation
+
+Optional read-only diagnostic after inventory. The current read-only caller defaults to execution. Requires System event access and PnpDevice cmdlets. Review event time bounds, PCI identifiers and recurrence; a missing or empty device field is reported blank rather than being guessed. Root port identity does not prove downstream cause. No hardware stability certification, changes or restart.
 
 #### Parameter acquisition and approval
 
@@ -579,8 +581,8 @@ To inspect the automatically discovered value manually, use `$env:COMPUTERNAME` 
 
 | File | SHA-256 |
 |---|---|
-| `AWX-001.1.1-R03.ps1` | `3B9F109C68545072CD4B6FD771DA7559B206198594AF411AB21D744AF6871AAE` |
-| `AWX-001.1.1.1-R03.ps1` | `0007FA84ABA80F8868C949474CFE2DFF2A0D319BAF57C7696E62278683479771` |
+| `AWX-001.1.1-R04.ps1` | `697962365D0EFA02AC096704C76633B33250063D76FA68E96A3528A46C2AF18A` |
+| `AWX-001.1.1.1-R04.ps1` | `39C2796562EF69425131142EAACE6943E05423757450B9BA539923AF4863212F` |
 
 Exact local bytes are verified; do not re-save or use older script revisions.
 
@@ -596,7 +598,7 @@ Normal execution is read-only; add `-PrepareOnly` to validate without running th
 
 #### Expected results and verification
 
-Optional preparation: local launcher DISPATCH COMPLETE and invocation BEGIN/END PREPARATION PASS, both digests and syntax checks PASS, executable execution NOT PERFORMED, no AWX-001.1.1 R03 child BEGIN. Default execution: perform all checks; child BEGIN/END PASS, local launcher DISPATCH COMPLETE and invocation EXECUTION PASS. Review actual child outputs; outer markers alone do not establish acceptance. Stop on any failure, unexpected result or unresolved readiness concern. Keep actual outputs, discovered name, approved inputs and execution evidence private. Published revisions, source commits and digests are public metadata. No automatic remediation or execution policy bypass.
+Optional preparation: local launcher DISPATCH COMPLETE and invocation BEGIN/END PREPARATION PASS, both digests and syntax checks PASS, executable execution NOT PERFORMED, no AWX-001.1.1 R04 child BEGIN. Default execution: perform all checks; child BEGIN/END PASS, local launcher DISPATCH COMPLETE and invocation EXECUTION PASS. Review actual child outputs; outer markers alone do not establish acceptance. Stop on any failure, unexpected result or unresolved readiness concern. Keep actual outputs, discovered name, approved inputs and execution evidence private. Published revisions, source commits and digests are public metadata. No automatic remediation or execution policy bypass.
 
 ### Diagnostic acceptance
 
