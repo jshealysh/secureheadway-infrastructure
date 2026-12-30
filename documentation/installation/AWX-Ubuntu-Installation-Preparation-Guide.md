@@ -301,7 +301,7 @@ Verify the native Windows software capabilities required to acquire, authenticat
 
 ##### B. Prerequisites and execution environment
 
-Complete applicable AWX-001 host preparation and AWX-002.2.1. Have an administrative Windows account and the authenticated local installation source. Git itself is not required to execute this verification. Use 64-bit Windows PowerShell 5.1 Desktop. Later PowerShell compatibility testing is deferred until AWX implementation is complete; this is not a finding of incompatibility.
+Complete applicable AWX-001 host preparation and AWX-002.2.1. Have an administrative Windows account and the authenticated local installation source. Git is not required to execute the Windows capability checks from an authenticated distributed package; repository-based installation uses the existing trusted Git checkout for source authentication. Use 64-bit Windows PowerShell 5.1 Desktop. Later PowerShell compatibility testing is deferred until AWX implementation is complete; this is not a finding of incompatibility.
 
 Open Start, search for Windows PowerShell (not Windows PowerShell (x86) or PowerShell 7), right-click, select Run as administrator and approve UAC if displayed. Keep the window open.
 
@@ -320,15 +320,7 @@ Run the displayed commands from the authenticated installation root in elevated 
 
 ###### B.2 Local installation prerequisites
 
-Authenticate the manifest and launcher as explained in the [installation runbook](AWX-Installation-Runbook.md#local-installation-components). Do not bypass execution policy or TLS checks.
-
-###### B.3 Verify local source (optional read-only inspection)
-
-```powershell
-.\Invoke-AWXComponent.ps1 -Activity 'AWX-002.2.2' -InspectSource
-```
-
-The verified local implementation is displayed without execution. Stop if manifest, path, identity, checksum or syntax verification fails.
+Use the trusted local installation source described in the [installation runbook](AWX-Installation-Runbook.md#local-installation-components). The launcher automatically authenticates the source, validates checksums and PowerShell syntax, and stops on any failure. No separate source verification or inspection is required. Do not bypass execution policy or TLS checks.
 
 ##### C. Obtain and validate parameters
 
@@ -395,7 +387,7 @@ flowchart TD
 
 ##### F. AWX-002.2.2.2 — Local launcher
 
-Run the local command in elevated Windows PowerShell. No separate preparation run is required.
+Run the local command below in elevated Windows PowerShell. Source authentication and component validation run automatically before the capability checks. No separate preparation run is required.
 
 ```powershell
 .\Invoke-AWXComponent.ps1 -Activity 'AWX-002.2.2'
@@ -414,11 +406,11 @@ COM cleanup:         PASS
 Git discovery:       CANDIDATE DETECTED - COMPATIBILITY PENDING
 Overall result:      PASS
 === END AWX-002.2.2 R01 | Windows host | PASS ===
-=== END AWX-002.2.2.1 R01 | Windows host | EXECUTION PASS ===
-=== END AWX-002.2.2.2 R01 | Windows host | EXECUTION PASS ===
+=== END AWX-002.2.2.1 R02 | Windows host | EXECUTION PASS ===
+=== END AWX-LOCAL R05 | AWX-002.2.2 | DISPATCH COMPLETE - REVIEW CHILD RESULT ===
 ```
 
-Review all ten individual checks, cleanup and all three completion markers. Retain complete output from the caller BEGIN through its END, including both script hashes, syntax results and any errors, privately. No formal customer acceptance document is required.
+Require `INSTALLATION SOURCE AUTHENTICATION: PASS`, all ten individual checks, successful cleanup, overall capability PASS and all three completion markers. Retain complete output from the launcher BEGIN through its END, including both script hashes, syntax results and any errors, privately. No formal customer acceptance document is required.
 
 ##### H. Troubleshooting and limitations
 

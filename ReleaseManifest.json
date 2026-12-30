@@ -1,6 +1,6 @@
 {
   "Schema": "SecureHeadway-AWX-ReleaseManifest-R01",
-  "ReleaseId": "AWX-LOCAL-QUALIFICATION-20261230-R06",
+  "ReleaseId": "AWX-LOCAL-QUALIFICATION-20261230-R07",
   "Files": [
     {
       "Path": "Invoke-AWXComponent.ps1",
@@ -74,8 +74,8 @@
     },
     {
       "Path": "documentation/installation/AWX-Ubuntu-Installation-Preparation-Guide.md",
-      "SHA256": "B87D50A9BA0886AD4B721FC56CE36829E6C167F6B40B6ED2A01343E1FC96E01C",
-      "Bytes": 64714
+      "SHA256": "F194405CB9C0C2E0D11C9C03A922E8CECCBC5BB39936072A8F7C5DA4FBAD755C",
+      "Bytes": 64954
     },
     {
       "Path": "documentation/installation/AWX-Ubuntu-VM-Installation-Guide.md",
