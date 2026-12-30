@@ -1,11 +1,11 @@
 {
   "Schema": "SecureHeadway-AWX-ReleaseManifest-R01",
-  "ReleaseId": "AWX-LOCAL-QUALIFICATION-20261230-R09",
+  "ReleaseId": "AWX-LOCAL-QUALIFICATION-20261230-R10",
   "Files": [
     {
       "Path": "Invoke-AWXComponent.ps1",
-      "SHA256": "874621A38A5C8F1661D5CEEDF0E84B512907687A045C0258E9D74FAA9BC12123",
-      "Bytes": 57117
+      "SHA256": "26BD0B6E287AF10C27B205B58D8AC341E9404DE35B532EB59EBD8D12F1A85C68",
+      "Bytes": 59501
     },
     {
       "Path": "ansible/playbooks/awx-smoke-test.yml",
@@ -14,8 +14,8 @@
     },
     {
       "Path": "documentation/architecture/AWX-External-Dependencies.md",
-      "SHA256": "88A80CDB923AD2CA938D64FE72D1A1C941012117A01159F60704BC983C9E312B",
-      "Bytes": 11701
+      "SHA256": "CEE81F201E18D8F907EA75140C362622D61A4E55147F233494351CDE3593E808",
+      "Bytes": 11752
     },
     {
       "Path": "documentation/installation/AWX-Application-Installation-Guide.md",
@@ -39,8 +39,8 @@
     },
     {
       "Path": "documentation/installation/AWX-Installation-Runbook.md",
-      "SHA256": "538A54586E74DDB98F40C905EC83CB205BFDF42C1887DDDB469D93A08136F03D",
-      "Bytes": 86999
+      "SHA256": "54E31E46ED6C83F0643E1619DD9C7454704514D0E32D032FBA19CFE1E2AD8D88",
+      "Bytes": 87026
     },
     {
       "Path": "documentation/installation/AWX-K3s-Installation-Guide.md",
@@ -74,8 +74,8 @@
     },
     {
       "Path": "documentation/installation/AWX-Ubuntu-Installation-Preparation-Guide.md",
-      "SHA256": "6FD60DDC3A23F2DBEFCBE0862D1459F545EAA68C90C6D40CE2FB78EF19A216BF",
-      "Bytes": 26857
+      "SHA256": "9C7C68310E99990BB9940C4A71D1764E6A1690958A406A22173885FDD9591F8F",
+      "Bytes": 21573
     },
     {
       "Path": "documentation/installation/AWX-Ubuntu-VM-Installation-Guide.md",
@@ -281,6 +281,11 @@
       "Path": "documentation/operations/AWX-Recovery-Runbook.md",
       "SHA256": "B5615D2FD78E2883E1276E96804DD1DE3DE3B49BE25A31DF7FF0C000D435C001",
       "Bytes": 42987
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-002.2-GitInstaller-R01.ps1",
+      "SHA256": "A1CC71A24F42F6AD847B862E637CC003C1CBED687CC3C30F0C91A5CAB0445781",
+      "Bytes": 17496
     }
   ]
 }

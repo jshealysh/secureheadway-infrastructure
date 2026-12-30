@@ -1,4 +1,4 @@
-# Secure Headway AWX local component launcher R06.
+# Secure Headway AWX local component launcher R07.
 # Obtain the launcher from an independently trusted source BEFORE running.
 # Authenticate the current source and manifest on every invocation, before dispatch.
 [CmdletBinding()]
@@ -20,7 +20,7 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $status = 'FAIL'
-Write-Host "=== BEGIN AWX-LOCAL R06 | $Activity ==="
+Write-Host "=== BEGIN AWX-LOCAL R07 | $Activity ==="
 try {
     if ($PSVersionTable.PSEdition -ne 'Desktop' -or $PSVersionTable.PSVersion.Major -ne 5 -or
         $PSVersionTable.PSVersion.Minor -ne 1 -or -not [Environment]::Is64BitProcess) {
@@ -88,6 +88,7 @@ try {
         'documentation/installation/installation-runbook-scripts/AWX-002.2.2-R01.ps1' = 'F33B5E58B19383F856E895E7E1AA5417E11BD31BA30A381728834A1780A44D4B'
         'documentation/installation/installation-runbook-scripts/AWX-002.2.2.1-R02.ps1' = '994FB7DCC8F682AF03411DB96E093B511A42E052C190C8FC2658FB4A9466960E'
         'documentation/installation/installation-runbook-scripts/AWX-002.2.3.2-R03.ps1' = '01DC19E0EA1B80A0213D67CEBA6098D987DA88827611C1FC5CE1FD0A5F250F36'
+        'documentation/installation/installation-runbook-scripts/AWX-002.2-GitInstaller-R01.ps1' = 'A1CC71A24F42F6AD847B862E637CC003C1CBED687CC3C30F0C91A5CAB0445781'
         'documentation/installation/installation-runbook-scripts/AWX-002.3-R02.ps1' = 'E78C6AC8FA5F045767172AD707F5C1D4793BFBF2C59581309DA62AD1439976C6'
         'documentation/installation/installation-runbook-scripts/AWX-002.4-R02.ps1' = 'FD374F368DDAE531E6D4F282F6130D51A70E0C1270D48E47E3489479571B368C'
         'documentation/installation/installation-runbook-scripts/AWX-002.5-R02.ps1' = '83D73C937EE46F1F1EEAE228FAD29A7AA24313417BC6B882FCF67DA7F8BDE850'
@@ -121,6 +122,8 @@ try {
         'AWX-001.6' = @('documentation/installation/installation-runbook-scripts/AWX-001.6.1-R03.ps1','documentation/installation/installation-runbook-scripts/AWX-001.6-R02.ps1')
         'AWX-002.2.2' = @('documentation/installation/installation-runbook-scripts/AWX-002.2.2.1-R02.ps1','documentation/installation/installation-runbook-scripts/AWX-002.2.2-R01.ps1')
         'AWX-002.2.3.2' = @('documentation/installation/installation-runbook-scripts/AWX-002.2.3.2-R03.ps1')
+        'AWX-002.2.3.4-5' = @('documentation/installation/installation-runbook-scripts/AWX-002.2-GitInstaller-R01.ps1','documentation/installation/installation-runbook-scripts/AWX-002.2.3.2-R03.ps1')
+        'AWX-002.2.4' = @('documentation/installation/installation-runbook-scripts/AWX-002.2-GitInstaller-R01.ps1','documentation/installation/installation-runbook-scripts/AWX-002.2.3.2-R03.ps1')
         'AWX-002.3' = @('documentation/installation/installation-runbook-scripts/AWX-002.3-R02.ps1')
         'AWX-002.4' = @('documentation/installation/installation-runbook-scripts/AWX-002.4-R02.ps1','documentation/installation/installation-runbook-scripts/AWX-002.2.3.2-R03.ps1')
         'AWX-002.5' = @('documentation/installation/installation-runbook-scripts/AWX-002.5-R02.ps1','documentation/installation/installation-runbook-scripts/AWX-002.2.3.2-R03.ps1')
@@ -742,7 +745,7 @@ try {
         if ($ReadinessActivity) {
             $disposition = Invoke-AwxGitReadiness ([string]$candidate)
             Write-Host "Automatic Git readiness: $disposition"
-            return
+            return [pscustomobject]@{Disposition=$disposition;GitPath=[string]$candidate}
         }
         if (-not $candidate) { throw 'Git for Windows was not discovered. Complete AWX-002.2.3.2 and conditional acquisition if needed.' }
         if ($saved) {
@@ -762,6 +765,32 @@ try {
         $null = Resolve-AwxInstallationGit $true
         $status = 'DISPATCH COMPLETE - REVIEW CHILD RESULT'
         return
+    }
+    if ($Activity -in @('AWX-002.2.3.4-5','AWX-002.2.4')) {
+        # The signed package path needs no existing Git. Gate both new activities with actual verified readiness.
+        $installerReadiness = Resolve-AwxInstallationGit $true
+        if ($installerReadiness.Disposition -ceq 'READY') {
+            Write-Host 'Git is READY. Conditional acquisition/installation skipped.'
+            $status = 'SKIPPED - GIT READY'
+            return
+        }
+        if ($installerReadiness.Disposition -cnotmatch '^(INSTALLATION REQUIRED|UPGRADE REQUIRED)$') { throw 'Git readiness does not authorize conditional acquisition or setup.' }
+        $arguments.Action = if ($Activity -eq 'AWX-002.2.3.4-5') { 'Acquire' } else { 'Install' }
+        $arguments.ReadinessDisposition = $installerReadiness.Disposition
+        $arguments.GitCandidate = $installerReadiness.GitPath
+        # The child invokes this guard under the operation lock, after separate authorization.
+        # Do not re-prompt for the same candidate; revalidate it, or confirm absence again.
+        $arguments.ReadinessGuard = {
+            param([string]$guardPath,[string]$guardDisposition)
+            if ($guardPath) {
+                $checkedPath = Convert-AwxGitPath $guardPath
+                if (-not $checkedPath -or $checkedPath -ine $guardPath) { throw 'Selected Git installation changed; rerun readiness.' }
+            } else {
+                if (@(Find-AwxGitCandidates).Count -ne 0) { throw 'Git discovery changed; rerun readiness.' }
+                $checkedPath = ''
+            }
+            if ((Invoke-AwxGitReadiness ([string]$checkedPath)) -cne $guardDisposition) { throw 'Git readiness changed; rerun readiness before acquiring or installing.' }
+        }
     }
     if ($Activity -in $gitActivities) { $arguments.GitExecutablePath = Resolve-AwxInstallationGit $false }
     $sshFolder = $null
@@ -791,5 +820,5 @@ try {
     # Child readiness and result markers remain authoritative; never infer readiness.
     $status = 'DISPATCH COMPLETE - REVIEW CHILD RESULT'
 } finally {
-    Write-Host "=== END AWX-LOCAL R06 | $Activity | $status ==="
+    Write-Host "=== END AWX-LOCAL R07 | $Activity | $status ==="
 }

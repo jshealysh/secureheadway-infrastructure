@@ -317,7 +317,7 @@ Perform the following activities on the Hyper-V host.
 
 AWX-002.6–12 is performed as a single consolidated procedure. Carry the same administrator-trusted Git path reported READY by AWX-002.2.3.2 through AWX-002.4, AWX-002.5 and AWX-002.6–12. Follow the conditional Hyper-V and external-switch procedures in the host preparation guide when applicable.
 
-If Git for Windows is missing or requires an upgrade, follow [AWX-002.2.3.3 — Select the approved installer](AWX-Ubuntu-Installation-Preparation-Guide.md#awx-002233--select-the-approved-git-installer-conditional), including acquisition and authentication, and [AWX-002.2.4 — Install or upgrade Git](AWX-Ubuntu-Installation-Preparation-Guide.md#awx-00224--install-or-upgrade-git-conditional-separate-authorization). Recheck readiness and stop before dependent activities if it is not READY.
+If Git for Windows is missing or requires an upgrade, follow [AWX-002.2.3.3 — Select the approved installer](AWX-Ubuntu-Installation-Preparation-Guide.md#awx-002233--select-the-approved-git-installer-conditional), including the automatic acquisition/authentication launcher command, and [AWX-002.2.4 — Install or upgrade Git](AWX-Ubuntu-Installation-Preparation-Guide.md#awx-00224--install-or-upgrade-git-conditional-separate-authorization). Recheck readiness and stop before dependent activities if it is not READY.
 
 ### 4.4 Installation configuration
 

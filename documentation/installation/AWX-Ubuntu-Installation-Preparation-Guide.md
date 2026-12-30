@@ -59,7 +59,7 @@ Confirm the device name in Settings > System > About matches your intended physi
 ```text
 === END AWX-002.2.2 R01 | Windows host | PASS ===
 === END AWX-002.2.2.1 R02 | Windows host | EXECUTION PASS ===
-=== END AWX-LOCAL R06 | AWX-002.2.2 | DISPATCH COMPLETE - REVIEW CHILD RESULT ===
+=== END AWX-LOCAL R07 | AWX-002.2.2 | DISPATCH COMPLETE - REVIEW CHILD RESULT ===
 ```
 
 Retain complete output privately. Missing Git alone does not fail Windows verification. If a Windows check fails, resolve the reported issue before proceeding: reopen the correct elevated shell, complete AWX-001 for Hyper-V, or investigate the relevant Windows feature. An integrity, syntax, policy or COM cleanup failure is a stop condition; never replace an expected digest with an observed digest or bypass policy. Discovery is not proof of Git suitability, and native curl/IMAPI availability does not prove external connectivity or ISO creation.
@@ -87,105 +87,29 @@ After READY, the launcher remembers the verified Git installation as a local per
 
 #### AWX-002.2.3.3 — Select the approved Git installer (conditional)
 
-Only if readiness reports INSTALLATION REQUIRED (and no suitable custom installation is present) or UPGRADE REQUIRED. READY skips all conditional acquisition and installation steps. VERIFICATION FAILED stops for investigation; it is not automatic authority to install or repair.
-
-| Approved acquisition reference | Value |
-|---|---|
-| Upstream project | git-for-windows/git |
-| Release | v2.56.1.windows.2 |
-| Asset | Git-2.56.1.2-64-bit.exe |
-| SHA-256 | `4666C08263A3D9E2B2631CC27A4B4B4FAC67CE9815470B8FE10219DC09BD8B1F` |
-| Proposed Authenticode publisher to verify | Johannes Schindelin |
-| Official release | https://github.com/git-for-windows/git/releases/tag/v2.56.1.windows.2 |
-
-Use Windows [Get-AuthenticodeSignature](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.security/get-authenticodesignature) and the native trust policy. This published procedure requires actual Windows Authenticode validation; a signed tag is not proof of the EXE signature. Before acquisition review the approved version's current upstream availability and relevant security advisories. Stop if it is unavailable, unsuitable or its publisher cannot be verified; do not substitute a newer asset or relax the pin. The minimum version and acquisition pin do not require downgrading an existing READY version.
+If Git readiness reports INSTALLATION REQUIRED or UPGRADE REQUIRED, use the approved [Git for Windows 2.56.1.2 installer](https://github.com/git-for-windows/git/releases/tag/v2.56.1.windows.2). Review availability, suitability and current upstream security advisories before proceeding. If Git reports READY, skip acquisition and installation. If verification fails, investigate; do not install to bypass the failure or downgrade a suitable installation.
 
 #### AWX-002.2.3.4–.5 — Acquire and authenticate the installer (conditional)
 
-Use elevated Windows PowerShell 5.1 x64. Choose an **existing private, administrator-controlled local folder** on a fixed drive, with permissions reviewed so untrusted users cannot modify the folder or its contents. This need not be within the eventual AWX installation root; AWX-002.3 follows the prerequisite check. Use the explicit approved official asset; no remote execution. Retain the displayed source, hash, signer subject/issuer, Windows signature status and timestamp certificate locally. Do not use a signature report or checksum alone as the authentication result. The following block downloads into a unique subfolder and verifies the package without launching it. No installation occurs here.
-
 ```powershell
-$ErrorActionPreference = 'Stop'
-if ($PSVersionTable.PSEdition -ne 'Desktop' -or
-    $PSVersionTable.PSVersion.Major -ne 5 -or
-    $PSVersionTable.PSVersion.Minor -ne 1 -or
-    -not [Environment]::Is64BitProcess) { throw 'Use Windows PowerShell 5.1 x64.' }
-$id = [Security.Principal.WindowsIdentity]::GetCurrent()
-try {
-    $principal = New-Object Security.Principal.WindowsPrincipal($id)
-    if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw 'Elevation required.' }
-} finally { $id.Dispose() }
-$VerifiedGitInstaller = $null
-$GitInstallerURI = 'https://github.com/git-for-windows/git/releases/download/v2.56.1.windows.2/Git-2.56.1.2-64-bit.exe'
-function Test-ApprovedGitInstaller([string]$Path) {
-    $expectedHash = '4666C08263A3D9E2B2631CC27A4B4B4FAC67CE9815470B8FE10219DC09BD8B1F'
-    $expectedPublisher = 'Johannes Schindelin'
-    $item = Get-Item -LiteralPath $Path -Force
-    if ($item -isnot [IO.FileInfo] -or $item.Name -cne 'Git-2.56.1.2-64-bit.exe') { throw 'Unexpected installer identity.' }
-    if ((New-Object IO.DriveInfo($item.PSDrive.Root)).DriveType -ne [IO.DriveType]::Fixed) { throw 'Fixed local drive required.' }
-    $cursor = $item
-    while ($null -ne $cursor) {
-        if ($cursor.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'Redirected installer path.' }
-        if ($cursor -is [IO.FileInfo]) { $cursor = $cursor.Directory } else { $cursor = $cursor.Parent }
-    }
-    $actualHash = (Get-FileHash -LiteralPath $item.FullName -Algorithm SHA256).Hash
-    if ($actualHash -cne $expectedHash) { throw 'Git installer SHA-256 mismatch.' }
-    $signature = Get-AuthenticodeSignature -LiteralPath $item.FullName
-    if ($signature.Status -ne 'Valid' -or $null -eq $signature.SignerCertificate -or
-        $null -eq $signature.TimeStamperCertificate) { throw 'Valid Windows signature and timestamp required.' }
-    $publisher = $signature.SignerCertificate.GetNameInfo([Security.Cryptography.X509Certificates.X509NameType]::SimpleName, $false)
-    if ($publisher -cne $expectedPublisher) { throw 'Unexpected publisher; stop for review.' }
-    $version = [Diagnostics.FileVersionInfo]::GetVersionInfo($item.FullName).FileVersion
-    if (-not $version -or $version.Trim() -cne '2.56.1.2') { throw 'Unexpected installer file version.' }
-    Write-Host "Installer: $($item.FullName)"
-    Write-Host "SHA-256: $actualHash"
-    Write-Host "Authenticode: $($signature.Status)"
-    Write-Host "Signer: $($signature.SignerCertificate.Subject)"
-    Write-Host "Issuer: $($signature.SignerCertificate.Issuer)"
-    Write-Host "Timestamp certificate: $($signature.TimeStamperCertificate.Subject)"
-    Write-Host "Version: $version"
-    Write-Host 'Git installer authentication: PASS'
-}
-$folder = (Read-Host 'Existing private administrator-controlled local installer folder').Trim()
-if ($folder -notmatch '^[A-Za-z]:\\' -or $folder.Substring(2).Contains(':')) { throw 'Local absolute folder required.' }
-$parent = Get-Item -LiteralPath $folder -Force
-if ($parent -isnot [IO.DirectoryInfo] -or (New-Object IO.DriveInfo($parent.PSDrive.Root)).DriveType -ne [IO.DriveType]::Fixed) { throw 'Fixed local folder required.' }
-$cursor = $parent
-while ($null -ne $cursor) {
-    if ($cursor.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'Redirected folder not supported.' }
-    $cursor = $cursor.Parent
-}
-$downloadDir = Join-Path $parent.FullName ('Git-' + [guid]::NewGuid().ToString('N'))
-$null = New-Item -ItemType Directory -Path $downloadDir -ErrorAction Stop
-$installer = Join-Path $downloadDir 'Git-2.56.1.2-64-bit.exe'
-Write-Host "Source: $GitInstallerURI"
-Invoke-WebRequest -Uri $GitInstallerURI -OutFile $installer -UseBasicParsing -ErrorAction Stop
-Test-ApprovedGitInstaller $installer
-$VerifiedGitInstaller = $installer
+.\Invoke-AWXComponent.ps1 -Activity 'AWX-002.2.3.4-5'
 ```
 
-An invalid/untrusted signature, publisher or hash mismatch, missing timestamp or nonmatching version stops the task; preserve the file privately for review, never execute it or add trust roots to force validation. Windows trust policy evaluates timestamped signatures; do not override its result. If the PowerShell session is lost, rerun the acquisition/authentication procedure before execution. 
+Confirm the download when prompted. The launcher automatically establishes an administrator-only cache on the fixed NTFS volume containing Windows Program Files; no folder or path input is needed. It downloads into a unique protected directory and verifies the pinned SHA-256, Windows Authenticode signature, expected publisher, timestamp and version. If the protected location or any check fails, stop and review; do not relax permissions or trust policy.
+
+**Expected result:** `Git installer authentication: PASS` and `ACQUISITION PASS - NO INSTALLATION`. The verified installer location is recorded automatically and retained across elevated PowerShell sessions under the same Windows account. No software is installed. Retain the output privately. Failed files are retained in the protected cache for review, not executed. If re-acquisition is needed, run the same command again.
 
 <a id="awx-002236--determine-installation-readiness-and-continuation"></a>
 
 #### AWX-002.2.4 — Install or upgrade Git (conditional, separate authorization)
 
-Skip when existing Git is READY. Review the exact installer evidence, version and impact of upgrade before authorizing execution. Use the same elevated Windows PowerShell session and verified file from .3.4–.5. Keep its directory private; do not run any other installer. Running the following block is the administrator's separately authorized installation action. The native interactive setup wizard controls setup and confirmation.
-
 ```powershell
-$ErrorActionPreference = 'Stop'
-if (-not $VerifiedGitInstaller -or -not (Get-Command Test-ApprovedGitInstaller -CommandType Function -ErrorAction SilentlyContinue)) {
-    throw 'Repeat acquisition and authentication first.'
-}
-Test-ApprovedGitInstaller $VerifiedGitInstaller
-$setup = Start-Process -FilePath $VerifiedGitInstaller -Wait -PassThru -WorkingDirectory (Split-Path $VerifiedGitInstaller -Parent) -ErrorAction Stop
-try {
-    if ($setup.ExitCode -ne 0) { throw "Git Setup exit code $($setup.ExitCode); stop and review." }
-    Write-Host 'Git Setup completed; Git readiness verification still required.'
-} finally { $setup.Dispose() }
+.\Invoke-AWXComponent.ps1 -Activity 'AWX-002.2.4'
 ```
 
-Use standard machine-wide Program Files\Git as the recommended new installation location, not a required location. Custom supported administrator-trusted locations can be reused; preserve the customer's existing repositories, credentials, settings and existing installation location where upgrading. Do not uninstall Git, alter PATH separately, force options or silently downgrade. Stop on cancellation, nonzero/unknown exit, or a requested restart; review restart separately. Setup exit zero does not establish readiness. Open a fresh elevated Windows PowerShell 5.1 x64 console, rerun the Git readiness procedure (AWX-002.2.3.2), then continue to AWX-002.2.6. Continue only on READY; the launcher automatically reuses the verified selection for later activities.
+The launcher checks Git readiness again, retrieves the authenticated installer from the managed cache, and revalidates the file. If Git is already READY, it skips setup. Review the intended installation and enter Y at the separate authorization prompt only if ready to proceed. The interactive setup wizard controls installation. Use the standard machine-wide Program Files\Git location for a new installation or preserve the existing installation location when upgrading. Preserve existing repositories, credentials and settings; do not uninstall Git, alter PATH separately, force setup options or downgrade an existing suitable installation. Cancel if setup targets a different installation. Stop on cancellation, nonzero/unknown exit, or requested restart and review before retrying.
+
+**Expected result:** `SETUP PASS - READINESS VERIFICATION REQUIRED`. Setup success does not establish Git readiness. Reopen elevated Windows PowerShell 5.1 x64, return to the authenticated installation root and rerun AWX-002.2.3.2; continue only when READY. The cache and receipts are retained for troubleshooting or administrator cleanup, not part of the VM configuration. An existing Git checkout needs a previously trusted Git installation for source authentication; a properly authenticated signed distribution can bootstrap on a host without Git.
 
 <a id="awx-00225--verify-bundled-software-capabilities"></a>
 
