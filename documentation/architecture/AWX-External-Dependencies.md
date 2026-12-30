@@ -46,7 +46,7 @@ The following components are acquired, verified and installed by their associate
 | Kubernetes runtime and tooling | K3s-managed containerd, kubectl/Kustomize and release-matched system images | AWX-006; includes CoreDNS, pause, metrics-server, local-path provisioner, klipper-helm and BusyBox. Bundled Traefik and ServiceLB remain disabled. |
 | AWX Operator | **2.19.1** | [AWX-007 — Install AWX Operator](../installation/AWX-Operator-Installation-Guide.md#run-awx-007-r06). |
 | Operator metrics proxy | kube-rbac-proxy **v0.15.0**, pinned image | AWX-007. |
-| AWX application | **24.6.1** | [AWX-008 — Deploy AWX](../installation/AWX-Application-Installation-Guide.md#3-run-awx-008-r08). |
+| AWX application | **24.6.1** | [AWX-008 — Deploy AWX](../installation/AWX-Application-Installation-Guide.md#3-run-awx-008-r09). |
 | AWX execution environment | **24.6.1**, including Ansible and Python | AWX-008; [AWX-010 — Test job](../installation/AWX-Smoke-Job-Verification-Guide.md#verification-activities) verifies actual execution. |
 | PostgreSQL | **15**, operator-managed | AWX-008, using dedicated persistent storage. |
 | Redis | **7**, operator-managed, pinned image | AWX-008. |

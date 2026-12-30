@@ -779,7 +779,7 @@ Deploy the AWX application and its dedicated PostgreSQL database, and provide se
 | AWX-008.7 | [Configure NGINX and HTTPS access](AWX-Application-Installation-Guide.md#awx-0087--configure-nginx-and-https-access) |
 | AWX-008.8 | [Verify browser access and administrator login](AWX-Application-Installation-Guide.md#awx-0088--verify-browser-access-and-administrator-login) |
 
-**Execute [AWX-008 R08](AWX-Application-Installation-Guide.md#3-run-awx-008-r08)** on the physical Hyper-V host using elevated Windows PowerShell 5.1 x64. Run the same launcher once per activity. Review each PASS result before continuing. Stop on failure. Review the release and trust choices before installing software.
+**Execute [AWX-008 R09](AWX-Application-Installation-Guide.md#3-run-awx-008-r09)** on the physical Hyper-V host using elevated Windows PowerShell 5.1 x64. Run the same launcher once per activity. Review each PASS result before continuing. Stop on failure. Review the release and trust choices before installing software.
 
 Do not remove pending markers or substitute a different procedure revision. Resolve interrupted activities before continuing.
 
@@ -823,7 +823,7 @@ Verify that AWX and PostgreSQL remain operational after restarting the virtual m
 | AWX-009.2 | [Restart the virtual machine](AWX-Restart-Persistence-Verification-Guide.md#awx-0092--restart-the-virtual-machine) |
 | AWX-009.3 | [Verify automatic service recovery and database persistence](AWX-Restart-Persistence-Verification-Guide.md#awx-0093--verify-automatic-recovery-and-database-persistence) |
 
-**Execute [AWX-009 R06](AWX-Restart-Persistence-Verification-Guide.md#3-run-awx-009-r06)** on the physical Hyper-V host using elevated Windows PowerShell 5.1 x64. Run the same launcher once per activity. Continue only after PASS. Authorize the restart in Step 2. Do not manually start services or mount disks.
+**Execute [AWX-009 R07](AWX-Restart-Persistence-Verification-Guide.md#3-run-awx-009-r07)** on the physical Hyper-V host using elevated Windows PowerShell 5.1 x64. Run the same launcher once per activity. Continue only after PASS. Authorize the restart in Step 2. Do not manually start services or mount disks.
 
 
 ### 12.3 Expected results
@@ -865,7 +865,7 @@ Verify that the operational controller can execute a real Ansible job in the app
 | AWX-010.4 | [Execute one controlled job](AWX-Smoke-Job-Verification-Guide.md#awx-0104--execute-one-controlled-job) |
 | AWX-010.5 | [Verify and retain evidence](AWX-Smoke-Job-Verification-Guide.md#awx-0105--verify-and-retain-evidence) |
 
-**Execute [AWX-010 R01](AWX-Smoke-Job-Verification-Guide.md)** through the verified native AWX web interface, supplemented only by the documented read-only verification where necessary. Reuse the unchanged approved playbook; do not launch a job against a managed infrastructure inventory.
+**Execute [AWX-010 R02](AWX-Smoke-Job-Verification-Guide.md)** through the verified native AWX web interface, supplemented only by the documented read-only verification where necessary. Reuse the unchanged approved playbook; do not launch a job against a managed infrastructure inventory.
 
 
 ### 13.3 Expected results
@@ -892,7 +892,7 @@ Stop on FAIL or REVIEW REQUIRED. AWX-011/012 and [independent recovery](../opera
 - [AWX-011 Verify](AWX-Final-Verification-and-Closure-Guide.md#4-awx-011--verify): review the exact current evidence, actual AWX-010 results and current read-only health. No repeat reboot or smoke job.
 - [AWX-012 Close](AWX-Final-Verification-and-Closure-Guide.md#5-awx-012--close): after verified PASS, recheck actual evidence and health, display and confirm exact installation pointer removal from Process/User only. Retain all installation artifacts and support validated reestablishment.
 
-Use the [AWX-011/012 R02 launcher and local observation instructions](AWX-Final-Verification-and-Closure-Guide.md). Distinguish fresh installation from receipt-bound recovery and record the actual protected-backup status. Stop on unresolved required verification checks; explicit cleanup decline is DEFERRED.
+Use the [AWX-011/012 R03 launcher and local observation instructions](AWX-Final-Verification-and-Closure-Guide.md). Distinguish fresh installation from receipt-bound recovery and record the actual protected-backup status. Stop on unresolved required verification checks; explicit cleanup decline is DEFERRED.
 
 **Navigation:** [Installation roadmap](#21-installation-activities) · [Previous: AWX-010](#13-configure-and-test-awx-awx-010)
 
@@ -907,10 +907,10 @@ Use the [AWX-011/012 R02 launcher and local observation instructions](AWX-Final-
 - [AWX-005 R04 — Prepare Ubuntu for Kubernetes](#8-prepare-ubuntu-for-kubernetes-awx-005)
 - [AWX-006 R06 — Install and configure K3s](#9-install-and-configure-k3s-awx-006)
 - [AWX-007 R06 — Install AWX Operator](#10-install-the-awx-operator-awx-007)
-- [AWX-008 R08 — Deploy AWX and PostgreSQL](#11-deploy-awx-and-postgresql-awx-008)
-- [AWX-009 R06 — Verify restart and persistence](#12-verify-restart-and-persistence-awx-009)
-- [AWX-010 R01 — Configure and test AWX](#13-configure-and-test-awx-awx-010)
-- [AWX-011/012 R02 — Verify and close installation](#14-final-installation-verification-and-closure-awx-011012)
+- [AWX-008 R09 — Deploy AWX and PostgreSQL](#11-deploy-awx-and-postgresql-awx-008)
+- [AWX-009 R07 — Verify restart and persistence](#12-verify-restart-and-persistence-awx-009)
+- [AWX-010 R02 — Configure and test AWX](#13-configure-and-test-awx-awx-010)
+- [AWX-011/012 R03 — Verify and close installation](#14-final-installation-verification-and-closure-awx-011012)
 
 Complete applicable prerequisites first. For a fresh installation, skip reset. Use only matching procedure and evidence revisions.
 

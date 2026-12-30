@@ -1,7 +1,7 @@
 # AWX Recovery Runbook
 
 
-**Revision R02 | 2026-12-28 | Approved design with executable development candidate published; native qualification pending.** Use the candidate execution procedure below only after explicit authorization of an isolated target. Do not use for recovery of a working reference system or as a qualified customer release.
+**Revision R03 | 2026-12-30 | Approved design with executable development candidate published; native qualification pending.** Use the candidate execution procedure below only after explicit authorization of an isolated target. Do not use for recovery of a working reference system or as a qualified customer release.
 
 ## 1. Purpose and applicability
 
@@ -13,9 +13,11 @@ Ordinary restart evidence is not independent disaster recovery. Use the verified
 
 ## Candidate execution procedure
 
+R03 procedure / R02 utility: encrypted R02 archives bind the approved local smoke playbook digest. The authenticated target installation prepares the same ConfigMap; the recovery utility creates it before native AWXRestore and records its new UID in the native receipt. The source ConfigMap itself is not assumed to survive full K3s loss. Legacy R01 archives are not compatible with this candidate; retain their matching archived procedure.
+
 **Qualification status:** Source and offline fixtures only. This candidate reuses the normal authoritative AWX-001–007, AWX-008 registry, manifest, storage, HTTPS and readiness checks and AWX-009 restart controls. No actual backup/restore evidence, actual transfer/decryption test, Windows PowerShell parser or K3s execution exists. Do not claim CD-A6-V01–V09 PASS. Scope: isolated development/test source and distinct isolated recovery target. Never delete or shut down the reference.
 
-Use the same authenticated local bundle and matching evidence revisions. Normal mode and recovery share AWX-008 R08 / guest R05 and AWX-009 R06 / guest R02, after AWX-004 R05, AWX-005 R04, AWX-006 R06 and AWX-007 R06. Do not mix evidence revisions.
+Use the same authenticated local bundle and matching evidence revisions. Normal mode and recovery share AWX-008 R09 / guest R06 and AWX-009 R07 / guest R03, after AWX-004 R05, AWX-005 R04, AWX-006 R06 and AWX-007 R06. Do not mix evidence revisions.
 
 ### C1. Obtain verified recovery utility
 
@@ -25,13 +27,13 @@ On the Hyper-V host, from the authenticated local bundle root:
 .\Invoke-AWXComponent.ps1 -Activity 'AWX-Recovery' -ValidateOnly
 ```
 
-Use the verified local path printed by the launcher. Verify SHA-256 `40BFF390505AA53ADFDD107432F509A57F15D114D6F2508F98EFB2EA0B4833DB` with Get-FileHash. Transfer only that verified file to the authorized Ubuntu account with the installation-specific verified SSH/SCP trust from the installation runbook; do not bypass host or TLS verification. Use a unique temporary path; as root install into a dedicated root-owned private directory and independently rehash before running. Do not run from a user-writable location. The recovery utility is a native operational component, not a separate installation implementation.
+Use the verified local path printed by the launcher. Verify SHA-256 `B92E5AFEBAB382E91AD8A8AF674D6BE9DC5D44F524A8ED05383677BF05FF3186` with Get-FileHash. Transfer only that verified file to the authorized Ubuntu account with the installation-specific verified SSH/SCP trust from the installation runbook; do not bypass host or TLS verification. Use a unique temporary path; as root install into a dedicated root-owned private directory and independently rehash before running. Do not run from a user-writable location. The recovery utility is a native operational component, not a separate installation implementation.
 
 Prerequisites: existing approved Ubuntu GnuPG package `gpg` (/usr/bin/gpg), trusted signed Ubuntu package provenance and native Python/PyYAML from the existing Operator installation. No acquisition or version upgrade is automated. If absent or provenance cannot be established, stop and use the existing dependency approval process. The executable candidate chooses standard GnuPG symmetric AES-256 encryption and native interactive prompts; no passphrase in args, logs or environment. Distinct encrypted destination and key retrieval are customer-controlled.
 
 Example (substitute the actual verified private utility path; hash must exactly match):
 ```bash
-sudo sha256sum /root/AWX-Recovery-R01.py
+sudo sha256sum /root/AWX-Recovery-R02.py
 ```
 
 ### C2. Capture on authorized disposable source
@@ -39,7 +41,7 @@ sudo sha256sum /root/AWX-Recovery-R01.py
 Complete the coherent AWX-008/009 and AWX-010 verification. Review actual source VM ID from Get-VM, actual configuration and no pending mutation; keep source quiescent, pause schedules/integrations, and retain selected source evidence. Use synthetic nonproduction credentials/data only during initial qualification. Confirm current signed package provenance and adequate actual storage. The native backup management pod is pinned; the utility insists on the current default local-path staging location on the measured root filesystem and a conservative database-size-based estimate plus 15 GiB remaining. This is not a filesystem quota or new disk minimum; unexpected configuration or insufficient space stops. Watch native capacity; do not retry blindly. A failed backup or restore can leave native resources and private evidence requiring review.
 
 ```bash
-sudo python3 -I /root/AWX-Recovery-R01.py backup --vmid '<actual-source-vm-guid>'
+sudo python3 -I /root/AWX-Recovery-R02.py backup --vmid '<actual-source-vm-guid>'
 ```
 
 The utility verifies completed AWX-008 and AWX-009 evidence, local K3s binary and node/PV identity, source AWX and DB claim, no queued/running jobs, samples private source application record IDs/admin/migrations before and after capture, creates a separate native backup staging claim, captures actual management image identity and three-file payload, compares original encryption-key identity privately, and creates a private encrypted archive under /var/lib/secureheadway-awx-recovery/<source-vmid>/<actual-backup-id>/backup.tar.gpg. It round-trips decryption and compares plaintext archive hash locally. Only transient verified plaintext local copies are then removed; native staging remains until independent export confirmation. Source remains protected. No physical secure-erase claim.
@@ -51,7 +53,7 @@ Copy only backup.tar.gpg from its root-private directory to an authorized transf
 After independent copy and key are proven, optionally release only the exact temporary backup resources with the verified root-owned adjacent export-receipt.json and the independently verified ciphertext digest. This is a separately approved mutation; the utility rechecks exact resource/claim/pod UIDs and requests explicit confirmation.
 
 ```bash
-sudo python3 -I /root/AWX-Recovery-R01.py finalize-backup \
+sudo python3 -I /root/AWX-Recovery-R02.py finalize-backup \
   --vmid '<actual-source-vm-guid>' \
   --archive '<absolute-root-private-export-receipt.json>' \
   --sha256 '<independently-verified-lowercase-ciphertext-sha256>'
@@ -63,11 +65,11 @@ Do not delete the retained encrypted archive or last known independent backup. R
 
 1. Prepare a distinct Hyper-V VM, static guest IP, filesystem/VM/Kubernetes identities and storage. Establish and independently verify network isolation from all original managed systems, source controller and external integrations before restoring the app; only explicitly required approved dependency/source endpoints may be reachable. Initial test with synthetic data, no active schedules, no cutover. Complete AWX-001 through AWX-007 using the approved coherent chain.
 2. Retrieve exact encrypted backup and trusted expected SHA-256 from independent storage using verified access/key custody. Transfer only ciphertext to the recovery VM; place in a root-owned private canonical path using guarded, non-overwriting copy, confirm SHA-256 matches independently held expected digest. The original backup stays outside the VM.
-3. Run [AWX-008 R08](../installation/AWX-Application-Installation-Guide.md#run-awx-008-r08) steps 1–3 with the same explicit lower-case RecoveryArchiveSHA256 on every invocation. This binds the mode and archive to legitimate target evidence. No AWX application exists after step 3. Obtain and verify the same native utility as C1.
+3. Run [AWX-008 R09](../installation/AWX-Application-Installation-Guide.md#run-awx-008-r09) steps 1–3 with the same explicit lower-case RecoveryArchiveSHA256 on every invocation. This binds the mode and archive to legitimate target evidence. No AWX application exists after step 3. Obtain and verify the same native utility as C1.
 4. After separate isolated restore authorization, run:
 
 ```bash
-sudo python3 -I /root/AWX-Recovery-R01.py restore \
+sudo python3 -I /root/AWX-Recovery-R02.py restore \
   --vmid '<actual-recovery-vm-guid>' \
   --archive '<absolute-root-private-encrypted-backup-path>' \
   --sha256 '<independently-verified-lowercase-ciphertext-sha256>'
@@ -75,12 +77,12 @@ sudo python3 -I /root/AWX-Recovery-R01.py restore \
 
 The utility verifies exact selected digest and prepared native target evidence, empty application/database PV, distinct source and target identity, safe exact archive member list and hashes, compatible version/pinned managed PostgreSQL, and API-defaulted reviewed source spec with generated secret references. Unexpected source/defaulted settings or secret collisions stop. The utility imports only the three guarded files into a distinct staging claim using the same pinned PostgreSQL image, checks actual staged hashes and dump readability, invokes the native Operator AWXRestore with reviewed target spec overrides and force_drop_db false, monitors actual management pod identity and restoreComplete, compares private AWX key identity and selected sampled database records, and writes a private root-owned restore receipt. It does not produce an AWX-008 PASS or create a fresh AWX CR separately. The verified source ciphertext stays unchanged. If actual management image or completion evidence is unobservable, the utility stops for review; no substitute or native replay.
 
-5. Resume the *same* AWX-008 R08 in recovery mode at Step 4. It verifies actual restore CR, claim, management image, archive receipt, source/target identity, actual AWX encryption key identity and reviewed application manifest without creating an empty app; normal app/database/HTTPS checks remain. Complete through Step 8, using the newly issued and verified certificate and authorized admin login.
-6. Execute [AWX-009 R06](../installation/AWX-Restart-Persistence-Verification-Guide.md#run-awx-009-r06) and the same AWX-010 smoke verification, using the recovered target's own exact evidence. Confirm restoration of expected selected user/project/inventory/templates/credential metadata and test decryptability of a synthetic credential without revealing its value or using an external managed target. Record genuine RPO/RTO, private sanitized results and negative-path evidence. Nothing is marked release-qualified from a mere restore receipt. Restore CR and staging PVC are retained for downstream receipt checks during qualification; controlled retirement/removal of the plaintext staging copy after verification remains a follow-up safety qualification requirement before distribution (do not delete it or bypass the verifier now).
+5. Resume the *same* AWX-008 R09 in recovery mode at Step 4. It verifies actual restore CR, claim, management image, archive receipt, source/target identity, actual AWX encryption key identity and reviewed application manifest without creating an empty app; normal app/database/HTTPS checks remain. Complete through Step 8, using the newly issued and verified certificate and authorized admin login.
+6. Execute [AWX-009 R07](../installation/AWX-Restart-Persistence-Verification-Guide.md#run-awx-009-r07) and the same AWX-010 smoke verification, using the recovered target's own exact evidence. Confirm restoration of expected selected user/project/inventory/templates/credential metadata and test decryptability of a synthetic credential without revealing its value or using an external managed target. Record genuine RPO/RTO, private sanitized results and negative-path evidence. Nothing is marked release-qualified from a mere restore receipt. Restore CR and staging PVC are retained for downstream receipt checks during qualification; controlled retirement/removal of the plaintext staging copy after verification remains a follow-up safety qualification requirement before distribution (do not delete it or bypass the verifier now).
 
 ### C5. Final verification and closure
 
-After the applicable AWX-009 and AWX-010 checks and actual recovery observation, use [AWX-011/012 R02](../installation/AWX-Final-Verification-and-Closure-Guide.md). Fresh installation does not require a destructive restore exercise; explicitly record the actual initial backup disposition (approved default after AWX-010). For a completed backup, finish approved independent export and backup staging finalization before the final live check. The recovery-mode final check revalidates actual restore lineage and retained staging; never delete the restored staging claim to obtain PASS. Separately qualify safe retirement before distribution. Closure only changes the exact confirmed installation pointer; no backup or recovery material is removed. Candidate native qualification pending.
+After the applicable AWX-009 and AWX-010 checks and actual recovery observation, use [AWX-011/012 R03](../installation/AWX-Final-Verification-and-Closure-Guide.md). Fresh installation does not require a destructive restore exercise; explicitly record the actual initial backup disposition (approved default after AWX-010). For a completed backup, finish approved independent export and backup staging finalization before the final live check. The recovery-mode final check revalidates actual restore lineage and retained staging; never delete the restored staging claim to obtain PASS. Separately qualify safe retirement before distribution. Closure only changes the exact confirmed installation pointer; no backup or recovery material is removed. Candidate native qualification pending.
 
 ## 2. Approved recovery mechanism — native AWX Operator
 
@@ -234,7 +236,7 @@ Stop dependent work on FAIL or REVIEW REQUIRED; unexecuted, unobserved or not in
 
 ## 7. Implementation and qualification gates (original approved design)
 
-Original approved implementation requirements, retained as traceability; the R02 candidate implementation is described above. Runtime and release gates remain open:
+Original approved implementation requirements, retained as traceability; the R03 candidate implementation is described above. Runtime and release gates remain open:
 
 - Design and publish the narrow, compatible recovery branch within the existing AWX-008 host and guest implementation (or shared authoritative orchestration) rather than duplicating its registry, storage, manifest, HTTPS and validation mechanisms. Precisely review each affected downstream consumer, including AWX-009 and its required AWX-008 evidence. Keep fresh installation unchanged.
 - Implement reviewed protected export/import, including actual backup staging access, independently available encryption/key custody contract, archive integrity and safe extraction. Select and validate an approved customer-specific encryption method without introducing unreviewed tools or hard-coded destination requirements.
@@ -252,5 +254,5 @@ Upstream pinned Operator 2.19.1, immutable commit dd37ebd440edf953d822f2c134833a
 - [AWX 24.6.1 secret handling](https://docs.ansible.com/projects/awx/en/24.6.1/administration/secret_handling.html) and [credentials](https://docs.ansible.com/projects/awx/en/24.6.1/userguide/credentials.html)
 - [PostgreSQL 15 logical dump documentation](https://www.postgresql.org/docs/15/backup-dump.html)
 
-**Status:** Approved design preserved; R02 executable candidate integrated with AWX-008 R08 and AWX-009 R06. Offline fixture verification only. Native Windows parsing, actual GnuPG/package provenance, staging/dump/export/import, management image evidence, restored data/credential and isolated restart/smoke qualification remain pending. Retire restore staging safely before release. Release-only qualification remains separate.
+**Status:** Approved design preserved; R03 executable candidate integrated with AWX-008 R09 and AWX-009 R07. Offline fixture verification only. Native Windows parsing, actual GnuPG/package provenance, staging/dump/export/import, management image evidence, restored data/credential and isolated restart/smoke qualification remain pending. Retire restore staging safely before release. Release-only qualification remains separate.
 

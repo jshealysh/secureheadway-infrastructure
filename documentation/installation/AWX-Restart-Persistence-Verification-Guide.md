@@ -13,19 +13,21 @@ Verify that the installed AWX environment comes back automatically after a norma
 
 ## 2. Prerequisites
 
-- AWX-008 R08 Step 8 PASS; retain all installation configuration and verification records.
+- AWX-008 R09 Step 8 PASS; retain all installation configuration and verification records.
 - The target Ubuntu VM and AWX are running. Use the same Windows account and verified SSH trust as installation.
 - The Hyper-V host account trusts the AWX certificate. Browser access works without a TLS warning.
 - Before the restart, ensure no other users, running or queued jobs, or schedules will use AWX during the test. Do not restart other VMs or the Hyper-V host.
 
 A previous successful manual restart is useful functional evidence, but does not replace the pre/post database comparison.
 
-## 3. Run AWX-009 R06
+## 3. Run AWX-009 R07
+
+The verification checks the original immutable smoke ConfigMap UID and exact 720-byte file in both web/task containers after restart. A changed source blocks progression.
 
 On the physical Hyper-V host, open elevated Windows PowerShell 5.1 x64. Run the **same launcher once per activity**, three times in total. Review each PASS before proceeding. Enter SSH passphrases/passwords and sudo passwords only at native prompts.
 
 <a id="run-awx-009-r01"></a>
-<a id="run-awx-009-r06"></a>
+<a id="run-awx-009-r07"></a>
 
 ```powershell
 .\Invoke-AWXComponent.ps1 -Activity 'AWX-009'
@@ -41,7 +43,7 @@ The immutable commit includes both scripts. The controller checks the guest scri
 
 Run the launcher. It discovers the target from the existing installation configuration and evidence, checks VM/disk identity, OS and filesystem mount, K3s and operator readiness, AWX, PostgreSQL storage and images, NGINX, and guest/Windows HTTPS. It uses read-only PostgreSQL checks to record the database cluster system identifier, AWX database OID, fingerprint of the existing active administrator's record identity and fingerprint/count of migration history. No passwords, password hashes or application data are exported; the checks use only the credential environment already supplied to the PostgreSQL container. Active or queued jobs block preparation.
 
-Expected: `=== END AWX-009 R06 | Step 1 | PASS ===`
+Expected: `=== END AWX-009 R07 | Step 1 | PASS ===`
 
 <a id="awx-009-step-2"></a>
 
@@ -49,7 +51,7 @@ Expected: `=== END AWX-009 R06 | Step 1 | PASS ===`
 
 Run the launcher again. Review the target and authorize the normal shutdown and startup only when the system is idle. The script repeats the checks, compares the baseline, records a pending restart marker, and gracefully shuts down and starts only the target VM. It does not force power off or start/repair individual services.
 
-Expected: `=== END AWX-009 R06 | Step 2 | PASS ===`
+Expected: `=== END AWX-009 R07 | Step 2 | PASS ===`
 
 Step 2 PASS confirms the authorized Hyper-V shutdown/start and saved pre-restart guest proof; it is not yet the final recovery result.
 
@@ -61,7 +63,7 @@ Run the launcher again. Wait until Ubuntu has booted, then press Enter without m
 
 When prompted, open the normal browser at the displayed HTTPS URL and sign in as the AWX administrator. Confirm only if the login succeeded without a TLS warning; never enter the password into the script or ChatGPT.
 
-Expected: `=== END AWX-009 R06 | Step 3 | PASS ===`
+Expected: `=== END AWX-009 R07 | Step 3 | PASS ===`
 
 ## 5. Evidence and stop conditions
 
@@ -75,5 +77,5 @@ R01 reuses the validated AWX-008 R03 guest readiness checks without the software
 
 After Step 3 PASS, proceed to AWX-010 controller configuration and isolated test job.
 
-R06 consumes matching R06 K3s/Operator and R08 application evidence, including the unchanged K3s and NGINX pins. R02 guest preserves all normal persistence checks and revalidates the exact native restore receipt, bound staging claim, restored AWX identity and private encryption-key identity for recovery mode. The recovered target gets its own pre-restart baseline; old VM/database infrastructure IDs need not match the source. Native qualification is pending.
+R07 consumes matching R06 K3s/Operator and R09 application evidence, including the unchanged K3s and NGINX pins. R03 guest preserves all normal persistence checks and revalidates the exact native restore receipt, bound staging claim, restored AWX identity and private encryption-key identity for recovery mode. The recovered target gets its own pre-restart baseline; old VM/database infrastructure IDs need not match the source. Native qualification is pending.
 

@@ -1,0 +1,286 @@
+{
+  "Schema": "SecureHeadway-AWX-ReleaseManifest-R01",
+  "ReleaseId": "AWX-LOCAL-QUALIFICATION-20261230-R01",
+  "Files": [
+    {
+      "Path": "Invoke-AWXComponent.ps1",
+      "SHA256": "800AC584C880C9F81C6A038CEA3FCE10DD12679A1DF98C9B77A1A5161A29D669",
+      "Bytes": 21489
+    },
+    {
+      "Path": "ansible/playbooks/awx-smoke-test.yml",
+      "SHA256": "16618F2857B92D3CDBC0603BD4BDD2C6707D055892B0791EA42B3B32063669E5",
+      "Bytes": 720
+    },
+    {
+      "Path": "documentation/architecture/AWX-External-Dependencies.md",
+      "SHA256": "02A89B5EAF3FA7E918CC86317007A2FB572620FA87F9BE105D15E0FFBA27CF71",
+      "Bytes": 11372
+    },
+    {
+      "Path": "documentation/installation/AWX-Application-Installation-Guide.md",
+      "SHA256": "36BB09EDE606A37AA3FD238B2CCA50C560780A8EC8426CBFE8A955C211A4E194",
+      "Bytes": 14598
+    },
+    {
+      "Path": "documentation/installation/AWX-Database-Storage-Configuration-Guide.md",
+      "SHA256": "F218D48BA18FBB7FD6A54FD7BA5F4CBC329DA7C1E672387D035AD9C5AD93BA21",
+      "Bytes": 12230
+    },
+    {
+      "Path": "documentation/installation/AWX-Final-Verification-and-Closure-Guide.md",
+      "SHA256": "ED81A288239BFBCA1CED6D9D6D91AC1BE36F03D70497B0E9D1F8645923EBA9EF",
+      "Bytes": 13993
+    },
+    {
+      "Path": "documentation/installation/AWX-Host-Preparation-Guide.md",
+      "SHA256": "372E64A8B612B232306DFCB10F66BF47C07C7B69670604F15C34D50D8E21638F",
+      "Bytes": 54504
+    },
+    {
+      "Path": "documentation/installation/AWX-Installation-Runbook.md",
+      "SHA256": "A1FCCE36FE1E35BAD07567C04B6D5F0B79999CBC7FE532816C2F0D1015C9B579",
+      "Bytes": 84422
+    },
+    {
+      "Path": "documentation/installation/AWX-K3s-Installation-Guide.md",
+      "SHA256": "C6FA28D51633C18495DCB26375A9C9DC71D139201D0F806836199835ADEDB6A8",
+      "Bytes": 17688
+    },
+    {
+      "Path": "documentation/installation/AWX-Kubernetes-Preparation-Guide.md",
+      "SHA256": "FECB1274A8BCED59F30AE9C4A44D35C4A95699E87E576094393DC8371E254284",
+      "Bytes": 7217
+    },
+    {
+      "Path": "documentation/installation/AWX-Operator-Installation-Guide.md",
+      "SHA256": "AE3BCD0DCDAA2ADEF498D2F8371E8A1F4A5920185F10C47A3A72EBB8954178D2",
+      "Bytes": 19612
+    },
+    {
+      "Path": "documentation/installation/AWX-Restart-Persistence-Verification-Guide.md",
+      "SHA256": "FBBA9A25FB09BC9B08BACAE48D3B144515A049FC4784259A536FDEAC1F558ADE",
+      "Bytes": 7563
+    },
+    {
+      "Path": "documentation/installation/AWX-SSH-Client-Configuration-Guide.md",
+      "SHA256": "BDDBEC0C836FCFAFF899A01FC2E1C0B43A1A17AF891CC465A81740A1EABAAB7D",
+      "Bytes": 37929
+    },
+    {
+      "Path": "documentation/installation/AWX-Smoke-Job-Verification-Guide.md",
+      "SHA256": "17939EF47C5FCD0C5D8FA639184837FDC14FEC32F060AB74F2D154B9BA697C98",
+      "Bytes": 18375
+    },
+    {
+      "Path": "documentation/installation/AWX-Ubuntu-Installation-Preparation-Guide.md",
+      "SHA256": "44D84C04E220AC0704562846A1AF06E10CA9C9B254BC0DD41E4B0F261EE8706C",
+      "Bytes": 64633
+    },
+    {
+      "Path": "documentation/installation/AWX-Ubuntu-VM-Installation-Guide.md",
+      "SHA256": "6212384E8DEF1303FB9FEC6F6E57355101C9B56047865D0DD4D2889877C14770",
+      "Bytes": 11617
+    },
+    {
+      "Path": "documentation/installation/AWX-Web-Access-Configuration-Guide.md",
+      "SHA256": "5F630C0FAE44E15FC6CF572E6904043E2947C69436D26A2B43B20480EED0E097",
+      "Bytes": 6052
+    },
+    {
+      "Path": "documentation/installation/hardware-verification-scripts/AWX-001.1.1-R03.ps1",
+      "SHA256": "3B9F109C68545072CD4B6FD771DA7559B206198594AF411AB21D744AF6871AAE",
+      "Bytes": 6333
+    },
+    {
+      "Path": "documentation/installation/hardware-verification-scripts/AWX-001.1.1.1-R03.ps1",
+      "SHA256": "0007FA84ABA80F8868C949474CFE2DFF2A0D319BAF57C7696E62278683479771",
+      "Bytes": 5108
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-001.2-R09.ps1",
+      "SHA256": "2D35AFEBAFD1FA411396493E2630D3076B569D85C90A9A23DF4671769AF3D38E",
+      "Bytes": 10805
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-001.2.1-R09.ps1",
+      "SHA256": "0801695B374E482DBDD43BEFD8113E4E976025052350D7BC438A85148E09C247",
+      "Bytes": 4748
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-001.3.3-R07.ps1",
+      "SHA256": "9FC92858BBDC6845973C26B464823612200A835D35372558975B097C786243FE",
+      "Bytes": 5172
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-001.3.4-R06.ps1",
+      "SHA256": "1612F8CE38F95A85369A9C159C35542E9B128D975AFDEF83CCF0341E9770B23A",
+      "Bytes": 13491
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-001.4-R01.ps1",
+      "SHA256": "E633119B8C0520D09F61ED06183D6FA8C8FD39D708A5562605EB9E3DBD62197D",
+      "Bytes": 4587
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-001.4.1-R02.ps1",
+      "SHA256": "9CE7DE30570022E4FD88E5F9DE1CA1761843272E6438E6E6BA5E278B23BA9938",
+      "Bytes": 4772
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-001.5-R01.ps1",
+      "SHA256": "EF3F4F704D8E6773A56AF21033F05EF2798804680815F8CD4AB388F013E344C3",
+      "Bytes": 3921
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-001.5.1-R02.ps1",
+      "SHA256": "65639C1C5A90488CF284EE6550918C916875516FCF70EC0C3E279314062441B2",
+      "Bytes": 4772
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-001.6-R02.ps1",
+      "SHA256": "67C504392C3295461B36BF0BBA1A779D8D9F31409FC5BBE6C77EAFA748A97CE5",
+      "Bytes": 7249
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-001.6.1-R03.ps1",
+      "SHA256": "96F3233C9A7E8F35661927C16BB6682B89E2D46E2D7D10712F75A1211A3FE591",
+      "Bytes": 4772
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-002.2.2-R01.ps1",
+      "SHA256": "F33B5E58B19383F856E895E7E1AA5417E11BD31BA30A381728834A1780A44D4B",
+      "Bytes": 16437
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-002.2.2.1-R02.ps1",
+      "SHA256": "994FB7DCC8F682AF03411DB96E093B511A42E052C190C8FC2658FB4A9466960E",
+      "Bytes": 4907
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-002.2.3.2-R02.ps1",
+      "SHA256": "F35282BA34F6007486B24469B1C046AAD9855C2C1467107624C9A79CA8368C32",
+      "Bytes": 10086
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-002.3-R02.ps1",
+      "SHA256": "E78C6AC8FA5F045767172AD707F5C1D4793BFBF2C59581309DA62AD1439976C6",
+      "Bytes": 9820
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-002.4-R02.ps1",
+      "SHA256": "FD374F368DDAE531E6D4F282F6130D51A70E0C1270D48E47E3489479571B368C",
+      "Bytes": 20045
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-002.5-R02.ps1",
+      "SHA256": "83D73C937EE46F1F1EEAE228FAD29A7AA24313417BC6B882FCF67DA7F8BDE850",
+      "Bytes": 24590
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-002.6-12-R11.ps1",
+      "SHA256": "B5AA7D001DB3A5C39EC66CED67607077ABC0FA451CA17431251DB94B71C475BB",
+      "Bytes": 62102
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-003-R09.ps1",
+      "SHA256": "B0FC791ED0FD24B5A1425CA11DCDFBEABE79A5F493265D6EF3F8C6970F12C337",
+      "Bytes": 12412
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-003-Reset-R03.ps1",
+      "SHA256": "FE5ED806BB16A9FC44ADECE7733822050E7021E6FE8A7F101C6F200943B59620",
+      "Bytes": 5568
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-003C-R02.ps1",
+      "SHA256": "ECF6C90458370D19FD00968B604D81E1678CA933776C26AF89B2AB55B413A4C9",
+      "Bytes": 5811
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-003V-R08.ps1",
+      "SHA256": "9793624B69E2E7686EF93814C73A3A99FB8014AACEF98E2FC5C65CF7B5A107AE",
+      "Bytes": 17450
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-004-Guest-R02.sh",
+      "SHA256": "9AA9BF0EDE2272F22A0DFE2C903C71015405D3AF3036432055029D5E2BE25223",
+      "Bytes": 18107
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-004-R05.ps1",
+      "SHA256": "4A8FB6111C772F6276E82434AB4B01EFCE58AB7B7529E37C2240F9DAB3B4EE4C",
+      "Bytes": 21744
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-005-Guest-R01.sh",
+      "SHA256": "ADA5852A2012C21C490E46B53BAF62D440B02BE06E7AACC3084265787D93B1B3",
+      "Bytes": 21617
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-005-R04.ps1",
+      "SHA256": "A692DE5A9C7D9DD71C17D6249835B7983F08E4805D9375DD7DA1839051FF387E",
+      "Bytes": 22115
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-006-Guest-R03.sh",
+      "SHA256": "62DB7FABAE55A393D133DBF4EA6A3F6FEFF587170A484EC895EA31AE51E29057",
+      "Bytes": 55336
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-006-R06.ps1",
+      "SHA256": "C5E4628E2536312A1A945AE12DA215D6DD96E097FD5AE9AA220E5DC62A032D8B",
+      "Bytes": 40952
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-007-Guest-R02.sh",
+      "SHA256": "5685C7B35E2AD9E79E26FA5344A740D2495476972D591840BC972331CB53C858",
+      "Bytes": 61000
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-007-R06.ps1",
+      "SHA256": "7BDF085E1919731CD3B7874BCC521D2DAE8629747F9D7219680BF532DB77D039",
+      "Bytes": 36872
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-008-Guest-R06.sh",
+      "SHA256": "FC5700BA993CCB205614A1BA1625A04BB3F010BDAC864173DDB16B2A1266AEDF",
+      "Bytes": 86880
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-008-R09.ps1",
+      "SHA256": "F9D8BBF29865A8990693187E0ACE0F00DEBE55C33B1D9ADC4A3EE173E3FA1504",
+      "Bytes": 33359
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-009-Guest-R03.sh",
+      "SHA256": "00A83C692F68D639000F23D39BEA1476D7F2E730A0618D039FC2281D4DFD5AE1",
+      "Bytes": 75338
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-009-R07.ps1",
+      "SHA256": "44388ECCF0EB27F67F661A929C6569518EA963C2E79610E3C79E09F3842F5F12",
+      "Bytes": 36549
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-011-012-R03.ps1",
+      "SHA256": "87923D6357E8C04B2D94DFC610B5576888484075C57187B07BB3DE1B88BEAE9A",
+      "Bytes": 44069
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-011-Guest-R02.py",
+      "SHA256": "D6B114C923A12A12F715A9BA7BF1AB86B58CBF1EE2C11E1133683B5403090670",
+      "Bytes": 9231
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-Recovery-R02.py",
+      "SHA256": "B92E5AFEBAB382E91AD8A8AF674D6BE9DC5D44F524A8ED05383677BF05FF3186",
+      "Bytes": 29343
+    },
+    {
+      "Path": "documentation/operations/AWX-Recovery-Runbook.md",
+      "SHA256": "99B8312EF687957BDD569C1CF3921BCD6482C7C377532FE828F2CCC8F0F21C19",
+      "Bytes": 42934
+    }
+  ]
+}

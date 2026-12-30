@@ -1,5 +1,7 @@
 # Current Checkpoint File Index
 
+> **Current AWX qualification checkpoint — local smoke source:** authoritative local-resolution launcher R02; AWX-008 R09 / guest R06, AWX-009 R07 / guest R03, AWX-010 R02, AWX-011/012 R03 / guest R02, recovery runbook R03 / utility R02. Earlier records below are historical. Native Windows and isolated clean installation, smoke and recovery qualification remain pending. No client distribution package until qualification. See [local qualification procedure](AWX-Client-Distribution/AWX-Local-Qualification-R01.md).
+
 > **Active PKI continuation:** [PKI-001 planning completion and continuation (2026-12-27)](#2026-12-27--pki-001-planning-completion-and-continuation). The independent AWX client-distribution planning workstream is tracked separately below; PKI sequencing is unchanged.
 >
 > **AWX client distribution continuation:** [CLIENT-017 local installation component resolution (2026-12-30)](#2026-12-30--client-017-local-installation-component-resolution) — approved local-only runtime; [AWX-CD-001A.9 implementation](AWX-Client-Distribution/AWX-CD-001A.9-Local-Component-Resolution-Implementation-R01.md) source implemented; native fixtures pending; AWX-only qualification bundle precedes resumed AWX-CD-001B. Native qualification pending. [Previous documentation cleanup](#2026-12-29--awx-cd-001b-customer-runbook-cleanup).

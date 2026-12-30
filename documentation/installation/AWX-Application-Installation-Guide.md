@@ -7,7 +7,7 @@ Use the authenticated local installation bundle and matching evidence revisions.
 
 [Return to Section 11](AWX-Installation-Runbook.md#11-deploy-awx-and-postgresql-awx-008)
 
-**Historical reference status: R01 Steps 1–4, R02 Steps 5–6, R03 Steps 7–8 passed (see validation history below). R08 is the corrected fresh-install/recovery candidate; revised runtime verification pending.**
+**Historical reference status: R01 Steps 1–4, R02 Steps 5–6, R03 Steps 7–8 passed (see validation history below). R09 is the corrected fresh-install/recovery candidate; revised runtime verification pending.**
 
 ## 1. Overview
 
@@ -42,16 +42,18 @@ The following public image references were retrieved on 2026-12-26; the captured
 
 Trust limits: official registry HTTPS and content digests are used, not publisher signature or vulnerability attestations. AWX 24.6.1 and Operator 2.19.1 are aged releases. Compatibility with the target Kubernetes release must be established by the actual reference test; no production-support or security-certification claim. NGINX package trust is through the existing trusted Ubuntu archive keyring and signed package checksums; dependencies are reviewed from the current signed APT plan, not individually frozen here. If the pinned release is unavailable or packages would be removed/upgraded, stop for review rather than substitute software.
 
-## 3. Run AWX-008 R08
+## 3. Run AWX-008 R09
 
-On the physical Hyper-V host, open elevated Windows PowerShell 5.1 x64 using the same Windows account as the installation. The VM must be running. AWX-007 must have passed. Keep the verified installation configuration and evidence; R08 uses those artifacts instead of asking for the VM name, address, SSH key or disk path again.
+The local launcher also supplies the unchanged smoke playbook. Step 3 prepares and server-validates an immutable ConfigMap and the Operator manifest. Step 4 creates the ConfigMap (never overwrites an existing object) before creating AWX. Web and task containers receive the same read-only single regular file; application verification checks both mounts and exact bytes. No project Git server, extra PVC, or network exposure is introduced.
 
-For a fresh R08 installation, begin at Step 1. R08 accepts only the corrected new evidence lineage. Recovery steps must follow the R02 recovery runbook; do not use the normal deployment instructions in recovery mode. If a pending mutation exists, stop and preserve the records; R02-specific HTTPS recovery remains available only in the archived R03 procedure. Do not redeploy, restart, unmount, remove pending markers or repeat a failed mutation. Run the **same launcher once per activity**. Continue only after the current step reports PASS. Read displayed approvals and enter credentials only at native SSH/sudo prompts.
+On the physical Hyper-V host, open elevated Windows PowerShell 5.1 x64 using the same Windows account as the installation. The VM must be running. AWX-007 must have passed. Keep the verified installation configuration and evidence; R09 uses those artifacts instead of asking for the VM name, address, SSH key or disk path again.
+
+For a fresh R09 installation, begin at Step 1. R09 accepts only the corrected new evidence lineage. Recovery steps must follow the R03 recovery runbook; do not use the normal deployment instructions in recovery mode. If a pending mutation exists, stop and preserve the records; R02-specific HTTPS recovery remains available only in the archived R03 procedure. Do not redeploy, restart, unmount, remove pending markers or repeat a failed mutation. Run the **same launcher once per activity**. Continue only after the current step reports PASS. Read displayed approvals and enter credentials only at native SSH/sudo prompts.
 
 <a id="run-awx-008-r01"></a>
 <a id="run-awx-008-r02"></a>
 <a id="run-awx-008-r03"></a>
-<a id="run-awx-008-r08"></a>
+<a id="run-awx-008-r09"></a>
 
 ```powershell
 # Normal installation: leave empty. Recovery only: exact independently verified archive hash.
@@ -61,7 +63,7 @@ $recoveryArchiveSHA256 = ''
 
 The guest payload travels over verified SSH/SCP and is independently rehashed before root execution. No SSH host-key bypass or execution-policy bypass. Evidence is stored in the installation Verification directory as AWX-008-Step-01.json through AWX-008-Step-08.json. These records contain no passwords, private keys, Kubernetes Secrets or session tokens.
 
-**Recovery only:** Follow [AWX Recovery Runbook R02 — candidate qualification](../operations/AWX-Recovery-Runbook.md#candidate-execution-procedure). Start on a new isolated VM after AWX-007. Supply the identical verified lower-case archive SHA-256 from Step 1 through Step 8. After Step 3, run the approved native recovery utility on that exact guest; do not create an empty app. Step 4 verifies the actual native restore receipt and live identities without issuing AWX Create. Normal mode remains unchanged. All native execution is pending isolated qualification.
+**Recovery only:** Follow [AWX Recovery Runbook R03 — candidate qualification](../operations/AWX-Recovery-Runbook.md#candidate-execution-procedure). Start on a new isolated VM after AWX-007. Supply the identical verified lower-case archive SHA-256 from Step 1 through Step 8. After Step 3, run the approved native recovery utility on that exact guest; do not create an empty app. Step 4 verifies the actual native restore receipt and live identities without issuing AWX Create. Normal mode remains unchanged. All native execution is pending isolated qualification.
 
 ## 4. Installation activities
 
@@ -107,7 +109,7 @@ Check AWX resource reconciliation, web/task workloads, migration job, expected i
 
 Review the discovered LAN subnet and signed Ubuntu package plan. Install the approved NGINX and nginx-common version 1.24.0-2ubuntu7.23 only if no conflicting listener, package or configuration exists. This is an Ubuntu 24.04 Noble package revision, not an OS upgrade. The R04 guest repeats a fresh signed exact-version simulation immediately before HTTPS package installation, displays bounded APT errors and rejects missing exact installs, removals or upgrades before asking for package-plan approval. It checks the plan again immediately before installation. An earlier preflight PASS does not guarantee later availability. Create a non-CA server certificate with guest IP SAN, keep the private key root-only on Ubuntu, and configure NGINX on the guest IPv4 address at port 443. No HTTP listener, firewall changes, public ingress or tunnel. Verify certificate identity and HTTPS API locally. Export only the public certificate to the host's installation Verification directory.
 
-Follow the [AWX Web Access Configuration Guide](AWX-Web-Access-Configuration-Guide.md) before proceeding to Step 8. Another CA-issued or customer-provided certificate is a separate reviewed change, not an R08 option.
+Follow the [AWX Web Access Configuration Guide](AWX-Web-Access-Configuration-Guide.md) before proceeding to Step 8. Another CA-issued or customer-provided certificate is a separate reviewed change, not an R09 option.
 
 <a id="awx-008-step-8"></a>
 

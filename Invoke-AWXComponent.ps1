@@ -1,4 +1,4 @@
-# Secure Headway AWX local component launcher R01.
+# Secure Headway AWX local component launcher R02.
 # Authenticate the package, launcher and manifest independently BEFORE running.
 [CmdletBinding()]
 param(
@@ -18,7 +18,7 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $status = 'FAIL'
-Write-Host "=== BEGIN AWX-LOCAL R01 | $Activity ==="
+Write-Host "=== BEGIN AWX-LOCAL R02 | $Activity ==="
 try {
     if ($PSVersionTable.PSEdition -ne 'Desktop' -or $PSVersionTable.PSVersion.Major -ne 5 -or
         $PSVersionTable.PSVersion.Minor -ne 1 -or -not [Environment]::Is64BitProcess) {
@@ -106,13 +106,13 @@ try {
         'documentation/installation/installation-runbook-scripts/AWX-006-R06.ps1' = 'C5E4628E2536312A1A945AE12DA215D6DD96E097FD5AE9AA220E5DC62A032D8B'
         'documentation/installation/installation-runbook-scripts/AWX-007-Guest-R02.sh' = '5685C7B35E2AD9E79E26FA5344A740D2495476972D591840BC972331CB53C858'
         'documentation/installation/installation-runbook-scripts/AWX-007-R06.ps1' = '7BDF085E1919731CD3B7874BCC521D2DAE8629747F9D7219680BF532DB77D039'
-        'documentation/installation/installation-runbook-scripts/AWX-008-Guest-R05.sh' = '4A06AD927A0FD66E07E6F10A291DF54DBD01F54327325D66D8FCB6EE134AE9FC'
-        'documentation/installation/installation-runbook-scripts/AWX-008-R08.ps1' = 'A181A4412446201D296D336ADA138763B2DFD12CB4513B7593D0B732AEE0085C'
-        'documentation/installation/installation-runbook-scripts/AWX-009-Guest-R02.sh' = '83F6139A85751D1AE4704ECE73E00CCEA4253F21C652A7A52ECFEA7788E02F3B'
-        'documentation/installation/installation-runbook-scripts/AWX-009-R06.ps1' = 'A099AF0FB5145DD89E5FC4E46FC0B2D70FC27EBDAE085F9686E86744BC0B1FB6'
-        'documentation/installation/installation-runbook-scripts/AWX-011-012-R02.ps1' = '1580704F949AFDC8C2068D240855A1A08641AD95098D8C8357378C2A498E6251'
-        'documentation/installation/installation-runbook-scripts/AWX-011-Guest-R01.py' = '5DDD3B8BD5338D79D3A53DEE1C45181DF7C73D5AB880B0F80B4471759079F842'
-        'documentation/installation/installation-runbook-scripts/AWX-Recovery-R01.py' = '40BFF390505AA53ADFDD107432F509A57F15D114D6F2508F98EFB2EA0B4833DB'
+        'documentation/installation/installation-runbook-scripts/AWX-008-Guest-R06.sh' = 'FC5700BA993CCB205614A1BA1625A04BB3F010BDAC864173DDB16B2A1266AEDF'
+        'documentation/installation/installation-runbook-scripts/AWX-008-R09.ps1' = 'F9D8BBF29865A8990693187E0ACE0F00DEBE55C33B1D9ADC4A3EE173E3FA1504'
+        'documentation/installation/installation-runbook-scripts/AWX-009-Guest-R03.sh' = '00A83C692F68D639000F23D39BEA1476D7F2E730A0618D039FC2281D4DFD5AE1'
+        'documentation/installation/installation-runbook-scripts/AWX-009-R07.ps1' = '44388ECCF0EB27F67F661A929C6569518EA963C2E79610E3C79E09F3842F5F12'
+        'documentation/installation/installation-runbook-scripts/AWX-011-012-R03.ps1' = '87923D6357E8C04B2D94DFC610B5576888484075C57187B07BB3DE1B88BEAE9A'
+        'documentation/installation/installation-runbook-scripts/AWX-011-Guest-R02.py' = 'D6B114C923A12A12F715A9BA7BF1AB86B58CBF1EE2C11E1133683B5403090670'
+        'documentation/installation/installation-runbook-scripts/AWX-Recovery-R02.py' = 'B92E5AFEBAB382E91AD8A8AF674D6BE9DC5D44F524A8ED05383677BF05FF3186'
     }
     $activities = @{
         'AWX-001.1.1' = @('documentation/installation/hardware-verification-scripts/AWX-001.1.1.1-R03.ps1','documentation/installation/hardware-verification-scripts/AWX-001.1.1-R03.ps1')
@@ -135,16 +135,16 @@ try {
         'AWX-005' = @('documentation/installation/installation-runbook-scripts/AWX-005-R04.ps1','documentation/installation/installation-runbook-scripts/AWX-005-Guest-R01.sh')
         'AWX-006' = @('documentation/installation/installation-runbook-scripts/AWX-006-R06.ps1','documentation/installation/installation-runbook-scripts/AWX-006-Guest-R03.sh')
         'AWX-007' = @('documentation/installation/installation-runbook-scripts/AWX-007-R06.ps1','documentation/installation/installation-runbook-scripts/AWX-007-Guest-R02.sh')
-        'AWX-008' = @('documentation/installation/installation-runbook-scripts/AWX-008-R08.ps1','documentation/installation/installation-runbook-scripts/AWX-008-Guest-R05.sh')
-        'AWX-009' = @('documentation/installation/installation-runbook-scripts/AWX-009-R06.ps1','documentation/installation/installation-runbook-scripts/AWX-009-Guest-R02.sh')
-        'AWX-010' = @('ansible/playbooks/awx-smoke-test.yml')
-        'AWX-011' = @('documentation/installation/installation-runbook-scripts/AWX-011-012-R02.ps1','documentation/installation/installation-runbook-scripts/AWX-011-Guest-R01.py','documentation/installation/installation-runbook-scripts/AWX-009-Guest-R02.sh')
-        'AWX-012' = @('documentation/installation/installation-runbook-scripts/AWX-011-012-R02.ps1','documentation/installation/installation-runbook-scripts/AWX-011-Guest-R01.py','documentation/installation/installation-runbook-scripts/AWX-009-Guest-R02.sh')
-        'AWX-Recovery' = @('documentation/installation/installation-runbook-scripts/AWX-Recovery-R01.py')
+        'AWX-008' = @('documentation/installation/installation-runbook-scripts/AWX-008-R09.ps1','documentation/installation/installation-runbook-scripts/AWX-008-Guest-R06.sh','ansible/playbooks/awx-smoke-test.yml')
+        'AWX-009' = @('documentation/installation/installation-runbook-scripts/AWX-009-R07.ps1','documentation/installation/installation-runbook-scripts/AWX-009-Guest-R03.sh')
+        'AWX-010' = @('documentation/installation/installation-runbook-scripts/AWX-011-012-R03.ps1','documentation/installation/installation-runbook-scripts/AWX-011-Guest-R02.py','documentation/installation/installation-runbook-scripts/AWX-009-Guest-R03.sh','ansible/playbooks/awx-smoke-test.yml')
+        'AWX-011' = @('documentation/installation/installation-runbook-scripts/AWX-011-012-R03.ps1','documentation/installation/installation-runbook-scripts/AWX-011-Guest-R02.py','documentation/installation/installation-runbook-scripts/AWX-009-Guest-R03.sh')
+        'AWX-012' = @('documentation/installation/installation-runbook-scripts/AWX-011-012-R03.ps1','documentation/installation/installation-runbook-scripts/AWX-011-Guest-R02.py','documentation/installation/installation-runbook-scripts/AWX-009-Guest-R03.sh')
+        'AWX-Recovery' = @('documentation/installation/installation-runbook-scripts/AWX-Recovery-R02.py')
     }
     $wrappers = @('AWX-001.1.1','AWX-001.2','AWX-001.3','AWX-001.4','AWX-001.5','AWX-001.6','AWX-002.2.2')
     $gitActivities = @('AWX-002.2.3.2','AWX-002.4','AWX-002.5','AWX-002.6-12')
-    $configActivities = @('AWX-002.6-12','AWX-003','AWX-003C','AWX-003-Reset','AWX-003V','AWX-004','AWX-005','AWX-006','AWX-007','AWX-008','AWX-009','AWX-011','AWX-012')
+    $configActivities = @('AWX-002.6-12','AWX-003','AWX-003C','AWX-003-Reset','AWX-003V','AWX-004','AWX-005','AWX-006','AWX-007','AWX-008','AWX-009','AWX-010','AWX-011','AWX-012')
     if (-not $activities.ContainsKey($Activity) -or $Activity -cnotin @($activities.Keys)) { throw "Unknown activity: $Activity" }
     if ($PrepareOnly -and $Activity -notin $wrappers) { throw 'Preparation-only is supported only for prerequisite wrappers.' }
     if ($InspectSource -and $Activity -ne 'AWX-002.2.2') { throw 'Source inspection is supported only for AWX-002.2.2.' }
@@ -209,7 +209,7 @@ try {
         $status = 'INSPECTION PASS - NO EXECUTION'
         return
     }
-    if ($ValidateOnly -or $Activity -in @('AWX-010','AWX-Recovery')) {
+    if ($ValidateOnly -or $Activity -eq 'AWX-Recovery') {
         $status = 'VALIDATION PASS - NO EXECUTION'
         return
     }
@@ -218,19 +218,20 @@ try {
         $arguments = @{ComputerName=$env:COMPUTERNAME; ExecutionApproved=(-not $PrepareOnly); ExecutablePath=$verified[$selected[1]]}
         if ($Activity -eq 'AWX-001.1.1') { $arguments.LookbackDays = $LookbackDays }
         if ($Activity -eq 'AWX-001.3') { $arguments.EventLookbackDays = $EventLookbackDays }
-    } elseif ($Activity -in @('AWX-011','AWX-012')) {
-        $arguments.Action = if ($Activity -eq 'AWX-011') { 'Verify' } else { 'Close' }
+    } elseif ($Activity -in @('AWX-010','AWX-011','AWX-012')) {
+        $arguments.Action = if ($Activity -eq 'AWX-010') { 'ObserveSource' } elseif ($Activity -eq 'AWX-011') { 'Verify' } else { 'Close' }
         $arguments.GuestProbePath = $verified[$selected[1]]
         $arguments.GuestLibraryPath = $verified[$selected[2]]
         if ($Activity -eq 'AWX-011') {
             if ([string]::IsNullOrWhiteSpace($ObservationPath)) { throw 'Actual observation record path required.' }
             $arguments.ObservationPath = $ObservationPath
-        } else {
+        } elseif ($Activity -eq 'AWX-012') {
             if ([string]::IsNullOrWhiteSpace($VerificationRecord)) { throw 'Exact verification record path required.' }
             $arguments.VerificationRecord = $VerificationRecord
         }
-    } elseif ($selected.Count -eq 2) {
+    } elseif ($selected.Count -eq 2 -or $Activity -eq 'AWX-008') {
         $arguments.GuestScriptPath = $verified[$selected[1]]
+        if ($Activity -eq 'AWX-008') { $arguments.SmokePlaybookPath = $verified[$selected[2]] }
         if ($Activity -eq 'AWX-008' -and $RecoveryArchiveSHA256) {
             if ($RecoveryArchiveSHA256 -notmatch '\A[0-9a-fA-F]{64}\z') { throw 'Invalid recovery archive SHA-256.' }
             $arguments.RecoveryArchiveSHA256 = $RecoveryArchiveSHA256
@@ -244,5 +245,5 @@ try {
     # Child readiness and result markers remain authoritative; never infer readiness.
     $status = 'DISPATCH COMPLETE - REVIEW CHILD RESULT'
 } finally {
-    Write-Host "=== END AWX-LOCAL R01 | $Activity | $status ==="
+    Write-Host "=== END AWX-LOCAL R02 | $Activity | $status ==="
 }
