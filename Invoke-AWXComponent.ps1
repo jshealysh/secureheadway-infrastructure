@@ -1,4 +1,4 @@
-# Secure Headway AWX local component launcher R07.
+# Secure Headway AWX local component launcher R08.
 # Obtain the launcher from an independently trusted source BEFORE running.
 # Authenticate the current source and manifest on every invocation, before dispatch.
 [CmdletBinding()]
@@ -20,7 +20,7 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $status = 'FAIL'
-Write-Host "=== BEGIN AWX-LOCAL R07 | $Activity ==="
+Write-Host "=== BEGIN AWX-LOCAL R08 | $Activity ==="
 try {
     if ($PSVersionTable.PSEdition -ne 'Desktop' -or $PSVersionTable.PSVersion.Major -ne 5 -or
         $PSVersionTable.PSVersion.Minor -ne 1 -or -not [Environment]::Is64BitProcess) {
@@ -89,7 +89,7 @@ try {
         'documentation/installation/installation-runbook-scripts/AWX-002.2.2.1-R02.ps1' = '994FB7DCC8F682AF03411DB96E093B511A42E052C190C8FC2658FB4A9466960E'
         'documentation/installation/installation-runbook-scripts/AWX-002.2.3.2-R03.ps1' = '01DC19E0EA1B80A0213D67CEBA6098D987DA88827611C1FC5CE1FD0A5F250F36'
         'documentation/installation/installation-runbook-scripts/AWX-002.2-GitInstaller-R01.ps1' = 'A1CC71A24F42F6AD847B862E637CC003C1CBED687CC3C30F0C91A5CAB0445781'
-        'documentation/installation/installation-runbook-scripts/AWX-002.3-R02.ps1' = 'E78C6AC8FA5F045767172AD707F5C1D4793BFBF2C59581309DA62AD1439976C6'
+        'documentation/installation/installation-runbook-scripts/AWX-002.3-R03.ps1' = '1246C0842802FA4573BDCF8DEB861FCA507D209901338F1FDACBF07F8BEF9D91'
         'documentation/installation/installation-runbook-scripts/AWX-002.4-R02.ps1' = 'FD374F368DDAE531E6D4F282F6130D51A70E0C1270D48E47E3489479571B368C'
         'documentation/installation/installation-runbook-scripts/AWX-002.5-R02.ps1' = '83D73C937EE46F1F1EEAE228FAD29A7AA24313417BC6B882FCF67DA7F8BDE850'
         'documentation/installation/installation-runbook-scripts/AWX-002.6-12-R11.ps1' = 'B5AA7D001DB3A5C39EC66CED67607077ABC0FA451CA17431251DB94B71C475BB'
@@ -124,7 +124,7 @@ try {
         'AWX-002.2.3.2' = @('documentation/installation/installation-runbook-scripts/AWX-002.2.3.2-R03.ps1')
         'AWX-002.2.3.4-5' = @('documentation/installation/installation-runbook-scripts/AWX-002.2-GitInstaller-R01.ps1','documentation/installation/installation-runbook-scripts/AWX-002.2.3.2-R03.ps1')
         'AWX-002.2.4' = @('documentation/installation/installation-runbook-scripts/AWX-002.2-GitInstaller-R01.ps1','documentation/installation/installation-runbook-scripts/AWX-002.2.3.2-R03.ps1')
-        'AWX-002.3' = @('documentation/installation/installation-runbook-scripts/AWX-002.3-R02.ps1')
+        'AWX-002.3' = @('documentation/installation/installation-runbook-scripts/AWX-002.3-R03.ps1')
         'AWX-002.4' = @('documentation/installation/installation-runbook-scripts/AWX-002.4-R02.ps1','documentation/installation/installation-runbook-scripts/AWX-002.2.3.2-R03.ps1')
         'AWX-002.5' = @('documentation/installation/installation-runbook-scripts/AWX-002.5-R02.ps1','documentation/installation/installation-runbook-scripts/AWX-002.2.3.2-R03.ps1')
         'AWX-002.6-12' = @('documentation/installation/installation-runbook-scripts/AWX-002.6-12-R11.ps1','documentation/installation/installation-runbook-scripts/AWX-002.2.3.2-R03.ps1')
@@ -679,6 +679,52 @@ try {
         $status = 'VALIDATION PASS - NO EXECUTION'
         return
     }
+    # A stored pointer alone is never permission to work on an installation.
+    $selectionName = 'SECUREHEADWAY_AWX_INSTALLATION_SELECTION'
+    $pointerName = 'SECUREHEADWAY_INSTALLATION_CONFIG'
+    $identityActivities = @('AWX-002.4','AWX-002.5') + $configActivities
+    function Get-SelectedAwxConfiguration {
+        try {
+            $record = [Environment]::GetEnvironmentVariable($selectionName,'Process') | ConvertFrom-Json
+            $process = [Diagnostics.Process]::GetCurrentProcess()
+            try { $started = [string]$process.StartTime.ToUniversalTime().Ticks } finally { $process.Dispose() }
+            if ($null -eq $record -or $record.Schema -cne 'SecureHeadway-AWX-InstallationSelection-R01' -or
+                $record.ProcessId -ne $PID -or $record.ProcessStartedUtc -cne $started -or
+                $record.ComputerName -ine $env:COMPUTERNAME -or $record.SHA256 -cnotmatch '\A[0-9A-F]{64}\z' -or
+                $record.Path -isnot [string]) { throw 'No current-session installation selection.' }
+            $path = $record.Path
+            if ($path -notmatch '^[A-Za-z]:\\[^\\]' -or $path.Substring(2) -match '[:*?"<>|]' -or
+                $path -ine [IO.Path]::GetFullPath($path)) { throw 'Invalid selected configuration path.' }
+            foreach ($scope in @('Process','User')) {
+                if ([Environment]::GetEnvironmentVariable($pointerName,$scope) -cne $path) { throw "Installation pointer changed or missing: $scope." }
+            }
+            $drive = [IO.DriveInfo]::new([IO.Path]::GetPathRoot($path))
+            if (-not $drive.IsReady -or $drive.DriveType -ne [IO.DriveType]::Fixed -or $drive.DriveFormat -ne 'NTFS') { throw 'Selected configuration must be on local fixed NTFS.' }
+            $item = Get-Item -LiteralPath $path -Force
+            if ($item -isnot [IO.FileInfo] -or $item.Length -gt 16384) { throw 'Invalid configuration file.' }
+            $cursor = $item
+            while ($null -ne $cursor) {
+                if ($cursor.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'Redirected configuration path.' }
+                if ($cursor -is [IO.FileInfo]) { $cursor = $cursor.Directory } else { $cursor = $cursor.Parent }
+            }
+            Assert-Hash $path $record.SHA256
+            $cfg = Get-Content -LiteralPath $path -Raw | ConvertFrom-Json
+            if ($cfg.SchemaVersion -cne '1.0' -or $cfg.UbuntuVersion -cne '24.04.5' -or
+                $cfg.VMName -cne $record.VMName -or $cfg.VMName -cnotmatch '^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$' -or
+                $cfg.InstallationRoot -isnot [string] -or
+                $path -ine (Join-Path $cfg.InstallationRoot "VirtualMachines\$($cfg.VMName)\Configuration\InstallationConfiguration.json")) { throw 'Selected configuration identity mismatch.' }
+            if ($ConfigurationPath -and [IO.Path]::GetFullPath($ConfigurationPath) -ine $path) { throw 'Explicit configuration path does not match selected installation.' }
+            return $path
+        } catch {
+            [Environment]::SetEnvironmentVariable($selectionName,$null,'Process')
+            throw ('Installation identity not selected or no longer valid. Run AWX-002.3 and select New or Resume before continuing. ' + $_.Exception.Message)
+        }
+    }
+    $selectedConfiguration = $null
+    if ($Activity -in $identityActivities) {
+        $selectedConfiguration = Get-SelectedAwxConfiguration
+        Write-Host "Installation identity selection: PASS - $selectedConfiguration"
+    }
     $arguments = @{}
     if ($Activity -in $wrappers) {
         $arguments = @{ComputerName=$env:COMPUTERNAME; ExecutionApproved=(-not $PrepareOnly); ExecutablePath=$verified[$selected[1]]}
@@ -797,7 +843,7 @@ try {
     if (($Activity -eq 'AWX-002.2.2' -and -not $PrepareOnly) -or $Activity -in @('AWX-002.6-12','AWX-003V','AWX-004','AWX-005','AWX-006','AWX-007','AWX-008','AWX-009','AWX-010','AWX-011','AWX-012')) {
         $sshFolder = Resolve-AwxOpenSSH
     }
-    if ($ConfigurationPath) { $arguments.ConfigurationPath = $ConfigurationPath }
+    if ($Activity -in $configActivities) { $arguments.ConfigurationPath = $selectedConfiguration }
     # Reresolve and rehash selected files immediately before dispatch.
     foreach ($relative in $selected) { Assert-Hash (Resolve-LocalFile $relative) $expected[$relative] }
     Assert-Hash (Resolve-LocalFile 'ReleaseManifest.json') $manifestHash
@@ -815,10 +861,20 @@ try {
                 if ((Assert-AwxExternalFile $resolved) -ine (Join-Path $sshFolder $name)) { throw 'OpenSSH resolution changed before dispatch.' }
             }
         }
+        if ($Activity -in $identityActivities -and (Get-SelectedAwxConfiguration) -cne $selectedConfiguration) { throw 'Installation selection changed before dispatch.' }
         & $verified[$selected[0]] @arguments
-    } finally { $env:PATH = $originalPath }
+    } finally {
+        $env:PATH = $originalPath
+        if ($Activity -in $identityActivities) {
+            foreach ($scope in @('Process','User')) {
+                if ([Environment]::GetEnvironmentVariable($pointerName,$scope) -cne $selectedConfiguration) {
+                    [Environment]::SetEnvironmentVariable($selectionName,$null,'Process')
+                }
+            }
+        }
+    }
     # Child readiness and result markers remain authoritative; never infer readiness.
     $status = 'DISPATCH COMPLETE - REVIEW CHILD RESULT'
 } finally {
-    Write-Host "=== END AWX-LOCAL R07 | $Activity | $status ==="
+    Write-Host "=== END AWX-LOCAL R08 | $Activity | $status ==="
 }

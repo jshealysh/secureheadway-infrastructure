@@ -12,7 +12,7 @@ R03 | Local installation qualification
 
 Only after the coherent corrected AWX-001–010 sequence has passed for the **same** intended installation. AWX-002.6–12 R11, AWX-003 R09, AWX-003V R08, AWX-004 R05, AWX-005 R04, AWX-006 R06, AWX-007 R06, AWX-008 R09 and AWX-009 R07 are the evidence producer revisions. AWX-010 R02 uses the unchanged playbook as a manual local project. The historical reference result or prior revision does not qualify this chain. Do not run on existing reference or PKI VMs for candidate testing.
 
-Use elevated Windows PowerShell 5.1 x64 on the physical Hyper-V host, under the installation account. Choose your real configuration and evidence paths, not reference examples. Verify requires matching configuration, original evidence, active healthy VM, native SSH/sudo prompts and actual customer-observed host and smoke-test records. It reads existing data and writes new private non-secret verification records only; it does not install, restart, repair, launch jobs or change trust. Close requires an exact AWX-011 PASS record and repeats bounded read-only health observation before requesting consent to remove pointers. No VM or installation artifact is removed.
+Use elevated Windows PowerShell 5.1 x64 on the physical Hyper-V host, under the installation account. Select the intended installation with AWX-002.3 (Resume if opening a new PowerShell session). Choose your real configuration and evidence paths, not reference examples; the configuration path must match that selection. Verify requires matching configuration, original evidence, active healthy VM, native SSH/sudo prompts and actual customer-observed host and smoke-test records. It reads existing data and writes new private non-secret verification records only; it does not install, restart, repair, launch jobs or change trust. Close requires an exact AWX-011 PASS record and repeats bounded read-only health observation before requesting consent to remove pointers. No VM or installation artifact is removed.
 
 For fresh installation the initial protected backup is the approved recommendation after AWX-010; follow [Recovery R03](../operations/AWX-Recovery-Runbook.md#candidate-execution-procedure) or explicitly record deferred/not verified status. A fresh installation does not require restoration of its own backup. If a backup was made, complete its approved independent export and transient backup staging finalization before final verification; unresolved staging or failed recovery is not silently bypassed. A restored installation requires actual independently protected archive and recovery evidence, matching native restore receipt, key and selected data observations, and applicable new target AWX-009/010. Retain restore staging for receipt verification; controlled retirement remains a separate qualification blocker before distribution. No default RPO/RTO guarantee.
 
@@ -122,27 +122,7 @@ $verified = Read-Host 'Full path to the exact AWX-011-Verification JSON just pro
 
 Use the same verified components and account. Close validates the prior successful record and exact evidence hash set, repeats live read-only health checks, prints the exact Process and User values of `SECUREHEADWAY_INSTALLATION_CONFIG`, rechecks them after explicit Y/N confirmation, and verifies actual removal. A decline gives DEFERRED and performs no removal; both already absent is idempotent for a validated installation. Conflicting/other-install pointers block without clearing either. Machine scope and all unrelated environment variables, VM, disks, configuration, SSH trust, backup material, ISO, logs and verification evidence remain unchanged. If one scope failed, report partial state with REVIEW_REQUIRED, inspect the actual closure record, resolve conflicts and repeat only after safety checks; never assume successful removal.
 
-Other open shells can retain inherited values; close/reopen the affected shell before another installation. Retain `InstallationConfiguration.json`. For subsequent maintenance, explicit validated `-ConfigurationPath` works after pointers are absent. To reestablish both pointers follow [AWX-002.3 configuration recovery and ENV-001–013](AWX-Ubuntu-Installation-Preparation-Guide.md), using retained exact path and validation/authorization, not guessing or overwriting another active installation. Do not recreate VM/ISO artifacts merely to restore a pointer.
-
-For a maintenance activity that needs the pointers, first run the explicit-path AWX-011 Verify action against the retained configuration/evidence (or the relevant original procedure's equivalent validated recovery). After PASS, in the same approved Windows account, check that neither current pointer names another installation, display the exact retained path, and authorize establishing the Process and User pointers. Execute the following only with `$config` set to that validated exact full path:
-
-```powershell
-$variable = 'SECUREHEADWAY_INSTALLATION_CONFIG'
-foreach ($scope in @('Process','User')) {
-    $old = [Environment]::GetEnvironmentVariable($variable,$scope)
-    if ($old -and [IO.Path]::GetFullPath($old) -ine [IO.Path]::GetFullPath($config)) { throw 'Another installation is active; resolve before continuing.' }
-}
-if ((Read-Host "Restore Process and User pointers to $config (Y/N)") -ieq 'Y') {
-    foreach ($scope in @('Process','User')) {
-        $old = [Environment]::GetEnvironmentVariable($variable,$scope)
-        if ($old -and [IO.Path]::GetFullPath($old) -ine [IO.Path]::GetFullPath($config)) { throw 'Pointer changed; stop.' }
-        [Environment]::SetEnvironmentVariable($variable,$config,$scope)
-        if ([Environment]::GetEnvironmentVariable($variable,$scope) -ine $config) { throw "Pointer verification failed: $scope" }
-    }
-}
-```
-
-This does not prove readiness by itself; follow the applicable maintenance or recovery prerequisites.
+Retain `InstallationConfiguration.json` and all evidence. Successful closure clears the active selection; other PowerShell sessions must reselect the intended installation before continuing. For subsequent maintenance requiring the installation launcher, run [AWX-002.3](AWX-Ubuntu-Installation-Preparation-Guide.md#awx-0023--establish-the-installation-directory-structure) and choose Resume. If no saved configuration is displayed, enter the retained installation root and VM name. Review the exact identity before proceeding. This does not prove readiness by itself; follow the applicable maintenance or independent recovery prerequisites.
 
 Expected: `AWX-012-Closure-<unique-id>.json`, actual ProcessAbsent/UserAbsent checks, and PASS or DEFERRED/REVIEW_REQUIRED. No customer formal signature or public upload required.
 

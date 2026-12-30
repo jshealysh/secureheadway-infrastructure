@@ -32,24 +32,32 @@ Use this section when development takes place on the Hyper-V host. All steps are
 <a id="scenario-a-step-1"></a>
 ### A.1 — Verify existing SSH access (SSH-KEY-000)
 
-**Execution location:** Hyper-V host — open a new elevated Windows PowerShell 5.1 window as the installation account. Keep it open through A.4.
+**Execution location:** Hyper-V host — open a new elevated Windows PowerShell 5.1 window as the installation account. Keep it open through A.4. From the trusted installation root run AWX-002.3 and choose Resume before A.1.
 
 The script reads the recorded installation configuration, verifies the server identity and tests the existing key or password authentication.
 
 ```powershell
 $ErrorActionPreference = 'Stop'
 Import-Module Hyper-V
-$processConfig = [Environment]::GetEnvironmentVariable('SECUREHEADWAY_INSTALLATION_CONFIG','Process')
-$userConfig = [Environment]::GetEnvironmentVariable('SECUREHEADWAY_INSTALLATION_CONFIG','User')
-if ($processConfig -and $userConfig -and $processConfig -ine $userConfig) {
-    throw 'Conflicting installation configuration pointers.'
+# An AWX-002.3 selection is required in this PowerShell session.
+$selection = [Environment]::GetEnvironmentVariable('SECUREHEADWAY_AWX_INSTALLATION_SELECTION','Process') | ConvertFrom-Json
+$process = [Diagnostics.Process]::GetCurrentProcess()
+try { $started = [string]$process.StartTime.ToUniversalTime().Ticks } finally { $process.Dispose() }
+if ($null -eq $selection -or $selection.Schema -cne 'SecureHeadway-AWX-InstallationSelection-R01' -or
+    $selection.ProcessId -ne $PID -or $selection.ProcessStartedUtc -cne $started -or
+    $selection.ComputerName -ine $env:COMPUTERNAME) { throw 'Run AWX-002.3 and select the intended installation first.' }
+$ConfigurationPath = $selection.Path
+foreach ($scope in @('Process','User')) {
+    if ([Environment]::GetEnvironmentVariable('SECUREHEADWAY_INSTALLATION_CONFIG',$scope) -cne $ConfigurationPath) {
+        throw 'Installation pointer changed; rerun AWX-002.3.'
+    }
 }
-$ConfigurationPath = if ($processConfig) { $processConfig } else { $userConfig }
-if (!$ConfigurationPath) {
-    $ConfigurationPath = Read-Host 'Full path to InstallationConfiguration.json'
+if ((Get-FileHash -LiteralPath $ConfigurationPath -Algorithm SHA256).Hash -cne $selection.SHA256) {
+    throw 'Configuration changed; rerun AWX-002.3.'
 }
 $b = Get-Content -LiteralPath $ConfigurationPath -Raw | ConvertFrom-Json
 $VMName = [string]$b.VMName
+if ($VMName -cne $selection.VMName) { throw 'Installation identity mismatch.' }
 if ($b.SchemaVersion -ne '1.0' -or $VMName -cnotmatch '^[a-z0-9][a-z0-9-]{0,62}$' -or
     $b.InstallationRoot -notmatch '^[A-Za-z]:\\') { throw 'Invalid installation identity.' }
 $Root = Join-Path $b.InstallationRoot "VirtualMachines\$VMName"
@@ -246,7 +254,7 @@ Using an authorized file-transfer method, copy only the .pub file to a chosen lo
 <a id="scenario-b-step-3"></a>
 ### B.3 — Verify the received public key (SSH-KEY-002, verification)
 
-**Execution location:** Hyper-V host — open an elevated Windows PowerShell 5.1 session under the Windows account used for the AWX installation. Keep this same window open for B.4 and B.5.
+**Execution location:** Hyper-V host — open an elevated Windows PowerShell 5.1 session under the Windows account used for the AWX installation. Keep this same window open for B.4 and B.5. From the trusted installation root run AWX-002.3 and choose Resume before B.4.
 
 When prompted:
 
@@ -286,17 +294,25 @@ The script uses the recorded installation configuration to verify the existing h
 ```powershell
 $ErrorActionPreference = 'Stop'
 Import-Module Hyper-V
-$processConfig = [Environment]::GetEnvironmentVariable('SECUREHEADWAY_INSTALLATION_CONFIG','Process')
-$userConfig = [Environment]::GetEnvironmentVariable('SECUREHEADWAY_INSTALLATION_CONFIG','User')
-if ($processConfig -and $userConfig -and $processConfig -ine $userConfig) {
-    throw 'Conflicting installation configuration pointers.'
+# An AWX-002.3 selection is required in this PowerShell session.
+$selection = [Environment]::GetEnvironmentVariable('SECUREHEADWAY_AWX_INSTALLATION_SELECTION','Process') | ConvertFrom-Json
+$process = [Diagnostics.Process]::GetCurrentProcess()
+try { $started = [string]$process.StartTime.ToUniversalTime().Ticks } finally { $process.Dispose() }
+if ($null -eq $selection -or $selection.Schema -cne 'SecureHeadway-AWX-InstallationSelection-R01' -or
+    $selection.ProcessId -ne $PID -or $selection.ProcessStartedUtc -cne $started -or
+    $selection.ComputerName -ine $env:COMPUTERNAME) { throw 'Run AWX-002.3 and select the intended installation first.' }
+$ConfigurationPath = $selection.Path
+foreach ($scope in @('Process','User')) {
+    if ([Environment]::GetEnvironmentVariable('SECUREHEADWAY_INSTALLATION_CONFIG',$scope) -cne $ConfigurationPath) {
+        throw 'Installation pointer changed; rerun AWX-002.3.'
+    }
 }
-$ConfigurationPath = if ($processConfig) { $processConfig } else { $userConfig }
-if (!$ConfigurationPath) {
-    $ConfigurationPath = Read-Host 'Full path to InstallationConfiguration.json'
+if ((Get-FileHash -LiteralPath $ConfigurationPath -Algorithm SHA256).Hash -cne $selection.SHA256) {
+    throw 'Configuration changed; rerun AWX-002.3.'
 }
 $b = Get-Content -LiteralPath $ConfigurationPath -Raw | ConvertFrom-Json
 $VMName = [string]$b.VMName
+if ($VMName -cne $selection.VMName) { throw 'Installation identity mismatch.' }
 if ($b.SchemaVersion -ne '1.0' -or $VMName -cnotmatch '^[a-z0-9][a-z0-9-]{0,62}$' -or
     $b.InstallationRoot -notmatch '^[A-Za-z]:\\') { throw 'Invalid installation identity.' }
 $Root = Join-Path $b.InstallationRoot "VirtualMachines\$VMName"
