@@ -1,9 +1,9 @@
-# Secure Headway AWX local component launcher R04.
-# Authenticate the installation source, launcher and manifest independently BEFORE running.
+# Secure Headway AWX local component launcher R05.
+# Obtain the launcher from an independently trusted source BEFORE running.
+# Authenticate the current source and manifest on every invocation, before dispatch.
 [CmdletBinding()]
 param(
     [Parameter(Mandatory=$true)][string]$Activity,
-    [string]$ManifestSHA256 = $env:SECUREHEADWAY_AWX_MANIFEST_SHA256,
     [switch]$ValidateOnly,
     [switch]$ReconcileCheckoutLineEndings,
     [switch]$PrepareOnly,
@@ -19,7 +19,7 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $status = 'FAIL'
-Write-Host "=== BEGIN AWX-LOCAL R04 | $Activity ==="
+Write-Host "=== BEGIN AWX-LOCAL R05 | $Activity ==="
 try {
     if ($PSVersionTable.PSEdition -ne 'Desktop' -or $PSVersionTable.PSVersion.Major -ne 5 -or
         $PSVersionTable.PSVersion.Minor -ne 1 -or -not [Environment]::Is64BitProcess) {
@@ -30,10 +30,6 @@ try {
         throw 'Elevated PowerShell required.'
     }
     if ([string]::IsNullOrWhiteSpace($env:COMPUTERNAME)) { throw 'Missing observed local computer name.' }
-    # A manifest digest obtained from inside an untrusted bundle is NOT authenticity.
-    if ($ManifestSHA256 -notmatch '\A[0-9a-fA-F]{64}\z') {
-        throw 'Supply the independently authenticated manifest SHA-256.'
-    }
     $root = [IO.Path]::GetFullPath($PSScriptRoot)
     if ($root -notmatch '^[A-Za-z]:\\' -or $root.Substring(2).Contains(':')) { throw 'Local drive root required.' }
     $drive = [IO.DriveInfo]::new([IO.Path]::GetPathRoot($root))
@@ -156,28 +152,124 @@ try {
     if ($PSBoundParameters.ContainsKey('ObservationPath') -and $Activity -ne 'AWX-011') { throw 'ObservationPath not applicable.' }
     if ($PSBoundParameters.ContainsKey('VerificationRecord') -and $Activity -ne 'AWX-012') { throw 'VerificationRecord not applicable.' }
     if ($PSBoundParameters.ContainsKey('RecoveryArchiveSHA256') -and $Activity -ne 'AWX-008') { throw 'RecoveryArchiveSHA256 not applicable.' }
-    # The repository and distributed package use the identical root manifest and
-    # dispatch path. Never fall back to a different manifest or derive trust from
-    # Git metadata. The explicit reconciliation mode is not an installation.
-    if ($ReconcileCheckoutLineEndings) {
-        if ($ValidateOnly -or $PrepareOnly -or $InspectSource) {
-            throw 'Checkout reconciliation is a separate, non-installing operation.'
+    # Reconciliation is explicit, read-only validation/normal dispatch never repairs files.
+    if ($ReconcileCheckoutLineEndings -and ($ValidateOnly -or $PrepareOnly -or $InspectSource)) {
+        throw 'Checkout reconciliation is a separate, non-installing operation.'
+    }
+    # Authenticate every invocation from the trusted Git source or signed release.
+    # The entrypoint itself must have been obtained through an independently trusted channel.
+    function Get-BytesHash([byte[]]$Bytes) {
+        $sha = [Security.Cryptography.SHA256]::Create()
+        try { return [BitConverter]::ToString($sha.ComputeHash($Bytes)).Replace('-','') }
+        finally { $sha.Dispose() }
+    }
+    $manifestPath = Resolve-LocalFile 'ReleaseManifest.json'
+    $launcherPath = Resolve-LocalFile 'Invoke-AWXComponent.ps1'
+    if ($launcherPath -ine $PSCommandPath) { throw 'Launcher identity mismatch.' }
+    $manifestBytes = [IO.File]::ReadAllBytes($manifestPath)
+    $checkout = Test-Path -LiteralPath (Join-Path $root '.git')
+    if ($ReconcileCheckoutLineEndings -and -not $checkout) {
+        throw 'Checkout reconciliation requires an ordinary local Git working tree; never reconcile an extracted package.'
+    }
+    if ($checkout) {
+        # A trusted, already updated local checkout; no network access or moving-branch script download.
+        $marker = Get-Item -LiteralPath (Join-Path $root '.git') -Force
+        if (-not $marker.PSIsContainer -or ($marker.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+            throw 'Use an ordinary local Git checkout.'
         }
-        $gitMarker = Get-Item -LiteralPath (Join-Path $root '.git') -Force -ErrorAction Stop
-        if (-not $gitMarker.PSIsContainer -or ($gitMarker.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
-            throw 'Checkout reconciliation requires an ordinary local Git working tree.'
-        }
-        $gitHead = Get-Item -LiteralPath (Join-Path $gitMarker.FullName 'HEAD') -Force -ErrorAction Stop
+        $gitHead = Get-Item -LiteralPath (Join-Path $marker.FullName 'HEAD') -Force -ErrorAction Stop
         if ($gitHead.PSIsContainer -or ($gitHead.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
             throw 'Invalid local Git checkout marker.'
         }
+        if (@(Get-ChildItem Env: | Where-Object { $_.Name -match '^GIT_(DIR|WORK_TREE|COMMON_DIR|INDEX_FILE|OBJECT_DIRECTORY|ALTERNATE_OBJECT_DIRECTORIES|NAMESPACE|REPLACE_REF_BASE|CONFIG.*|EXEC_PATH)$' }).Count -gt 0) {
+            throw 'Use a normal PowerShell session without Git-specific environment overrides.'
+        }
+        $git = (Get-Command git.exe -CommandType Application -ErrorAction Stop).Source
+        function Get-GitValue([string[]]$Arguments) {
+            $value = @(& $git --no-replace-objects -C $root @Arguments)
+            if ($LASTEXITCODE -ne 0 -or $value.Count -ne 1) { throw 'Git source identity query failed.' }
+            return ([string]$value[0]).Trim()
+        }
+        $gitRoot = Get-GitValue @('rev-parse','--show-toplevel')
+        if ([IO.Path]::GetFullPath($gitRoot.Replace('/','\')).TrimEnd('\') -ine $root.TrimEnd('\')) {
+            throw 'The installation directory must be the repository root.'
+        }
+        $origin = Get-GitValue @('remote','get-url','--all','origin')
+        if ($origin -cnotin @(
+            'https://github.com/jshealysh/secureheadway-infrastructure.git',
+            'https://github.com/jshealysh/secureheadway-infrastructure',
+            'git@github.com:jshealysh/secureheadway-infrastructure.git',
+            'ssh://git@github.com/jshealysh/secureheadway-infrastructure.git',
+            'git@github.com:jshealysh/secureheadway-infrastructure',
+            'ssh://git@github.com/jshealysh/secureheadway-infrastructure'
+        )) { throw 'The checkout origin is not the approved Secure Headway repository.' }
+        $commit = Get-GitValue @('rev-parse','--verify','refs/remotes/origin/main^{commit}')
+        $head = Get-GitValue @('rev-parse','--verify','HEAD^{commit}')
+        if ($commit -cnotmatch '\A[0-9a-f]{40}\z' -or $head -cne $commit) {
+            throw 'Update the trusted main checkout using git pull --rebase; resolve local commits or conflicts before continuing.'
+        }
+        function Get-ApprovedBlobSHA256([string]$Name) {
+            # Stream exact Git blob bytes, not PowerShell's decoded native text output.
+            $pi = New-Object Diagnostics.ProcessStartInfo
+            $pi.FileName = $git
+            $pi.WorkingDirectory = $root
+            $pi.Arguments = '--no-replace-objects cat-file blob ' + $commit + ':' + $Name
+            $pi.UseShellExecute = $false
+            $pi.RedirectStandardOutput = $true
+            $pi.CreateNoWindow = $true
+            $proc = [Diagnostics.Process]::Start($pi)
+            $sha = [Security.Cryptography.SHA256]::Create()
+            try {
+                $hash = [BitConverter]::ToString($sha.ComputeHash($proc.StandardOutput.BaseStream)).Replace('-','')
+                $proc.WaitForExit()
+                if ($proc.ExitCode -ne 0) { throw "Approved Git blob unavailable: $Name" }
+                return $hash
+            } finally { $sha.Dispose(); $proc.Dispose() }
+        }
+        $expectedManifest = Get-ApprovedBlobSHA256 'ReleaseManifest.json'
+        $expectedLauncher = Get-ApprovedBlobSHA256 'Invoke-AWXComponent.ps1'
+        if ((Get-BytesHash $manifestBytes) -cne $expectedManifest) { throw 'Manifest differs from approved Git bytes.' }
+        if ((Get-FileHash -LiteralPath $launcherPath -Algorithm SHA256).Hash -cne $expectedLauncher) {
+            throw 'Launcher differs from approved Git bytes.'
+        }
+        Write-Host "Trusted repository revision: $commit"
+    } else {
+        # Distributed package: the signing certificate must have been independently provisioned.
+        $signaturePath = Resolve-LocalFile 'ReleaseManifest.p7m'
+        Add-Type -AssemblyName System.Security
+        $store = [Security.Cryptography.X509Certificates.X509Store]::new('SecureHeadwayAWXRelease','LocalMachine')
+        try {
+            $store.Open([Security.Cryptography.X509Certificates.OpenFlags]::ReadOnly -bor
+                [Security.Cryptography.X509Certificates.OpenFlags]::OpenExistingOnly)
+            if ($store.Certificates.Count -ne 1) { throw 'Exactly one independently trusted AWX release certificate is required.' }
+            $trusted = $store.Certificates[0]
+            if ($trusted.HasPrivateKey -or (Get-Date) -lt $trusted.NotBefore -or (Get-Date) -gt $trusted.NotAfter) {
+                throw 'Invalid independently provisioned AWX release certificate.'
+            }
+            $cms = [Security.Cryptography.Pkcs.SignedCms]::new()
+            $cms.Decode([IO.File]::ReadAllBytes($signaturePath))
+            if ($cms.Detached -or $cms.SignerInfos.Count -ne 1) {
+                throw 'Expected one signer and encapsulated release manifest.'
+            }
+            $signer = $cms.SignerInfos[0]
+            if ($null -eq $signer.Certificate -or
+                (Get-BytesHash $signer.Certificate.RawData) -cne (Get-BytesHash $trusted.RawData) -or
+                $signer.DigestAlgorithm.Value -cne '2.16.840.1.101.3.4.2.1') {
+                throw 'Release signer or signature digest is not approved.'
+            }
+            # Direct trust in the exact independently provisioned certificate, not certificates supplied by the package.
+            $cms.CheckSignature($true)
+            $expectedManifest = Get-BytesHash $cms.ContentInfo.Content
+            if ((Get-BytesHash $manifestBytes) -cne $expectedManifest) {
+                throw 'Manifest differs from signed release content.'
+            }
+        } finally { $store.Close() }
+        Write-Host 'Signed release manifest: PASS'
     }
-    # Verify manifest bytes exactly before parsing. Reject ambiguous or unsupported entries.
-    $manifestPath = Resolve-LocalFile 'ReleaseManifest.json'
-    $manifestBytes = [IO.File]::ReadAllBytes($manifestPath)
-    $hasher = [Security.Cryptography.SHA256]::Create()
-    try { $manifestActual = [BitConverter]::ToString($hasher.ComputeHash($manifestBytes)).Replace('-','') } finally { $hasher.Dispose() }
-    if ($manifestActual -ne $ManifestSHA256) { throw 'Manifest authentication digest mismatch.' }
+
+    # Parse only bytes authenticated against the selected source, never a self-derived expected checksum.
+    $manifestHash = $expectedManifest
+    Assert-Hash $manifestPath $manifestHash
     $utf8 = [Text.UTF8Encoding]::new($false,$true)
     $manifest = $utf8.GetString($manifestBytes) | ConvertFrom-Json -ErrorAction Stop
     if ($manifest.Schema -cne 'SecureHeadway-AWX-ReleaseManifest-R01' -or
@@ -185,11 +277,18 @@ try {
         $manifest.Files -isnot [array] -or $manifest.Files.Count -lt ($expected.Count + 1)) {
         throw 'Malformed or incomplete release manifest.'
     }
-    function Get-BytesHash([byte[]]$Bytes) {
-        $sha = [Security.Cryptography.SHA256]::Create()
-        try { return [BitConverter]::ToString($sha.ComputeHash($Bytes)).Replace('-','') }
-        finally { $sha.Dispose() }
+    $launcherEntry = @($manifest.Files | Where-Object { $_.Path -ceq 'Invoke-AWXComponent.ps1' })
+    if ($launcherEntry.Count -ne 1 -or $launcherEntry[0].SHA256 -cnotmatch '\A[0-9A-F]{64}\z') {
+        throw 'Invalid launcher manifest entry.'
     }
+    if ($checkout -and $launcherEntry[0].SHA256 -cne $expectedLauncher) {
+        throw 'Git and manifest launcher identities differ.'
+    }
+    Assert-Hash $launcherPath $launcherEntry[0].SHA256
+    if ((Get-Item -LiteralPath $launcherPath).Length -ne $launcherEntry[0].Bytes) {
+        throw 'Launcher file length mismatch.'
+    }
+    Write-Host 'INSTALLATION SOURCE AUTHENTICATION: PASS'
     function Convert-CheckoutLf([byte[]]$Bytes) {
         # Remove only CR immediately preceding LF; never decode/re-encode text,
         # alter a BOM, remove any other byte or accept an approximate checksum.
@@ -256,14 +355,10 @@ try {
     }
     if ($verified['Invoke-AWXComponent.ps1'] -ne $PSCommandPath) { throw 'Launcher identity mismatch.' }
     if ($ReconcileCheckoutLineEndings) {
-        # Verify the Git index before any write. Git is only used for this
-        # explicitly authorized checkout maintenance, never normal dispatch.
-        $git = (Get-Command git.exe -CommandType Application -ErrorAction Stop).Source
-        $gitRoot = @(& $git -C $root rev-parse --show-toplevel)
-        if ($LASTEXITCODE -ne 0 -or $gitRoot.Count -ne 1 -or
-            [IO.Path]::GetFullPath(([string]$gitRoot[0]).Replace('/','\')) -ine $root) {
-            throw 'Git working tree root does not match the installation root.'
-        }
+        # Verify the Git index before any write, using the authenticated ordinary Git checkout.
+        # Reconciliation remains explicit and cannot dispatch an activity.
+        Assert-Hash $manifestPath $manifestHash
+        Assert-Hash $launcherPath $declared['Invoke-AWXComponent.ps1']
         function Get-GitBlobHash([byte[]]$Bytes) {
             $data = New-Object IO.MemoryStream
             $sha = [Security.Cryptography.SHA1]::Create()
@@ -277,7 +372,7 @@ try {
         }
         function Assert-IndexBlob([string]$Relative,[byte[]]$Bytes) {
             $expectedBlob = Get-GitBlobHash $Bytes
-            $index = @(& $git -C $root ls-files --stage -- $Relative)
+            $index = @(& $git --no-replace-objects -C $root ls-files --stage -- $Relative)
             if ($LASTEXITCODE -ne 0 -or $index.Count -ne 1 -or
                 $index[0] -cnotmatch ('^100(?:644|755) '+$expectedBlob+' 0\t'+[regex]::Escape($Relative)+'$')) {
                 throw "Git index does not contain the exact approved blob: $Relative"
@@ -312,7 +407,7 @@ try {
             # bytes now match the index. Restore only this already verified
             # path from the independently matched index; do not stage changes.
             Assert-IndexBlob $relative $repair.Bytes
-            & $git -C $root restore --worktree -- $relative
+            & $git --no-replace-objects -C $root restore --worktree -- $relative
             if ($LASTEXITCODE -ne 0) { throw "Git checkout refresh failed: $relative" }
             Assert-Hash (Resolve-LocalFile $relative) $declared[$relative]
             Write-Host "Reconciled exact checkout line endings: $relative"
@@ -327,11 +422,13 @@ try {
             Assert-Hash $path $entry.SHA256
             if ($entry.Path.EndsWith('.ps1',[StringComparison]::OrdinalIgnoreCase)) { Assert-Syntax $path }
         }
-        Assert-Hash $manifestPath $ManifestSHA256
+        Assert-Hash $manifestPath $manifestHash
         Write-Host "Checkout files reconciled: $($repairs.Count); component closure and syntax: PASS"
         $status = 'RECONCILIATION PASS - NO INSTALLATION EXECUTION'
         return
     }
+    Assert-Hash (Resolve-LocalFile 'ReleaseManifest.json') $manifestHash
+    Assert-Hash (Resolve-LocalFile 'Invoke-AWXComponent.ps1') $declared['Invoke-AWXComponent.ps1']
     $selected = @($activities[$Activity])
     foreach ($relative in $selected) {
         $path = Resolve-LocalFile $relative
@@ -376,9 +473,11 @@ try {
     if ($ConfigurationPath) { $arguments.ConfigurationPath = $ConfigurationPath }
     # Reresolve and rehash selected files immediately before dispatch.
     foreach ($relative in $selected) { Assert-Hash (Resolve-LocalFile $relative) $expected[$relative] }
+    Assert-Hash (Resolve-LocalFile 'ReleaseManifest.json') $manifestHash
+    Assert-Hash (Resolve-LocalFile 'Invoke-AWXComponent.ps1') $declared['Invoke-AWXComponent.ps1']
     & $verified[$selected[0]] @arguments
     # Child readiness and result markers remain authoritative; never infer readiness.
     $status = 'DISPATCH COMPLETE - REVIEW CHILD RESULT'
 } finally {
-    Write-Host "=== END AWX-LOCAL R04 | $Activity | $status ==="
+    Write-Host "=== END AWX-LOCAL R05 | $Activity | $status ==="
 }

@@ -1,6 +1,6 @@
 # Secure Headway — AWX Host Preparation Guide
 
-**Required before any script:** Complete [installation session initialization in Section 2.1 of the installation runbook](AWX-Installation-Runbook.md#local-installation-components). Confirm source authentication and component validation PASS, and keep the same elevated PowerShell session open. This is required even on an existing verified host. Use matching evidence revisions; stop on FAIL or REVIEW REQUIRED. Do not run fresh-install procedures on existing reference or PKI VMs.
+**Required before any script:** Open elevated 64-bit Windows PowerShell 5.1 in the [trusted local installation directory](AWX-Installation-Runbook.md#local-installation-components). The launcher authenticates the source and verifies the local components on every invocation; no separate session initialization is required. Use matching evidence revisions; stop on FAIL or REVIEW REQUIRED. Do not run fresh-install procedures on existing reference or PKI VMs.
 
 Use this guide to prepare a Windows Hyper-V host for a new, dedicated AWX VM.
 
@@ -64,7 +64,7 @@ Exact local bytes are verified; do not re-save.
 
 ### AWX-001.2.2 — Local launcher
 
-Before running this command, confirm that [installation session initialization](AWX-Installation-Runbook.md#local-installation-components) passed in the current elevated PowerShell session. Require `INSTALLATION SESSION INITIALIZATION: PASS` from the current session; no manual SHA-256 entry is needed. Normal execution is read-only; add `-PrepareOnly` to validate without running the child. Review both launcher and child markers.
+Run this command directly from the trusted local installation directory in elevated PowerShell. The launcher performs source authentication and component integrity verification automatically; no manual SHA-256 entry is needed. Normal execution is read-only; add `-PrepareOnly` to validate without running the child. Review both launcher and child markers.
 
 ```powershell
 .\Invoke-AWXComponent.ps1 -Activity 'AWX-001.2'

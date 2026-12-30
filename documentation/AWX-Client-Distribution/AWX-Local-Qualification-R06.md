@@ -1,0 +1,7 @@
+# AWX local installation qualification — R06
+
+Update your trusted authoritative main checkout using `git pull --rebase`; resolve conflicts or unapproved local commits. Open the repository root in elevated Windows PowerShell 5.1 and follow [Section 2.1 of the installation runbook](../installation/AWX-Installation-Runbook.md#local-installation-components). Execute the activity command directly. No session initialization or checksum input is needed even after a revision change or new PowerShell window.
+
+Resume optional AWX-001.1.1 R04 using the existing launcher command with the selected lookback. Expect launcher R05, `INSTALLATION SOURCE AUTHENTICATION: PASS`, component closure and syntax PASS, then actual diagnostic and wrapper R04 results. Collection PASS is not hardware readiness. Follow the required AWX-001.3 criteria. Do not run a fresh install on protected reference or PKI VMs.
+
+R06 revises only the launcher, two consumer guides, root manifest and engineering records. All 39 associated executable components and 26 activity mappings are exact unchanged bytes/identities. Normal dispatch performs no source acquisition or checkout repairs. The optional reconciliation mode remains separate and never executes an activity. Native Windows launcher authentication, actual corrected diagnostic, clean installation, smoke and independent recovery remain pending. Signed bundle issuance, independent pre-execution entrypoint authentication, certificate provisioning and native package qualification also remain pending. No actual package or infrastructure change.

@@ -1,11 +1,11 @@
 {
   "Schema": "SecureHeadway-AWX-ReleaseManifest-R01",
-  "ReleaseId": "AWX-LOCAL-QUALIFICATION-20261230-R05",
+  "ReleaseId": "AWX-LOCAL-QUALIFICATION-20261230-R06",
   "Files": [
     {
       "Path": "Invoke-AWXComponent.ps1",
-      "SHA256": "0B9A45034486CDC481C68F35F26602C7B123A3328EEDBC8DA52D45F447B92F15",
-      "Bytes": 29331
+      "SHA256": "CF226DD6FA15B49BC8A6A732EB4143D02FA16BE99AA11F4C1886F5C972E029D7",
+      "Bytes": 35649
     },
     {
       "Path": "ansible/playbooks/awx-smoke-test.yml",
@@ -34,13 +34,13 @@
     },
     {
       "Path": "documentation/installation/AWX-Host-Preparation-Guide.md",
-      "SHA256": "12417E342FCF93CFB03C36CE504730BBA50F078EB2ECED62084EC87D542744B7",
-      "Bytes": 55118
+      "SHA256": "15EDF906C698FA76678A238283625BBCF553D890EF2FBF8AFB98C0A2237C4943",
+      "Bytes": 55018
     },
     {
       "Path": "documentation/installation/AWX-Installation-Runbook.md",
-      "SHA256": "FC245CFBBFFFAA9A97D27EEB73D9296B3D2679227CCE6556E05F848CEB425609",
-      "Bytes": 97556
+      "SHA256": "7E79A291FE3EB31CE895691B327A9A11885118D3B423A759D2E49960D7B6CCC3",
+      "Bytes": 86445
     },
     {
       "Path": "documentation/installation/AWX-K3s-Installation-Guide.md",

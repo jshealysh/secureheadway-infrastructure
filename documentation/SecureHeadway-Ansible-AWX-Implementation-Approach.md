@@ -1072,3 +1072,12 @@ The user expressly approved CLIENT-017, CLIENT-017.1–017.9, revised roadmap an
 > The AWX installation implementation shall automatically authenticate and verify installation components using trusted source or release metadata. Routine installation shall not require customers to manually enter cryptographic checksums. Verification failures shall prevent execution.
 
 Approved for implementation, publication and independent verification. The direct repository qualification uses the explicitly trusted and updated authoritative origin/main checkout, exact Git object bytes and existing SHA-256 component validation. The extracted bundle must instead authenticate its manifest against an independently provisioned publisher certificate, with no fallback to repository access or hashes supplied by the bundle itself. Neither approach changes the single authoritative component implementation. Real release signing, certificate provisioning and native isolated package qualification remain release gates. See [implementation record](AWX-Client-Distribution/AWX-Automated-Integrity-Implementation-R01.md) and [release design](architecture/Infrastructure-Release-and-Distribution-Design.md).
+
+
+## 2026-12-30 — Approved automatic installation source authentication (CLIENT-017.11)
+
+**CLIENT-017.11 — Automatic installation source authentication**
+
+> The authoritative AWX installation launcher shall automatically discover its installation root, authenticate the current installation manifest against trusted source or signed release metadata, and verify the required components before each activity execution. Routine installation shall not depend on previously initialized PowerShell sessions or manually maintained cryptographic values.
+
+Approved for implementation, publication and independent verification. CLIENT-017.10 remains in effect; this supersedes its session-scoped initialization mechanism, not its integrity or independent trust requirement. A trusted repository update or independently authenticated distribution entrypoint establishes initial source trust. The launcher performs fresh local source and exact-byte component verification at every invocation, without user-provided manifest digests, saved session variables or runtime repository access. Native qualification and real signed release delivery/entrypoint authentication remain separate gates. See [implementation record](AWX-Client-Distribution/AWX-Automatic-Source-Authentication-Implementation-R01.md).
