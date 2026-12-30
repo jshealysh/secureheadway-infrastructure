@@ -82,12 +82,85 @@ Each activity provides instructions for completing and verifying its associated 
 
 ### 2.1 Installation activities
 
-Start with AWX-001 and follow the applicable activities in order. Open the linked activity guides and complete the required verification checks before continuing. AWX-003V verifies the installed VM. Independent backup and restoration are separate from AWX-009 restart verification.
+**Complete the required installation session initialization below before selecting AWX-001 or running any installation script.** This applies to every installation, including one performed on an already verified Hyper-V host.
 
-When using a local copy, preserve the documentation folder structure. In Visual Studio Code, open this runbook in Markdown preview and follow the relative links.
+<a id="local-installation-components"></a>
+
+#### Required first — Initialize the installation session
+
+**1. Open the installation root**
+
+On the intended Hyper-V host, open elevated 64-bit Windows PowerShell 5.1. Use one of these local installation roots, accessible only to trusted administrators:
+
+- **Existing Secure Headway repository:** update the trusted repository using your normal Git workflow (for example, `git pull --rebase`), resolve conflicts, and use the repository root. No staging or copy is required.
+- **Distributed installation package:** extract the independently authenticated package to a private folder and preserve its directory structure. No Git repository or GitHub access is required to execute the package.
+
+Both roots contain `ReleaseManifest.json` and `Invoke-AWXComponent.ps1`. Keep this same PowerShell session open through the installation.
+
+**2. Authenticate the manifest and launcher (required)**
+
+Obtain the expected SHA-256 values for **both files** from the independently trusted delivery information supplied for this installation revision (for a distributed package, provided separately from the package). Do not use the calculated hashes of the downloaded files as their own expected values. If trusted values are unavailable, stop and obtain them before executing any installation script.
+
+Copy and run the complete block. Enter the installation root and the two expected hashes when prompted.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    Remove-Item Env:SECUREHEADWAY_AWX_MANIFEST_SHA256 -ErrorAction SilentlyContinue
+
+    Set-Location -LiteralPath (Read-Host 'Full path to the local repository or extracted installation root')
+    $ExpectedManifest = Read-Host 'Independently authenticated ReleaseManifest.json SHA-256'
+    $ExpectedLauncher = Read-Host 'Independently authenticated Invoke-AWXComponent.ps1 SHA-256'
+
+    if ($ExpectedManifest -notmatch '^[0-9A-Fa-f]{64}$' -or
+        $ExpectedLauncher -notmatch '^[0-9A-Fa-f]{64}$') {
+        throw 'Both independent SHA-256 values are required.'
+    }
+    if ((Get-FileHash -LiteralPath .\ReleaseManifest.json -Algorithm SHA256).Hash -ne $ExpectedManifest) {
+        throw 'Manifest integrity verification failed.'
+    }
+    if ((Get-FileHash -LiteralPath .\Invoke-AWXComponent.ps1 -Algorithm SHA256).Hash -ne $ExpectedLauncher) {
+        throw 'Launcher integrity verification failed.'
+    }
+
+    $env:SECUREHEADWAY_AWX_MANIFEST_SHA256 = $ExpectedManifest
+    Write-Host 'INSTALLATION SOURCE AUTHENTICATION: PASS'
+}
+```
+
+Continue only after `INSTALLATION SOURCE AUTHENTICATION: PASS`. The manifest digest remains available in this PowerShell process. If you close the window, open a new PowerShell session, change the installation source, or update its revision, repeat the authentication block before executing another installation script.
+
+**3. Validate the local installation components (required)**
+
+Choose the applicable validation method. Neither command executes an installation activity.
+
+For an older **local Git checkout** that may contain CRLF line endings from the previous Git settings, use this one-time check:
+
+```powershell
+.\Invoke-AWXComponent.ps1 -Activity 'AWX-001.2' -ReconcileCheckoutLineEndings
+```
+
+Expected: `RECONCILIATION PASS - NO INSTALLATION EXECUTION`. This mode verifies the complete authenticated closure and only reconciles manifest-listed text files whose CRLF-to-LF conversion exactly matches the approved byte count and SHA-256 and whose Git index holds the approved blob. It refreshes only those verified paths, without staging content changes. It does not rewrite the launcher or manifest, create a staging directory or execute an installer. Never use this mode for an extracted package.
+
+For a **new exact-byte checkout or an extracted installation package**, use read-only validation:
+
+```powershell
+.\Invoke-AWXComponent.ps1 -Activity 'AWX-001.2' -ValidateOnly
+```
+
+Expected: `VALIDATION PASS - NO EXECUTION`. Stop if authentication, validation or reconciliation fails; do not overwrite substantive changes, substitute expected hashes, or bypass execution policy. The manifest's selected activity verifies all local components and does not run AWX-001.2 with either of these switches.
+
+**4. Proceed to the installation activities**
+
+After the required checks pass, continue through the table below in order. Keep the same elevated PowerShell session and installation root. Each normal launcher invocation verifies the authenticated manifest, approved component hashes and PowerShell syntax before dispatching an activity. Review the actual child results; launcher completion is not installation readiness. Use `-PrepareOnly` for prerequisite wrappers to validate the child without running its capability checks.
+
+No internal repository access or script download is needed during installation. Official external software acquisitions remain necessary. Direct repository execution is for isolated qualification of the approved source, not a production-qualified release. Never mix evidence revisions or target existing reference or PKI VMs.
+
+When using a local copy, preserve the documentation folder structure. In Visual Studio Code, open this runbook in Markdown preview and follow the relative links. AWX-003V verifies the installed VM. Independent backup and restoration are separate from AWX-009 restart verification.
 
 | Section | Step        | Activity                                                                                            | Objective                                                                                       |
 | ------- | ----------- | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| 2.1 | **Required first** | [Initialize the installation session](#local-installation-components) | Authenticate the manifest and launcher, then verify the local components before running any installation activity. |
 | 3.2     | AWX-001     | [Prepare the Hyper-V host](#3-prepare-the-hyper-v-host-awx-001)                         | Verify hardware, operating system and Hyper-V readiness.                                        |
 | 4.3     | AWX-002     | [Prepare Ubuntu installation artifacts](#4-prepare-ubuntu-installation-artifacts-awx-002) | Collect installation parameters and prepare the Ubuntu installation media.                      |
 | 5.2     | AWX-003     | [Create and install the Ubuntu virtual machine](#5-create-and-install-the-ubuntu-virtual-machine-awx-003)         | Create the virtual machine and install Ubuntu.                                                  |
@@ -101,51 +174,6 @@ When using a local copy, preserve the documentation folder structure. In Visual 
 | 12.2    | AWX-009     | [Verify restart and persistence](#12-verify-restart-and-persistence-awx-009)                                                                         | Verify that AWX and its database remain operational following a restart.                        |
 | 13.2    | AWX-010     | [Configure and test AWX](#13-configure-and-test-awx-awx-010)                                                                              | Perform initial AWX configuration and execute a test job.                                       |
 | 14      | AWX-011/012 | [Perform final verification and closure](#14-final-installation-verification-and-closure-awx-011012)                                                                          | Verify the completed AWX environment.                                                           |
-
-<a id="local-installation-components"></a>
-
-#### Local installation components
-
-Use the intended Hyper-V host and a private local installation folder accessible only to trusted administrators. You may use either:
-
-- **Existing Secure Headway repository:** update your local repository using your normal Git workflow (for example, `git pull --rebase`), resolve any conflicts, and stay in its root. Open this runbook directly from the repository. No staging or copy is required.
-- **Distributed installation package:** extract the independently authenticated package, retain the supplied directory structure, and use its root. No local repository is required.
-
-Both roots contain the same `Invoke-AWXComponent.ps1` and `ReleaseManifest.json`. Use elevated 64-bit Windows PowerShell 5.1. Authenticate the source, launcher and manifest using independently trusted delivery values before execution; do not use an observed checksum as its own expected value.
-
-```powershell
-Set-Location -LiteralPath (Read-Host 'Full path to your local repository or extracted installation root')
-$env:SECUREHEADWAY_AWX_MANIFEST_SHA256 = Read-Host 'Independently authenticated ReleaseManifest.json SHA-256'
-$ExpectedLauncher = Read-Host 'Independently authenticated Invoke-AWXComponent.ps1 SHA-256'
-if ($env:SECUREHEADWAY_AWX_MANIFEST_SHA256 -notmatch '^[0-9A-Fa-f]{64}$' -or
-    $ExpectedLauncher -notmatch '^[0-9A-Fa-f]{64}$') {
-    throw 'Both independent SHA-256 values are required.'
-}
-if ((Get-FileHash -LiteralPath .\ReleaseManifest.json -Algorithm SHA256).Hash -ne $env:SECUREHEADWAY_AWX_MANIFEST_SHA256) {
-    throw 'Manifest integrity verification failed.'
-}
-if ((Get-FileHash -LiteralPath .\Invoke-AWXComponent.ps1 -Algorithm SHA256).Hash -ne $ExpectedLauncher) {
-    throw 'Launcher integrity verification failed.'
-}
-```
-
-Keep this shell open. For an existing Windows Git checkout updated from an older revision, earlier Git settings may have left CRLF line endings in otherwise unchanged files. Run the following **one-time, non-installing** check in that repository (do not use it in an extracted package). It validates all declared files first, and only reconciles existing manifest-listed text files whose CRLF-to-LF conversion exactly matches the authenticated byte count and SHA-256 and whose Git index holds the matching approved blob. It refreshes only those verified paths from that same index without staging file changes. It cannot accept substantive changes, rewrite the launcher or manifest, or execute an installer. No extra directory is created. If a file is genuinely altered, stop; do not overwrite changes or replace expected hashes.
-
-```powershell
-.\Invoke-AWXComponent.ps1 -Activity 'AWX-001.2' -ReconcileCheckoutLineEndings
-```
-
-Expected: `RECONCILIATION PASS - NO INSTALLATION EXECUTION`. This command may report zero reconciled files. New exact-byte checkouts and extracted packages do not require reconciliation. Use `-ValidateOnly` for a read-only validation instead. If reconciliation fails or is interrupted, stop and review the affected file before any installation activity.
-
-Proceed to Section 3. Run applicable activity commands from the same installation root, for example:
-
-```powershell
-.\Invoke-AWXComponent.ps1 -Activity 'AWX-001.2'
-```
-
-Each invocation verifies the authenticated manifest, approved component hashes and PowerShell syntax, then dispatches the selected activity. Use `-PrepareOnly` for prerequisite wrappers to validate the child without its capability checks. Review actual child results; launcher completion does not establish readiness. If a file is missing or altered, stop and verify the selected source. No internal repository access or script download is needed during installation. Official external software acquisitions remain necessary. Do not bypass execution policy or security controls. Close the shell when finished; the manifest digest is process-scoped.
-
-Direct repository execution is for isolated qualification of the approved source, not a production-qualified customer release. Never mix evidence revisions or target existing reference or PKI VMs.
 
 ### 2.2 Installation workflow
 
@@ -199,6 +227,7 @@ Existing, applicable verification results may be reused. Required prerequisites 
 
 ### 3.1 Prerequisites
 
+- [Installation session initialization](#local-installation-components) completed successfully before executing any script, including read-only checks.
 - A Windows 11 Pro or Enterprise 64-bit workstation.
 - Windows administrative access.
 - Internet connectivity.
@@ -208,7 +237,7 @@ Hyper-V does not need to be installed before beginning this activity.
 
 ### 3.2 Host preparation activities
 
-Follow the applicable activities on the Windows host that will contain the AWX virtual machine.
+Before running AWX-001.1 or AWX-001.2, confirm that the required [installation session initialization](#local-installation-components) passed in the current PowerShell session. Then follow the applicable activities on the Windows host that will contain the AWX virtual machine.
 
 | Step                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | Activity                                                                                                                               | Objective                                                                      |
 | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
