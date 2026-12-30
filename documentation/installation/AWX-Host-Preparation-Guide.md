@@ -367,7 +367,7 @@ flowchart TD
 
 #### Required Windows capabilities
 
-Use 64-bit Windows PowerShell 5.1, Hyper-V management cmdlets, Windows-native curl.exe, Windows IMAPI 2.0 and Git for Windows (bundled GnuPG for signature verification and OpenSSL for Linux password hash generation). No WSL, standalone MSYS2, xorriso or genisoimage is required. AWX-002.2 establishes the exact prerequisites.
+Use 64-bit Windows PowerShell 5.1, Hyper-V management cmdlets, Windows-native curl.exe, Windows IMAPI 2.0, Windows OpenSSH Client and Git for Windows (bundled GnuPG for signature verification and OpenSSL for Linux password hash generation). No WSL, standalone MSYS2, xorriso or genisoimage is required. AWX-002.2 establishes the exact prerequisites.
 
 #### Seed creation and media lifecycle
 

@@ -1,4 +1,4 @@
-# Secure Headway AWX local component launcher R05.
+# Secure Headway AWX local component launcher R06.
 # Obtain the launcher from an independently trusted source BEFORE running.
 # Authenticate the current source and manifest on every invocation, before dispatch.
 [CmdletBinding()]
@@ -11,6 +11,7 @@ param(
     $LookbackDays = 7,
     $EventLookbackDays = 7,
     [string]$GitExecutablePath = '',
+    [switch]$SelectGit,
     [string]$ConfigurationPath,
     [string]$ObservationPath,
     [string]$VerificationRecord,
@@ -19,7 +20,7 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $status = 'FAIL'
-Write-Host "=== BEGIN AWX-LOCAL R05 | $Activity ==="
+Write-Host "=== BEGIN AWX-LOCAL R06 | $Activity ==="
 try {
     if ($PSVersionTable.PSEdition -ne 'Desktop' -or $PSVersionTable.PSVersion.Major -ne 5 -or
         $PSVersionTable.PSVersion.Minor -ne 1 -or -not [Environment]::Is64BitProcess) {
@@ -86,7 +87,7 @@ try {
         'documentation/installation/installation-runbook-scripts/AWX-001.6.1-R03.ps1' = '96F3233C9A7E8F35661927C16BB6682B89E2D46E2D7D10712F75A1211A3FE591'
         'documentation/installation/installation-runbook-scripts/AWX-002.2.2-R01.ps1' = 'F33B5E58B19383F856E895E7E1AA5417E11BD31BA30A381728834A1780A44D4B'
         'documentation/installation/installation-runbook-scripts/AWX-002.2.2.1-R02.ps1' = '994FB7DCC8F682AF03411DB96E093B511A42E052C190C8FC2658FB4A9466960E'
-        'documentation/installation/installation-runbook-scripts/AWX-002.2.3.2-R02.ps1' = 'F35282BA34F6007486B24469B1C046AAD9855C2C1467107624C9A79CA8368C32'
+        'documentation/installation/installation-runbook-scripts/AWX-002.2.3.2-R03.ps1' = '01DC19E0EA1B80A0213D67CEBA6098D987DA88827611C1FC5CE1FD0A5F250F36'
         'documentation/installation/installation-runbook-scripts/AWX-002.3-R02.ps1' = 'E78C6AC8FA5F045767172AD707F5C1D4793BFBF2C59581309DA62AD1439976C6'
         'documentation/installation/installation-runbook-scripts/AWX-002.4-R02.ps1' = 'FD374F368DDAE531E6D4F282F6130D51A70E0C1270D48E47E3489479571B368C'
         'documentation/installation/installation-runbook-scripts/AWX-002.5-R02.ps1' = '83D73C937EE46F1F1EEAE228FAD29A7AA24313417BC6B882FCF67DA7F8BDE850'
@@ -119,11 +120,11 @@ try {
         'AWX-001.5' = @('documentation/installation/installation-runbook-scripts/AWX-001.5.1-R02.ps1','documentation/installation/installation-runbook-scripts/AWX-001.5-R01.ps1')
         'AWX-001.6' = @('documentation/installation/installation-runbook-scripts/AWX-001.6.1-R03.ps1','documentation/installation/installation-runbook-scripts/AWX-001.6-R02.ps1')
         'AWX-002.2.2' = @('documentation/installation/installation-runbook-scripts/AWX-002.2.2.1-R02.ps1','documentation/installation/installation-runbook-scripts/AWX-002.2.2-R01.ps1')
-        'AWX-002.2.3.2' = @('documentation/installation/installation-runbook-scripts/AWX-002.2.3.2-R02.ps1')
+        'AWX-002.2.3.2' = @('documentation/installation/installation-runbook-scripts/AWX-002.2.3.2-R03.ps1')
         'AWX-002.3' = @('documentation/installation/installation-runbook-scripts/AWX-002.3-R02.ps1')
-        'AWX-002.4' = @('documentation/installation/installation-runbook-scripts/AWX-002.4-R02.ps1')
-        'AWX-002.5' = @('documentation/installation/installation-runbook-scripts/AWX-002.5-R02.ps1')
-        'AWX-002.6-12' = @('documentation/installation/installation-runbook-scripts/AWX-002.6-12-R11.ps1')
+        'AWX-002.4' = @('documentation/installation/installation-runbook-scripts/AWX-002.4-R02.ps1','documentation/installation/installation-runbook-scripts/AWX-002.2.3.2-R03.ps1')
+        'AWX-002.5' = @('documentation/installation/installation-runbook-scripts/AWX-002.5-R02.ps1','documentation/installation/installation-runbook-scripts/AWX-002.2.3.2-R03.ps1')
+        'AWX-002.6-12' = @('documentation/installation/installation-runbook-scripts/AWX-002.6-12-R11.ps1','documentation/installation/installation-runbook-scripts/AWX-002.2.3.2-R03.ps1')
         'AWX-003' = @('documentation/installation/installation-runbook-scripts/AWX-003-R09.ps1')
         'AWX-003C' = @('documentation/installation/installation-runbook-scripts/AWX-003C-R02.ps1')
         'AWX-003-Reset' = @('documentation/installation/installation-runbook-scripts/AWX-003-Reset-R03.ps1')
@@ -147,7 +148,8 @@ try {
     if ($InspectSource -and $Activity -ne 'AWX-002.2.2') { throw 'Source inspection is supported only for AWX-002.2.2.' }
     if (@($PSBoundParameters.Keys | Where-Object { $_ -eq 'LookbackDays' }).Count -and $Activity -ne 'AWX-001.1.1') { throw 'LookbackDays not applicable.' }
     if ($PSBoundParameters.ContainsKey('EventLookbackDays') -and $Activity -ne 'AWX-001.3') { throw 'EventLookbackDays not applicable.' }
-    if ($PSBoundParameters.ContainsKey('GitExecutablePath') -and $Activity -notin $gitActivities) { throw 'GitExecutablePath not applicable.' }
+    if (($PSBoundParameters.ContainsKey('GitExecutablePath') -or $SelectGit) -and $Activity -ne 'AWX-002.2.3.2') { throw 'Explicit tool selection is applicable only to Git readiness.' }
+    if ($GitExecutablePath -and $SelectGit) { throw 'Specify only one engineering selection option.' }
     if ($PSBoundParameters.ContainsKey('ConfigurationPath') -and $Activity -notin $configActivities) { throw 'ConfigurationPath not applicable.' }
     if ($PSBoundParameters.ContainsKey('ObservationPath') -and $Activity -ne 'AWX-011') { throw 'ObservationPath not applicable.' }
     if ($PSBoundParameters.ContainsKey('VerificationRecord') -and $Activity -ne 'AWX-012') { throw 'VerificationRecord not applicable.' }
@@ -162,6 +164,235 @@ try {
         $sha = [Security.Cryptography.SHA256]::Create()
         try { return [BitConverter]::ToString($sha.ComputeHash($Bytes)).Replace('-','') }
         finally { $sha.Dispose() }
+    }
+    # CLIENT-017.12: central Windows executable resolution. Discovery is not provenance.
+    # The current administrator must trust installed software; never acquire or execute an unknown installer.
+    function Assert-AwxExternalFile([string]$Path) {
+        if ($Path -notmatch '^[A-Za-z]:\\' -or $Path.Substring(2).Contains(':')) { throw 'Absolute local executable path required.' }
+        $full = [IO.Path]::GetFullPath($Path)
+        $file = Get-Item -LiteralPath $full -Force -ErrorAction Stop
+        if ($file -isnot [IO.FileInfo] -or (New-Object IO.DriveInfo($file.PSDrive.Root)).DriveType -ne [IO.DriveType]::Fixed) {
+            throw 'Regular executable on a fixed local drive required.'
+        }
+        $cursor = $file
+        while ($null -ne $cursor) {
+            if ($cursor.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw "Redirected executable path: $full" }
+            if ($cursor -is [IO.FileInfo]) { $cursor = $cursor.Directory } else { $cursor = $cursor.Parent }
+        }
+        return $file.FullName
+    }
+    function Convert-AwxGitPath([string]$Path) {
+        if (-not $Path -or $Path -notmatch '^[A-Za-z]:\\') { return }
+        $dir = Split-Path $Path -Parent
+        if ((Split-Path $dir -Leaf) -eq 'bin') {
+            $parent = Split-Path $dir -Parent
+            if ((Split-Path $parent -Leaf) -in @('mingw64','mingw32','usr')) { $parent = Split-Path $parent -Parent }
+            $alternate = Join-Path $parent 'cmd\git.exe'
+            if (Test-Path -LiteralPath $alternate -PathType Leaf) { $Path = $alternate }
+        }
+        if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) { return }
+        $file = Get-Item -LiteralPath $Path -Force
+        if ($file.Name -ine 'git.exe' -or $file.Directory.Name -ine 'cmd') {
+            Write-Host "Ignoring unrecognized Git distribution layout: $Path"
+            return
+        }
+        try { Assert-AwxExternalFile $file.FullName }
+        catch { Write-Host "Ignoring unsafe Git candidate: $($_.Exception.Message)" }
+    }
+    function Find-AwxGitCandidates {
+        $paths = @()
+        foreach ($folder in @($env:ProgramFiles, ${env:ProgramFiles(x86)})) {
+            if ($folder) { $paths += Join-Path $folder 'Git\cmd\git.exe' }
+        }
+        if ($env:LOCALAPPDATA) { $paths += Join-Path $env:LOCALAPPDATA 'Programs\Git\cmd\git.exe' }
+        foreach ($key in @('HKLM:\SOFTWARE\GitForWindows','HKLM:\SOFTWARE\WOW6432Node\GitForWindows','HKCU:\SOFTWARE\GitForWindows','HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Git_is1','HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\Git_is1','HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Git_is1')) {
+            if (Test-Path -LiteralPath $key) {
+                $record = Get-ItemProperty -LiteralPath $key
+                foreach ($name in @('InstallPath','InstallLocation')) {
+                    $property = $record.PSObject.Properties[$name]
+                    if ($null -ne $property -and $property.Value) {
+                        $folder = [Environment]::ExpandEnvironmentVariables(([string]$property.Value).Trim().Trim('"'))
+                        if ($folder -match '^[A-Za-z]:\\') { $paths += Join-Path $folder 'cmd\git.exe' }
+                    }
+                }
+            }
+        }
+        foreach ($entry in ($env:PATH -split ';')) {
+            $folder = [Environment]::ExpandEnvironmentVariables($entry.Trim().Trim('"'))
+            if ($folder -match '^[A-Za-z]:\\') { $paths += Join-Path $folder 'git.exe' }
+        }
+        # Bounded additional discovery on fixed volumes, not a recursive scan of private files.
+        foreach ($volume in [IO.DriveInfo]::GetDrives()) {
+            if ($volume.DriveType -eq [IO.DriveType]::Fixed -and $volume.IsReady) {
+                foreach ($name in @('Git','Tools\Git','PortableGit','Tools\PortableGit','Apps\Git','Program Files\Git','Program Files (x86)\Git')) {
+                    $paths += Join-Path $volume.RootDirectory.FullName ($name + '\cmd\git.exe')
+                }
+            }
+        }
+        $present = @($paths | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf })
+        $found = @(foreach ($path in $present) { Convert-AwxGitPath $path })
+        if ($present.Count -gt 0 -and $found.Count -eq 0) { throw 'Git executables were found, but none have a safe supported layout. Investigate; do not install automatically.' }
+        return @($found | Sort-Object -Unique)
+    }
+    function Select-AwxCandidate([string[]]$Candidates,[string]$Description) {
+        if ($Candidates.Count -eq 0) { return }
+        if ($Candidates.Count -eq 1) { return $Candidates[0] }
+        Write-Host "Multiple $Description candidates. Choose an administrator-trusted installation; Q cancels."
+        for ($i = 0; $i -lt $Candidates.Count; $i++) { Write-Host ('{0}. {1}' -f ($i+1),$Candidates[$i]) }
+        $answer = (Read-Host 'Selection number (or Q)').Trim()
+        if ($answer -ieq 'Q') { throw 'Software selection cancelled; no dependent activity executed.' }
+        $number = 0
+        if (-not [int]::TryParse($answer,[ref]$number) -or $number -lt 1 -or $number -gt $Candidates.Count) { throw 'Invalid selection number; rerun the activity.' }
+        return $Candidates[$number-1]
+    }
+    function Resolve-AwxBootstrapGit {
+        # For checkout authentication prefer the same trusted Git on PATH used for git pull.
+        # If it is not present, use the exact same bounded discovery without any persisted preference.
+        $command = Get-Command git.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($null -ne $command) {
+            $candidate = Convert-AwxGitPath $command.Source
+            if ($candidate) { return $candidate }
+            Write-Host 'PATH-selected Git is not a supported ordinary Git for Windows installation; trying trusted discovery instead.'
+        }
+        try { $savedBootstrap = Read-AwxGitPreference } catch { $savedBootstrap = $null }
+        if ($savedBootstrap) {
+            try {
+                $savedPath = Convert-AwxGitPath $savedBootstrap.Path
+                if ($savedPath -and (Get-AwxGitIdentity $savedPath) -ceq $savedBootstrap.Identity) { return $savedPath }
+            } catch { Write-Host 'Saved Git selection cannot be reused for checkout authentication.' }
+        }
+        $candidate = Select-AwxCandidate @(Find-AwxGitCandidates) 'Git for Windows'
+        if (-not $candidate) { throw 'Git for Windows is required to authenticate a local Git checkout. Use the approved Git installation or an authenticated distributed package.' }
+        return $candidate
+    }
+    # Keep only a per-user tool preference, not credentials or installation authorization.
+    # It is a continuity record, not a trusted reference digest for third-party binaries.
+    $gitPreferenceKey = 'HKCU:\Software\SecureHeadway\AWX'
+    $gitPreferenceName = 'VerifiedGitSelectionR01'
+    function Read-AwxGitPreference {
+        if (-not (Test-Path -LiteralPath $gitPreferenceKey)) { return }
+        $item = Get-ItemProperty -LiteralPath $gitPreferenceKey
+        $property = $item.PSObject.Properties[$gitPreferenceName]
+        if ($null -eq $property) { return }
+        $value = ConvertFrom-Json -InputObject ([string]$property.Value) -ErrorAction Stop
+        if ($value.Schema -cne 'SecureHeadway-AWX-GitSelection-R01' -or $value.ComputerName -ine $env:COMPUTERNAME -or
+            $value.Path -isnot [string] -or $value.Identity -cnotmatch '\A[0-9A-F]{64}\z') { throw 'Invalid saved Git selection. Rerun AWX-002.2.3.2 to establish a new verified selection.' }
+        return $value
+    }
+    function Get-AwxGitIdentity([string]$Path) {
+        $file = Assert-AwxExternalFile $Path
+        $folder = Split-Path (Split-Path $file -Parent) -Parent
+        $hashes = @(foreach ($relative in @('cmd\git.exe','usr\bin\gpg.exe','usr\bin\gpgv.exe','usr\bin\openssl.exe','usr\bin\cygpath.exe','usr\bin\gpgconf.exe')) {
+            $candidate = Assert-AwxExternalFile (Join-Path $folder $relative)
+            (Get-FileHash -LiteralPath $candidate -Algorithm SHA256).Hash
+        })
+        $bytes = [Text.Encoding]::UTF8.GetBytes(($hashes -join ':'))
+        $sha = [Security.Cryptography.SHA256]::Create()
+        try { return [BitConverter]::ToString($sha.ComputeHash($bytes)).Replace('-','') } finally { $sha.Dispose() }
+    }
+    function Save-AwxGitPreference([string]$Path,[string]$Identity) {
+        $record = @{Schema='SecureHeadway-AWX-GitSelection-R01';ComputerName=$env:COMPUTERNAME;Path=$Path;Identity=$Identity} | ConvertTo-Json -Compress
+        $key = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey('Software\SecureHeadway\AWX')
+        try { $key.SetValue($gitPreferenceName,$record,[Microsoft.Win32.RegistryValueKind]::String) } finally { $key.Dispose() }
+        $saved = Read-AwxGitPreference
+        if ($saved.Path -cne $Path -or $saved.Identity -cne $Identity) { throw 'Verified Git preference readback mismatch.' }
+        Write-Host "Verified Git selection remembered for this Windows account: $Path"
+    }
+    function Resolve-AwxOpenSSH {
+        # Prefer Windows OpenSSH. All three executables must come from one ordinary, local directory.
+        # Other administrator-trusted OpenSSH installations already on PATH remain supported.
+        $native = Join-Path $env:SystemRoot 'System32\OpenSSH'
+        $folders = @($native)
+        if ($env:ProgramFiles) { $folders += Join-Path $env:ProgramFiles 'OpenSSH' }
+        foreach ($entry in ($env:PATH -split ';')) {
+            $folder = [Environment]::ExpandEnvironmentVariables($entry.Trim().Trim('"'))
+            if ($folder -match '^[A-Za-z]:\\') { $folders += $folder }
+        }
+        $complete = @(foreach ($folder in @($folders | Sort-Object -Unique)) {
+            $paths = @(@('ssh.exe','scp.exe','ssh-keygen.exe') | ForEach-Object { Join-Path $folder $_ })
+            if (@($paths | Where-Object { -not (Test-Path -LiteralPath $_ -PathType Leaf) }).Count -eq 0) {
+                try { foreach ($path in $paths) { $null = Assert-AwxExternalFile $path }; [IO.Path]::GetFullPath($folder) }
+                catch { Write-Host "Ignoring unsafe SSH candidate: $folder" }
+            }
+        })
+        $sshPreferenceName = 'VerifiedOpenSSHSelectionR01'
+        $sshSaved = $null
+        if (Test-Path -LiteralPath $gitPreferenceKey) {
+            $entry = (Get-ItemProperty -LiteralPath $gitPreferenceKey).PSObject.Properties[$sshPreferenceName]
+            if ($null -ne $entry) {
+                try {
+                    $sshSaved = ConvertFrom-Json -InputObject ([string]$entry.Value) -ErrorAction Stop
+                    if ($sshSaved.Schema -cne 'SecureHeadway-AWX-OpenSSHSelection-R01' -or $sshSaved.ComputerName -ine $env:COMPUTERNAME -or
+                        $sshSaved.Folder -isnot [string] -or $sshSaved.Identity -cnotmatch '\A[0-9A-F]{64}\z') { throw 'Malformed OpenSSH selection.' }
+                } catch {
+                    if ($Activity -ne 'AWX-002.2.2') { throw 'Invalid saved OpenSSH selection; rerun AWX-002.2.2.' }
+                    $sshSaved = $null
+                    Write-Host 'Invalid previous OpenSSH selection; establishing a new selection.'
+                }
+            }
+        }
+        # Reuse a previously verified custom folder even if a new shell has a different PATH.
+        if ($sshSaved -and $sshSaved.Folder -notin $complete) {
+            try {
+                foreach ($name in @('ssh.exe','scp.exe','ssh-keygen.exe')) { $null = Assert-AwxExternalFile (Join-Path $sshSaved.Folder $name) }
+                $complete += $sshSaved.Folder
+            } catch { Write-Host 'The saved OpenSSH folder is no longer usable.' }
+        }
+        if ($sshSaved -and $sshSaved.Folder -in $complete) { $selectedFolder = $sshSaved.Folder }
+        elseif ($sshSaved -and $Activity -ne 'AWX-002.2.2') { throw 'Previously selected OpenSSH suite is no longer available. Rerun AWX-002.2.2.' }
+        elseif ($native -in $complete) { $selectedFolder = $native }
+        else {
+            # Use the administrator's existing PATH selection only when it resolves all three to one directory.
+            $preferred = @(foreach ($name in @('ssh.exe','scp.exe','ssh-keygen.exe')) {
+                $command = Get-Command $name -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+                if ($command) { Split-Path $command.Source -Parent }
+            })
+            if ($preferred.Count -eq 3 -and @($preferred | Sort-Object -Unique).Count -eq 1 -and $preferred[0] -in $complete) { $selectedFolder = $preferred[0] }
+            else { $selectedFolder = Select-AwxCandidate $complete 'OpenSSH' }
+        }
+        if (-not $selectedFolder) { throw 'OpenSSH client tools not found. Install OpenSSH Client in Windows Settings > System > Optional features, then rerun. Do not disable SSH host verification.' }
+        function Get-AwxSshIdentity([string]$Folder) {
+            $hashes = @(foreach ($name in @('ssh.exe','scp.exe','ssh-keygen.exe')) {
+                $file = Assert-AwxExternalFile (Join-Path $Folder $name)
+                (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash
+            })
+            $bytes = [Text.Encoding]::UTF8.GetBytes(($hashes -join ':'))
+            $sha = [Security.Cryptography.SHA256]::Create()
+            try { return [BitConverter]::ToString($sha.ComputeHash($bytes)).Replace('-','') } finally { $sha.Dispose() }
+        }
+        $identityBefore = Get-AwxSshIdentity $selectedFolder
+        if ($sshSaved -and $Activity -ne 'AWX-002.2.2' -and $identityBefore -cne $sshSaved.Identity) {
+            throw 'Previously verified OpenSSH tool identity changed. Rerun AWX-002.2.2.'
+        }
+        # Native version probe: bounded execution, no remote connection, no credential prompt.
+        $sshPath = Assert-AwxExternalFile (Join-Path $selectedFolder 'ssh.exe')
+        $info = New-Object Diagnostics.ProcessStartInfo
+        $info.FileName = $sshPath; $info.Arguments = '-V'; $info.WorkingDirectory = $selectedFolder
+        $info.UseShellExecute = $false; $info.CreateNoWindow = $true
+        $info.RedirectStandardOutput = $true; $info.RedirectStandardError = $true; $info.RedirectStandardInput = $true
+        $info.EnvironmentVariables['PATH'] = ($selectedFolder,(Join-Path $env:SystemRoot 'System32'),$env:SystemRoot) -join ';'
+        $process = [Diagnostics.Process]::Start($info)
+        try {
+            $process.StandardInput.Close()
+            $stdout = $process.StandardOutput.ReadToEndAsync(); $stderr = $process.StandardError.ReadToEndAsync()
+            if (-not $process.WaitForExit(15000)) { $process.Kill(); throw 'OpenSSH version check timed out.' }
+            if (-not $stdout.Wait(5000) -or -not $stderr.Wait(5000)) { throw 'OpenSSH version output timed out.' }
+            $version = ($stdout.Result + $stderr.Result).Trim()
+            if ($process.ExitCode -ne 0 -or $version -notmatch '^OpenSSH[_ ]') { throw 'OpenSSH version check failed; verify the installed client.' }
+        } finally { $process.Dispose() }
+        $identityAfter = Get-AwxSshIdentity $selectedFolder
+        if ($identityBefore -cne $identityAfter) { throw 'OpenSSH tools changed during verification.' }
+        if (-not $sshSaved -or $sshSaved.Folder -cne $selectedFolder -or $sshSaved.Identity -cne $identityAfter) {
+            $record = @{Schema='SecureHeadway-AWX-OpenSSHSelection-R01';ComputerName=$env:COMPUTERNAME;Folder=$selectedFolder;Identity=$identityAfter} | ConvertTo-Json -Compress
+            $key = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey('Software\SecureHeadway\AWX')
+            try {
+                $key.SetValue($sshPreferenceName,$record,[Microsoft.Win32.RegistryValueKind]::String)
+                if ([string]$key.GetValue($sshPreferenceName) -cne $record) { throw 'Verified OpenSSH selection readback mismatch.' }
+            } finally { $key.Dispose() }
+        }
+        Write-Host "OpenSSH client discovery: PASS - $selectedFolder (ssh, scp, ssh-keygen present)"
+        Write-Host "OpenSSH version: $version; administrator-trusted installation assumed."
+        return $selectedFolder
     }
     $manifestPath = Resolve-LocalFile 'ReleaseManifest.json'
     $launcherPath = Resolve-LocalFile 'Invoke-AWXComponent.ps1'
@@ -184,7 +415,7 @@ try {
         if (@(Get-ChildItem Env: | Where-Object { $_.Name -match '^GIT_(DIR|WORK_TREE|COMMON_DIR|INDEX_FILE|OBJECT_DIRECTORY|ALTERNATE_OBJECT_DIRECTORIES|NAMESPACE|REPLACE_REF_BASE|CONFIG.*|EXEC_PATH)$' }).Count -gt 0) {
             throw 'Use a normal PowerShell session without Git-specific environment overrides.'
         }
-        $git = (Get-Command git.exe -CommandType Application -ErrorAction Stop).Source
+        $git = Resolve-AwxBootstrapGit
         function Get-GitValue([string[]]$Arguments) {
             $value = @(& $git --no-replace-objects -C $root @Arguments)
             if ($LASTEXITCODE -ne 0 -or $value.Count -ne 1) { throw 'Git source identity query failed.' }
@@ -461,7 +692,7 @@ try {
             if ([string]::IsNullOrWhiteSpace($VerificationRecord)) { throw 'Exact verification record path required.' }
             $arguments.VerificationRecord = $VerificationRecord
         }
-    } elseif ($selected.Count -eq 2 -or $Activity -eq 'AWX-008') {
+    } elseif ($Activity -in @('AWX-004','AWX-005','AWX-006','AWX-007','AWX-008','AWX-009')) {
         $arguments.GuestScriptPath = $verified[$selected[1]]
         if ($Activity -eq 'AWX-008') { $arguments.SmokePlaybookPath = $verified[$selected[2]] }
         if ($Activity -eq 'AWX-008' -and $RecoveryArchiveSHA256) {
@@ -469,15 +700,96 @@ try {
             $arguments.RecoveryArchiveSHA256 = $RecoveryArchiveSHA256
         }
     }
-    if ($Activity -in $gitActivities) { $arguments.GitExecutablePath = $GitExecutablePath }
+    # Select and verify Git only after the trusted manifest/component closure passed.
+    # The exact readiness executable is included in the authenticated manifest and embedded hash table.
+    function Invoke-AwxGitReadiness([string]$Path) {
+        $readinessRelative = 'documentation/installation/installation-runbook-scripts/AWX-002.2.3.2-R03.ps1'
+        $readiness = Resolve-LocalFile $readinessRelative
+        Assert-Hash $readiness $expected[$readinessRelative]
+        Assert-Syntax $readiness
+        $identityBefore = $null
+        if ($Path) {
+            try { $identityBefore = Get-AwxGitIdentity $Path }
+            catch { Write-Host 'Full tool identity could not be collected yet; readiness will report prerequisite deficiencies.' }
+        }
+        $result = @(& $readiness -ComputerName $env:COMPUTERNAME -GitExecutablePath $Path)
+        if ($result.Count -ne 1 -or -not (@('READY','UPGRADE REQUIRED','INSTALLATION REQUIRED') -ccontains $result[0].Disposition) -or $result[0].GitPath -cne $Path) {
+            throw 'Git readiness result was not valid.'
+        }
+        if ($result[0].Disposition -ceq 'READY') {
+            $identityAfter = Get-AwxGitIdentity $Path
+            if (-not $identityBefore -or $identityBefore -cne $identityAfter) { throw 'Git tools changed during readiness verification; do not continue.' }
+            Save-AwxGitPreference $Path $identityAfter
+        }
+        return $result[0].Disposition
+    }
+    function Resolve-AwxInstallationGit([bool]$ReadinessActivity) {
+        $saved = $null
+        try { $saved = Read-AwxGitPreference }
+        catch {
+            if (-not $ReadinessActivity) { throw }
+            Write-Host 'Prior saved selection was invalid; a new readiness result is required.'
+        }
+        if ($GitExecutablePath) {
+            # Engineering override is only allowed during the explicit readiness activity.
+            $candidate = Convert-AwxGitPath $GitExecutablePath
+            if (-not $candidate) { throw 'Engineering Git override is not a safe Git for Windows candidate.' }
+        } elseif ($saved -and -not $SelectGit) {
+            $candidate = Convert-AwxGitPath $saved.Path
+            if (-not $candidate -and -not $ReadinessActivity) { throw 'Previously verified Git installation is no longer available. Rerun AWX-002.2.3.2.' }
+        } else { $candidate = $null }
+        if (-not $candidate) { $candidate = Select-AwxCandidate @(Find-AwxGitCandidates) 'Git for Windows' }
+        if ($ReadinessActivity) {
+            $disposition = Invoke-AwxGitReadiness ([string]$candidate)
+            Write-Host "Automatic Git readiness: $disposition"
+            return
+        }
+        if (-not $candidate) { throw 'Git for Windows was not discovered. Complete AWX-002.2.3.2 and conditional acquisition if needed.' }
+        if ($saved) {
+            try { $identity = Get-AwxGitIdentity $candidate }
+            catch { throw ('Verified Git tools are no longer usable. Rerun AWX-002.2.3.2. ' + $_.Exception.Message) }
+            if ($candidate -ine $saved.Path -or $identity -cne $saved.Identity) {
+                throw 'Verified Git tool identity changed. Rerun AWX-002.2.3.2 before continuing.'
+            }
+        } else {
+            # Existing installations without the new receipt need no manual setup.
+            if ((Invoke-AwxGitReadiness $candidate) -cne 'READY') { throw 'Git not ready; complete AWX-002.2 before continuing.' }
+        }
+        Write-Host "Automatic Git resolution: PASS - $candidate"
+        return $candidate
+    }
+    if ($Activity -eq 'AWX-002.2.3.2') {
+        $null = Resolve-AwxInstallationGit $true
+        $status = 'DISPATCH COMPLETE - REVIEW CHILD RESULT'
+        return
+    }
+    if ($Activity -in $gitActivities) { $arguments.GitExecutablePath = Resolve-AwxInstallationGit $false }
+    $sshFolder = $null
+    if (($Activity -eq 'AWX-002.2.2' -and -not $PrepareOnly) -or $Activity -in @('AWX-002.6-12','AWX-003V','AWX-004','AWX-005','AWX-006','AWX-007','AWX-008','AWX-009','AWX-010','AWX-011','AWX-012')) {
+        $sshFolder = Resolve-AwxOpenSSH
+    }
     if ($ConfigurationPath) { $arguments.ConfigurationPath = $ConfigurationPath }
     # Reresolve and rehash selected files immediately before dispatch.
     foreach ($relative in $selected) { Assert-Hash (Resolve-LocalFile $relative) $expected[$relative] }
     Assert-Hash (Resolve-LocalFile 'ReleaseManifest.json') $manifestHash
     Assert-Hash (Resolve-LocalFile 'Invoke-AWXComponent.ps1') $declared['Invoke-AWXComponent.ps1']
-    & $verified[$selected[0]] @arguments
+    if ($Activity -in $gitActivities) {
+        $boundGit = Read-AwxGitPreference
+        if (-not $boundGit -or $boundGit.Path -ine $arguments.GitExecutablePath -or (Get-AwxGitIdentity $arguments.GitExecutablePath) -cne $boundGit.Identity) { throw 'Git tool selection changed before dispatch. Rerun AWX-002.2.3.2.' }
+    }
+    $originalPath = $env:PATH
+    try {
+        if ($sshFolder) {
+            $env:PATH = $sshFolder + ';' + $originalPath
+            foreach ($name in @('ssh.exe','scp.exe','ssh-keygen.exe')) {
+                $resolved = (Get-Command $name -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
+                if ((Assert-AwxExternalFile $resolved) -ine (Join-Path $sshFolder $name)) { throw 'OpenSSH resolution changed before dispatch.' }
+            }
+        }
+        & $verified[$selected[0]] @arguments
+    } finally { $env:PATH = $originalPath }
     # Child readiness and result markers remain authoritative; never infer readiness.
     $status = 'DISPATCH COMPLETE - REVIEW CHILD RESULT'
 } finally {
-    Write-Host "=== END AWX-LOCAL R05 | $Activity | $status ==="
+    Write-Host "=== END AWX-LOCAL R06 | $Activity | $status ==="
 }

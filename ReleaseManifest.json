@@ -1,11 +1,11 @@
 {
   "Schema": "SecureHeadway-AWX-ReleaseManifest-R01",
-  "ReleaseId": "AWX-LOCAL-QUALIFICATION-20261230-R08",
+  "ReleaseId": "AWX-LOCAL-QUALIFICATION-20261230-R09",
   "Files": [
     {
       "Path": "Invoke-AWXComponent.ps1",
-      "SHA256": "CF226DD6FA15B49BC8A6A732EB4143D02FA16BE99AA11F4C1886F5C972E029D7",
-      "Bytes": 35649
+      "SHA256": "874621A38A5C8F1661D5CEEDF0E84B512907687A045C0258E9D74FAA9BC12123",
+      "Bytes": 57117
     },
     {
       "Path": "ansible/playbooks/awx-smoke-test.yml",
@@ -14,8 +14,8 @@
     },
     {
       "Path": "documentation/architecture/AWX-External-Dependencies.md",
-      "SHA256": "2D0F5F875789606E0082567D068FF025C20CCA65A53EDFE2AA864CC1D541C52E",
-      "Bytes": 11496
+      "SHA256": "88A80CDB923AD2CA938D64FE72D1A1C941012117A01159F60704BC983C9E312B",
+      "Bytes": 11701
     },
     {
       "Path": "documentation/installation/AWX-Application-Installation-Guide.md",
@@ -34,13 +34,13 @@
     },
     {
       "Path": "documentation/installation/AWX-Host-Preparation-Guide.md",
-      "SHA256": "15EDF906C698FA76678A238283625BBCF553D890EF2FBF8AFB98C0A2237C4943",
-      "Bytes": 55018
+      "SHA256": "88F199C75D9B4804B0A8B7C2279DE75DDFD369304139B0C8F7DFD545BBD4AF98",
+      "Bytes": 55042
     },
     {
       "Path": "documentation/installation/AWX-Installation-Runbook.md",
-      "SHA256": "7E79A291FE3EB31CE895691B327A9A11885118D3B423A759D2E49960D7B6CCC3",
-      "Bytes": 86445
+      "SHA256": "538A54586E74DDB98F40C905EC83CB205BFDF42C1887DDDB469D93A08136F03D",
+      "Bytes": 86999
     },
     {
       "Path": "documentation/installation/AWX-K3s-Installation-Guide.md",
@@ -74,8 +74,8 @@
     },
     {
       "Path": "documentation/installation/AWX-Ubuntu-Installation-Preparation-Guide.md",
-      "SHA256": "280EA88E79D5D4E5D9FEA7560868C3AED24CB0B79BECC4D7B472A60A5D198FE9",
-      "Bytes": 26289
+      "SHA256": "6FD60DDC3A23F2DBEFCBE0862D1459F545EAA68C90C6D40CE2FB78EF19A216BF",
+      "Bytes": 26857
     },
     {
       "Path": "documentation/installation/AWX-Ubuntu-VM-Installation-Guide.md",
@@ -158,9 +158,9 @@
       "Bytes": 4907
     },
     {
-      "Path": "documentation/installation/installation-runbook-scripts/AWX-002.2.3.2-R02.ps1",
-      "SHA256": "F35282BA34F6007486B24469B1C046AAD9855C2C1467107624C9A79CA8368C32",
-      "Bytes": 10086
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-002.2.3.2-R03.ps1",
+      "SHA256": "01DC19E0EA1B80A0213D67CEBA6098D987DA88827611C1FC5CE1FD0A5F250F36",
+      "Bytes": 8292
     },
     {
       "Path": "documentation/installation/installation-runbook-scripts/AWX-002.3-R02.ps1",

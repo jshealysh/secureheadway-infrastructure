@@ -34,6 +34,7 @@ Attach both ISO files during AWX-003, with only the OS disk present. Attach the 
 | Hyper-V PowerShell module | Manage VMs and verify host | Enable required Hyper-V components using AWX-001 host preparation. |
 | Windows-native curl.exe | HTTPS downloads | Windows built-in tool; investigate or repair missing Windows components. |
 | Get-FileHash and Get-AuthenticodeSignature | SHA-256 and installer signature verification | Built into Windows PowerShell; repair missing capabilities before continuing. |
+| Windows OpenSSH Client (ssh, scp, ssh-keygen) | Verify and connect to the Ubuntu VM; transfer installation components | Windows Settings > System > Optional features: install [OpenSSH Client](https://learn.microsoft.com/en-us/windows/client-management/client-tools/add-remove-hide-features) if absent. |
 | Windows IMAPI 2.0 | Generate the NoCloud ISO | Windows built-in component; investigate missing COM capability. |
 | Git for Windows (minimum 2.56.1.2) | Supply approved prerequisite tools | [Official Git for Windows](https://gitforwindows.org/); use the authenticated conditional installer below if needed. |
 | gpg.exe, gpgv.exe, gpgconf.exe | Verify Ubuntu release signatures and configure GnuPG | Included with Git for Windows. |
@@ -44,7 +45,7 @@ No separate Linux VM, WSL, MSYS2, Cygwin, xorriso, genisoimage, Windows ADK, osc
 
 #### AWX-002.2.2 — Verify existing Windows capabilities
 
-Confirm the device name in Settings > System > About matches your intended physical host. The script discovers the computer name automatically; no edit is required. This read-only check verifies Windows, shell, elevation, Hyper-V, native curl, hashing, Authenticode, IMAPI, Git discovery and COM cleanup. It does not install software or create a VM.
+Confirm the device name in Settings > System > About matches your intended physical host. The script discovers the computer name automatically; no edit is required. This read-only check verifies Windows, shell, elevation, Hyper-V, native curl, hashing, Authenticode, IMAPI, Git discovery and COM cleanup. It does not install software or create a VM. The launcher also discovers the local OpenSSH client tools and checks the SSH version automatically. It remembers the verified selection for this Windows account (a local registry preference, not an infrastructure configuration); if missing or changed, resolve the reported issue and rerun AWX-002.2.2. No software installation occurs during verification. The tool preference stores only location and executable identity; it is shared across AWX installations under the same Windows account, not removed with a VM.
 
 <a id="f-awx-00222-r01--customer-caller"></a>
 <a id="f-awx-002222--local-launcher"></a>
@@ -53,12 +54,12 @@ Confirm the device name in Settings > System > About matches your intended physi
 .\Invoke-AWXComponent.ps1 -Activity 'AWX-002.2.2'
 ```
 
-**Expected result:** `INSTALLATION SOURCE AUTHENTICATION: PASS`, WIN-V01–10 PASS, 10 passed, 0 failed, 0 not executed, COM cleanup PASS and overall PASS. Require all three completion markers:
+**Expected result:** `INSTALLATION SOURCE AUTHENTICATION: PASS`, WIN-V01–10 PASS, 10 passed, 0 failed, 0 not executed, COM cleanup PASS and overall PASS. Require all three completion markers (and `OpenSSH client discovery: PASS` from the launcher):
 
 ```text
 === END AWX-002.2.2 R01 | Windows host | PASS ===
 === END AWX-002.2.2.1 R02 | Windows host | EXECUTION PASS ===
-=== END AWX-LOCAL R05 | AWX-002.2.2 | DISPATCH COMPLETE - REVIEW CHILD RESULT ===
+=== END AWX-LOCAL R06 | AWX-002.2.2 | DISPATCH COMPLETE - REVIEW CHILD RESULT ===
 ```
 
 Retain complete output privately. Missing Git alone does not fail Windows verification. If a Windows check fails, resolve the reported issue before proceeding: reopen the correct elevated shell, complete AWX-001 for Hyper-V, or investigate the relevant Windows feature. An integrity, syntax, policy or COM cleanup failure is a stop condition; never replace an expected digest with an observed digest or bypass policy. Discovery is not proof of Git suitability, and native curl/IMAPI availability does not prove external connectivity or ISO creation.
@@ -67,33 +68,26 @@ Retain complete output privately. Missing Git alone does not fail Windows verifi
 
 #### AWX-002.2.3.2 — Determine existing Git for Windows suitability
 
-Run this read-only check only against administrator-trusted software. It checks the minimum version (2.56.1.2), required bundled utilities, SHA512 crypt output format and path conversion. READY is functional readiness, not independent installed-file security or vulnerability certification.
+Verify only administrator-trusted software. This check does not install or upgrade Git. It checks the minimum version (2.56.1.2), required bundled utilities, SHA512 crypt output format and path conversion. READY is functional readiness, not independent installed-file security or vulnerability certification.
 
-For normal unique discovery, skip the optional assignment and run the readiness check below. If multiple candidates exist, or a trusted custom installation was not discovered, set the variable to your actual local Git executable path before retrying:
-
-```powershell
-$AWXGitExecutablePath = 'D:\YourGitLocation\cmd\git.exe'
-```
-
-Run the readiness check:
+Run the readiness check. The launcher searches Windows installation records, standard folders, PATH and common Git locations on fixed drives. A unique candidate is selected automatically. If several are found, choose the administrator-trusted installation from the numbered list; Q cancels. No executable path is needed.
 
 ```powershell
-$GitSelection = Get-Variable -Name AWXGitExecutablePath -ValueOnly -ErrorAction SilentlyContinue
-.\Invoke-AWXComponent.ps1 -Activity 'AWX-002.2.3.2' -GitExecutablePath ([string]$GitSelection)
+.\Invoke-AWXComponent.ps1 -Activity 'AWX-002.2.3.2'
 ```
 
 | Result | Next action |
 |---|---|
 | READY | Skip conditional Git acquisition and installation. Continue to AWX-002.2.6. |
 | UPGRADE REQUIRED | Follow AWX-002.2.3.3–.5 and AWX-002.2.4. |
-| INSTALLATION REQUIRED | Check for a trusted nonstandard installation first; if truly absent, follow the conditional install steps. |
+| INSTALLATION REQUIRED | If no installation is expected, follow the conditional install steps. If Git is known to be installed but not detected, stop and investigate rather than install a duplicate. |
 | VERIFICATION FAILED | Stop and resolve the issue. Do not automatically repair or install. |
 
-After READY, set `AWXGitExecutablePath` using the exact GIT-V02 path printed by the check (use the example assignment above with your actual path). Retain the selection and restore it in a new console before AWX-002.4, AWX-002.5 and AWX-002.6–12. If a later executable path differs, stop and re-establish trusted READY. Keep complete output privately. Do not downgrade a suitable newer version.
+After READY, the launcher remembers the verified Git installation as a local per-user registry preference and revalidates the selected executable identities before dependent steps, including after reopening PowerShell. It does not store passwords, change PATH permanently or establish third-party software authenticity. If Git changes or disappears, rerun this readiness activity; if you need to choose a different discovered installation, use the same command with `-SelectGit`. Keep complete output privately. Do not downgrade a suitable newer version.
 
 #### AWX-002.2.3.3 — Select the approved Git installer (conditional)
 
-Only if R02 reports INSTALLATION REQUIRED (and no suitable custom installation is present) or UPGRADE REQUIRED. READY skips all conditional acquisition and installation steps. VERIFICATION FAILED stops for investigation; it is not automatic authority to install or repair.
+Only if readiness reports INSTALLATION REQUIRED (and no suitable custom installation is present) or UPGRADE REQUIRED. READY skips all conditional acquisition and installation steps. VERIFICATION FAILED stops for investigation; it is not automatic authority to install or repair.
 
 | Approved acquisition reference | Value |
 |---|---|
@@ -187,11 +181,11 @@ Test-ApprovedGitInstaller $VerifiedGitInstaller
 $setup = Start-Process -FilePath $VerifiedGitInstaller -Wait -PassThru -WorkingDirectory (Split-Path $VerifiedGitInstaller -Parent) -ErrorAction Stop
 try {
     if ($setup.ExitCode -ne 0) { throw "Git Setup exit code $($setup.ExitCode); stop and review." }
-    Write-Host 'Git Setup completed; R02 readiness verification still required.'
+    Write-Host 'Git Setup completed; Git readiness verification still required.'
 } finally { $setup.Dispose() }
 ```
 
-Use standard machine-wide Program Files\Git as the recommended new installation location, not a required location. Custom supported administrator-trusted locations can be reused; preserve the customer's existing repositories, credentials, settings and existing installation location where upgrading. Do not uninstall Git, alter PATH separately, force options or silently downgrade. Stop on cancellation, nonzero/unknown exit, or a requested restart; review restart separately. Setup exit zero does not establish readiness. Open a fresh elevated Windows PowerShell 5.1 x64 console, select the intended trusted Git executable if needed, and rerun the R02 readiness procedure (AWX-002.2.3.2), then continue to AWX-002.2.6. Continue only on READY; use the same GIT-V02 path for the later scripts as documented above.
+Use standard machine-wide Program Files\Git as the recommended new installation location, not a required location. Custom supported administrator-trusted locations can be reused; preserve the customer's existing repositories, credentials, settings and existing installation location where upgrading. Do not uninstall Git, alter PATH separately, force options or silently downgrade. Stop on cancellation, nonzero/unknown exit, or a requested restart; review restart separately. Setup exit zero does not establish readiness. Open a fresh elevated Windows PowerShell 5.1 x64 console, rerun the Git readiness procedure (AWX-002.2.3.2), then continue to AWX-002.2.6. Continue only on READY; the launcher automatically reuses the verified selection for later activities.
 
 <a id="awx-00225--verify-bundled-software-capabilities"></a>
 
@@ -240,11 +234,10 @@ User scope must point to the expected existing file. Process scope may be absent
 
 ### AWX-002.4 — Acquire and authenticate Ubuntu release trust artifacts
 
-**Before running:** Complete AWX-002.2–3. Use the trusted Git path selected earlier and the same Windows account. If configuration pointers are missing or conflicting, supply the full InstallationConfiguration.json path; Q cancels. Invalid JSON or layout stops execution. Correct it using AWX-002.3. Do not run against suspect software or run simultaneous activities in this workspace.
+**Before running:** Complete AWX-002.2–3. Use the automatically resolved and verified Git installation and the same Windows account. If configuration pointers are missing or conflicting, supply the full InstallationConfiguration.json path; Q cancels. Invalid JSON or layout stops execution. Correct it using AWX-002.3. Do not run against suspect software or run simultaneous activities in this workspace.
 
 ```powershell
-$GitSelection = Get-Variable -Name AWXGitExecutablePath -ValueOnly -ErrorAction SilentlyContinue
-.\Invoke-AWXComponent.ps1 -Activity 'AWX-002.4' -GitExecutablePath ([string]$GitSelection)
+.\Invoke-AWXComponent.ps1 -Activity 'AWX-002.4'
 ```
 
 Review the active configuration, official HTTPS sources and destinations. Confirm any pointer switch and enter Y to authorize acquisition. The script downloads the Ubuntu archive keyring, SHA256SUMS and SHA256SUMS.gpg, verifies the approved primary fingerprint `843938DF228D22F7B3742BC0D94AA3F0EFE21092`, detached signature and actual signing fingerprint, and extracts exactly one checksum for ubuntu-24.04.5-live-server-amd64.iso. No ISO is downloaded. Existing trust artifacts are replaced only after authentication; replacement across files is not atomic and old evidence is removed before promotion. On failure correct the issue and rerun; never rely on old or partial evidence.
@@ -253,11 +246,10 @@ Review the active configuration, official HTTPS sources and destinations. Confir
 
 ### AWX-002.5 — Download and verify the original Ubuntu ISO
 
-**Before running:** Complete AWX-002.2–4. Use the same trusted Git path, account and private local NTFS workspace. Do not run concurrent activities; the ISO lock protects only cooperating ISO acquisitions. Resolve missing/conflicting pointers as in AWX-002.4. Review the source, destination and any requested authorization to replace an invalid ISO or partial file.
+**Before running:** Complete AWX-002.2–4. Use the automatically resolved and verified Git installation, account and private local NTFS workspace. Do not run concurrent activities; the ISO lock protects only cooperating ISO acquisitions. Resolve missing/conflicting pointers as in AWX-002.4. Review the source, destination and any requested authorization to replace an invalid ISO or partial file.
 
 ```powershell
-$GitSelection = Get-Variable -Name AWXGitExecutablePath -ValueOnly -ErrorAction SilentlyContinue
-.\Invoke-AWXComponent.ps1 -Activity 'AWX-002.5' -GitExecutablePath ([string]$GitSelection)
+.\Invoke-AWXComponent.ps1 -Activity 'AWX-002.5'
 ```
 
 The script independently authenticates trust snapshots and evidence, then verifies permanent trust hashes. It requires both the signed checksum metadata and the pinned SHA-256 `97F3D7FFB032C3EB3B23D2C8BE9CC76E60C2C1F2C0146BA5BA9FE01CAFAE0FD8`. A different authenticated checksum stops trust promotion or ISO acquisition; no automatic change to the Ubuntu release. It reuses a valid ISO, promotes a valid partial, or resumes/downloads the approved ISO. Downloads require 20 GiB free; valid existing images or partials can be reused without that reserve. Limit: two hours per attempt, 10 GiB download ceiling; curl output is captured, not streamed. Invalid final media are preserved until verified replacement; failed fresh downloads or checksum mismatches retain the partial. Old ISO evidence is removed before acquisition or reverification; stop on failure even if older evidence exists. No ISO modification, VM creation or trust-artifact replacement.
@@ -270,7 +262,7 @@ The script independently authenticates trust snapshots and evidence, then verifi
 
 ### AWX-002.6–12 R11 — Prepare installation artifacts
 
-**Before running:** Complete AWX-002.1–5. Use the same trusted Git path. Review [host resource and configuration planning](AWX-Host-Preparation-Guide.md#awx-0018--final-host-preparation-and-configuration-planning). One script collects and validates VM parameters, creates the Linux password hash, generates user-data/meta-data, creates and verifies the CIDATA ISO, and records readiness. It checks the Git layout, fixed path, static/runtime version and OpenSSL first; no VM or VHDX is created.
+**Before running:** Complete AWX-002.1–5. Use the automatically resolved and verified Git installation. Review [host resource and configuration planning](AWX-Host-Preparation-Guide.md#awx-0018--final-host-preparation-and-configuration-planning). One script collects and validates VM parameters, creates the Linux password hash, generates user-data/meta-data, creates and verifies the CIDATA ISO, and records readiness. It checks the Git layout, fixed path, static/runtime version and OpenSSL first; no VM or VHDX is created.
 
 | Input | Requirement |
 |---|---|
@@ -285,8 +277,7 @@ The script independently authenticates trust snapshots and evidence, then verifi
 | Linux password | Nonempty, matching, printable ASCII, at most 256 characters |
 
 ```powershell
-$GitSelection = Get-Variable -Name AWXGitExecutablePath -ValueOnly -ErrorAction SilentlyContinue
-.\Invoke-AWXComponent.ps1 -Activity 'AWX-002.6-12' -GitExecutablePath ([string]$GitSelection)
+.\Invoke-AWXComponent.ps1 -Activity 'AWX-002.6-12'
 ```
 
 Review the saved suggestions and actual available capacity. Enter valid values or cancel; invalid numeric suggestions are explained and removed rather than silently clamped. Enter storage directories separately from VHDX filenames. OS and database disks may share a directory but must have distinct filenames. Select Folder is available in a compatible classic Windows PowerShell console; otherwise edit the directory text. The native picker may create a folder immediately, even if you cancel later. Missing storage parents are created only after overall configuration confirmation; empty parents may remain after failure. Do not manually create VHDX files. Review and confirm configuration and replacement when prompted. Stop on cross-field, path, MAC, SSH-key or other errors. Keep seed and credentials private.

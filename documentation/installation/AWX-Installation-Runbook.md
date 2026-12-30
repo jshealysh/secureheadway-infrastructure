@@ -86,6 +86,8 @@ Each activity provides instructions for completing and verifying its associated 
 
 #### Prepare the local installation source
 
+The launcher automatically discovers required external tools. Complete AWX-002.2 to verify Windows and Git prerequisites; suitable Git and OpenSSH installations are selected automatically and remembered for the current Windows account. Choose a numbered candidate only if needed. Subsequent activities revalidate the verified selection; no executable path or session variable is required. If Git or OpenSSH changes, repeat its prerequisite check. OpenSSH tools are resolved automatically; install the Windows OpenSSH Client optional feature if missing.
+
 On the intended Hyper-V host, open elevated 64-bit Windows PowerShell 5.1 in a trusted local installation directory (the folder containing `Invoke-AWXComponent.ps1` and `ReleaseManifest.json`). Keep the directory accessible only to trusted administrators.
 
 - **Existing trusted repository:** update your authoritative main checkout using `git pull --rebase`, resolving conflicts or local commits before continuing. Use your trusted Git installation and repository origin.
