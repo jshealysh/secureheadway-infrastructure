@@ -88,73 +88,201 @@ Each activity provides instructions for completing and verifying its associated 
 
 #### Required first — Initialize the installation session
 
-**1. Open the installation root**
+**1. Prepare the local installation source**
 
-On the intended Hyper-V host, open elevated 64-bit Windows PowerShell 5.1. Use one of these local installation roots, accessible only to trusted administrators:
+On the intended Hyper-V host, open elevated 64-bit Windows PowerShell 5.1. Keep the installation directory accessible only to trusted administrators.
 
-- **Existing Secure Headway repository:** update the trusted repository using your normal Git workflow (for example, `git pull --rebase`), resolve conflicts, and use the repository root. No staging or copy is required.
-- **Distributed installation package:** extract the independently authenticated package to a private folder and preserve its directory structure. No Git repository or GitHub access is required to execute the package.
+- **Existing trusted repository:** update the authoritative main checkout using your normal Git workflow (for example, `git pull --rebase`). Resolve any conflicts or local commits before continuing. Use the trusted Git installation and the repository root. No staging or copying is required.
+- **Distributed installation package:** extract the package from the trusted delivery channel, preserving the directory structure. Your administrator must already have provisioned the independently trusted Secure Headway AWX release-signing public certificate in the dedicated Windows local-machine certificate store `SecureHeadwayAWXRelease`. The release must provide `ReleaseManifest.p7m`. Do not import a certificate supplied by the installation package itself. No development repository or existing AWX or PKI service is required.
 
-Both roots contain `ReleaseManifest.json` and `Invoke-AWXComponent.ps1`. Keep this same PowerShell session open through the installation.
+Use these initialization instructions from your trusted repository or independently authenticated release delivery instructions. Do not run instructions obtained from an untrusted package. Both sources contain `ReleaseManifest.json` and `Invoke-AWXComponent.ps1`.
 
-**2. Authenticate the manifest and launcher (required)**
+**2. Initialize the installation session (required)**
 
-Obtain the expected SHA-256 values for **both files** from the independently trusted delivery information supplied for this installation revision (for a distributed package, provided separately from the package). Do not use the calculated hashes of the downloaded files as their own expected values. If trusted values are unavailable, stop and obtain them before executing any installation script.
+Copy and run the complete block below. Enter **only the full installation directory** when prompted. The procedure automatically authenticates the manifest and launcher, verifies every installation component, and reconciles only exact legacy Git CRLF line endings when necessary. It will not execute an installation activity. No SHA-256 values need to be entered.
 
-Copy and run the complete block. Enter the installation root and the two expected hashes when prompted.
+For a repository installation, trust is based on the approved origin and the main revision obtained through your trusted Git update. The initializer compares the actual manifest and launcher SHA-256 values with the exact bytes in that revision's local Git objects. It does not contact GitHub, accept locally committed changes ahead of the fetched revision, or provide cryptographic proof of the authorship of an unsigned Git commit. For a package, the initializer verifies the signed manifest against the independently provisioned publisher certificate. Do not proceed with an unknown source, publisher, or signing certificate.
 
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
     Remove-Item Env:SECUREHEADWAY_AWX_MANIFEST_SHA256 -ErrorAction SilentlyContinue
-
-    Set-Location -LiteralPath (Read-Host 'Full path to the local repository or extracted installation root')
-    $ExpectedManifest = Read-Host 'Independently authenticated ReleaseManifest.json SHA-256'
-    $ExpectedLauncher = Read-Host 'Independently authenticated Invoke-AWXComponent.ps1 SHA-256'
-
-    if ($ExpectedManifest -notmatch '^[0-9A-Fa-f]{64}$' -or
-        $ExpectedLauncher -notmatch '^[0-9A-Fa-f]{64}$') {
-        throw 'Both independent SHA-256 values are required.'
-    }
-    if ((Get-FileHash -LiteralPath .\ReleaseManifest.json -Algorithm SHA256).Hash -ne $ExpectedManifest) {
-        throw 'Manifest integrity verification failed.'
-    }
-    if ((Get-FileHash -LiteralPath .\Invoke-AWXComponent.ps1 -Algorithm SHA256).Hash -ne $ExpectedLauncher) {
-        throw 'Launcher integrity verification failed.'
+    if ($PSVersionTable.PSEdition -ne 'Desktop' -or
+        $PSVersionTable.PSVersion.Major -ne 5 -or $PSVersionTable.PSVersion.Minor -ne 1 -or
+        -not [Environment]::Is64BitProcess) { throw 'Use 64-bit Windows PowerShell 5.1.' }
+    $principal = [Security.Principal.WindowsPrincipal]::new([Security.Principal.WindowsIdentity]::GetCurrent())
+    if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+        throw 'Elevated PowerShell required.'
     }
 
-    $env:SECUREHEADWAY_AWX_MANIFEST_SHA256 = $ExpectedManifest
+    Set-Location -LiteralPath (Read-Host 'Full path to the local installation root')
+    $root = (Get-Location).ProviderPath
+    if ($root -notmatch '^[A-Za-z]:\\' -or $root.Substring(2).Contains(':')) { throw 'Use a local drive path.' }
+    $drive = [IO.DriveInfo]::new([IO.Path]::GetPathRoot($root))
+    if ($drive.DriveType -notin @([IO.DriveType]::Fixed,[IO.DriveType]::Removable)) {
+        throw 'Use a local fixed or removable drive.'
+    }
+    $cursor = $root
+    while ($cursor) {
+        $item = Get-Item -LiteralPath $cursor -Force
+        if (-not $item.PSIsContainer -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+            throw "Unsafe installation directory: $cursor"
+        }
+        $parent = [IO.Path]::GetDirectoryName($cursor)
+        if (-not $parent -or $parent -eq $cursor) { break }
+        $cursor = $parent
+    }
+    function Get-RegularFile([string]$Name) {
+        $item = Get-Item -LiteralPath (Join-Path $root $Name) -Force
+        if ($item.PSIsContainer -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+            throw "Unsafe installation file: $Name"
+        }
+        return $item.FullName
+    }
+    function Get-BytesSHA256([byte[]]$Bytes) {
+        $sha = [Security.Cryptography.SHA256]::Create()
+        try { return [BitConverter]::ToString($sha.ComputeHash($Bytes)).Replace('-','') }
+        finally { $sha.Dispose() }
+    }
+
+    $manifestPath = Get-RegularFile 'ReleaseManifest.json'
+    $launcherPath = Get-RegularFile 'Invoke-AWXComponent.ps1'
+    $manifestBytes = [IO.File]::ReadAllBytes($manifestPath)
+    $checkout = Test-Path -LiteralPath (Join-Path $root '.git')
+    if ($checkout) {
+        # A trusted, already updated local checkout; no network access or moving-branch script download.
+        $marker = Get-Item -LiteralPath (Join-Path $root '.git') -Force
+        if (-not $marker.PSIsContainer -or ($marker.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+            throw 'Use an ordinary local Git checkout.'
+        }
+        if (@(Get-ChildItem Env: | Where-Object { $_.Name -match '^GIT_(DIR|WORK_TREE|COMMON_DIR|INDEX_FILE|OBJECT_DIRECTORY|ALTERNATE_OBJECT_DIRECTORIES|NAMESPACE|REPLACE_REF_BASE|CONFIG.*|EXEC_PATH)$' }).Count -gt 0) {
+            throw 'Use a normal PowerShell session without Git-specific environment overrides.'
+        }
+        $git = (Get-Command git.exe -CommandType Application -ErrorAction Stop).Source
+        function Get-GitValue([string[]]$Arguments) {
+            $value = @(& $git --no-replace-objects -C $root @Arguments)
+            if ($LASTEXITCODE -ne 0 -or $value.Count -ne 1) { throw 'Git source identity query failed.' }
+            return ([string]$value[0]).Trim()
+        }
+        $gitRoot = Get-GitValue @('rev-parse','--show-toplevel')
+        if ([IO.Path]::GetFullPath($gitRoot.Replace('/','\')).TrimEnd('\') -ine $root.TrimEnd('\')) {
+            throw 'The installation directory must be the repository root.'
+        }
+        $origin = Get-GitValue @('remote','get-url','--all','origin')
+        if ($origin -cnotin @(
+            'https://github.com/jshealysh/secureheadway-infrastructure.git',
+            'https://github.com/jshealysh/secureheadway-infrastructure',
+            'git@github.com:jshealysh/secureheadway-infrastructure.git',
+            'ssh://git@github.com/jshealysh/secureheadway-infrastructure.git',
+            'git@github.com:jshealysh/secureheadway-infrastructure',
+            'ssh://git@github.com/jshealysh/secureheadway-infrastructure'
+        )) { throw 'The checkout origin is not the approved Secure Headway repository.' }
+        $commit = Get-GitValue @('rev-parse','--verify','refs/remotes/origin/main^{commit}')
+        $head = Get-GitValue @('rev-parse','--verify','HEAD^{commit}')
+        if ($commit -cnotmatch '\A[0-9a-f]{40}\z' -or $head -cne $commit) {
+            throw 'Update the trusted main checkout using git pull --rebase; resolve local commits or conflicts before continuing.'
+        }
+        function Get-ApprovedBlobSHA256([string]$Name) {
+            # Stream exact Git blob bytes, not PowerShell's decoded native text output.
+            $pi = New-Object Diagnostics.ProcessStartInfo
+            $pi.FileName = $git
+            $pi.WorkingDirectory = $root
+            $pi.Arguments = '--no-replace-objects cat-file blob ' + $commit + ':' + $Name
+            $pi.UseShellExecute = $false
+            $pi.RedirectStandardOutput = $true
+            $pi.CreateNoWindow = $true
+            $proc = [Diagnostics.Process]::Start($pi)
+            $sha = [Security.Cryptography.SHA256]::Create()
+            try {
+                $hash = [BitConverter]::ToString($sha.ComputeHash($proc.StandardOutput.BaseStream)).Replace('-','')
+                $proc.WaitForExit()
+                if ($proc.ExitCode -ne 0) { throw "Approved Git blob unavailable: $Name" }
+                return $hash
+            } finally { $sha.Dispose(); $proc.Dispose() }
+        }
+        $expectedManifest = Get-ApprovedBlobSHA256 'ReleaseManifest.json'
+        $expectedLauncher = Get-ApprovedBlobSHA256 'Invoke-AWXComponent.ps1'
+        if ((Get-BytesSHA256 $manifestBytes) -cne $expectedManifest) { throw 'Manifest differs from approved Git bytes.' }
+        if ((Get-FileHash -LiteralPath $launcherPath -Algorithm SHA256).Hash -cne $expectedLauncher) {
+            throw 'Launcher differs from approved Git bytes.'
+        }
+        Write-Host "Trusted repository revision: $commit"
+    } else {
+        # Distributed package: the signing certificate must have been independently provisioned.
+        Add-Type -AssemblyName System.Security
+        $store = [Security.Cryptography.X509Certificates.X509Store]::new('SecureHeadwayAWXRelease','LocalMachine')
+        try {
+            $store.Open([Security.Cryptography.X509Certificates.OpenFlags]::ReadOnly -bor
+                [Security.Cryptography.X509Certificates.OpenFlags]::OpenExistingOnly)
+            if ($store.Certificates.Count -ne 1) { throw 'Exactly one independently trusted AWX release certificate is required.' }
+            $trusted = $store.Certificates[0]
+            if ($trusted.HasPrivateKey -or (Get-Date) -lt $trusted.NotBefore -or (Get-Date) -gt $trusted.NotAfter) {
+                throw 'Invalid independently provisioned AWX release certificate.'
+            }
+            $cms = [Security.Cryptography.Pkcs.SignedCms]::new()
+            $cms.Decode([IO.File]::ReadAllBytes((Get-RegularFile 'ReleaseManifest.p7m')))
+            if ($cms.Detached -or $cms.SignerInfos.Count -ne 1) {
+                throw 'Expected one signer and encapsulated release manifest.'
+            }
+            $signer = $cms.SignerInfos[0]
+            if ($null -eq $signer.Certificate -or
+                (Get-BytesSHA256 $signer.Certificate.RawData) -cne (Get-BytesSHA256 $trusted.RawData) -or
+                $signer.DigestAlgorithm.Value -cne '2.16.840.1.101.3.4.2.1') {
+                throw 'Release signer or signature digest is not approved.'
+            }
+            # Direct trust in the exact independently provisioned certificate, not certificates supplied by the package.
+            $cms.CheckSignature($true)
+            $expectedManifest = Get-BytesSHA256 $cms.ContentInfo.Content
+            if ((Get-BytesSHA256 $manifestBytes) -cne $expectedManifest) {
+                throw 'Manifest differs from signed release content.'
+            }
+        } finally { $store.Close() }
+        Write-Host 'Signed release manifest: PASS'
+    }
+
+    # The authenticated manifest must identify exactly one launcher before any script can execute.
+    $manifest = [Text.UTF8Encoding]::new($false,$true).GetString($manifestBytes) | ConvertFrom-Json
+    if ($manifest.Schema -cne 'SecureHeadway-AWX-ReleaseManifest-R01') { throw 'Unsupported release manifest.' }
+    $entry = @($manifest.Files | Where-Object { $_.Path -ceq 'Invoke-AWXComponent.ps1' })
+    if ($entry.Count -ne 1 -or $entry[0].SHA256 -cnotmatch '\A[0-9A-F]{64}\z') { throw 'Invalid launcher manifest entry.' }
+    if ($checkout -and $entry[0].SHA256 -cne $expectedLauncher) { throw 'Git and manifest launcher identities differ.' }
+    if ((Get-FileHash -LiteralPath $manifestPath -Algorithm SHA256).Hash -cne $expectedManifest -or
+        (Get-FileHash -LiteralPath $launcherPath -Algorithm SHA256).Hash -cne $entry[0].SHA256 -or
+        (Get-Item -LiteralPath $launcherPath).Length -ne $entry[0].Bytes) {
+        throw 'Manifest or launcher integrity verification failed.'
+    }
     Write-Host 'INSTALLATION SOURCE AUTHENTICATION: PASS'
+
+    # Reconcile only exact legacy Git line endings; never modify an extracted package.
+    # The launcher must finish full validation successfully before enabling the session.
+    if ($checkout) {
+        & $launcherPath -Activity 'AWX-001.2' -ManifestSHA256 $expectedManifest -ReconcileCheckoutLineEndings
+    } else {
+        & $launcherPath -Activity 'AWX-001.2' -ManifestSHA256 $expectedManifest -ValidateOnly
+    }
+    $env:SECUREHEADWAY_AWX_MANIFEST_SHA256 = $expectedManifest
+    Write-Host 'INSTALLATION SESSION INITIALIZATION: PASS'
 }
 ```
 
-Continue only after `INSTALLATION SOURCE AUTHENTICATION: PASS`. The manifest digest remains available in this PowerShell process. If you close the window, open a new PowerShell session, change the installation source, or update its revision, repeat the authentication block before executing another installation script.
+**Expected results:**
 
-**3. Validate the local installation components (required)**
+- `INSTALLATION SOURCE AUTHENTICATION: PASS`
+- Repository: `RECONCILIATION PASS - NO INSTALLATION EXECUTION` (zero changes if files already match).
+- Package: `VALIDATION PASS - NO EXECUTION`
+- `INSTALLATION SESSION INITIALIZATION: PASS`
 
-Choose the applicable validation method. Neither command executes an installation activity.
+The session is enabled only after authentication and full component validation complete. Legacy checkout reconciliation writes only authenticated manifest-listed text whose CRLF-to-LF conversion exactly matches the approved SHA-256 and byte count, and whose Git index contains the exact approved blob. It never changes the manifest, launcher, staged content, VM configuration or customer installation artifacts. Extracted packages are validated without any writes.
 
-For an older **local Git checkout** that may contain CRLF line endings from the previous Git settings, use this one-time check:
+Stop if any check fails; do not overwrite substantive changes, supply alternate expected hashes, bypass execution policy or run a different script. For a missing or expired release certificate, contact your trusted delivery administrator. For a repository identity mismatch, review the trusted checkout and update it before rerunning initialization.
 
-```powershell
-.\Invoke-AWXComponent.ps1 -Activity 'AWX-001.2' -ReconcileCheckoutLineEndings
-```
+**3. Proceed to the installation activities**
 
-Expected: `RECONCILIATION PASS - NO INSTALLATION EXECUTION`. This mode verifies the complete authenticated closure and only reconciles manifest-listed text files whose CRLF-to-LF conversion exactly matches the approved byte count and SHA-256 and whose Git index holds the approved blob. It refreshes only those verified paths, without staging content changes. It does not rewrite the launcher or manifest, create a staging directory or execute an installer. Never use this mode for an extracted package.
+Continue through the table only after `INSTALLATION SESSION INITIALIZATION: PASS`. Keep the same elevated PowerShell session and installation root; repeat initialization after opening a new session, changing the source or updating the installation revision.
 
-For a **new exact-byte checkout or an extracted installation package**, use read-only validation:
+Each normal launcher invocation verifies the authenticated manifest, approved component hashes and PowerShell syntax before dispatching an activity. Review the actual child results; launcher completion is not installation readiness. Use `-PrepareOnly` for prerequisite wrappers to validate the child without running its capability checks.
 
-```powershell
-.\Invoke-AWXComponent.ps1 -Activity 'AWX-001.2' -ValidateOnly
-```
-
-Expected: `VALIDATION PASS - NO EXECUTION`. Stop if authentication, validation or reconciliation fails; do not overwrite substantive changes, substitute expected hashes, or bypass execution policy. The manifest's selected activity verifies all local components and does not run AWX-001.2 with either of these switches.
-
-**4. Proceed to the installation activities**
-
-After the required checks pass, continue through the table below in order. Keep the same elevated PowerShell session and installation root. Each normal launcher invocation verifies the authenticated manifest, approved component hashes and PowerShell syntax before dispatching an activity. Review the actual child results; launcher completion is not installation readiness. Use `-PrepareOnly` for prerequisite wrappers to validate the child without running its capability checks.
-
-No internal repository access or script download is needed during installation. Official external software acquisitions remain necessary. Direct repository execution is for isolated qualification of the approved source, not a production-qualified release. Never mix evidence revisions or target existing reference or PKI VMs.
+No internal repository access or script download is needed during customer installation. Official external software acquisitions remain necessary. Direct repository execution is for isolated qualification of the approved source, not a production-qualified release. Never mix evidence revisions or target existing reference or PKI VMs.
 
 When using a local copy, preserve the documentation folder structure. In Visual Studio Code, open this runbook in Markdown preview and follow the relative links. AWX-003V verifies the installed VM. Independent backup and restoration are separate from AWX-009 restart verification.
 

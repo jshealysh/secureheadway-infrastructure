@@ -64,7 +64,7 @@ Exact local bytes are verified; do not re-save.
 
 ### AWX-001.2.2 — Local launcher
 
-Before running this command, confirm that [installation session initialization](AWX-Installation-Runbook.md#local-installation-components) passed in the current elevated PowerShell session. If the manifest SHA-256 has not been authenticated in this session, complete that prerequisite first. Normal execution is read-only; add `-PrepareOnly` to validate without running the child. Review both launcher and child markers.
+Before running this command, confirm that [installation session initialization](AWX-Installation-Runbook.md#local-installation-components) passed in the current elevated PowerShell session. Require `INSTALLATION SESSION INITIALIZATION: PASS` from the current session; no manual SHA-256 entry is needed. Normal execution is read-only; add `-PrepareOnly` to validate without running the child. Review both launcher and child markers.
 
 ```powershell
 .\Invoke-AWXComponent.ps1 -Activity 'AWX-001.2'
