@@ -1026,3 +1026,40 @@ This supplements CLIENT-001–014 and REL-001–009. Use current Markdown headin
 > Customer instructions shall distinguish between prerequisites requiring administrator action and dependencies automatically managed by the installation implementation.
 
 Apply this across all AWX customer-facing documentation incrementally as installation qualification identifies issues. CLIENT-014 and CLIENT-015 remain in effect: a single authoritative installation implementation and repository-independent documentation navigation. Retain required integrity checks, exact component identities in their authoritative source, supported requirements, safe conditional installation paths, failure handling and actual administrator authorizations; do not reproduce internal approval workflows or require the customer to obtain Secure Headway engineering approval for ordinary documented actions. Internal engineering records remain separately accessible to authorized maintainers. See [customer dependency list](architecture/AWX-External-Dependencies.md) and [internal engineering reference](architecture/AWX-External-Dependency-Engineering-Reference.md); the actual client package remains subject to the separate release qualification.
+
+
+## 2026-12-30 — Approved local installation component resolution (CLIENT-017)
+
+**CLIENT-017 — Local installation component resolution**
+
+> The authoritative Secure Headway AWX installation shall execute its installation components from a local installation directory.
+>
+> Internal and customer installations shall use the same installation scripts, directory structure, documentation and verification procedures.
+>
+> The packaging process shall select, validate and distribute approved components without altering executable file contents or installation logic.
+>
+> Installation and recovery shall not require access to the internal Secure Headway development repository.
+
+| ID | Requirement |
+|---|---|
+| CLIENT-017.1 | Resolve Secure Headway installation components locally. |
+| CLIENT-017.2 | Support installation from a customer-selected directory and drive. |
+| CLIENT-017.3 | Eliminate runtime retrieval from the internal GitHub repository, with no automatic fallback. |
+| CLIENT-017.4 | Preserve SHA-256 integrity checks, syntax validation and existing security controls. |
+| CLIENT-017.5 | Preserve original source provenance in engineering and release records. |
+| CLIENT-017.6 | Package approved components without modifying their contents. |
+| CLIENT-017.7 | Use the generated installation bundle for internal qualification and customer installation. |
+| CLIENT-017.8 | Retain validated acquisition of approved external software dependencies. |
+| CLIENT-017.9 | Stop installation when a required local component is missing, invalid or fails integrity verification. |
+
+### Approved revised implementation roadmap
+
+| Activity | Approved objective |
+|---|---|
+| CLIENT-017 | Establish one local installation implementation and approved revised sequencing. |
+| AWX-CD-001A.9 | Correct and verify authoritative local component resolution; retain approved installation behavior. |
+| AWX-CD-002 | Develop the reusable packaging script and authenticate the AWX-only qualification bundle; validate component closure and local documentation. |
+| AWX-CD-001B | Resume isolated installation and recovery qualification using the generated AWX-only bundle and actual observed evidence. |
+| Customer release qualification | Independently qualify installation/recovery and authorized delivery with internal development repository unavailable. Combined AWX/PKI commercial release remains subject to PKI-010 and all existing release gates. |
+
+The user expressly approved CLIENT-017, CLIENT-017.1–017.9, revised roadmap and early creation of the AWX-only qualification bundle on 2026-12-30. This supersedes only the earlier direction to keep internal GitHub runtime retrieval through AWX-CD-001B and to defer all packaging until after PKI. CLIENT-014 (single authoritative implementation), CLIENT-015 (independent navigation), CLIENT-016 (customer-focused documents), REL-001–009 and the configuration/defaults principle remain in force. REL-004 development source retrieval is a build-time concern; the authoritative AWX runtime uses the same local component structure in every environment. No change to approved external pins, actual capacity constraints, underlying AWX installation behavior, previous reference results, PKI scope or combined-release acceptance is authorized. Retain applicable current host verification; qualify changes to retrieval and actual execution separately. Do not treat earlier outer execution markers as renewed readiness or omit unobserved prerequisites. Protect existing reference AWX/PKI VMs. See [release design](architecture/Infrastructure-Release-and-Distribution-Design.md), [A.9 review](AWX-Client-Distribution/AWX-CD-001A.9-Local-Component-Resolution-Review-R01.md) and [current checkpoint](current-state-index.md#2026-12-30--client-017-local-installation-component-resolution).
