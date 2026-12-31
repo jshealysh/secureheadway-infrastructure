@@ -32,7 +32,7 @@ Use this section when development takes place on the Hyper-V host. All steps are
 <a id="scenario-a-step-1"></a>
 ### A.1 — Verify existing SSH access (SSH-KEY-000)
 
-**Execution location:** Hyper-V host — open a new elevated Windows PowerShell 5.1 window as the installation account. Keep it open through A.4. From the trusted installation root run AWX-002.3 and choose Resume before A.1.
+**Execution location:** Hyper-V host — open a new elevated Windows PowerShell 5.1 window as the installation account. Keep it open through A.4. From the trusted installation root run AWX-002.3 and choose Resume for the intended detected installation or locate it manually before A.1.
 
 The script reads the recorded installation configuration, verifies the server identity and tests the existing key or password authentication.
 
@@ -254,7 +254,7 @@ Using an authorized file-transfer method, copy only the .pub file to a chosen lo
 <a id="scenario-b-step-3"></a>
 ### B.3 — Verify the received public key (SSH-KEY-002, verification)
 
-**Execution location:** Hyper-V host — open an elevated Windows PowerShell 5.1 session under the Windows account used for the AWX installation. Keep this same window open for B.4 and B.5. From the trusted installation root run AWX-002.3 and choose Resume before B.4.
+**Execution location:** Hyper-V host — open an elevated Windows PowerShell 5.1 session under the Windows account used for the AWX installation. Keep this same window open for B.4 and B.5. From the trusted installation root run AWX-002.3 and choose Resume for the intended detected installation or locate it manually before B.4.
 
 When prompted:
 

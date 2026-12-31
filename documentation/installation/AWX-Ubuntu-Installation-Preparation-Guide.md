@@ -59,7 +59,7 @@ Confirm the device name in Settings > System > About matches your intended physi
 ```text
 === END AWX-002.2.2 R01 | Windows host | PASS ===
 === END AWX-002.2.2.1 R02 | Windows host | EXECUTION PASS ===
-=== END AWX-LOCAL R08 | AWX-002.2.2 | DISPATCH COMPLETE - REVIEW CHILD RESULT ===
+=== END AWX-LOCAL R09 | AWX-002.2.2 | DISPATCH COMPLETE - REVIEW CHILD RESULT ===
 ```
 
 Retain complete output privately. Missing Git alone does not fail Windows verification. If a Windows check fails, resolve the reported issue before proceeding: reopen the correct elevated shell, complete AWX-001 for Hyper-V, or investigate the relevant Windows feature. An integrity, syntax, policy or COM cleanup failure is a stop condition; never replace an expected digest with an observed digest or bypass policy. Discovery is not proof of Git suitability, and native curl/IMAPI availability does not prove external connectivity or ISO creation.
@@ -125,15 +125,25 @@ Select the installation you intend to work on before running AWX-002.4 or any la
 .\Invoke-AWXComponent.ps1 -Activity 'AWX-002.3'
 ```
 
-- **New installation (2):** Enter a private, administrator-controlled installation root (for example `E:\Infrastructure`) on a fixed NTFS volume with at least 20 GiB free (separate from VHDX capacity). Enter the new VM name (1–63 lowercase ASCII letters, digits or hyphens, no leading/trailing hyphen or reserved Windows names). The name must not already belong to a registered Hyper-V VM or an existing machine-specific installation. Ubuntu version is fixed at 24.04.5.
-- **Resume existing installation (1):** Select the saved installation displayed by the script. If there are multiple saved candidates, choose the intended one. If no saved configuration is available, enter the existing root and VM name; choose option 4 to resume a different existing installation when a saved candidate is displayed.
-- **Cancel (3):** No installation is selected for this session. Existing configuration files and pointers are retained.
+The script displays a menu based on the saved configurations it actually finds:
+
+| Choice | No valid saved configuration found | Valid saved configuration found |
+|---|---|---|
+| 1 | Start a new installation | Resume the displayed installation (choose the intended configuration if multiple are found) |
+| 2 | Locate an existing installation manually | Start a new installation |
+| 3 | Cancel | Locate another existing installation |
+| 4 | Not displayed | Cancel |
+
+- **Start a new installation:** Enter a private, administrator-controlled installation root (for example `E:\Infrastructure`) on a fixed NTFS volume with at least 20 GiB free (separate from VHDX capacity). Enter the new VM name (1–63 lowercase ASCII letters, digits or hyphens, no leading/trailing hyphen or reserved Windows names). The name must not already belong to a registered Hyper-V VM or an existing machine-specific installation. Ubuntu version is fixed at 24.04.5.
+- **Resume a detected installation:** Select the displayed existing installation. If multiple valid saved configurations are found, select the intended configuration from the numbered list.
+- **Locate an existing installation manually:** Enter the existing installation root and VM name. The script verifies the existing configuration; it does not create one.
+- **Cancel:** Select the displayed Cancel option or press Enter without choosing a number. No installation is selected for this session; existing configuration files and pointers are retained.
 
 Review the displayed **VM name, installation root and configuration path**. Enter Y only when they identify the intended installation. Otherwise cancel and rerun AWX-002.3. Never select a reference or PKI VM for fresh installation.
 
-**Expected result:** `Installation identity selection: PASS` and `=== END AWX-002.3 R03 | PASS ===`. New creates nine leaf directories (Ubuntu/24.04.5/Original, Trust, Verification; Tools/Installers, Verification; VirtualMachines/`<VMName>`/Configuration, Seed, Verification, Logs). Resume verifies the existing configuration and directories without rewriting them. No VM or VHDX is created. Existing installations are not deleted or overwritten. Stop if files or required directories conflict; do not delete them to bypass verification.
+**Expected result:** `Installation identity selection: PASS` and `=== END AWX-002.3 R04 | PASS ===`. New creates nine leaf directories (Ubuntu/24.04.5/Original, Trust, Verification; Tools/Installers, Verification; VirtualMachines/`<VMName>`/Configuration, Seed, Verification, Logs). Resume verifies the existing configuration and directories without rewriting them. No VM or VHDX is created. Existing installations are not deleted or overwritten. Stop if files or required directories conflict; do not delete them to bypass verification.
 
-Keep this elevated PowerShell window open for the remaining activities. The launcher automatically verifies the selected identity before each dependent command. If you reopen PowerShell, restart Windows, change installations or receive an identity selection error, rerun AWX-002.3 and choose **Resume** for the intended installation. No manual environment variable or hash input is required. A selection does not establish that previous activities passed; follow the remaining runbook steps and review their verification results. Retain InstallationConfiguration.json (no credentials) and private evidence. Final closure removes the active pointers only after confirmation.
+Keep this elevated PowerShell window open for the remaining activities. The launcher automatically verifies the selected identity before each dependent command. If you reopen PowerShell, restart Windows, change installations or receive an identity selection error, rerun AWX-002.3 and choose **Resume** for a detected installation, or **Locate an existing installation manually** if none is detected. No manual environment variable or hash input is required. A selection does not establish that previous activities passed; follow the remaining runbook steps and review their verification results. Retain InstallationConfiguration.json (no credentials) and private evidence. Final closure removes the active pointers only after confirmation.
 
 ### AWX-002.4 — Acquire and authenticate Ubuntu release trust artifacts
 

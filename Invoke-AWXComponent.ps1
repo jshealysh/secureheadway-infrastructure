@@ -1,4 +1,4 @@
-# Secure Headway AWX local component launcher R08.
+# Secure Headway AWX local component launcher R09.
 # Obtain the launcher from an independently trusted source BEFORE running.
 # Authenticate the current source and manifest on every invocation, before dispatch.
 [CmdletBinding()]
@@ -20,7 +20,7 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $status = 'FAIL'
-Write-Host "=== BEGIN AWX-LOCAL R08 | $Activity ==="
+Write-Host "=== BEGIN AWX-LOCAL R09 | $Activity ==="
 try {
     if ($PSVersionTable.PSEdition -ne 'Desktop' -or $PSVersionTable.PSVersion.Major -ne 5 -or
         $PSVersionTable.PSVersion.Minor -ne 1 -or -not [Environment]::Is64BitProcess) {
@@ -89,7 +89,7 @@ try {
         'documentation/installation/installation-runbook-scripts/AWX-002.2.2.1-R02.ps1' = '994FB7DCC8F682AF03411DB96E093B511A42E052C190C8FC2658FB4A9466960E'
         'documentation/installation/installation-runbook-scripts/AWX-002.2.3.2-R03.ps1' = '01DC19E0EA1B80A0213D67CEBA6098D987DA88827611C1FC5CE1FD0A5F250F36'
         'documentation/installation/installation-runbook-scripts/AWX-002.2-GitInstaller-R01.ps1' = 'A1CC71A24F42F6AD847B862E637CC003C1CBED687CC3C30F0C91A5CAB0445781'
-        'documentation/installation/installation-runbook-scripts/AWX-002.3-R03.ps1' = '1246C0842802FA4573BDCF8DEB861FCA507D209901338F1FDACBF07F8BEF9D91'
+        'documentation/installation/installation-runbook-scripts/AWX-002.3-R04.ps1' = '67DED1815CC641F29831148EE10B504B5DD2CD0A19F48D9D02C61985572FEDD9'
         'documentation/installation/installation-runbook-scripts/AWX-002.4-R02.ps1' = 'FD374F368DDAE531E6D4F282F6130D51A70E0C1270D48E47E3489479571B368C'
         'documentation/installation/installation-runbook-scripts/AWX-002.5-R02.ps1' = '83D73C937EE46F1F1EEAE228FAD29A7AA24313417BC6B882FCF67DA7F8BDE850'
         'documentation/installation/installation-runbook-scripts/AWX-002.6-12-R11.ps1' = 'B5AA7D001DB3A5C39EC66CED67607077ABC0FA451CA17431251DB94B71C475BB'
@@ -124,7 +124,7 @@ try {
         'AWX-002.2.3.2' = @('documentation/installation/installation-runbook-scripts/AWX-002.2.3.2-R03.ps1')
         'AWX-002.2.3.4-5' = @('documentation/installation/installation-runbook-scripts/AWX-002.2-GitInstaller-R01.ps1','documentation/installation/installation-runbook-scripts/AWX-002.2.3.2-R03.ps1')
         'AWX-002.2.4' = @('documentation/installation/installation-runbook-scripts/AWX-002.2-GitInstaller-R01.ps1','documentation/installation/installation-runbook-scripts/AWX-002.2.3.2-R03.ps1')
-        'AWX-002.3' = @('documentation/installation/installation-runbook-scripts/AWX-002.3-R03.ps1')
+        'AWX-002.3' = @('documentation/installation/installation-runbook-scripts/AWX-002.3-R04.ps1')
         'AWX-002.4' = @('documentation/installation/installation-runbook-scripts/AWX-002.4-R02.ps1','documentation/installation/installation-runbook-scripts/AWX-002.2.3.2-R03.ps1')
         'AWX-002.5' = @('documentation/installation/installation-runbook-scripts/AWX-002.5-R02.ps1','documentation/installation/installation-runbook-scripts/AWX-002.2.3.2-R03.ps1')
         'AWX-002.6-12' = @('documentation/installation/installation-runbook-scripts/AWX-002.6-12-R11.ps1','documentation/installation/installation-runbook-scripts/AWX-002.2.3.2-R03.ps1')
@@ -876,5 +876,5 @@ try {
     # Child readiness and result markers remain authoritative; never infer readiness.
     $status = 'DISPATCH COMPLETE - REVIEW CHILD RESULT'
 } finally {
-    Write-Host "=== END AWX-LOCAL R08 | $Activity | $status ==="
+    Write-Host "=== END AWX-LOCAL R09 | $Activity | $status ==="
 }
