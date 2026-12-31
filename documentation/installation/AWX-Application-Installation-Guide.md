@@ -113,7 +113,14 @@ Follow the [AWX Web Access Configuration Guide](AWX-Web-Access-Configuration-Gui
 
 ### AWX-008.8 — Verify browser access and administrator login
 
-Trust the exact verified public certificate on the intended Windows account, obtain the initial password privately, and log in at the displayed HTTPS URL with no browser certificate warning. Run the launcher on the Hyper-V host after successful login. It verifies Windows TLS and the API, requires operator confirmation of administrator login and rechecks guest readiness. The host must also trust the public certificate even if the browser login occurred on a separate development workstation. Do not provide the password to the script or ChatGPT.
+Before running the AWX-008 launcher for Step 8, complete the following procedures using the HTTPS URL, exported public certificate path and SHA-256 displayed by AWX-008.7.
+
+1. [Section 1 — Verify the certificate](AWX-Web-Access-Configuration-Guide.md#1-verify-the-certificate). Verify its SHA-256, IP subject alternative name, validity and non-CA status.
+2. [Section 2 — Explicitly trust the certificate](AWX-Web-Access-Configuration-Guide.md#2-explicitly-trust-the-certificate). Import only the verified public certificate into the current Windows user's trust store, after explicit authorization. The Hyper-V host installation account must also trust the certificate even if you sign in from another workstation.
+3. Open the HTTPS URL. If the browser displays **Not secure** or a certificate warning, follow the troubleshooting instructions in [Section 4 — Sign in](AWX-Web-Access-Configuration-Guide.md#4-sign-in). Stop if a warning remains; do not bypass certificate validation or enter credentials.
+4. [Section 3 — Retrieve the initial administrator password privately](AWX-Web-Access-Configuration-Guide.md#3-retrieve-the-initial-administrator-password-privately), then complete [Section 4 — Sign in](AWX-Web-Access-Configuration-Guide.md#4-sign-in). Verify that the AWX dashboard opens.
+
+After successful browser login, return to the Hyper-V host and run the [same documented launcher command](#run-awx-008-r09) for Step 8. It verifies Windows TLS and the API, requires operator confirmation of administrator login, and rechecks guest readiness. Confirm only after actual successful login. Do not provide the administrator password to the script or ChatGPT.
 
 ## 5. Expected outcome
 
