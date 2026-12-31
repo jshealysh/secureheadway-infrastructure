@@ -1,6 +1,6 @@
 {
   "Schema": "SecureHeadway-AWX-ReleaseManifest-R01",
-  "ReleaseId": "AWX-LOCAL-QUALIFICATION-20261231-R15",
+  "ReleaseId": "AWX-LOCAL-QUALIFICATION-20261231-R16",
   "Files": [
     {
       "Path": "Invoke-AWXComponent.ps1",
@@ -69,8 +69,8 @@
     },
     {
       "Path": "documentation/installation/AWX-Smoke-Job-Verification-Guide.md",
-      "SHA256": "97C5CBC0DD372C128660DB060CA065C628195C37C32FCE40357478101AA3C1DE",
-      "Bytes": 7476
+      "SHA256": "73150DBBBE33B03F59E8D11C354E6A035CC5948A39F4100CFD7EAC36C3E6AC3B",
+      "Bytes": 12532
     },
     {
       "Path": "documentation/installation/AWX-Ubuntu-Installation-Preparation-Guide.md",
