@@ -139,7 +139,7 @@ In the **Options** section, leave all six checkboxes unchecked:
 | Enable Fact Storage | Unchecked |
 | Prevent Instance Group Fallback | Unchecked |
 
-Click **Save**. Do not click Launch yet.
+Click **Save**.
 
 On the saved template, use these tabs to confirm the remaining settings:
 
@@ -149,9 +149,17 @@ On the saved template, use these tabs to confirm the remaining settings:
 | Schedules | No schedules |
 | Survey | No survey questions; if the Survey toggle is displayed, it must show **Survey Disabled** |
 
-Use the installed controller's normal Kubernetes container-group execution; do not alter shared instance groups or job isolation settings to force a result. The script verifies the actual group and pod used by the job. If the installed controller uses a different execution context, stop for review.
+Use the controller's normal execution group. Do not modify shared groups or job isolation settings.
 
 ## AWX-010.4 — Execute one controlled job
+
+1. If the dedicated template already has a completed successful smoke job for this installation after AWX-009, reuse it. Open **Views → Jobs** and select the latest job from that template. Do not launch again.
+2. Otherwise, open **Resources → Templates**, select **AWX Installation Smoke Test**, and click **Launch** once. Cancel if prompted for credentials or unexpected overrides.
+3. Wait for **Successful** on the job Output page. If necessary, refresh it after the task output has finished loading.
+
+## AWX-010.5 — Verify and retain evidence
+
+The launcher checks the latest job from the selected template. It verifies success, all five expected tasks and a clean localhost-only recap, and saves the evidence. It does not launch another job or require live container observation.
 
 ### Prepare temporary read-only access
 
@@ -167,26 +175,17 @@ Open **Access → Users**, select the user account you are currently signed in a
 
 Click **Save**. The **Token information** dialog displays the **Token** value and expiry. Copy only the Token privately while it is displayed; it is shown only once. Close the dialog. Do not paste it into chat, a file, the terminal command line or the job. Enter it only at the hidden verification prompt below.
 
-### Verify and launch
+### Verify the completed job
 
-On the Hyper-V host, run this command **before clicking Launch**:
+Run on the Hyper-V host:
 
 ```powershell
 .\Invoke-AWXComponent.ps1 -Activity 'AWX-010'
 ```
 
-Follow the prompts: confirm completed host prerequisites, enter the temporary read-scope token at the hidden prompt, accept the default template name or enter your actual name, and authorize the observation. Use SSH and sudo passwords/passphrases only at their native prompts.
+Confirm the applicable host prerequisites, enter the temporary Read token at the hidden prompt, and accept the default template name or enter your actual name. The launcher selects the latest job for that template and displays its ID. If event processing is still finishing, wait; do not launch a second job. The script waits up to 120 seconds plus the final bounded API read.
 
-1. Wait for **RUNTIME OBSERVER READY** in PowerShell.
-2. In AWX, open **Resources → Templates**, select the dedicated template and click **Launch** on its Details page (or the Launch rocket in the list) **once**. If an unexpected credential or override prompt appears, cancel and stop.
-3. AWX opens the new job's **Output** page. Wait for **Successful**. If you leave the page, open **Views → Jobs** and select that same job. The task count and output can take a short time to populate.
-4. After PowerShell captures the job container and asks you to continue, press Enter. The script verifies completion and waits for AWX event processing automatically (up to 120 seconds plus a bounded API read), retrieves complete stdout, checks the runtime identity and collects post-job verification. Do not launch another job while it waits.
-
-If the job or observer fails, stop and review. Do not manually launch additional jobs or replace evidence to get PASS. The observer has a bounded 180-second capture window; job startup and container observation must occur within that window.
-
-## AWX-010.5 — Verify and retain evidence
-
-The script automatically retains the actual project, job, source, approved execution-container identity, output and final smoke observation in the selected installation's Verification directory. No JSON creation, SHA-256 entry, downloads from the browser or manual API commands are required.
+If no job exists, the latest job failed, or the job evidence does not match the installation, review the job and correct the issue before continuing. Do not substitute evidence or select an older successful job to hide a failure.
 
 Expected: **AWX-010 PASS** and an evidence filename. The job Output should show all five tasks, Ansible and Python versions, and the following final result:
 
@@ -203,15 +202,11 @@ After PASS, follow the initial independent backup recommendation and then Sectio
 
 | Check | Required result |
 |---|---|
-| CD-A5-V01 | Selected installation, applicable host prerequisites, AWX-009 and authenticated HTTPS verified |
-| CD-A5-V02 | Exact immutable local source before and after execution, matching manual project |
-| CD-A5-V03 | Dedicated enabled localhost with exact host variables |
-| CD-A5-V04 | Approved EE and actual job-correlated container manifest/config mapping |
-| CD-A5-V05 | Isolated Run template, matching object IDs, no launch overrides or credentials |
-| CD-A5-V06 | Exactly one newly launched successful job with matching source, template and EE |
-| CD-A5-V07 | Five expected tasks, version markers and clean localhost-only recap |
-| CD-A5-V08 | Actual non-secret evidence retained and linked to the selected installation |
+| SMOKE-V01 | Selected installation, applicable host prerequisites, AWX-009 and authenticated HTTPS |
+| SMOKE-V02 | Exact manual project, dedicated enabled localhost and approved configured EE |
+| SMOKE-V03 | Isolated Run template, no launch overrides or credentials; matching job settings |
+| SMOKE-V04 | Latest manual job for that template, completed successfully after AWX-009, event processing finished |
+| SMOKE-V05 | Five expected tasks, version markers and clean localhost-only recap |
+| SMOKE-V06 | Actual non-secret evidence retained and linked to the selected installation |
 
-Stop on FAIL or REVIEW REQUIRED. A configured image name alone is not runtime evidence; an unobserved container cannot pass. The script does not launch the job on your behalf.
-
-Independent customer release qualification (CD-A5-V09) is separate from this installation check. A successful smoke job does not authorize PKI, managed infrastructure jobs or establish recovery capability.
+Stop on FAIL or REVIEW REQUIRED. Successful functional smoke verification demonstrates that the supplied playbook ran; it does not claim historical container image measurement, release qualification or independent recovery capability. AWX-011 checks current infrastructure and the installed smoke source.

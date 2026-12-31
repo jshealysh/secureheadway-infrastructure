@@ -879,15 +879,15 @@ Verify that the operational controller can execute a real Ansible job in the app
 | AWX-010.4 | [Execute one controlled job](AWX-Smoke-Job-Verification-Guide.md#awx-0104--execute-one-controlled-job) |
 | AWX-010.5 | [Verify and retain evidence](AWX-Smoke-Job-Verification-Guide.md#awx-0105--verify-and-retain-evidence) |
 
-**Execute [AWX-010 R05](AWX-Smoke-Job-Verification-Guide.md)** through the native AWX web interface and the local read-only verification launcher. Start the launcher before clicking Launch so it captures the actual job container. It automatically collects the required evidence. Reuse the unchanged approved playbook; do not launch a job against a managed infrastructure inventory.
+**Execute [AWX-010 R06](AWX-Smoke-Job-Verification-Guide.md)** through the native AWX web interface and the local read-only verification launcher. Launch the smoke job once in AWX, or reuse the latest completed successful job for this installation after AWX-009. Then run the launcher to verify and retain the actual job results. Reuse the unchanged approved playbook; do not launch a job against a managed infrastructure inventory.
 
 
 ### 13.3 Expected results
 
-- Exact approved immutable local project, no Git/SCM sync, and approved actual execution image identity.
-- Explicit localhost-only inventory, credential-free Run job template and verified job-correlated runtime identity.
-- New job Successful, all five expected tasks and exact localhost recap: ok=5 changed=0 unreachable=0 failed=0, with zero skips/rescues/ignored where exposed.
-- Actual Ansible and Python versions and sanitized job evidence retained. All eight required smoke checks (CD-A5-V01–V08 in the observation record) must PASS before final verification.
+- Exact approved immutable local project, no Git/SCM sync, and approved configured execution environment.
+- Explicit localhost-only inventory, credential-free Run job template and matching successful job.
+- Latest eligible manual job Successful, all five expected tasks and exact localhost recap: ok=5 changed=0 unreachable=0 failed=0, with zero skips/rescues/ignored where exposed.
+- Actual Ansible and Python versions and sanitized job evidence retained. All six functional smoke checks (SMOKE-V01–V06 in the observation record) must PASS before final verification.
 
 Stop on FAIL or REVIEW REQUIRED. AWX-011/012 and [independent recovery](../operations/AWX-Recovery-Runbook.md) are separate from the smoke job and restart verification. After AWX-010, creating an independently protected initial backup is recommended; follow the [backup procedure](../operations/AWX-Recovery-Runbook.md#candidate-execution-procedure) or record the actual deferred/not verified status in AWX-011/012. A fresh installation does not require restoration of its own backup. If a backup is made, complete independent export and transient staging finalization before final verification. Do not bypass failed recovery or unresolved staging. Establish recovery capability through a verified isolated restore; a restart alone is not disaster recovery.
 
@@ -906,7 +906,7 @@ Stop on FAIL or REVIEW REQUIRED. AWX-011/012 and [independent recovery](../opera
 - [AWX-011 Verify](AWX-Final-Verification-and-Closure-Guide.md#4-awx-011--verify): review the exact current evidence, actual AWX-010 results and current read-only health. No repeat reboot or smoke job.
 - [AWX-012 Close](AWX-Final-Verification-and-Closure-Guide.md#5-awx-012--close): after verified PASS, recheck actual evidence and health, display and confirm exact installation pointer removal from Process/User only. Retain all installation artifacts and support validated reestablishment.
 
-Use the [AWX-011/012 R06 launcher and local observation instructions](AWX-Final-Verification-and-Closure-Guide.md). Distinguish fresh installation from receipt-bound recovery and record the actual protected-backup status. Stop on unresolved required verification checks; explicit cleanup decline is DEFERRED.
+Use the [AWX-011/012 R07 launcher and local observation instructions](AWX-Final-Verification-and-Closure-Guide.md). Distinguish fresh installation from receipt-bound recovery and record the actual protected-backup status. Stop on unresolved required verification checks; explicit cleanup decline is DEFERRED.
 
 **Navigation:** [Installation roadmap](#21-installation-activities) · [Previous: AWX-010](#13-configure-and-test-awx-awx-010)
 
@@ -923,8 +923,8 @@ Use the [AWX-011/012 R06 launcher and local observation instructions](AWX-Final-
 - [AWX-007 R06 — Install AWX Operator](#10-install-the-awx-operator-awx-007)
 - [AWX-008 R09 — Deploy AWX and PostgreSQL](#11-deploy-awx-and-postgresql-awx-008)
 - [AWX-009 R07 — Verify restart and persistence](#12-verify-restart-and-persistence-awx-009)
-- [AWX-010 R05 — Configure and test AWX](#13-configure-and-test-awx-awx-010)
-- [AWX-011/012 R06 — Verify and close installation](#14-final-installation-verification-and-closure-awx-011012)
+- [AWX-010 R06 — Configure and test AWX](#13-configure-and-test-awx-awx-010)
+- [AWX-011/012 R07 — Verify and close installation](#14-final-installation-verification-and-closure-awx-011012)
 
 Complete applicable prerequisites first. For a fresh installation, skip reset. Use only matching procedure and evidence revisions.
 
@@ -977,7 +977,7 @@ Complete each applicable procedure on your own host and resolve its required ver
 | AWX-007                    | Install AWX Operator                                                                                              | Approved rendered manifests, images, CRDs and rollout                                                        |
 | AWX-008                    | [Deploy AWX and PostgreSQL; configure administrative access](#11-deploy-awx-and-postgresql-awx-008)                                                        | Workloads ready, PV/PVC Bound, application conditions, authenticated access                                  |
 | AWX-009                    | [Controlled restart and recovery](#12-verify-restart-and-persistence-awx-009)                                                                                | Mount and database persistence; automatic recovery and HTTPS login                                             |
-| AWX-010                    | [Configure controller and isolated localhost smoke test](#13-configure-and-test-awx-awx-010) | Exact source, EE runtime identity, localhost-only successful job and sanitized output |
+| AWX-010                    | [Configure controller and isolated localhost smoke test](#13-configure-and-test-awx-awx-010) | Approved local project and configured EE, localhost-only successful job and sanitized output |
 | AWX-011/012                | [Final verification and closure](AWX-Final-Verification-and-Closure-Guide.md)                                                                     | All applicable required checks resolved                                                                      |
 
 <a id="4-installation-safety-requirements"></a>

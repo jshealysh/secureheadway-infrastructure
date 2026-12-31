@@ -18,7 +18,7 @@ For a restored installation only, retain the actual sanitized recovery observati
 
 ## 3. Verification evidence
 
-AWX-010 automatically saves its observation, actual job output, source and runtime records in the selected installation's Verification directory. AWX-011 discovers them automatically. If there is more than one matching attempt, select the intended record from the displayed list.
+AWX-010 automatically saves its observation, actual job output, project and settings records in the selected installation's Verification directory. AWX-011 discovers matching functional smoke observations automatically. It does not require live job-container evidence. If there is more than one matching attempt, select the intended record from the displayed list.
 
 Keep all original records. Do not create or edit verification JSON, substitute example digests, or repeat a job just to fill in a form. Only independent backup/recovery facts that cannot be inferred by the installer require separate actual evidence or operator confirmation.
 
@@ -30,7 +30,7 @@ Keep all original records. Do not create or edit verification JSON, substitute e
 .\Invoke-AWXComponent.ps1 -Activity 'AWX-011'
 ```
 
-Select the actual backup disposition when prompted. Respond to native SSH and sudo prompts. The verifier checks the original installation evidence, actual smoke job, Hyper-V identity, disks, storage, Kubernetes, Operator, AWX, stable database identity and exact HTTPS certificate. No installer, restart, repair or smoke job is executed.
+Select the actual backup disposition when prompted. Respond to native SSH and sudo prompts. The verifier checks the original installation evidence, actual smoke job, Hyper-V identity, disks, storage, Kubernetes, Operator, AWX, stable database identity, installed smoke source and exact HTTPS certificate. No installer, restart, repair or smoke job is executed.
 
 Expected: **PASS** and a new AWX-011-Verification record in the selected installation's Verification directory. If verification fails, retain the evidence and correct the underlying problem; do not edit the records.
 

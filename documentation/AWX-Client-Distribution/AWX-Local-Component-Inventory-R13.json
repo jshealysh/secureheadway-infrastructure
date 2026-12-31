@@ -1,0 +1,460 @@
+{
+  "Schema": "SecureHeadway-AWX-LocalSourceInventory-R13",
+  "BaselineCommit": "c3be5f5860754c5c6a0757ee0f36160693fe5c5a",
+  "Files": [
+    {
+      "Path": "Invoke-AWXComponent.ps1",
+      "SHA256": "FD117042F4A477BCE2CF2D1DC035FC5FCDAFD11D85CBEB8ABF6022C209B0FCA7",
+      "Bytes": 63808,
+      "GitBlob": "f28e3bff101b68d7a46be43dbe06d16944624d6b",
+      "SourceResolution": "CLIENT-019 functional/engineering verification separation; prior revisions retained."
+    },
+    {
+      "Path": "ansible/playbooks/awx-smoke-test.yml",
+      "SHA256": "16618F2857B92D3CDBC0603BD4BDD2C6707D055892B0791EA42B3B32063669E5",
+      "Bytes": 720,
+      "GitBlob": "d2cb19fc17ebb6d959fcf9f3a501c74b4356ac11",
+      "OriginalSourceCommits": [
+        "f85c5a61e9fa6880b70f26a43e0fba8afb48a800"
+      ]
+    },
+    {
+      "Path": "documentation/installation/hardware-verification-scripts/AWX-001.1.1-R04.ps1",
+      "SHA256": "697962365D0EFA02AC096704C76633B33250063D76FA68E96A3528A46C2AF18A",
+      "Bytes": 7006,
+      "GitBlob": "197be9b8e106c82d034999009216bad6066e7575",
+      "SourceResolution": "AWX-001.1.1 R04 remediation; exact bytes from approved implementation commit. Prior identity retained in inventory R03."
+    },
+    {
+      "Path": "documentation/installation/hardware-verification-scripts/AWX-001.1.1.1-R04.ps1",
+      "SHA256": "39C2796562EF69425131142EAACE6943E05423757450B9BA539923AF4863212F",
+      "Bytes": 5108,
+      "GitBlob": "f0b10b3a9a13331ee8efc7526eaa8be28e6cc292",
+      "SourceResolution": "AWX-001.1.1 R04 remediation; exact bytes from approved implementation commit. Prior identity retained in inventory R03."
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-001.2-R09.ps1",
+      "SHA256": "2D35AFEBAFD1FA411396493E2630D3076B569D85C90A9A23DF4671769AF3D38E",
+      "Bytes": 10805,
+      "GitBlob": "1c2543fb527ac08515afcdf3e92edfd941133886",
+      "OriginalSourceCommits": [
+        "0110402e084d7f4d007a3da61bf2f8ad9c789286"
+      ]
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-001.2.1-R09.ps1",
+      "SHA256": "0801695B374E482DBDD43BEFD8113E4E976025052350D7BC438A85148E09C247",
+      "Bytes": 4748,
+      "GitBlob": "a4bd047e0d886ea076648058c66423bcfb224a7f",
+      "SourceResolution": "Resolve from immutable A.9 implementation commit at package build; verify GitBlob and SHA256."
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-001.3.3-R07.ps1",
+      "SHA256": "9FC92858BBDC6845973C26B464823612200A835D35372558975B097C786243FE",
+      "Bytes": 5172,
+      "GitBlob": "3f4ea8c779608363e85805f47234bc310208d66d",
+      "SourceResolution": "Resolve from immutable A.9 implementation commit at package build; verify GitBlob and SHA256."
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-001.3.4-R06.ps1",
+      "SHA256": "1612F8CE38F95A85369A9C159C35542E9B128D975AFDEF83CCF0341E9770B23A",
+      "Bytes": 13491,
+      "GitBlob": "f87cb752643259e7c79c23aa7bc66ae5c5309b5a",
+      "OriginalSourceCommits": [
+        "cd19d9debebd239a93d658ccdc38add9f9cf7c4b"
+      ]
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-001.4-R01.ps1",
+      "SHA256": "E633119B8C0520D09F61ED06183D6FA8C8FD39D708A5562605EB9E3DBD62197D",
+      "Bytes": 4587,
+      "GitBlob": "7bd0dd5380c2638c4721d7c2d63a15ba2ef05851",
+      "OriginalSourceCommits": [
+        "fc9cc381c2b5263a4bd5f81bae0d7b621f9c8903"
+      ]
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-001.4.1-R02.ps1",
+      "SHA256": "9CE7DE30570022E4FD88E5F9DE1CA1761843272E6438E6E6BA5E278B23BA9938",
+      "Bytes": 4772,
+      "GitBlob": "e77b47ec41c8c03c7dbe988e74dbe7d7b964d914",
+      "SourceResolution": "Resolve from immutable A.9 implementation commit at package build; verify GitBlob and SHA256."
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-001.5-R01.ps1",
+      "SHA256": "EF3F4F704D8E6773A56AF21033F05EF2798804680815F8CD4AB388F013E344C3",
+      "Bytes": 3921,
+      "GitBlob": "65e097a128062acddbcf7bc0bd7667eadbdba6a9",
+      "OriginalSourceCommits": [
+        "fdcb7127b46191b16a5b5faeb1842dcab816c3f2"
+      ]
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-001.5.1-R02.ps1",
+      "SHA256": "65639C1C5A90488CF284EE6550918C916875516FCF70EC0C3E279314062441B2",
+      "Bytes": 4772,
+      "GitBlob": "c8cdb7b26a4cd4271eb04be171f61603d875c7b9",
+      "SourceResolution": "Resolve from immutable A.9 implementation commit at package build; verify GitBlob and SHA256."
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-001.6-R02.ps1",
+      "SHA256": "67C504392C3295461B36BF0BBA1A779D8D9F31409FC5BBE6C77EAFA748A97CE5",
+      "Bytes": 7249,
+      "GitBlob": "52e31a300781b302d37f1e34047b55d11f90150a",
+      "OriginalSourceCommits": [
+        "c1f7411e82c6e96a8bea21efd4f6c40044fd55c1"
+      ]
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-001.6.1-R03.ps1",
+      "SHA256": "96F3233C9A7E8F35661927C16BB6682B89E2D46E2D7D10712F75A1211A3FE591",
+      "Bytes": 4772,
+      "GitBlob": "c0cb2c5f8b532cbb8c44c1ce9745290557346c52",
+      "SourceResolution": "Resolve from immutable A.9 implementation commit at package build; verify GitBlob and SHA256."
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-002.2.2-R01.ps1",
+      "SHA256": "F33B5E58B19383F856E895E7E1AA5417E11BD31BA30A381728834A1780A44D4B",
+      "Bytes": 16437,
+      "GitBlob": "bd1c5724fa6f4bb0ae7b1bd529219e62620f0260",
+      "OriginalSourceCommits": [
+        "b0d2b2f9d61636d36bf270a25877b58b2454cd49"
+      ]
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-002.2.2.1-R02.ps1",
+      "SHA256": "994FB7DCC8F682AF03411DB96E093B511A42E052C190C8FC2658FB4A9466960E",
+      "Bytes": 4907,
+      "GitBlob": "3e09b49a9669d990250b5e6c50462a0a91204ab7",
+      "SourceResolution": "Resolve from immutable A.9 implementation commit at package build; verify GitBlob and SHA256."
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-002.2.3.2-R03.ps1",
+      "SHA256": "01DC19E0EA1B80A0213D67CEBA6098D987DA88827611C1FC5CE1FD0A5F250F36",
+      "Bytes": 8292,
+      "GitBlob": "32f9d3a9a8687dcba9a1fb1291de9e58ab5fab5a",
+      "SourceResolution": "CLIENT-017.12 automatic dependency discovery and resolution; prior identity preserved in inventory R05."
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-002.3-R04.ps1",
+      "SHA256": "67DED1815CC641F29831148EE10B504B5DD2CD0A19F48D9D02C61985572FEDD9",
+      "Bytes": 14447,
+      "GitBlob": "3fe98bf5312012bcd0eda3b65ddc2e6e74f9acd1",
+      "OriginalSourceCommits": [
+        "8c84c735218ff05fc6f408694326521c1a00d29b"
+      ],
+      "SourceResolution": "CLIENT-017.13 approved dynamic installation menu; prior version preserved in inventory R08."
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-002.4-R02.ps1",
+      "SHA256": "FD374F368DDAE531E6D4F282F6130D51A70E0C1270D48E47E3489479571B368C",
+      "Bytes": 20045,
+      "GitBlob": "63a354d26656f26cb27bc775271eb9b0dff2d87d",
+      "OriginalSourceCommits": [
+        "9a98ecd5cc529a0f52e7e3ae6798a39f9b816728"
+      ]
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-002.5-R02.ps1",
+      "SHA256": "83D73C937EE46F1F1EEAE228FAD29A7AA24313417BC6B882FCF67DA7F8BDE850",
+      "Bytes": 24590,
+      "GitBlob": "e19020492db70fd63c64fa4f600ac2e913a93c10",
+      "OriginalSourceCommits": [
+        "9a98ecd5cc529a0f52e7e3ae6798a39f9b816728"
+      ]
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-002.6-12-R11.ps1",
+      "SHA256": "B5AA7D001DB3A5C39EC66CED67607077ABC0FA451CA17431251DB94B71C475BB",
+      "Bytes": 62102,
+      "GitBlob": "ac6035c042d0b7bbc0062abe062283c191a1596e",
+      "OriginalSourceCommits": [
+        "e44a2fc6994f1d0a042bdbe683e11c9a52a008ef"
+      ]
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-003-R09.ps1",
+      "SHA256": "B0FC791ED0FD24B5A1425CA11DCDFBEABE79A5F493265D6EF3F8C6970F12C337",
+      "Bytes": 12412,
+      "GitBlob": "86acc4acc82f64a6da91b7dda549cbe6539315bc",
+      "OriginalSourceCommits": [
+        "e44a2fc6994f1d0a042bdbe683e11c9a52a008ef"
+      ]
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-003-Reset-R03.ps1",
+      "SHA256": "FE5ED806BB16A9FC44ADECE7733822050E7021E6FE8A7F101C6F200943B59620",
+      "Bytes": 5568,
+      "GitBlob": "51508643e327dc466ee9535a671cffe127f867e8",
+      "OriginalSourceCommits": [
+        "29dda396d557019b656c03181d6795444d29c73e"
+      ]
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-003C-R02.ps1",
+      "SHA256": "ECF6C90458370D19FD00968B604D81E1678CA933776C26AF89B2AB55B413A4C9",
+      "Bytes": 5811,
+      "GitBlob": "b1da531b5a65ebd2fae690535313b646182b1f96",
+      "OriginalSourceCommits": [
+        "4a48ff765be3690c5d32b6a3440b42e3210955bb"
+      ]
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-003V-R08.ps1",
+      "SHA256": "9793624B69E2E7686EF93814C73A3A99FB8014AACEF98E2FC5C65CF7B5A107AE",
+      "Bytes": 17450,
+      "GitBlob": "7d75e2f824aebff23fb7f90af0a71d105d458a73",
+      "OriginalSourceCommits": [
+        "e44a2fc6994f1d0a042bdbe683e11c9a52a008ef"
+      ]
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-004-Guest-R02.sh",
+      "SHA256": "9AA9BF0EDE2272F22A0DFE2C903C71015405D3AF3036432055029D5E2BE25223",
+      "Bytes": 18107,
+      "GitBlob": "96facf6f94081c18b234eab99271bf4228eaa8d2",
+      "OriginalSourceCommits": [
+        "23e4a3245565dd4d8f32f2603b9bc54c6c9e34c3"
+      ]
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-004-R05.ps1",
+      "SHA256": "4A8FB6111C772F6276E82434AB4B01EFCE58AB7B7529E37C2240F9DAB3B4EE4C",
+      "Bytes": 21744,
+      "GitBlob": "5d244984dec1931c45239ed7b734a7ba86d91fb8",
+      "OriginalSourceCommits": [
+        "b14fbdaa7cfc5a211e7adcf9d329f3426bb2267f"
+      ]
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-005-Guest-R01.sh",
+      "SHA256": "ADA5852A2012C21C490E46B53BAF62D440B02BE06E7AACC3084265787D93B1B3",
+      "Bytes": 21617,
+      "GitBlob": "b4f6f067ac259f606ebc8626348ba451215266dc",
+      "OriginalSourceCommits": [
+        "0adf896119cc7e04d814437c8ce949047791f9b0"
+      ]
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-005-R04.ps1",
+      "SHA256": "A692DE5A9C7D9DD71C17D6249835B7983F08E4805D9375DD7DA1839051FF387E",
+      "Bytes": 22115,
+      "GitBlob": "1f9ae1d4410989e723e767d0cc3682bf77c71f7d",
+      "OriginalSourceCommits": [
+        "b14fbdaa7cfc5a211e7adcf9d329f3426bb2267f"
+      ]
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-006-Guest-R03.sh",
+      "SHA256": "62DB7FABAE55A393D133DBF4EA6A3F6FEFF587170A484EC895EA31AE51E29057",
+      "Bytes": 55336,
+      "GitBlob": "e45351dafdb114549ab4986114f9493ac1082553",
+      "OriginalSourceCommits": [
+        "9a98ecd5cc529a0f52e7e3ae6798a39f9b816728"
+      ]
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-006-R06.ps1",
+      "SHA256": "C5E4628E2536312A1A945AE12DA215D6DD96E097FD5AE9AA220E5DC62A032D8B",
+      "Bytes": 40952,
+      "GitBlob": "e065890d8775c3d181c5b2dec73e17fb24d819dd",
+      "OriginalSourceCommits": [
+        "b14fbdaa7cfc5a211e7adcf9d329f3426bb2267f"
+      ]
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-007-Guest-R02.sh",
+      "SHA256": "5685C7B35E2AD9E79E26FA5344A740D2495476972D591840BC972331CB53C858",
+      "Bytes": 61000,
+      "GitBlob": "dbf162e729ac4b861ead15cbaf74f45ae25eeea6",
+      "OriginalSourceCommits": [
+        "95343c0d2d58f099ace4ce953edf751ce620f19a"
+      ]
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-007-R06.ps1",
+      "SHA256": "7BDF085E1919731CD3B7874BCC521D2DAE8629747F9D7219680BF532DB77D039",
+      "Bytes": 36872,
+      "GitBlob": "094cd188f0796aea7abd8cd17378cf74adc7e06d",
+      "OriginalSourceCommits": [
+        "b14fbdaa7cfc5a211e7adcf9d329f3426bb2267f"
+      ]
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-008-Guest-R06.sh",
+      "SHA256": "FC5700BA993CCB205614A1BA1625A04BB3F010BDAC864173DDB16B2A1266AEDF",
+      "Bytes": 86880,
+      "GitBlob": "8d63e823466033d5f222a234d04f93524cbff7f2",
+      "SourceResolution": "Resolve from immutable local-smoke remediation commit; verify GitBlob and SHA256."
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-008-R09.ps1",
+      "SHA256": "F9D8BBF29865A8990693187E0ACE0F00DEBE55C33B1D9ADC4A3EE173E3FA1504",
+      "Bytes": 33359,
+      "GitBlob": "00ca4a1b489614358238cac22787cc526e54255f",
+      "SourceResolution": "Resolve from immutable local-smoke remediation commit; verify GitBlob and SHA256."
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-009-Guest-R03.sh",
+      "SHA256": "00A83C692F68D639000F23D39BEA1476D7F2E730A0618D039FC2281D4DFD5AE1",
+      "Bytes": 75338,
+      "GitBlob": "537b1a00fbe74464f07b78becaeb7e33212f8341",
+      "SourceResolution": "Resolve from immutable local-smoke remediation commit; verify GitBlob and SHA256."
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-009-R07.ps1",
+      "SHA256": "44388ECCF0EB27F67F661A929C6569518EA963C2E79610E3C79E09F3842F5F12",
+      "Bytes": 36549,
+      "GitBlob": "af1d909d9cc1b83955bfcdd58fa8abc73f14bfa5",
+      "SourceResolution": "Resolve from immutable local-smoke remediation commit; verify GitBlob and SHA256."
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-011-012-R07.ps1",
+      "SHA256": "34B81046628F6ECBD3CDDB3729F26EC75BF162A24F51CF1966E964BBDB94B232",
+      "Bytes": 74495,
+      "GitBlob": "b0673880938a6b82ee877c0c1fad938763663f5c",
+      "SourceResolution": "CLIENT-019 functional/engineering verification separation; prior revisions retained."
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-011-Guest-R05.py",
+      "SHA256": "BCD683075487F049FB7EE0A671CBBDF47D6E29EDA99F766526C832BE19BDAB98",
+      "Bytes": 22206,
+      "GitBlob": "eeb2ace676081577dec1645a1119b071f419d2ed",
+      "SourceResolution": "AWX-010 approved runtime container image resolution remediation; prior revisions retained."
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-Recovery-R02.py",
+      "SHA256": "B92E5AFEBAB382E91AD8A8AF674D6BE9DC5D44F524A8ED05383677BF05FF3186",
+      "Bytes": 29343,
+      "GitBlob": "68b13de71c22efd92cc0eac4d8fa31768342f2fa",
+      "SourceResolution": "Resolve from immutable local-smoke remediation commit; verify GitBlob and SHA256."
+    },
+    {
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-002.2-GitInstaller-R01.ps1",
+      "SHA256": "A1CC71A24F42F6AD847B862E637CC003C1CBED687CC3C30F0C91A5CAB0445781",
+      "Bytes": 17496,
+      "GitBlob": "5cfb639429743d636d8830d62d4408fee85a8d74",
+      "SourceResolution": "CLIENT-017.12 conditional Git acquisition/setup R01; shared authenticated installer procedure."
+    }
+  ],
+  "Activities": {
+    "AWX-001.1.1": [
+      "documentation/installation/hardware-verification-scripts/AWX-001.1.1.1-R04.ps1",
+      "documentation/installation/hardware-verification-scripts/AWX-001.1.1-R04.ps1"
+    ],
+    "AWX-001.2": [
+      "documentation/installation/installation-runbook-scripts/AWX-001.2.1-R09.ps1",
+      "documentation/installation/installation-runbook-scripts/AWX-001.2-R09.ps1"
+    ],
+    "AWX-001.3": [
+      "documentation/installation/installation-runbook-scripts/AWX-001.3.3-R07.ps1",
+      "documentation/installation/installation-runbook-scripts/AWX-001.3.4-R06.ps1"
+    ],
+    "AWX-001.4": [
+      "documentation/installation/installation-runbook-scripts/AWX-001.4.1-R02.ps1",
+      "documentation/installation/installation-runbook-scripts/AWX-001.4-R01.ps1"
+    ],
+    "AWX-001.5": [
+      "documentation/installation/installation-runbook-scripts/AWX-001.5.1-R02.ps1",
+      "documentation/installation/installation-runbook-scripts/AWX-001.5-R01.ps1"
+    ],
+    "AWX-001.6": [
+      "documentation/installation/installation-runbook-scripts/AWX-001.6.1-R03.ps1",
+      "documentation/installation/installation-runbook-scripts/AWX-001.6-R02.ps1"
+    ],
+    "AWX-002.2.2": [
+      "documentation/installation/installation-runbook-scripts/AWX-002.2.2.1-R02.ps1",
+      "documentation/installation/installation-runbook-scripts/AWX-002.2.2-R01.ps1"
+    ],
+    "AWX-002.2.3.2": [
+      "documentation/installation/installation-runbook-scripts/AWX-002.2.3.2-R03.ps1"
+    ],
+    "AWX-002.3": [
+      "documentation/installation/installation-runbook-scripts/AWX-002.3-R04.ps1"
+    ],
+    "AWX-002.4": [
+      "documentation/installation/installation-runbook-scripts/AWX-002.4-R02.ps1",
+      "documentation/installation/installation-runbook-scripts/AWX-002.2.3.2-R03.ps1"
+    ],
+    "AWX-002.5": [
+      "documentation/installation/installation-runbook-scripts/AWX-002.5-R02.ps1",
+      "documentation/installation/installation-runbook-scripts/AWX-002.2.3.2-R03.ps1"
+    ],
+    "AWX-002.6-12": [
+      "documentation/installation/installation-runbook-scripts/AWX-002.6-12-R11.ps1",
+      "documentation/installation/installation-runbook-scripts/AWX-002.2.3.2-R03.ps1"
+    ],
+    "AWX-003": [
+      "documentation/installation/installation-runbook-scripts/AWX-003-R09.ps1"
+    ],
+    "AWX-003C": [
+      "documentation/installation/installation-runbook-scripts/AWX-003C-R02.ps1"
+    ],
+    "AWX-003-Reset": [
+      "documentation/installation/installation-runbook-scripts/AWX-003-Reset-R03.ps1"
+    ],
+    "AWX-003V": [
+      "documentation/installation/installation-runbook-scripts/AWX-003V-R08.ps1"
+    ],
+    "AWX-004": [
+      "documentation/installation/installation-runbook-scripts/AWX-004-R05.ps1",
+      "documentation/installation/installation-runbook-scripts/AWX-004-Guest-R02.sh"
+    ],
+    "AWX-005": [
+      "documentation/installation/installation-runbook-scripts/AWX-005-R04.ps1",
+      "documentation/installation/installation-runbook-scripts/AWX-005-Guest-R01.sh"
+    ],
+    "AWX-006": [
+      "documentation/installation/installation-runbook-scripts/AWX-006-R06.ps1",
+      "documentation/installation/installation-runbook-scripts/AWX-006-Guest-R03.sh"
+    ],
+    "AWX-007": [
+      "documentation/installation/installation-runbook-scripts/AWX-007-R06.ps1",
+      "documentation/installation/installation-runbook-scripts/AWX-007-Guest-R02.sh"
+    ],
+    "AWX-008": [
+      "documentation/installation/installation-runbook-scripts/AWX-008-R09.ps1",
+      "documentation/installation/installation-runbook-scripts/AWX-008-Guest-R06.sh",
+      "ansible/playbooks/awx-smoke-test.yml"
+    ],
+    "AWX-009": [
+      "documentation/installation/installation-runbook-scripts/AWX-009-R07.ps1",
+      "documentation/installation/installation-runbook-scripts/AWX-009-Guest-R03.sh"
+    ],
+    "AWX-010": [
+      "documentation/installation/installation-runbook-scripts/AWX-011-012-R07.ps1",
+      "documentation/installation/installation-runbook-scripts/AWX-011-Guest-R05.py",
+      "documentation/installation/installation-runbook-scripts/AWX-009-Guest-R03.sh",
+      "ansible/playbooks/awx-smoke-test.yml"
+    ],
+    "AWX-011": [
+      "documentation/installation/installation-runbook-scripts/AWX-011-012-R07.ps1",
+      "documentation/installation/installation-runbook-scripts/AWX-011-Guest-R05.py",
+      "documentation/installation/installation-runbook-scripts/AWX-009-Guest-R03.sh"
+    ],
+    "AWX-012": [
+      "documentation/installation/installation-runbook-scripts/AWX-011-012-R07.ps1",
+      "documentation/installation/installation-runbook-scripts/AWX-011-Guest-R05.py",
+      "documentation/installation/installation-runbook-scripts/AWX-009-Guest-R03.sh"
+    ],
+    "AWX-Recovery": [
+      "documentation/installation/installation-runbook-scripts/AWX-Recovery-R02.py"
+    ],
+    "AWX-002.2.3.4-5": [
+      "documentation/installation/installation-runbook-scripts/AWX-002.2-GitInstaller-R01.ps1",
+      "documentation/installation/installation-runbook-scripts/AWX-002.2.3.2-R03.ps1"
+    ],
+    "AWX-002.2.4": [
+      "documentation/installation/installation-runbook-scripts/AWX-002.2-GitInstaller-R01.ps1",
+      "documentation/installation/installation-runbook-scripts/AWX-002.2.3.2-R03.ps1"
+    ],
+    "AWX-010-Engineering": [
+      "documentation/installation/installation-runbook-scripts/AWX-011-012-R07.ps1",
+      "documentation/installation/installation-runbook-scripts/AWX-011-Guest-R05.py",
+      "documentation/installation/installation-runbook-scripts/AWX-009-Guest-R03.sh",
+      "ansible/playbooks/awx-smoke-test.yml"
+    ]
+  },
+  "ManifestSchema": "SecureHeadway-AWX-ReleaseManifest-R01",
+  "ManifestNotes": "R13 uses R07 controller for routine smoke/final verification and separately invoked engineering capture. Guest R05 and AWX-001\u2013009 components unchanged."
+}
