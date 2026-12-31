@@ -1,155 +1,130 @@
-# Secure Headway — AWX-010 Smoke Job Verification Guide
+# Secure Headway — AWX Smoke Job Verification Guide
 
+Verify that AWX can run the supplied Ansible playbook on localhost in the approved execution environment. No managed infrastructure is changed. All technical evidence is collected by the installation verification script.
 
-**Revision:** R02 | **Status:** Local smoke project; native controller execution and clean qualification pending.
+## AWX-010.1 — Verify controller readiness and authorized target
 
-**Purpose:** Verify that the newly installed AWX controller can run the approved local project, execute Ansible and Python in the approved execution environment, and report a successful isolated job. This is a readiness test, not provisioning of managed infrastructure.
+AWX-009 must have passed. Sign in to the intended AWX controller using its verified HTTPS URL and administrator account. Stop if a browser certificate warning appears. Use the elevated Windows PowerShell 5.1 session on the Hyper-V host and the selected installation.
 
-**Operator and target:** Use the authorized administrator workstation, the actual verified HTTPS URL of the installed AWX controller, and its authorized AWX administrator account. Only the intended controller may be changed. AWX-009 must have passed for that installation and compatible revision set. Do not rerun fresh-install steps on an existing reference or PKI VM. Confirm the scope before creating or synchronizing AWX objects or launching a job; no separate internal customer acceptance form is required.
+Use a dedicated smoke project, inventory and template in an authorized organization. Reuse an existing object only if its settings match; do not modify shared resources or delete default/demo objects. The names below are recommended defaults.
 
-**Source resolution:** AWX-008 creates an immutable ConfigMap from the verified 720-byte playbook supplied with the installation. The Operator mounts the exact regular file read-only on AWX web and task containers. No Git server, repository URL, project update or SCM credential is required. AWX-009 verifies the same file after restart. Do not create a Git project.
+## AWX-010.2 — Configure or verify smoke project and execution environment
 
-On the physical Hyper-V host, from the authenticated local installation directory, run the following before configuring or launching the job. Retain the printed unique evidence path for BeforeSourcePath. Repeat after the completed job for AfterSourcePath. The launcher performs current read-only checks, writes a new local observation, and never launches the job.
+In the AWX web interface:
 
-```powershell
-.\Invoke-AWXComponent.ps1 -Activity 'AWX-010'
+1. Open **Resources → Projects → Add**.
+2. Configure the following fields and save.
+
+| Field | Value |
+|---|---|
+| Name | AWX Installation Smoke Project |
+| Organization | Your selected organization |
+| Source Control Type | Manual |
+| Playbook Directory | secureheadway-awx-smoke |
+
+Verify the project shows **OK**. AWX-008 installed the local read-only project; do not enter a Git URL, SCM credential or revision. If the directory is missing, stop.
+
+3. Open **Administration → Execution Environments**. Locate **AWX EE 24.6.1**. Confirm its Image is exactly:
+
+```text
+quay.io/ansible/awx-ee:24.6.1@sha256:d6fca88c8c26e143b1fc71cc60db3b0ee06c43cc46fd395e902dcec3dbc5af9b
 ```
 
-Stop on any FAIL / REVIEW REQUIRED.
+Reuse the approved entry if available. Otherwise create a dedicated execution environment with that exact image, no registry credential, and Pull only if not present. Do not edit an existing shared or Operator-managed entry or substitute a different image.
 
-## Approved smoke-test identity
+## AWX-010.3 — Configure isolated inventory and job template
 
-| Item | Approved value |
-|---|---|
-| Source control type | Manual (no SCM) |
-| Local project directory | `secureheadway-awx-smoke` |
-| SCM URL and revision | Empty |
-| Playbook | `ansible/playbooks/awx-smoke-test.yml` |
-| File size | 720 bytes |
-| SHA-256 | `16618f2857b92d3cdbc0603bd4bdd2c6707d055892b0791ea42b3b32063669e5` |
+### Inventory
 
-The authoritative source was reviewed and its exact bytes verified. No new playbook or installer is introduced. The local job runs five tasks without fact gathering, privilege escalation, remote SSH or managed-host changes. Localhost means the AWX execution environment, not the Windows client, Ubuntu AWX host OS, or another managed host.
-
-## Verification activities
-
-Record the beginning of your private evidence record as `=== BEGIN AWX-010 R02 ===`. This is an operator evidence marker, not an additional playbook task. Apply the steps in order.
-
-All named objects below are recommended scope/naming defaults, not required Secure Headway-specific values. Discover current objects through the verified authenticated AWX UI before creating anything. Select a designated existing organization or create an isolated verification organization only if needed and authorized. If a matching object exists, independently read back its fields and reuse only when compatible; conflicting or shared objects remain unchanged. An exact-name match is not proof of compatible contents. Do not delete/rename demo or default objects. Do not modify the Operator-managed global EE or existing default organization settings.
-
-### AWX-010.1 — Verify controller readiness and authorized target
-
-From the authorized administrator workstation, select the actual installation's verified HTTPS URL (customer-specific). Complete applicable AWX-009 Step 3 and retain its verification evidence. Confirm target identity, expected AWX 24.6.1, trusted temporary certificate or applicable approved CA trust, a normal browser login without a warning, and correct administrator authority. No ignored HTTPS warnings, insecure flags, or password capture. If the certificate changed unexpectedly, independently verify the identity before continuing. Review current organizations, projects, inventory, EE, templates and execution capacity; select the narrow scope. No restart or service repair.
-
-### AWX-010.2 — Configure or verify smoke project and execution environment
-
-Suggested project name: AWX Installation Smoke Project. In AWX 24.6.1 open Resources → Projects → Add (or verify an existing dedicated project). Select the designated organization and source control type **Manual**. Select local project directory `secureheadway-awx-smoke`. Do not enter a URL, revision or credential; there is no SCM update. Save the project, verify status OK and expected playbook availability. If the directory is not offered or a different file appears, stop; do not create a mutable Git fallback or manually patch a pod. Read back the actual project at `/api/v2/projects/<actual-project-id>/?format=json` in the trusted authenticated browser. Save its actual non-secret JSON fields in Verification: id, scm_type, local_path, scm_url, scm_revision, status and credential. Do not invent missing fields.
-
-Approved EE identity (unchanged from A.4):
-
-  quay.io/ansible/awx-ee:24.6.1@sha256:d6fca88c8c26e143b1fc71cc60db3b0ee06c43cc46fd395e902dcec3dbc5af9b
-
-- Linux amd64 manifest digest d6fca88c8c26e143b1fc71cc60db3b0ee06c43cc46fd395e902dcec3dbc5af9b
-- Index digest 89593d2a0268acacdbd1c075d8810ab50d961cf7769e36de19219bb6cb4efcc1
-- Config digest f5df180d3d5934ae22cd08020624e2445ac5c9f71e22ccbab9f61582072a5217
-
-Open Administration → Execution Environments. Inspect the existing AWX EE 24.6.1 registered by AWX-008 (name is not identity) and reuse it if its exact image field contains the approved child digest, access/organization and execution settings are suitable. If only a version-tagged or different-image EE exists, do not edit a shared/operator-managed image; propose a dedicated organization-scoped EE with the same approved digest. Pull only if not present is a recommended default; when a pull occurs it must use the approved digest, not a new tag. Public registry credential unnecessary. Failure/unavailability blocks launch; do not substitute another image. Confirm the actual execution context and how its image identity can be captured before launch; no change of instance groups or job isolation settings to force success. Review the [approved dependency inventory](../architecture/AWX-External-Dependencies.md) and current qualification limitations.
-
-### AWX-010.3 — Configure isolated inventory and job template
-
-Open Resources → Inventories. Create or reuse a dedicated static inventory, suggested name AWX Installation Smoke Inventory. On its Hosts tab add exactly one enabled host named localhost. No inventory sources, remote hosts, imported groups, or unrelated inherited variables. Set localhost host variables as follows and verify applicable inherited variables do not override them:
+1. Open **Resources → Inventories → Add → Add inventory**.
+2. Name it **AWX Installation Smoke Inventory**, select your organization and save. Leave inventory variables empty.
+3. Open its **Hosts** tab, select **Add**, name the enabled host **localhost**, and enter these two host variables:
 
 ```yaml
 ansible_connection: local
 ansible_python_interpreter: "{{ ansible_playbook_python }}"
 ```
 
-Do not use the shared infrastructure inventory or the historical empty ubuntu_servers group. Explicit local host plus exact limit ensures unambiguous host targeting. The playbook contains hosts: localhost and connection: local; the explicit inventory removes dependence on implicit-host behavior.
+Save. This inventory must have exactly one enabled host, no groups, no sources and no additional variables.
 
-Open Resources → Templates; select Add → Add job template if a matching dedicated job template does not exist. Suggested template name: AWX Installation Smoke Test. Verify these saved fields before launch:
+### Job template
 
-| Field | Recommended/required setting |
+Open **Resources → Templates → Add → Add job template**. Enter the following and save.
+
+| Field | Value |
 |---|---|
-| Job type | Run; not Check (command could be skipped) |
-| Inventory | Dedicated localhost-only inventory |
-| Project | Exact immutable smoke project |
+| Name | AWX Installation Smoke Test |
+| Job Type | Run |
+| Inventory | AWX Installation Smoke Inventory |
+| Project | AWX Installation Smoke Project |
 | Playbook | ansible/playbooks/awx-smoke-test.yml |
-| Execution environment | Explicitly selected, exact approved amd64 image digest |
+| Execution Environment | The approved AWX EE selected above |
 | Limit | localhost |
-| Credentials | None (no machine, vault, cloud, container, or other job credentials) |
-| Privilege escalation | Off |
-| Extra variables / survey / tags / skip tags | Empty; survey disabled |
-| Prompts on launch | Disabled for inventory, project revision, EE, credentials, limit, variables, job type and other overrideable fields |
-| Forks / verbosity / slices | Existing defaults 0 / 0 / 1; no concurrent runs |
-| Timeout | 120 seconds, historical recommended starting value; failure review if genuinely insufficient |
-| Options | No schedule, webhook, relaunch automation, concurrent jobs, remote provisioning or new instance group |
+| Credentials | None |
+| Privilege Escalation | Off |
+| Extra Variables, Tags and Skip Tags | Empty |
+| Survey and all Prompt on Launch options | Off |
+| Job Slices | 1 |
+| Timeout | 120 seconds (recommended) |
+| Concurrent jobs, schedules and webhooks | Disabled |
 
-Validate exact saved object IDs and settings. UI field labels may vary; confirm against native 24.6.1 UI or applicable version-specific API readback rather than guessing. No new API token is required. Any optional launch fields not present in the UI need no invented equivalent; verify the effective saved configuration and that no override can change the intended execution. If unexpected prompts/options or credentials are presented at launch, cancel and review.
+Leave other defaults unchanged. Use the installed controller's normal Kubernetes container-group execution; do not alter shared instance groups or job isolation settings to force a result. The script verifies the actual group and pod used by the job. If the installed controller uses a different execution context, stop for review.
 
-### AWX-010.4 — Execute one controlled job
+## AWX-010.4 — Execute one controlled job
 
-After confirming authorization for the intended controller and exact template, select Launch once from Resources → Templates. Open Views → Jobs and select the actual new job to examine its Details and Output. Record new job ID and start/finish/status; confirm the job uses the selected project, manual project with empty SCM revision, selected inventory, template, playbook, limit and EE. Where the UI does not expose the actual IDs and effective fields, use the supported authenticated read-only job detail endpoint `/api/v2/jobs/<actual-job-id>/` (substitute the actual numeric ID) in the same trusted browser session as appropriate; no credentials embedded in URLs or stored in evidence. Inspect runtime identity: determine the execution node/group and link the job to the actual container/pod used. For a resident verified execution container, correlate job context to the exact container runtime evidence; for a separately launched job pod, capture the exact job-correlated image spec and imageID while it exists. If needed, arrange a narrowly scoped read-only runtime observation before the short job starts, using the verified authorized guest. For a job positively correlated to a Kubernetes pod/container, use `sudo k3s kubectl -n <actual-namespace> get pod <actual-pod> -o jsonpath='{range .status.containerStatuses[*]}{.name}{"\t"}{.image}{"\t"}{.imageID}{"\n"}{end}'` from the authorized Ubuntu administration session, replacing the namespace and pod placeholders with their discovered names. Retain only the job-correlated container identity and digest. Runtime `imageID` can represent a manifest or config identity depending on runtime; resolve the identity through the approved digest chain and actual matching container metadata rather than assuming a config hash proves a manifest match. If execution occurs outside a separately identifiable pod, capture an equivalent job-correlated runtime observation; do not treat the controller task pod or a registry tag alone as proof. Do not inspect unrelated workloads, expose secrets, create new runtime agents, or infer actual image identity from only a mutable label. If exact runtime image identity cannot be correlated, record REVIEW REQUIRED and review evidence capture rather than fabricating a match. The controller's saved digest-bound EE configuration and recorded job EE ID are necessary, not independently sufficient proof of actual container bytes.
+### Prepare temporary read-only access
 
-After the job finishes, save the actual non-secret job JSON from `/api/v2/jobs/<actual-job-id>/?format=json` in Verification (id, project, inventory, job_template, execution_environment, status, scm_revision, playbook, limit, job_type, started, finished). Run `AWX-010` again from the same local installation directory and retain the printed evidence path. The before and after observations must bracket the actual job.
+The verification script reads the AWX API to collect technical evidence without using your administrator password.
 
-On success, inspect Output or download stdout (historical inline UI discrepancy). Require all five named tasks and expected markers, nonempty Ansible and Python version reports, and localhost only with ok=5, changed=0, unreachable=0, failed=0, skipped=0, rescued=0, ignored=0 (where recap exposes these fields). No unexpected delegated hosts or tasks. Job status Successful, not just green text; no unauthorized changes. AWX naturally writes job and administrative records to its own DB and may copy the local project for isolated execution; these are expected, distinct from modifying managed hosts.
+1. In AWX open your user profile or **Access → Users → your user → Tokens**, then **Add**.
+2. Give the token a recognizable description, leave Application empty (personal token), and select **Read** scope.
+3. Save and copy the displayed token privately. Do not paste it into chat, a file, the terminal command line or the job.
 
-### AWX-010.5 — Verify and retain evidence
+### Verify and launch
 
-Display clear PASS / FAIL / REVIEW REQUIRED for each required check. Retain a sanitized local evidence record with target identity and timestamp, AWX version, matching AWX-009 record/revision, project ID, manual type, local directory and status, before/after source proof, inventory/template/EE IDs and selected exact fields, actual EE runtime image/digest evidence and linkage, job ID/status and empty SCM revision, five task results, version reports and host recap, and downloaded stdout hash/file identity. No raw credential values, session cookies, API tokens, all-controller exports or private host inventory in public repository. Preserve full private output locally; sanitize only the copy suitable for publication. Do not manually edit verification records to obtain PASS. The customer follows the procedure and checks outcomes; no internal formal customer acceptance signature.
+On the Hyper-V host, run this command **before clicking Launch**:
 
-## Expected job evidence
+```powershell
+.\Invoke-AWXComponent.ps1 -Activity 'AWX-010'
+```
 
-The actual Output must show the existing tasks:
+Follow the prompts: confirm completed host prerequisites, enter the temporary read-scope token at the hidden prompt, accept the default template name or enter your actual name, and authorize the observation. Use SSH and sudo passwords/passphrases only at their native prompts.
+
+1. Wait for **RUNTIME OBSERVER READY** in PowerShell.
+2. In AWX, open **Resources → Templates**, find the dedicated template and click its Launch rocket **once**. If an unexpected credential or override prompt appears, cancel and stop.
+3. Open **Views → Jobs**, select the new job and wait for **Successful**.
+4. After PowerShell captures the job container and asks you to continue, press Enter. The script retrieves the actual completed job and complete stdout, checks the runtime identity and collects post-job verification.
+
+If the job or observer fails, stop and review. Do not manually launch additional jobs or replace evidence to get PASS. The observer has a bounded 180-second capture window; job startup and container observation must occur within that window.
+
+## AWX-010.5 — Verify and retain evidence
+
+The script automatically retains the actual project, job, source, approved execution-container identity, output and final smoke observation in the selected installation's Verification directory. No JSON creation, SHA-256 entry, downloads from the browser or manual API commands are required.
+
+Expected: **AWX-010 PASS** and an evidence filename. The job Output should show all five tasks, Ansible and Python versions, and the following final result:
 
 ```text
-TASK [Begin verification]
-=== BEGIN AWX Smoke Test ===
-
-TASK [Verify Ansible version]
-Ansible version: <actual version>
-
-TASK [Verify Python availability]
-ok: [localhost]
-
-TASK [Display Python version]
-Python <actual version>
-
-TASK [Complete verification]
 === END AWX Smoke Test: PASS ===
-
-PLAY RECAP
 localhost : ok=5 changed=0 unreachable=0 failed=0 skipped=0 rescued=0 ignored=0
 ```
 
-Illustrative fragments only, not actual output; version strings are observed, not new minimum requirements. Verify the complete stdout rather than formatting/spacing of the example. If inline output is unavailable, retrieve stdout through the native job Output download. Record its identity and SHA-256 (for example, Windows PowerShell `Get-FileHash -Algorithm SHA256 -LiteralPath 'path-to-downloaded-stdout.txt'` after substituting the actual path).
+Revoke the temporary token in your AWX user's Tokens tab after the script ends, whether it passes or fails. Keep private evidence locally; never publish tokens, passwords or private infrastructure data.
+
+After PASS, follow the initial independent backup recommendation and then Section 14 of the [AWX Installation Runbook](AWX-Installation-Runbook.md#14-final-installation-verification-and-closure-awx-011012).
 
 ## Verification criteria
 
-| Check | PASS condition | Failure behavior |
-|---|---|---|
-| CD-A5-V01 Target and HTTPS | Authorized intended controller, verified trust, AWX version, applicable completed AWX-009 | Stop on wrong target, unexpected cert, no validation or prerequisites. |
-| CD-A5-V02 Source integrity | Exact immutable ConfigMap, 720-byte SHA-256 verified in web/task before and after job, manual project status OK with exact local directory and empty SCM fields | Stop on any integrity or project mismatch. |
-| CD-A5-V03 Inventory | Exactly one enabled localhost, connection local, expected interpreter; no remote sources or overrides | Stop before launch if inventory ambiguous or remote targets present. |
-| CD-A5-V04 EE | Exact approved child digest in effective EE configuration; actual job-correlated runtime image evidence matches approved identity | Stop before launch if selection wrong or unavailable; REVIEW REQUIRED if runtime proof cannot be established. |
-| CD-A5-V05 Template | Reviewed specific saved template, exact project/inventory/EE/limit, Run, no credentials/become/overrides/schedule | Stop unexpected prompts or shared-object conflicts. |
-| CD-A5-V06 Job | New authorized job Successful; job ID, exact source, template and EE selection match; actual five expected tasks, localhost only | Failed/canceled/error/timeout/mismatch -> FAIL, retain evidence. Pending/never launched is not PASS. |
-| CD-A5-V07 Output | Both markers; actual Ansible/Python versions; recap expected, no changes/errors/skips; any missing inline output verified by downloaded stdout | Stop if output missing or marker alone cannot substantiate success. |
-| CD-A5-V08 Evidence | Required sanitized evidence available and validated against actual observed result; no secret publication | Missing required evidence -> REVIEW REQUIRED. |
-| CD-A5-V09 Independent release | Clean installation and actual local job without internal development repository access | Remains deferred, do not mark A.5 release acceptance. |
+| Check | Required result |
+|---|---|
+| CD-A5-V01 | Selected installation, applicable host prerequisites, AWX-009 and authenticated HTTPS verified |
+| CD-A5-V02 | Exact immutable local source before and after execution, matching manual project |
+| CD-A5-V03 | Dedicated enabled localhost with exact host variables |
+| CD-A5-V04 | Approved EE and actual job-correlated container manifest/config mapping |
+| CD-A5-V05 | Isolated Run template, matching object IDs, no launch overrides or credentials |
+| CD-A5-V06 | Exactly one newly launched successful job with matching source, template and EE |
+| CD-A5-V07 | Five expected tasks, version markers and clean localhost-only recap |
+| CD-A5-V08 | Actual non-secret evidence retained and linked to the selected installation |
 
-**Result:** Record `=== END AWX-010 R02: PASS ===` in the evidence record only if CD-A5-V01–V08 pass; otherwise record FAIL or REVIEW REQUIRED and stop dependent installation verification. CD-A5-V09 is the distinct release-qualification gate. Do not mark AWX-011/012, release readiness or recovery passed based on this job alone. A prospective customer need only perform the verified steps and retain their private results.
+Stop on FAIL or REVIEW REQUIRED. A configured image name alone is not runtime evidence; an unobserved container cannot pass. The script does not launch the job on your behalf.
 
-After successful V01–V08, retain the actual private observations and stdout in the local structured record described in [AWX-011/012 R03 final verification and closure](AWX-Final-Verification-and-Closure-Guide.md#2-retain-actual-existing-observations). This does not rerun the job or replace the existing smoke checks. Manual current UI/runtime observations are not inferred from a green status alone. Native qualification pending.
-
-## Distribution and PKI relationship
-
-The release-supplied immutable local playbook is the only approved smoke source. Do not invent an SCM revision. No server or Git project is needed. Native verification remains required.
-
-PKI-004 may reuse applicable valid smoke-test evidence for controller/project/job baseline, without authorizing PKI target credentials, discovery, role execution or CA operations. Confirm target and evidence still applicable at that later step. General AWX-to-Ansible transition remains deferred. No change to independent PKI sequencing or REL-009 recovery requirement.
-
-## Reference documentation
-
-- [AWX Installation Runbook](AWX-Installation-Runbook.md)
-- [AWX External Dependencies](../architecture/AWX-External-Dependencies.md)
-- AWX 24.6.1 native [Projects](https://docs.ansible.com/projects/awx/en/24.6.1/userguide/projects.html), [Job Templates](https://docs.ansible.com/projects/awx/en/24.6.1/userguide/job_templates.html), [Execution Environments](https://docs.ansible.com/projects/awx/en/24.6.1/userguide/execution_environments.html), [Jobs](https://docs.ansible.com/projects/awx/en/24.6.1/userguide/jobs.html), [API Reference](https://docs.ansible.com/projects/awx/en/24.6.1/rest_api/api_ref.html).
-
+Independent customer release qualification (CD-A5-V09) is separate from this installation check. A successful smoke job does not authorize PKI, managed infrastructure jobs or establish recovery capability.

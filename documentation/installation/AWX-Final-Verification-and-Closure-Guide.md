@@ -1,141 +1,53 @@
 # AWX-011/012 — Final Verification and Installation Closure Guide
 
-Use the authenticated local installation source and matching evidence revisions. Do not run fresh-install procedures on existing reference or PKI VMs. Stop on FAIL or REVIEW REQUIRED. See the [local execution instructions](AWX-Installation-Runbook.md#local-installation-components) before running commands.
-
-
-R03 | Local installation qualification
-
-
-[Return to AWX Installation Runbook](AWX-Installation-Runbook.md#14-final-installation-verification-and-closure-awx-011012)
-
 ## 1. When to run
 
-Only after the coherent corrected AWX-001–010 sequence has passed for the **same** intended installation. AWX-002.6–12 R11, AWX-003 R09, AWX-003V R08, AWX-004 R05, AWX-005 R04, AWX-006 R06, AWX-007 R06, AWX-008 R09 and AWX-009 R07 are the evidence producer revisions. AWX-010 R02 uses the unchanged playbook as a manual local project. The historical reference result or prior revision does not qualify this chain. Do not run on existing reference or PKI VMs for candidate testing.
+Complete AWX-001 through AWX-010 for the same intended installation. Run these commands from the authenticated local installation directory in elevated Windows PowerShell 5.1 on the physical Hyper-V host. Use AWX-002.3 to resume your intended installation in a new session.
 
-Use elevated Windows PowerShell 5.1 x64 on the physical Hyper-V host, under the installation account. Select the intended installation with AWX-002.3 (Resume a detected installation or locate the intended existing installation manually). Choose your real configuration and evidence paths, not reference examples; the configuration path must match that selection. Verify requires matching configuration, original evidence, active healthy VM, native SSH/sudo prompts and actual customer-observed host and smoke-test records. It reads existing data and writes new private non-secret verification records only; it does not install, restart, repair, launch jobs or change trust. Close requires an exact AWX-011 PASS record and repeats bounded read-only health observation before requesting consent to remove pointers. No VM or installation artifact is removed.
+Do not execute fresh-install qualification on existing reference or PKI VMs. Stop on FAIL or REVIEW REQUIRED. Use only the original evidence from this installation.
 
-For fresh installation the initial protected backup is the approved recommendation after AWX-010; follow [Recovery R03](../operations/AWX-Recovery-Runbook.md#candidate-execution-procedure) or explicitly record deferred/not verified status. A fresh installation does not require restoration of its own backup. If a backup was made, complete its approved independent export and transient backup staging finalization before final verification; unresolved staging or failed recovery is not silently bypassed. A restored installation requires actual independently protected archive and recovery evidence, matching native restore receipt, key and selected data observations, and applicable new target AWX-009/010. Retain restore staging for receipt verification; controlled retirement remains a separate qualification blocker before distribution. No default RPO/RTO guarantee.
+## 2. Initial backup and recovery
 
-## 2. Retain actual existing observations
+Creating an independently protected initial backup after AWX-010 is recommended. Follow the [AWX Recovery Runbook](../operations/AWX-Recovery-Runbook.md#candidate-execution-procedure) if you choose to create one. Complete independent export, decryption/key availability verification and transient backup staging finalization before final verification. A fresh installation does not need to restore its own backup.
 
-AWX-010 already requires a local evidence record. Do not repeat the smoke job to fill out an invented form. Keep distinct local private, non-secret files within this installation's Verification directory:
+AWX-011 asks you to select the actual backup disposition: verified protected copy, deferred or not verified. For a protected copy, use the retained non-secret independent backup verification evidence and the actual independently verified ciphertext digest from the recovery procedure. Do not claim verified backup without completing those checks.
 
-- Actual host prerequisite and health evidence (required issues resolved).
-- Actual sanitized job/project/template/inventory/EE details, with the distinct project and job API JSON readbacks and before/after AWX-010 local source evidence paths, observed through the authenticated UI/API, including saved objects and exact approved source and status.
-- The native downloaded job stdout (complete, not screenshots or manually typed expected output).
-- Actual job-correlated execution-container identity evidence and digest chain, from AWX-010.4. If a config digest is observed, establish its corresponding reviewed manifest through the actual correlated image metadata; do not simply copy the approved manifest value. If not demonstrable, record REVIEW REQUIRED.
-- When applicable, privately sanitized evidence of protected backup export/hash/key availability or restoration/identity/current stable state. Do not put archive bytes, key values, secret names/values requiring protection, credentials, cookies, API tokens or raw sensitive exports into these files.
+For a restored installation only, retain the actual sanitized recovery observations, including expected selected data and synthetic credential decryptability. The script verifies the matching native restore lineage and prompts for those operator observations. Retain restore staging for receipt verification; do not delete it or skip applicable checks. A restart is not disaster recovery and final verification does not establish RPO/RTO.
 
-The following JSON shape is a local record for machine-readable observed fields from AWX-010, not an internal customer approval form. Create a new `AWX-010-Observed.json` in Verification by filling in actual observations, never mark an unobserved check OBSERVED_PASS. Values shown as empty strings or zero are deliberately incomplete placeholders that fail verification. Record the actual start/finish UTC timestamps, matching VMId, VMConfiguration.json SHA-256, AWX-009-Step-03.json SHA-256, controller URL and explicit job details exactly as discovered. For CD-A5-V01–V08 use OBSERVED_PASS only after the corresponding [approved smoke guide](AWX-Smoke-Job-Verification-Guide.md#verification-criteria) criterion has passed. Set HostPrerequisites and CurrentAuthenticatedAccess to OBSERVED_PASS only for actual resolved host evidence and currently verified AWX UI login. Record backup actual result (VERIFIED_PROTECTED_COPY, DEFERRED, or NOT_VERIFIED); for verified backup include its actual independently checked ciphertext SHA and evidence file. For restored target set RecoveryObserved to OBSERVED_PASS only after applicable native restore/selected data/key observations and applicable new target checks; include exact archive SHA and actual evidence file. Fresh mode leave the recovery-only fields empty. Do not store protected archive or credentials in the observation file.
+<a id="2-retain-actual-existing-observations"></a>
 
-```json
-{
-  "Schema": "AWX-010-R02-observed",
-  "VMId": "",
-  "ConfigurationSHA256": "",
-  "RestartEvidenceSHA256": "",
-  "Controller": "",
-  "AWXVersion": "",
-  "HostPrerequisites": "",
-  "CurrentAuthenticatedAccess": "",
-  "HostEvidencePath": "",
-  "JobDetailsPath": "",
-  "ProjectDetailsPath": "",
-  "BeforeSourcePath": "",
-  "AfterSourcePath": "",
-  "StdoutPath": "",
-  "StdoutSHA256": "",
-  "RuntimeEvidencePath": "",
-  "Checks": {
-    "CD-A5-V01": "",
-    "CD-A5-V02": "",
-    "CD-A5-V03": "",
-    "CD-A5-V04": "",
-    "CD-A5-V05": "",
-    "CD-A5-V06": "",
-    "CD-A5-V07": "",
-    "CD-A5-V08": ""
-  },
-  "ProjectId": 0,
-  "ProjectSCMType": "",
-  "ProjectLocalPath": "",
-  "ProjectSCMURL": "",
-  "ProjectSCMRevision": "",
-  "ProjectStatus": "",
-  "InventoryId": 0,
-  "TemplateId": 0,
-  "EEId": 0,
-  "JobId": 0,
-  "JobStatus": "",
-  "JobRevision": "",
-  "JobStartedUtc": "",
-  "JobFinishedUtc": "",
-  "Playbook": "",
-  "Limit": "",
-  "InventoryHost": "",
-  "JobType": "",
-  "EEImage": "",
-  "RuntimeManifestDigest": "",
-  "RuntimeJobId": 0,
-  "RuntimeContainer": "",
-  "BackupDisposition": "",
-  "BackupArchiveSHA256": "",
-  "BackupEvidencePath": "",
-  "RecoveryArchiveSHA256": "",
-  "RecoveryObserved": "",
-  "RecoveryEvidencePath": ""
-}
-```
+## 3. Verification evidence
 
-Use absolute local Windows paths (JSON uses escaped backslashes). For actual hashes use `Get-FileHash -Algorithm SHA256 -LiteralPath $actualPath`. The job status fields use native API values `successful`, job type `run`, exact playbook path and actual manual project local directory, empty SCM revision and exact EE image defined in the smoke guide. The script checks record consistency, exact digest, task names, markers, version reports and localhost recap; operator-observed facts remain operator-observed and are not represented as an independent authenticated AWX API observation. The user need not publish private results.
+AWX-010 automatically saves its observation, actual job output, source and runtime records in the selected installation's Verification directory. AWX-011 discovers them automatically. If there is more than one matching attempt, select the intended record from the displayed list.
+
+Keep all original records. Do not create or edit verification JSON, substitute example digests, or repeat a job just to fill in a form. Only independent backup/recovery facts that cannot be inferred by the installer require separate actual evidence or operator confirmation.
 
 <a id="3-obtain-immutable-verified-components-development"></a>
-
-## 3. Verify local components
-
-The AWX-009 guest R03 is reused as a **hash-pinned read-only verification library**: AWX-011 guest probe loads only its reviewed definitions, excludes its stage entrypoint and checks actual runtime using the approved functions, preventing duplicate installation logic. Both guest files independently rehashed before root execution and only per-attempt non-secret proof written. No new external dependencies (existing Ubuntu Python 3, Windows/Ubuntu SSH, Hyper-V, K3s and AWX). Syntax and native execution must be qualified on Windows separately; do not use an execution-policy bypass.
-
-```powershell
-.\Invoke-AWXComponent.ps1 -Activity 'AWX-011' -ValidateOnly
-```
-
-Validation only does not create verification evidence. Proceed to AWX-011 after the actual smoke job.
 
 ## 4. AWX-011 — Verify
 
 ```powershell
-$config = Read-Host 'Full path to retained InstallationConfiguration.json'
-$observed = Read-Host 'Full path to actual AWX-010-Observed.json'
-.\Invoke-AWXComponent.ps1 -Activity 'AWX-011' -ConfigurationPath $config -ObservationPath $observed
+.\Invoke-AWXComponent.ps1 -Activity 'AWX-011'
 ```
 
-It checks both existing pointer scopes (never silently switches), current producer records (including host-only steps), actual linked hashes and tokens, absence of pending mutations, matching VM and disk topology, native strict SSH trust, guest/storage/K3s/Operator/AWX live health, database stable identity, HTTPS exact certificate, and correlated historical smoke observations. Historical restart proof is separately checked, not repeated after job activity. Exact pinned AWX-009 validation functions are reused; an incomplete backup or conflicting object may block. Stop on FAIL/REVIEW REQUIRED, retain prior records, correct through the applicable original guide; never edit records to obtain PASS. The final outcome includes actual initial backup disposition (not a recovery guarantee).
+Select the actual backup disposition when prompted. Respond to native SSH and sudo prompts. The verifier checks the original installation evidence, actual smoke job, Hyper-V identity, disks, storage, Kubernetes, Operator, AWX, stable database identity and exact HTTPS certificate. No installer, restart, repair or smoke job is executed.
 
-Expected: `AWX-011-Verification-<unique-id>.json` within Verification, with R03 PASS only if all required applicable checks pass; retain printed actual path. Verification refers to the selected environment, not independent release acceptance.
+Expected: **PASS** and a new AWX-011-Verification record in the selected installation's Verification directory. If verification fails, retain the evidence and correct the underlying problem; do not edit the records.
 
 ## 5. AWX-012 — Close
 
+Only after AWX-011 PASS:
+
 ```powershell
-$verified = Read-Host 'Full path to the exact AWX-011-Verification JSON just produced'
-.\Invoke-AWXComponent.ps1 -Activity 'AWX-012' -ConfigurationPath $config -VerificationRecord $verified
+.\Invoke-AWXComponent.ps1 -Activity 'AWX-012'
 ```
 
-Use the same verified components and account. Close validates the prior successful record and exact evidence hash set, repeats live read-only health checks, prints the exact Process and User values of `SECUREHEADWAY_INSTALLATION_CONFIG`, rechecks them after explicit Y/N confirmation, and verifies actual removal. A decline gives DEFERRED and performs no removal; both already absent is idempotent for a validated installation. Conflicting/other-install pointers block without clearing either. Machine scope and all unrelated environment variables, VM, disks, configuration, SSH trust, backup material, ISO, logs and verification evidence remain unchanged. If one scope failed, report partial state with REVIEW_REQUIRED, inspect the actual closure record, resolve conflicts and repeat only after safety checks; never assume successful removal.
+The script discovers the final verification record (select the intended record if several exist), rechecks its evidence and current health, then displays the exact local installation pointers.
 
-Retain `InstallationConfiguration.json` and all evidence. Successful closure clears the active selection; other PowerShell sessions must reselect the intended installation before continuing. For subsequent maintenance requiring the installation launcher, run [AWX-002.3](AWX-Ubuntu-Installation-Preparation-Guide.md#awx-0023--establish-the-installation-directory-structure) and choose Resume if the intended installation is displayed. If no valid saved configuration is displayed, choose Locate an existing installation manually and enter the retained installation root and VM name. Review the exact identity before proceeding. This does not prove readiness by itself; follow the applicable maintenance or independent recovery prerequisites.
+Confirm removal only if the displayed Process and User pointers belong to the completed installation. This removes only those pointers, not the VM, disks, SSH keys, configuration, backup or verification files. Declining records DEFERRED; any conflict or incomplete cleanup requires review.
 
-Expected: `AWX-012-Closure-<unique-id>.json`, actual ProcessAbsent/UserAbsent checks, and PASS or DEFERRED/REVIEW_REQUIRED. No customer formal signature or public upload required.
+Expected: **PASS** (pointers removed or already absent) or **DEFERRED** (cleanup declined), with a new closure record. The retained installation can be selected again using AWX-002.3.
 
 ## 6. Verification and qualification
 
-| Gate | Outcome |
-|---|---|
-| CD-A7-V01/V02 | Correct target, complete producer-specific evidence and no unresolved mutation |
-| CD-A7-V03 | Current host and guest health, identity, storage, application and trusted HTTPS |
-| CD-A7-V04 | Actual host and AWX-010 observation record, stdout hash/task/recap and mode-specific recovery proof |
-| CD-A7-V05 | New private non-overwriting final evidence record |
-| CD-A7-V06/V07 | Exact prior record, explicit scope-specific confirmation, cleanup status and retained config |
-| CD-A7-V08 | Immutable development pins, coherent guides, explicit separate runtime and release gates |
-
-Offline: Python compilation and nine static/source/fixture tests PASS. Native Windows PowerShell parsing/execution, native SSH and sudo, Hyper-V live checks, AWX output formatting / evidence collection and actual Process/User cleanup/reestablishment not executed. Test these on the isolated corrected-baseline target in AWX-CD-001B (including decline, wrong target, missing/mixed records, tampered hashes, pending marker, partial cleanup and restore); customer release qualification in AWX-CD-002. No changes to reference/PKI VMs, prior script revisions or smoke playbook. No new hardware/software minimum, no new dependency version, no automatic staging retirement or backup deletion.
-
+Final verification and closure apply only to the selected installation. Independent recovery and customer release qualification are separate. Do not interpret final verification PASS as customer distribution approval.

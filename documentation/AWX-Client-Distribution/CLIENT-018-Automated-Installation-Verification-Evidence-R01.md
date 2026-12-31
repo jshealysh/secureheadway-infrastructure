@@ -1,0 +1,17 @@
+# CLIENT-018 — Automated installation verification evidence
+
+Approved governing principle: installation verification automatically discovers, collects, correlates, validates and retains technical evidence wherever feasible. Operators perform necessary configuration, authorization and operational checks, not machine-readable evidence construction.
+
+## Authoritative implementation
+
+R15 / launcher R10 replaces AWX-011/012 R03 with R04 (also used for AWX-010) and guest probe R02 with R03. All previous executable revisions and the byte-identical 720-byte smoke playbook are retained. Earlier R14 manual guides and engineering lineage are preserved at commit 735a2fe6db84d80acdbc04c24f9f0ded01d8b263. No prior AWX-001–009 producer revision changes; earlier applicable installation evidence remains valid.
+
+AWX-010 now validates the existing authorized local project, EE, inventory and template with temporary read-only AWX API access provided by a hidden token prompt. The authenticated requests are GET-only, local verified HTTPS, no proxy/redirect, bounded responses and per-request normal Windows certificate validation plus exact certificate fingerprint. Token material is not written to evidence; the operator revokes it. The launcher does not initiate a job. The existing hash-pinned, read-only guest validation probes the verified AWX environment, then observes short-lived job-labeled Kubernetes pods in the AWX namespace for a bounded interval. AWX 24.6.1 receptor.py sets pod name automation-job-<id>, label ansible-awx-job-id and explicit worker image/args. The native API job's ID, actual group and work-unit identity must correlate with that pod, exact live container ID and CRI manifest/config association. A configured tag, unobserved pod, other execution context or unresolved CRI identity cannot pass. The pre/post read-only source samples bracket the job; the actual native downloaded stdout is validated. Exact artifact hashes link the successful observation with the final verification.
+
+AWX-011 discovers the matching smoke record and combines it with actual backup/recovery disposition. Independent protected-copy verification and applicable restore evidence remain explicit operator observations; no automatic independent custody or restore claim. AWX-012 discovers the exact matching final record, rechecks original evidence and live health, and retains the existing explicit pointer-removal confirmation. No VM or trust modification, recovery-policy change, new external dependency, or smoke playbook change.
+
+## Verification and remaining qualification
+
+Offline independent verification: guest Python compilation; positive and eight fail-closed runtime-capture fixtures; PowerShell source structure compared to baseline with the same known tree-sitter limitations; exact manifest, component closure and unchanged playbook SHA-256; local link/anchor checks and line-ending-sensitive Git pull fixture. Native Windows PowerShell execution, actual live AWX API and container capture, token behavior, final verification/closure and isolated recovery still require customer/operator qualification. No release readiness claim or live infrastructure changes performed.
+
+User-supplied qualification evidence for ubuntu-awx-01: AWX-008 R09 HTTPS and administrator access completed; AWX-009 R07 Step 3 PASS, including post-restart exact TLS, existing administrator/migration checks and stable database identity. Continue AWX-010 via the revised guide. AWX-010–012, independent recovery and signed customer distribution remain pending.
