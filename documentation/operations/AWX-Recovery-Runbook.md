@@ -96,7 +96,7 @@ The utility verifies exact selected digest and prepared native target evidence, 
 
 ### C5. Final verification and closure
 
-After the applicable AWX-009 and AWX-010 checks and actual recovery observation, use [AWX-011/012 R05](../installation/AWX-Final-Verification-and-Closure-Guide.md). Fresh installation does not require a destructive restore exercise; explicitly record the actual initial backup disposition (approved default after AWX-010). For a completed backup, finish approved independent export and backup staging finalization before the final live check. The recovery-mode final check revalidates actual restore lineage and retained staging; never delete the restored staging claim to obtain PASS. Separately qualify safe retirement before distribution. Closure only changes the exact confirmed installation pointer; no backup or recovery material is removed. Candidate native qualification pending.
+After the applicable AWX-009 and AWX-010 checks and actual recovery observation, use [AWX-011/012 R06](../installation/AWX-Final-Verification-and-Closure-Guide.md). Fresh installation does not require a destructive restore exercise; explicitly record the actual initial backup disposition (approved default after AWX-010). For a completed backup, finish approved independent export and backup staging finalization before the final live check. The recovery-mode final check revalidates actual restore lineage and retained staging; never delete the restored staging claim to obtain PASS. Separately qualify safe retirement before distribution. Closure only changes the exact confirmed installation pointer; no backup or recovery material is removed. Candidate native qualification pending.
 
 ## 2. Approved recovery mechanism — native AWX Operator
 

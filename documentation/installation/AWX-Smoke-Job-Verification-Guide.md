@@ -179,8 +179,8 @@ Follow the prompts: confirm completed host prerequisites, enter the temporary re
 
 1. Wait for **RUNTIME OBSERVER READY** in PowerShell.
 2. In AWX, open **Resources → Templates**, select the dedicated template and click **Launch** on its Details page (or the Launch rocket in the list) **once**. If an unexpected credential or override prompt appears, cancel and stop.
-3. AWX opens the new job's **Output** page. Wait for **Successful**. If you leave the page, open **Views → Jobs** and select that same job.
-4. After PowerShell captures the job container and asks you to continue, press Enter. The script retrieves the actual completed job and complete stdout, checks the runtime identity and collects post-job verification.
+3. AWX opens the new job's **Output** page. Wait for **Successful**. If you leave the page, open **Views → Jobs** and select that same job. The task count and output can take a short time to populate.
+4. After PowerShell captures the job container and asks you to continue, press Enter. The script verifies completion and waits for AWX event processing automatically (up to 120 seconds plus a bounded API read), retrieves complete stdout, checks the runtime identity and collects post-job verification. Do not launch another job while it waits.
 
 If the job or observer fails, stop and review. Do not manually launch additional jobs or replace evidence to get PASS. The observer has a bounded 180-second capture window; job startup and container observation must occur within that window.
 
