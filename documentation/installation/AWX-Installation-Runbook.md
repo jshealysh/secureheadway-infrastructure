@@ -879,7 +879,7 @@ Verify that the operational controller can execute a real Ansible job in the app
 | AWX-010.4 | [Execute one controlled job](AWX-Smoke-Job-Verification-Guide.md#awx-0104--execute-one-controlled-job) |
 | AWX-010.5 | [Verify and retain evidence](AWX-Smoke-Job-Verification-Guide.md#awx-0105--verify-and-retain-evidence) |
 
-**Execute [AWX-010 R03](AWX-Smoke-Job-Verification-Guide.md)** through the native AWX web interface and the local read-only verification launcher. Start the launcher before clicking Launch so it captures the actual job container. It automatically collects the required evidence. Reuse the unchanged approved playbook; do not launch a job against a managed infrastructure inventory.
+**Execute [AWX-010 R04](AWX-Smoke-Job-Verification-Guide.md)** through the native AWX web interface and the local read-only verification launcher. Start the launcher before clicking Launch so it captures the actual job container. It automatically collects the required evidence. Reuse the unchanged approved playbook; do not launch a job against a managed infrastructure inventory.
 
 
 ### 13.3 Expected results
@@ -906,7 +906,7 @@ Stop on FAIL or REVIEW REQUIRED. AWX-011/012 and [independent recovery](../opera
 - [AWX-011 Verify](AWX-Final-Verification-and-Closure-Guide.md#4-awx-011--verify): review the exact current evidence, actual AWX-010 results and current read-only health. No repeat reboot or smoke job.
 - [AWX-012 Close](AWX-Final-Verification-and-Closure-Guide.md#5-awx-012--close): after verified PASS, recheck actual evidence and health, display and confirm exact installation pointer removal from Process/User only. Retain all installation artifacts and support validated reestablishment.
 
-Use the [AWX-011/012 R04 launcher and local observation instructions](AWX-Final-Verification-and-Closure-Guide.md). Distinguish fresh installation from receipt-bound recovery and record the actual protected-backup status. Stop on unresolved required verification checks; explicit cleanup decline is DEFERRED.
+Use the [AWX-011/012 R05 launcher and local observation instructions](AWX-Final-Verification-and-Closure-Guide.md). Distinguish fresh installation from receipt-bound recovery and record the actual protected-backup status. Stop on unresolved required verification checks; explicit cleanup decline is DEFERRED.
 
 **Navigation:** [Installation roadmap](#21-installation-activities) · [Previous: AWX-010](#13-configure-and-test-awx-awx-010)
 
@@ -923,8 +923,8 @@ Use the [AWX-011/012 R04 launcher and local observation instructions](AWX-Final-
 - [AWX-007 R06 — Install AWX Operator](#10-install-the-awx-operator-awx-007)
 - [AWX-008 R09 — Deploy AWX and PostgreSQL](#11-deploy-awx-and-postgresql-awx-008)
 - [AWX-009 R07 — Verify restart and persistence](#12-verify-restart-and-persistence-awx-009)
-- [AWX-010 R03 — Configure and test AWX](#13-configure-and-test-awx-awx-010)
-- [AWX-011/012 R04 — Verify and close installation](#14-final-installation-verification-and-closure-awx-011012)
+- [AWX-010 R04 — Configure and test AWX](#13-configure-and-test-awx-awx-010)
+- [AWX-011/012 R05 — Verify and close installation](#14-final-installation-verification-and-closure-awx-011012)
 
 Complete applicable prerequisites first. For a fresh installation, skip reset. Use only matching procedure and evidence revisions.
 

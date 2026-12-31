@@ -1,10 +1,10 @@
 {
   "Schema": "SecureHeadway-AWX-ReleaseManifest-R01",
-  "ReleaseId": "AWX-LOCAL-QUALIFICATION-20261231-R16",
+  "ReleaseId": "AWX-LOCAL-QUALIFICATION-20261231-R17",
   "Files": [
     {
       "Path": "Invoke-AWXComponent.ps1",
-      "SHA256": "F995D90F0E893247857FB4567020CA5B9D7C515003209D4BEB5D147AB2FCD3C9",
+      "SHA256": "13709B82901D6F585248C00ACD8BC88C7D3D713B0AA8C0E8F6C975A655E49B98",
       "Bytes": 63367
     },
     {
@@ -39,7 +39,7 @@
     },
     {
       "Path": "documentation/installation/AWX-Installation-Runbook.md",
-      "SHA256": "7718FF19DA5D7C3911F04C6E8D186704AB503B1FC4A17CB7E4DD45120D69CC2D",
+      "SHA256": "BE242A77B5F60992539835616DA0529B9F468053F624A6C3CE7D13F6C5DDB42D",
       "Bytes": 87659
     },
     {
@@ -263,14 +263,14 @@
       "Bytes": 36549
     },
     {
-      "Path": "documentation/installation/installation-runbook-scripts/AWX-011-012-R04.ps1",
-      "SHA256": "AF03E58597086D50B70D720DE0B7EA38A10895B6B45AA1C037928B31EEF1688A",
-      "Bytes": 66338
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-011-012-R05.ps1",
+      "SHA256": "C728390C369EB0F241D702A154D3CE4597E0460083F719810E13160855A10085",
+      "Bytes": 66937
     },
     {
-      "Path": "documentation/installation/installation-runbook-scripts/AWX-011-Guest-R03.py",
-      "SHA256": "72254B4C7E94ECD91F82931974C50DDDF857FAD5C5C79593DF8DB4BA8D472F10",
-      "Bytes": 13625
+      "Path": "documentation/installation/installation-runbook-scripts/AWX-011-Guest-R04.py",
+      "SHA256": "B42F2D2616F3C5A2815E7217596763DEC1D1F9B5EF96E3B00328D1849A5E49ED",
+      "Bytes": 15104
     },
     {
       "Path": "documentation/installation/installation-runbook-scripts/AWX-Recovery-R02.py",
@@ -279,7 +279,7 @@
     },
     {
       "Path": "documentation/operations/AWX-Recovery-Runbook.md",
-      "SHA256": "1B25CA9D66202AA720E0A04058F0A88411636406A2AB81BB1E9D9E6F13AEA25F",
+      "SHA256": "FE2E200AE07CFB154BA8678243419C2B23EE3A945C38D94084361A3A9E5FCBD2",
       "Bytes": 43930
     },
     {
