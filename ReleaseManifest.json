@@ -1,6 +1,6 @@
 {
   "Schema": "SecureHeadway-AWX-ReleaseManifest-R01",
-  "ReleaseId": "AWX-LOCAL-QUALIFICATION-20261230-R12",
+  "ReleaseId": "AWX-LOCAL-QUALIFICATION-20261231-R13",
   "Files": [
     {
       "Path": "Invoke-AWXComponent.ps1",
@@ -19,8 +19,8 @@
     },
     {
       "Path": "documentation/installation/AWX-Application-Installation-Guide.md",
-      "SHA256": "0567541F2385BFFD14E114C423F9689DC4753E383D235E0992F97FA4E86F4E5E",
-      "Bytes": 14598
+      "SHA256": "92A5A653120D9862F57F6F266B81DF23B3EF7FFFF5C5397C5112CB8F186FB354",
+      "Bytes": 14084
     },
     {
       "Path": "documentation/installation/AWX-Database-Storage-Configuration-Guide.md",
@@ -279,8 +279,8 @@
     },
     {
       "Path": "documentation/operations/AWX-Recovery-Runbook.md",
-      "SHA256": "B5615D2FD78E2883E1276E96804DD1DE3DE3B49BE25A31DF7FF0C000D435C001",
-      "Bytes": 42987
+      "SHA256": "09E924BCB635F1703D7A123C3DB06281127909008319779AEE964A964BFB4954",
+      "Bytes": 43930
     },
     {
       "Path": "documentation/installation/installation-runbook-scripts/AWX-002.2-GitInstaller-R01.ps1",

@@ -65,7 +65,21 @@ Do not delete the retained encrypted archive or last known independent backup. R
 
 1. Prepare a distinct Hyper-V VM, static guest IP, filesystem/VM/Kubernetes identities and storage. Establish and independently verify network isolation from all original managed systems, source controller and external integrations before restoring the app; only explicitly required approved dependency/source endpoints may be reachable. Initial test with synthetic data, no active schedules, no cutover. Complete AWX-001 through AWX-007 using the approved coherent chain.
 2. Retrieve exact encrypted backup and trusted expected SHA-256 from independent storage using verified access/key custody. Transfer only ciphertext to the recovery VM; place in a root-owned private canonical path using guarded, non-overwriting copy, confirm SHA-256 matches independently held expected digest. The original backup stays outside the VM.
-3. Run [AWX-008 R09](../installation/AWX-Application-Installation-Guide.md#run-awx-008-r09) steps 1–3 with the same explicit lower-case RecoveryArchiveSHA256 on every invocation. This binds the mode and archive to legitimate target evidence. No AWX application exists after step 3. Obtain and verify the same native utility as C1.
+3. Run AWX-008 R09 steps 1–3 on the distinct isolated recovery target using the following recovery-only command. Paste the exact independently verified ciphertext SHA-256 at the prompt; do not edit the command, calculate the expected hash from an untrusted archive, or leave it blank. Repeat the same block, using the identical independently verified digest, for each activity in steps 1–3 and later steps 4–8. The launcher binds the recovery mode and archive to legitimate target evidence.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $recoveryArchiveSHA256 = (Read-Host 'Independently verified recovery archive SHA-256').Trim().ToLowerInvariant()
+    if ($recoveryArchiveSHA256 -cnotmatch '\A[0-9a-f]{64}\z') {
+        throw 'A valid independently verified recovery archive SHA-256 is required.'
+    }
+    .\Invoke-AWXComponent.ps1 -Activity 'AWX-008' -RecoveryArchiveSHA256 $recoveryArchiveSHA256
+}
+```
+
+No AWX application exists after step 3. Obtain and verify the same native utility as C1. After Step 3, run the approved native recovery utility on that exact guest; do not create an empty app. Do not use the ordinary fresh-install AWX-008 command for recovery.
+
 4. After separate isolated restore authorization, run:
 
 ```bash
@@ -77,7 +91,7 @@ sudo python3 -I /root/AWX-Recovery-R02.py restore \
 
 The utility verifies exact selected digest and prepared native target evidence, empty application/database PV, distinct source and target identity, safe exact archive member list and hashes, compatible version/pinned managed PostgreSQL, and API-defaulted reviewed source spec with generated secret references. Unexpected source/defaulted settings or secret collisions stop. The utility imports only the three guarded files into a distinct staging claim using the same pinned PostgreSQL image, checks actual staged hashes and dump readability, invokes the native Operator AWXRestore with reviewed target spec overrides and force_drop_db false, monitors actual management pod identity and restoreComplete, compares private AWX key identity and selected sampled database records, and writes a private root-owned restore receipt. It does not produce an AWX-008 PASS or create a fresh AWX CR separately. The verified source ciphertext stays unchanged. If actual management image or completion evidence is unobservable, the utility stops for review; no substitute or native replay.
 
-5. Resume the *same* AWX-008 R09 in recovery mode at Step 4. It verifies actual restore CR, claim, management image, archive receipt, source/target identity, actual AWX encryption key identity and reviewed application manifest without creating an empty app; normal app/database/HTTPS checks remain. Complete through Step 8, using the newly issued and verified certificate and authorized admin login.
+5. Resume the *same* AWX-008 R09 in recovery mode at Step 4 using the recovery-only command in C4 step 3 and the identical verified archive digest. It verifies actual restore CR, claim, management image, archive receipt, source/target identity, actual AWX encryption key identity and reviewed application manifest without creating an empty app; normal app/database/HTTPS checks remain. Complete through Step 8, using the newly issued and verified certificate and authorized admin login.
 6. Execute [AWX-009 R07](../installation/AWX-Restart-Persistence-Verification-Guide.md#run-awx-009-r07) and the same AWX-010 smoke verification, using the recovered target's own exact evidence. Confirm restoration of expected selected user/project/inventory/templates/credential metadata and test decryptability of a synthetic credential without revealing its value or using an external managed target. Record genuine RPO/RTO, private sanitized results and negative-path evidence. Nothing is marked release-qualified from a mere restore receipt. Restore CR and staging PVC are retained for downstream receipt checks during qualification; controlled retirement/removal of the plaintext staging copy after verification remains a follow-up safety qualification requirement before distribution (do not delete it or bypass the verifier now).
 
 ### C5. Final verification and closure

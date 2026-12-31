@@ -56,14 +56,12 @@ For a fresh R09 installation, begin at Step 1. R09 accepts only the corrected ne
 <a id="run-awx-008-r09"></a>
 
 ```powershell
-# Normal installation: leave empty. Recovery only: exact independently verified archive hash.
-$recoveryArchiveSHA256 = ''
-.\Invoke-AWXComponent.ps1 -Activity 'AWX-008' -RecoveryArchiveSHA256 $recoveryArchiveSHA256
+.\Invoke-AWXComponent.ps1 -Activity 'AWX-008'
 ```
 
 The guest payload travels over verified SSH/SCP and is independently rehashed before root execution. No SSH host-key bypass or execution-policy bypass. Evidence is stored in the installation Verification directory as AWX-008-Step-01.json through AWX-008-Step-08.json. These records contain no passwords, private keys, Kubernetes Secrets or session tokens.
 
-**Recovery only:** Follow [AWX Recovery Runbook R03 — candidate qualification](../operations/AWX-Recovery-Runbook.md#candidate-execution-procedure). Start on a new isolated VM after AWX-007. Supply the identical verified lower-case archive SHA-256 from Step 1 through Step 8. After Step 3, run the approved native recovery utility on that exact guest; do not create an empty app. Step 4 verifies the actual native restore receipt and live identities without issuing AWX Create. Normal mode remains unchanged. All native execution is pending isolated qualification.
+For backup restoration, use the separate [AWX Recovery Runbook](../operations/AWX-Recovery-Runbook.md#c4-bootstrap-distinct-recovery-target-and-native-restore). Do not use this fresh-install command on a recovery target.
 
 ## 4. Installation activities
 
