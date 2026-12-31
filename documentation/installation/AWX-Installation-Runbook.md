@@ -134,7 +134,7 @@ When using a local copy, preserve the documentation folder structure. In Visual 
 | 11.2    | AWX-008     | [Deploy AWX](#11-deploy-awx-and-postgresql-awx-008)                                                                                          | Deploy AWX and PostgreSQL, and establish administrative access.                                 |
 | 12.2    | AWX-009     | [Verify restart and persistence](#12-verify-restart-and-persistence-awx-009)                                                                         | Verify that AWX and its database remain operational following a restart.                        |
 | 13.2    | AWX-010     | [Configure and test AWX](#13-configure-and-test-awx-awx-010)                                                                              | Perform initial AWX configuration and execute a test job.                                       |
-| 14      | AWX-011/012 | [Perform final verification and closure](#14-final-installation-verification-and-closure-awx-011012)                                                                          | Verify the completed AWX environment.                                                           |
+| 14      | AWX-011/012 | [Perform final verification and closure](AWX-Final-Verification-and-Closure-Guide.md)                                                                          | Verify the completed AWX environment.                                                           |
 
 ### 2.2 Installation workflow
 
@@ -896,7 +896,7 @@ Stop on FAIL or REVIEW REQUIRED. AWX-011/012 and [independent recovery](../opera
 [AWX Smoke Job Verification Guide](AWX-Smoke-Job-Verification-Guide.md) — Native UI steps, immutable source, expected output, verification criteria and failure actions.
 
 
-**Navigation:** [Installation roadmap](#21-installation-activities) · [Previous: AWX-009](#12-verify-restart-and-persistence-awx-009) · [Next after PASS: AWX-011/012](#14-final-installation-verification-and-closure-awx-011012)
+**Navigation:** [Installation roadmap](#21-installation-activities) · [Previous: AWX-009](#12-verify-restart-and-persistence-awx-009) · [Next after PASS: AWX-011/012](AWX-Final-Verification-and-Closure-Guide.md)
 
 
 ## 14. Final Installation Verification and Closure (AWX-011/012)
@@ -924,7 +924,7 @@ Use the [AWX-011/012 R07 launcher and local observation instructions](AWX-Final-
 - [AWX-008 R09 — Deploy AWX and PostgreSQL](#11-deploy-awx-and-postgresql-awx-008)
 - [AWX-009 R07 — Verify restart and persistence](#12-verify-restart-and-persistence-awx-009)
 - [AWX-010 R06 — Configure and test AWX](#13-configure-and-test-awx-awx-010)
-- [AWX-011/012 R07 — Verify and close installation](#14-final-installation-verification-and-closure-awx-011012)
+- [AWX-011/012 R07 — Verify and close installation](AWX-Final-Verification-and-Closure-Guide.md)
 
 Complete applicable prerequisites first. For a fresh installation, skip reset. Use only matching procedure and evidence revisions.
 
