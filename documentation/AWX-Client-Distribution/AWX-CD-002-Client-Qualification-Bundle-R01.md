@@ -2,17 +2,13 @@
 
 ## Status
 
-**Unsigned qualification payload built and offline verified. Not installable or approved for customer distribution.** The exact native-qualified R20 source commit and its manifest are frozen in [build profile R01](AWX-Client-Qualification-Build-Profile-R01.json). See [native qualification results](AWX-CD-001B-Native-Installation-Qualification-Results-R01.md).
+**Unsigned qualification payload built and offline verified. Not installable or approved for customer distribution.** The exact native-qualified R20 source commit and its manifest are frozen in [build profile R01](Client-Package-Creation/AWX-Client-Qualification-Build-Profile-R01.json). See [native qualification results](AWX-CD-001B-Native-Installation-Qualification-Results-R01.md).
 
 The package consumes the authoritative 57-file ReleaseManifest.json allowlist plus the exact manifest (58 ZIP entries). No copied repository, branch history, engineering records, obsolete scripts, credentials, customer configuration or dependency binaries. The installation runbook in the archive is documentation/installation/AWX-Installation-Runbook.md. Git is a developer build dependency only for source extraction (Git for Windows remains a separately documented installation dependency where required). The build uses Python 3.8+ standard library on the developer machine only, not a new customer prerequisite. Use an administrator-controlled output directory on a filesystem supporting same-directory hard links (NTFS on Windows); never overwrite an existing archive.
 
 ## Developer build
 
-Pull the trusted repository update on the development workstation. With Python 3.8+ and Git installed, from repository root, run one command, specifying a new output path whose parent exists:
-
-```powershell
-python .\documentation\AWX-Client-Distribution\Build-AWXClientBundle-R01.py --output 'E:\Release\SecureHeadway-AWX-R20-Qualification-UNSIGNED.zip'
-```
+The normal signed-package build is defined in the [AWX Client Package Creation Runbook](Client-Package-Creation/AWX-Client-Package-Creation-Runbook.md). The unsigned-only builder remains available for engineering tests; do not distribute an unsigned archive.
 
 The developer-only builder resolves the exact approved source commit, not the moving branch or potentially CRLF-transformed worktree, pins the manifest and every raw Git blob, verifies SHA-256 and byte lengths, rejects unsafe Windows paths, duplicate case-insensitive paths, non-regular Git entries and unapproved components, and atomically creates an independently read-verified ZIP with no overwrite. No deployment, installer, signing or infrastructure change. The fixed profile captures approved release identities; a future release must use a reviewed profile rather than manually updating the script. The example output directory is illustrative; it must already exist.
 

@@ -134,7 +134,7 @@ def build(profile, read, output):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--repository", type=Path, default=Path(__file__).resolve().parents[2])
+    parser.add_argument("--repository", type=Path, default=Path(__file__).resolve().parents[3])
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
     profile = parse(Path(__file__).with_name(PROFILE).read_bytes())

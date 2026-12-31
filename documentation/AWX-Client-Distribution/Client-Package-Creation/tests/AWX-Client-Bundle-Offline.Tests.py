@@ -82,4 +82,4 @@ if __name__ == "__main__":
             (repo/"Invoke-AWXComponent.ps1").write_bytes(b"DIRTY CHECKOUT")
             run(repo)
     else:
-        run(a.repository or HERE.parents[2])
+        run(a.repository or HERE.parents[3])
