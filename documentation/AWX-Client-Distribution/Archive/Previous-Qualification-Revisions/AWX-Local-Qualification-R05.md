@@ -1,0 +1,7 @@
+# AWX local installation qualification — R05
+
+Update the trusted main repository using `git pull --rebase`, then follow [AWX Installation Runbook Section 2.1](../../../installation/AWX-Installation-Runbook.md#prepare-the-local-installation-source) in the elevated Windows PowerShell 5.1 session. Repeat initialization after this revision change; enter only the installation directory. Require `INSTALLATION SESSION INITIALIZATION: PASS`.
+
+The optional [AWX-001.1.1 R04 event investigation](../../../installation/AWX-Host-Preparation-Guide.md#awx-00111-r04--hardware-event-investigation) uses the same local launcher command with the selected lookback. Expect launcher R04, diagnostic R04 and invocation R04. Collection PASS does not establish hardware readiness; follow the required AWX-001.3 criteria. Never clear logs or alter the review interval solely to obtain PASS.
+
+R05 changes only the optional diagnostic and its invocation, the local launcher's revision and exact pins, checkout attributes, manifest, host guide, and engineering records. Unrelated components, release trust initialization, external dependency pins, smoke playbook and configuration/recovery checks are unchanged. Historical scripts retained but excluded from the current closure. No client package or real release signing is performed. Native corrected diagnostic, actual installation, smoke and independent recovery verification remain pending. See [remediation record](../Remediation/AWX-001.1.1-XML-Remediation-R01.md).

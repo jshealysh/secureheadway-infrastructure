@@ -7,7 +7,7 @@ Historical engineering record, not installation instructions. Preserved on 2026-
 - [Complete original guide before documentation cleanup](https://github.com/jshealysh/secureheadway-infrastructure/blob/ae3a18a89f1b04ab7e933dc73b58db0bcac6667f/documentation/installation/AWX-Host-Preparation-Guide.md) — commit `ae3a18a89f1b04ab7e933dc73b58db0bcac6667f`, blob `10e6fcdddc7935dd8173ee4a131312377faa8ed6`.
 - [Runbook engineering reference](AWX-Installation-Runbook-Engineering-Reference.md).
 - [Implementation history](AWX-Implementation-History.md).
-- [Evidence lineage correction](../AWX-Client-Distribution/AWX-CD-001A.8.1-Evidence-Lineage-Correction-Implementation-R01.md).
+- [Evidence lineage correction](../AWX-Client-Distribution/Archive/Remediation/AWX-CD-001A.8.1-Evidence-Lineage-Correction-Implementation-R01.md).
 
 All prior engineering decisions, pinned archives, prior approval records and observed verification results remain in their original immutable source. AWX-CD-001B native qualification and AWX-CD-002 distribution qualification remain separate; no claim of native qualification or new approval is made by this documentation change.
 
@@ -20,7 +20,7 @@ Verbatim excerpts of the original guide, including superseded guidance and engin
 ### Original lines 3–11
 
 ````markdown
-> **AWX-CD-001A.8.1 — Corrected development source (native qualification pending):** [Evidence lineage correction R01](../AWX-Client-Distribution/AWX-CD-001A.8.1-Evidence-Lineage-Correction-Implementation-R01.md) resolves CD-A8-F01 using AWX-003V R08's exact 32 unique PASS IDs. Current sequence: AWX-002.4/.5 R02, AWX-002.6–12 R11, AWX-003 R09, AWX-003V R08, AWX-004 R05, AWX-005 R04, AWX-006 R06, AWX-007 R06, AWX-008 R08, AWX-009 R06, AWX-010 R01 and AWX-011/012 R02 (recovery R02 runbook / utility R01). Do not mix earlier evidence revisions. Offline source reconciliation passed; native Windows PowerShell and isolated installation/recovery qualification remain pending under separately authorized AWX-CD-001B. Never execute this candidate on existing reference or PKI VMs.
+> **AWX-CD-001A.8.1 — Corrected development source (native qualification pending):** [Evidence lineage correction R01](../AWX-Client-Distribution/Archive/Remediation/AWX-CD-001A.8.1-Evidence-Lineage-Correction-Implementation-R01.md) resolves CD-A8-F01 using AWX-003V R08's exact 32 unique PASS IDs. Current sequence: AWX-002.4/.5 R02, AWX-002.6–12 R11, AWX-003 R09, AWX-003V R08, AWX-004 R05, AWX-005 R04, AWX-006 R06, AWX-007 R06, AWX-008 R08, AWX-009 R06, AWX-010 R01 and AWX-011/012 R02 (recovery R02 runbook / utility R01). Do not mix earlier evidence revisions. Offline source reconciliation passed; native Windows PowerShell and isolated installation/recovery qualification remain pending under separately authorized AWX-CD-001B. Never execute this candidate on existing reference or PKI VMs.
 >
 > Historical reference PASS evidence remains unchanged: use the [A.3 archived guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/3a02314eb5d18762c95ff6a12d9100ade8f1381f/documentation/installation/AWX-Host-Preparation-Guide.md) for A.3 partial installations, the [A.2 archived guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/a303ba5a9c0c319ad8f9abe7db7da3c2d6fb8094/documentation/installation/AWX-Host-Preparation-Guide.md) for A.2 partial installations or [earlier reference guide](https://github.com/jshealysh/secureheadway-infrastructure/blob/62ef54b0ef8d6b52b84046eea18192e274182fbe/documentation/installation/AWX-Host-Preparation-Guide.md) for their original compatible evidence. Never mix revision sets; do not run fresh-install procedures on the reference AWX or PKI VMs.
 
@@ -28,13 +28,13 @@ This supporting guide is optional for administrators with an existing, verified 
 
 Existing, applicable verification results may be reused. References below to completing host checks can be satisfied by current, applicable results; repeat checks when relevant host conditions change or results are uncertain. Required prerequisites, unresolved blocking hardware findings and installation safety checks must still be addressed. Configuration-changing actions require separate authorization.
 
-All administrators must determine the virtual machine configuration values needed for AWX-002 and AWX-003. See [Section 3 of the AWX Installation Runbook](AWX-Installation-Runbook.md#3-prepare-the-hyper-v-host-awx-001) and [AWX-001.8](AWX-Host-Preparation-Guide.md#awx-0018--final-host-preparation-and-configuration-planning) for planning assistance.
+All administrators must determine the virtual machine configuration values needed for AWX-002 and AWX-003. See [Section 3 of the AWX Installation Runbook](../installation/AWX-Installation-Runbook.md#3-prepare-the-hyper-v-host-awx-001) and [AWX-001.8](../installation/AWX-Host-Preparation-Guide.md#awx-0018--final-host-preparation-and-configuration-planning) for planning assistance.
 ````
 
 ### Original line 17
 
 ````markdown
-Review the [proposed resource allocation](AWX-Installation-Runbook.md#required-installation-inputs) against actual concurrent workloads using AWX-001.3. Verify sufficient CPU, memory, disk capacity and network availability; approve unique identity and storage placement before provisioning. Existing-host planning accepted conditionally; final configuration values remain pending. Optional investigation is in [Optional Hardware Troubleshooting](#optional-hardware-troubleshooting).
+Review the [proposed resource allocation](../installation/AWX-Installation-Runbook.md#required-installation-inputs) against actual concurrent workloads using AWX-001.3. Verify sufficient CPU, memory, disk capacity and network availability; approve unique identity and storage placement before provisioning. Existing-host planning accepted conditionally; final configuration values remain pending. Optional investigation is in [Optional Hardware Troubleshooting](#optional-hardware-troubleshooting).
 ````
 
 ### Original line 25

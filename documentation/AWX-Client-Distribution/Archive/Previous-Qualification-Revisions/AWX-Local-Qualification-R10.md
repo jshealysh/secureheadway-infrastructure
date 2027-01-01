@@ -1,0 +1,7 @@
+# AWX local installation qualification — R10
+
+CLIENT-017.12 conditional Git acquisition/setup integration, launcher R07 and Git installer R01. Existing Git readiness R03 and the 38 remaining previously active components unchanged. Release R10 and inventory R07 include the two new activity closures. See [implementation record](../../Requirements-and-Design/CLIENT-017.12-Conditional-Git-Acquisition-and-Installation-R01.md).
+
+Update the trusted local checkout using `git pull --rebase`; follow the [Ubuntu preparation guide](../../../installation/AWX-Ubuntu-Installation-Preparation-Guide.md). Run AWX-002.2.2 and AWX-002.2.3.2; on READY skip the Git installer. Only when absent or upgrade required, invoke AWX-002.2.3.4-5 (download/authenticate), followed by the explicitly authorized AWX-002.2.4 (native interactive setup). Open a fresh elevated PowerShell console and repeat Git readiness. Never manually supply installer folders, file paths or session variables. The protected cache and receipts are account-scoped and retained for review.
+
+Current discovery R09 and conditional installer R10 still need native Windows parsing and actual execution qualification. Prior source authentication/diagnostic PASS and no-execution inspection evidence remain historical. No actual download/installer validation or setup performed; no signed customer package or isolated end-to-end installation/recovery qualification performed. No reference/PKI VM changes.

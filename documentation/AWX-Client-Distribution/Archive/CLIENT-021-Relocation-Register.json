@@ -1,0 +1,636 @@
+{
+  "Requirement": "CLIENT-021",
+  "OriginalCommit": "cb6d5d759fbf00bd44378cd7cdb093ad761fd18e",
+  "Records": [
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-001.1.1-XML-Publication-Verification-R01.md",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Engineering-Verification/AWX-001.1.1-XML-Publication-Verification-R01.md",
+      "OriginalGitBlob": "cfd275b48981b6f6721317e2a0508a599feee5cc",
+      "RelocatedGitBlob": "28d28d35393c3fb7e665475f565444f2abf94bd7",
+      "Disposition": "Markdown link reconciliation only"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-001.1.1-XML-Remediation-R01.md",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Remediation/AWX-001.1.1-XML-Remediation-R01.md",
+      "OriginalGitBlob": "36e5725f698ac64cb05ff7c298165e7769a79232",
+      "RelocatedGitBlob": "3e162a992d09ae0884063b2aac8b67d1f3c4a704",
+      "Disposition": "Markdown link reconciliation only"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-002-Customer-Guide-Simplification-R01.md",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Remediation/AWX-002-Customer-Guide-Simplification-R01.md",
+      "OriginalGitBlob": "f0bac543034526d1a1fc5875916fff085b9fd55d",
+      "RelocatedGitBlob": "f0bac543034526d1a1fc5875916fff085b9fd55d",
+      "Disposition": "byte-identical move"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-002-Customer-Guide-Simplification-Verification-R01.md",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Engineering-Verification/AWX-002-Customer-Guide-Simplification-Verification-R01.md",
+      "OriginalGitBlob": "23068429d36236ef19126c3284e1b8637ddf5983",
+      "RelocatedGitBlob": "23068429d36236ef19126c3284e1b8637ddf5983",
+      "Disposition": "byte-identical move"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-002.2.2-Engineering-Source-Inspection-R01.md",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Remediation/AWX-002.2.2-Engineering-Source-Inspection-R01.md",
+      "OriginalGitBlob": "9e6dc796f466938556a37a4d7c5105eaa5698730",
+      "RelocatedGitBlob": "9e6dc796f466938556a37a4d7c5105eaa5698730",
+      "Disposition": "byte-identical move"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-002.2.2-Source-Inspection-Publication-Verification-R01.md",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Engineering-Verification/AWX-002.2.2-Source-Inspection-Publication-Verification-R01.md",
+      "OriginalGitBlob": "5611640915a9ba08270f0026fa8e1a9d27484b14",
+      "RelocatedGitBlob": "8afd73ee31b600a81953611ce26be3d8a5028054",
+      "Disposition": "Markdown link reconciliation only"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-Automated-Integrity-Implementation-R01.md",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Remediation/AWX-Automated-Integrity-Implementation-R01.md",
+      "OriginalGitBlob": "a2c18661e3bb3d5e89f10f613807221730f96e0e",
+      "RelocatedGitBlob": "10943d4ef128935159568fb0d7268334037a2981",
+      "Disposition": "Markdown link reconciliation only"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-Automated-Integrity-Publication-Verification-R01.md",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Engineering-Verification/AWX-Automated-Integrity-Publication-Verification-R01.md",
+      "OriginalGitBlob": "1a55b1185d5123598b618915a37817a73b560262",
+      "RelocatedGitBlob": "c2daeb156a4ce9d62c787720f4aaa970b5d12612",
+      "Disposition": "Markdown link reconciliation only"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-Automatic-Source-Authentication-Implementation-R01.md",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Remediation/AWX-Automatic-Source-Authentication-Implementation-R01.md",
+      "OriginalGitBlob": "80a49da34e145c2c2946a06809348a5b27acc15b",
+      "RelocatedGitBlob": "e272a8782364c1566fa9ff87d4aee20363dd9496",
+      "Disposition": "Markdown link reconciliation only"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-Automatic-Source-Authentication-Publication-Verification-R01.md",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Engineering-Verification/AWX-Automatic-Source-Authentication-Publication-Verification-R01.md",
+      "OriginalGitBlob": "5dc18766b3b70cb97a8e3e4c071573db5bea9a6c",
+      "RelocatedGitBlob": "74efc5ee341d4da6d20246194c0b5739422385e4",
+      "Disposition": "Markdown link reconciliation only"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-CD-001A.2-Configuration-and-Capacity-Remediation-Implementation-R01.md",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Remediation/AWX-CD-001A.2-Configuration-and-Capacity-Remediation-Implementation-R01.md",
+      "OriginalGitBlob": "6a0e1ee3283aad822d3a724eb1d16c2c24eac74a",
+      "RelocatedGitBlob": "2fddb4a03bc61328887cc73e78e53b66bb873fdc",
+      "Disposition": "Markdown link reconciliation only"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-CD-001A.3-New-Host-Preparation-Remediation-Implementation-R01.md",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Remediation/AWX-CD-001A.3-New-Host-Preparation-Remediation-Implementation-R01.md",
+      "OriginalGitBlob": "8afc5d70e622322823bef63280c19c5eff8f8623",
+      "RelocatedGitBlob": "948cd6422da39f25f093debc503a6d548ab37adf",
+      "Disposition": "Markdown link reconciliation only"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-CD-001A.4-Pinned-External-Dependency-Remediation-Implementation-R01.md",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Remediation/AWX-CD-001A.4-Pinned-External-Dependency-Remediation-Implementation-R01.md",
+      "OriginalGitBlob": "8dee8c29d9805d5c71a8cece0ae6d97faa4af00d",
+      "RelocatedGitBlob": "c1ab240f7bf2898d86da780f5e4bd86de95a8ca5",
+      "Disposition": "Markdown link reconciliation only"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-CD-001A.5-AWX-Smoke-Job-Remediation-Implementation-R01.md",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Remediation/AWX-CD-001A.5-AWX-Smoke-Job-Remediation-Implementation-R01.md",
+      "OriginalGitBlob": "0fef773f92ce0ee4f63ab694730dfcc86474ae4f",
+      "RelocatedGitBlob": "56bfb55101246929b7ad4c0e18cb879d94d12a72",
+      "Disposition": "Markdown link reconciliation only"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-CD-001A.6-Executable-Recovery-Integration-R01.md",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Remediation/AWX-CD-001A.6-Executable-Recovery-Integration-R01.md",
+      "OriginalGitBlob": "dbebc106ba9ade7cefd67084800e72b38572af0f",
+      "RelocatedGitBlob": "000b36516c2820602cfb5ed3260c1896de3389c6",
+      "Disposition": "Markdown link reconciliation only"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-CD-001A.6-Independent-Recovery-Remediation-Approval-R01.md",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Remediation/AWX-CD-001A.6-Independent-Recovery-Remediation-Approval-R01.md",
+      "OriginalGitBlob": "2e5bf1dbd49051779c0c15a4cd5012ec7c1b0809",
+      "RelocatedGitBlob": "2d9a873cd471028b5716f3a05a8e18de4b230233",
+      "Disposition": "Markdown link reconciliation only"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-CD-001A.7-Final-Verification-Remediation-Implementation-R01.md",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Remediation/AWX-CD-001A.7-Final-Verification-Remediation-Implementation-R01.md",
+      "OriginalGitBlob": "6d633fbb355c7e4d03965d96b344ade7038c0681",
+      "RelocatedGitBlob": "3af96b9f264c767b63634c05f01742da79b2b2a6",
+      "Disposition": "Markdown link reconciliation only"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-CD-001A.8-Remediation-Reconciliation-R01.md",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Remediation/AWX-CD-001A.8-Remediation-Reconciliation-R01.md",
+      "OriginalGitBlob": "58b4e16fb90dc6cdf6e8cfeb8633f0bd80b41556",
+      "RelocatedGitBlob": "99055352328283733a66e35df9214516956104d9",
+      "Disposition": "Markdown link reconciliation only"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-CD-001A.8.1-Evidence-Lineage-Correction-Implementation-R01.md",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Remediation/AWX-CD-001A.8.1-Evidence-Lineage-Correction-Implementation-R01.md",
+      "OriginalGitBlob": "4efa78b8c03545ed7cca3a93cd9478be669b2963",
+      "RelocatedGitBlob": "4efa78b8c03545ed7cca3a93cd9478be669b2963",
+      "Disposition": "byte-identical move"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-CD-001A.9-Local-Component-Resolution-Implementation-R01.md",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Remediation/AWX-CD-001A.9-Local-Component-Resolution-Implementation-R01.md",
+      "OriginalGitBlob": "bd71c5aab36767e358110deec5968f16c51374b6",
+      "RelocatedGitBlob": "d62e1e2619fe323fd4a153212f0d788aead8ce4d",
+      "Disposition": "Markdown link reconciliation only"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-CD-001A.9-Local-Component-Resolution-Review-R01.md",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Remediation/AWX-CD-001A.9-Local-Component-Resolution-Review-R01.md",
+      "OriginalGitBlob": "c7bc2c76ab1dfc13339987e3237c5a74b3d210d3",
+      "RelocatedGitBlob": "27719402584f78c91ba80d3adc30f2d88531bd14",
+      "Disposition": "Markdown link reconciliation only"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-CD-001B-Native-Installation-Qualification-Results-R01.md",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Qualification/AWX-CD-001B-Native-Installation-Qualification-Results-R01.md",
+      "OriginalGitBlob": "7e1303cfd4c6ac5ea5c5cf8cfb57636e1d5203eb",
+      "RelocatedGitBlob": "7e1303cfd4c6ac5ea5c5cf8cfb57636e1d5203eb",
+      "Disposition": "byte-identical move"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-CD-002-Client-Qualification-Bundle-R01.md",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Qualification/AWX-CD-002-Client-Qualification-Bundle-R01.md",
+      "OriginalGitBlob": "e0dc09658632069bc22c87ed463bc42e4514dfd2",
+      "RelocatedGitBlob": "30f1659980ea2c2d19fc276d1def8000a51971c1",
+      "Disposition": "Markdown link reconciliation only"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-CD-002.1-Client-Package-Signing-and-Authentication-R01.md",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Requirements-and-Design/AWX-CD-002.1-Client-Package-Signing-and-Authentication-R01.md",
+      "OriginalGitBlob": "c443e5eeb59eee8c936544f3ec136531738f80ca",
+      "RelocatedGitBlob": "c4dceff823510ce9668903b271ed39efd4b74bd0",
+      "Disposition": "Markdown link reconciliation only"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-Direct-Repository-Implementation-R01.md",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Remediation/AWX-Direct-Repository-Implementation-R01.md",
+      "OriginalGitBlob": "258bba8ec55ca8025a90b632f5b953d409cde397",
+      "RelocatedGitBlob": "361c14e18f77228e1913e131553af7ef141f6ffd",
+      "Disposition": "Markdown link reconciliation only"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-Direct-Repository-Publication-Verification-R01.md",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Engineering-Verification/AWX-Direct-Repository-Publication-Verification-R01.md",
+      "OriginalGitBlob": "373ac7878b31cd45538e3ee68b759618ab4e1c9c",
+      "RelocatedGitBlob": "bd97cb94e4c1541676689a038ef31b2493987a86",
+      "Disposition": "Markdown link reconciliation only"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-Existing-Implementation-Inventory-and-Dependency-Assessment-R01.md",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Implementation-Assessment/AWX-Existing-Implementation-Inventory-and-Dependency-Assessment-R01.md",
+      "OriginalGitBlob": "8a1f44108c9cea7885ad93801017daf2dd4f3398",
+      "RelocatedGitBlob": "8a1f44108c9cea7885ad93801017daf2dd4f3398",
+      "Disposition": "byte-identical move"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-Existing-Implementation-Remediation-Plan-R02.md",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Implementation-Assessment/AWX-Existing-Implementation-Remediation-Plan-R02.md",
+      "OriginalGitBlob": "a38b97e3aac9c0072b445ac62e9679a5bb993589",
+      "RelocatedGitBlob": "a5c8c9927915bf2be29b77d73d26a8f92be43723",
+      "Disposition": "Markdown link reconciliation only"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-Local-Component-Inventory-R01.json",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Component-Inventories/AWX-Local-Component-Inventory-R01.json",
+      "OriginalGitBlob": "f0b3db3b8621de043ed48f6e3ac53538ce4f0340",
+      "RelocatedGitBlob": "f0b3db3b8621de043ed48f6e3ac53538ce4f0340",
+      "Disposition": "byte-identical move"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-Local-Component-Inventory-R02.json",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Component-Inventories/AWX-Local-Component-Inventory-R02.json",
+      "OriginalGitBlob": "7f868d48c4accff6c80c3f1eea21d0f4f6917b93",
+      "RelocatedGitBlob": "7f868d48c4accff6c80c3f1eea21d0f4f6917b93",
+      "Disposition": "byte-identical move"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-Local-Component-Inventory-R03.json",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Component-Inventories/AWX-Local-Component-Inventory-R03.json",
+      "OriginalGitBlob": "d8492b4a4e444a284d96bf9310d28d8e75ca58e9",
+      "RelocatedGitBlob": "d8492b4a4e444a284d96bf9310d28d8e75ca58e9",
+      "Disposition": "byte-identical move"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-Local-Component-Inventory-R04.json",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Component-Inventories/AWX-Local-Component-Inventory-R04.json",
+      "OriginalGitBlob": "467a8f60410af02bce3666cf004a920f88b5c998",
+      "RelocatedGitBlob": "467a8f60410af02bce3666cf004a920f88b5c998",
+      "Disposition": "byte-identical move"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-Local-Component-Inventory-R05.json",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Component-Inventories/AWX-Local-Component-Inventory-R05.json",
+      "OriginalGitBlob": "36ef590d74564c36b5f79ff16dc4b3717e4b46e7",
+      "RelocatedGitBlob": "36ef590d74564c36b5f79ff16dc4b3717e4b46e7",
+      "Disposition": "byte-identical move"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-Local-Component-Inventory-R06.json",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Component-Inventories/AWX-Local-Component-Inventory-R06.json",
+      "OriginalGitBlob": "8c098caa0efd27167bc1d285d944973142d0add2",
+      "RelocatedGitBlob": "8c098caa0efd27167bc1d285d944973142d0add2",
+      "Disposition": "byte-identical move"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-Local-Component-Inventory-R07.json",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Component-Inventories/AWX-Local-Component-Inventory-R07.json",
+      "OriginalGitBlob": "d5dcca79ca7a49c7cde3a69444957e661b8e00f0",
+      "RelocatedGitBlob": "d5dcca79ca7a49c7cde3a69444957e661b8e00f0",
+      "Disposition": "byte-identical move"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-Local-Component-Inventory-R08.json",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Component-Inventories/AWX-Local-Component-Inventory-R08.json",
+      "OriginalGitBlob": "d5d000fe29dcc86514b4c4a8f6cebe4001dbbe3a",
+      "RelocatedGitBlob": "d5d000fe29dcc86514b4c4a8f6cebe4001dbbe3a",
+      "Disposition": "byte-identical move"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-Local-Component-Inventory-R09.json",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Component-Inventories/AWX-Local-Component-Inventory-R09.json",
+      "OriginalGitBlob": "8bbf9b2f70590af26d5b756ca8d1df336b4488ce",
+      "RelocatedGitBlob": "8bbf9b2f70590af26d5b756ca8d1df336b4488ce",
+      "Disposition": "byte-identical move"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-Local-Component-Inventory-R10.json",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Component-Inventories/AWX-Local-Component-Inventory-R10.json",
+      "OriginalGitBlob": "d9cc2efa0574494377ccb7b8e3b553193f6aab6a",
+      "RelocatedGitBlob": "d9cc2efa0574494377ccb7b8e3b553193f6aab6a",
+      "Disposition": "byte-identical move"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-Local-Component-Inventory-R11.json",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Component-Inventories/AWX-Local-Component-Inventory-R11.json",
+      "OriginalGitBlob": "2e47362214f97cbc10d459d5ea264d089d0a93e9",
+      "RelocatedGitBlob": "2e47362214f97cbc10d459d5ea264d089d0a93e9",
+      "Disposition": "byte-identical move"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-Local-Component-Inventory-R12.json",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Component-Inventories/AWX-Local-Component-Inventory-R12.json",
+      "OriginalGitBlob": "a19fec653860d821c91efb65aadcaad101ea4e26",
+      "RelocatedGitBlob": "a19fec653860d821c91efb65aadcaad101ea4e26",
+      "Disposition": "byte-identical move"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-Local-Component-Inventory-R13.json",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Component-Inventories/AWX-Local-Component-Inventory-R13.json",
+      "OriginalGitBlob": "7af78a8b3f2045e97d02d26b5e4c47fbc436ab04",
+      "RelocatedGitBlob": "7af78a8b3f2045e97d02d26b5e4c47fbc436ab04",
+      "Disposition": "byte-identical move"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-Local-Qualification-Manifest-R01.json",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Previous-Qualification-Revisions/AWX-Local-Qualification-Manifest-R01.json",
+      "OriginalGitBlob": "9eed6ad5903731ed29a57eb854aef0ab235d28f9",
+      "RelocatedGitBlob": "9eed6ad5903731ed29a57eb854aef0ab235d28f9",
+      "Disposition": "byte-identical move"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-Local-Qualification-R01.md",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Previous-Qualification-Revisions/AWX-Local-Qualification-R01.md",
+      "OriginalGitBlob": "b8abc0a1bcda3a0854f6f5a8d872fdd198d9fcaa",
+      "RelocatedGitBlob": "94a4ec553fc8f665451b3f8f2fdb5f411f9532c5",
+      "Disposition": "Markdown link reconciliation only"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-Local-Qualification-R02.md",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Previous-Qualification-Revisions/AWX-Local-Qualification-R02.md",
+      "OriginalGitBlob": "44b0320ba9bb0e4646daf9937f54ae0bbeb6e5f1",
+      "RelocatedGitBlob": "8b45337d8d639b3f17619fab9c7694034fbcd605",
+      "Disposition": "Markdown link reconciliation only"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-Local-Qualification-R03.md",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Previous-Qualification-Revisions/AWX-Local-Qualification-R03.md",
+      "OriginalGitBlob": "7178f5604de8693f5ec55bd340e388eecac547f6",
+      "RelocatedGitBlob": "cd54641951a064d94a12565963d0eef805e8995f",
+      "Disposition": "Markdown link reconciliation only"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-Local-Qualification-R04.md",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Previous-Qualification-Revisions/AWX-Local-Qualification-R04.md",
+      "OriginalGitBlob": "cbeb22bd6654c55bdfd309f38e3877de31a6fa88",
+      "RelocatedGitBlob": "2988fb35ad3300380a48aa097675beef80d1359a",
+      "Disposition": "Markdown link reconciliation only"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-Local-Qualification-R05.md",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Previous-Qualification-Revisions/AWX-Local-Qualification-R05.md",
+      "OriginalGitBlob": "b5d05e672b10923dd1c05961e746d04c730fed71",
+      "RelocatedGitBlob": "00642b9faeb5a281ce98101d003c1381e1531398",
+      "Disposition": "Markdown link reconciliation only"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-Local-Qualification-R06.md",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Previous-Qualification-Revisions/AWX-Local-Qualification-R06.md",
+      "OriginalGitBlob": "1272b9585c5c2830a66018ff724b2637c0efba35",
+      "RelocatedGitBlob": "6d8fbf12c38d5fcf6e0edd8f847bac5f0e0a072d",
+      "Disposition": "Markdown link reconciliation only"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-Local-Qualification-R07.md",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Previous-Qualification-Revisions/AWX-Local-Qualification-R07.md",
+      "OriginalGitBlob": "f72b5ed491dcbee027bbd93c0144729c0f6f83c1",
+      "RelocatedGitBlob": "119fa441b84481b230cb9eb2699f3135aef13851",
+      "Disposition": "Markdown link reconciliation only"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-Local-Qualification-R08.md",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Previous-Qualification-Revisions/AWX-Local-Qualification-R08.md",
+      "OriginalGitBlob": "7e90fece80582014dc4cbbedb6f77d4c7f6a0a9c",
+      "RelocatedGitBlob": "60aecd8642804b28b70f7f21acab3511dafc53db",
+      "Disposition": "Markdown link reconciliation only"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-Local-Qualification-R09.md",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Previous-Qualification-Revisions/AWX-Local-Qualification-R09.md",
+      "OriginalGitBlob": "c393c5a6cbbc8f036270c0ce71a88c2c81bcec00",
+      "RelocatedGitBlob": "45281f56a3214d775eab0986639d3781decf2310",
+      "Disposition": "Markdown link reconciliation only"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-Local-Qualification-R10.md",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Previous-Qualification-Revisions/AWX-Local-Qualification-R10.md",
+      "OriginalGitBlob": "ea9c517a8caffa0c1e11f7f7086ea44724bb4f87",
+      "RelocatedGitBlob": "609b975dcd684f23c14e8143f1c953f03750cd10",
+      "Disposition": "Markdown link reconciliation only"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-Local-Qualification-R11.md",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Previous-Qualification-Revisions/AWX-Local-Qualification-R11.md",
+      "OriginalGitBlob": "f0b698da85c91683dd69b72a9c0dd67e24bd32d8",
+      "RelocatedGitBlob": "277166b72e6b9395a8731b0c5645e0e2a169b14d",
+      "Disposition": "Markdown link reconciliation only"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-Local-Qualification-R12.md",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Previous-Qualification-Revisions/AWX-Local-Qualification-R12.md",
+      "OriginalGitBlob": "e132c656d66eafd08b3765e6b85baba5c91993cd",
+      "RelocatedGitBlob": "9e6039dec6da64d5a5783a884512382401c1f5cc",
+      "Disposition": "Markdown link reconciliation only"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-Local-Qualification-R13.md",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Previous-Qualification-Revisions/AWX-Local-Qualification-R13.md",
+      "OriginalGitBlob": "196d18e36fd96871d87b12df8738d4e85137617e",
+      "RelocatedGitBlob": "7a8c47c6e303121a8dc55e4988a222c42f49b665",
+      "Disposition": "Markdown link reconciliation only"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-Local-Qualification-R14.md",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Previous-Qualification-Revisions/AWX-Local-Qualification-R14.md",
+      "OriginalGitBlob": "ad6c2d02d1c5d9699c7064d755b18c77cbca9d78",
+      "RelocatedGitBlob": "90f8f918b72fe304827080d88bbcb4716b147686",
+      "Disposition": "Markdown link reconciliation only"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-Local-Qualification-R16.md",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Previous-Qualification-Revisions/AWX-Local-Qualification-R16.md",
+      "OriginalGitBlob": "f31190ed3b502665388c4ebda602febdd84e5691",
+      "RelocatedGitBlob": "f31190ed3b502665388c4ebda602febdd84e5691",
+      "Disposition": "byte-identical move"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-Local-Qualification-R17.md",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Previous-Qualification-Revisions/AWX-Local-Qualification-R17.md",
+      "OriginalGitBlob": "78b7ad98d972406ce908b4f5fbd14bc852948f2b",
+      "RelocatedGitBlob": "d81b31f8d1dc0e9c4325be6b621f6525f4adc39e",
+      "Disposition": "Markdown link reconciliation only"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-Local-Qualification-R18.md",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Previous-Qualification-Revisions/AWX-Local-Qualification-R18.md",
+      "OriginalGitBlob": "a199a562c236517e57fad38725e338ceba2cccad",
+      "RelocatedGitBlob": "811b47afd3273e82e7db1980d1deca02d392284e",
+      "Disposition": "Markdown link reconciliation only"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-Local-Qualification-R19.md",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Previous-Qualification-Revisions/AWX-Local-Qualification-R19.md",
+      "OriginalGitBlob": "0f01cd6b493c9b6d19d46edeca828666ee4bc4e9",
+      "RelocatedGitBlob": "0f01cd6b493c9b6d19d46edeca828666ee4bc4e9",
+      "Disposition": "byte-identical move"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-Local-Smoke-Publication-Verification-R01.md",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Engineering-Verification/AWX-Local-Smoke-Publication-Verification-R01.md",
+      "OriginalGitBlob": "9cdf375821e62c9ac3bbaa7d2315d034b1310446",
+      "RelocatedGitBlob": "9215eadecd8b5110b69994e4f9cab33df23ed274",
+      "Disposition": "Markdown link reconciliation only"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-Local-Smoke-Remediation-Implementation-R01.md",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Remediation/AWX-Local-Smoke-Remediation-Implementation-R01.md",
+      "OriginalGitBlob": "57a65f9bdb0f81acfee303d56ad6f35bd3de3fae",
+      "RelocatedGitBlob": "685833a7458cbcfc5611c4bec9dae3a62283bfb9",
+      "Disposition": "Markdown link reconciliation only"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-Session-Initialization-Publication-Verification-R01.md",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Engineering-Verification/AWX-Session-Initialization-Publication-Verification-R01.md",
+      "OriginalGitBlob": "486727124457cce6c0b54179ed2d30279f4af765",
+      "RelocatedGitBlob": "9db162c4aee4abb6420388a7126bb2ea3dfd2ce6",
+      "Disposition": "Markdown link reconciliation only"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/AWX-Ubuntu-Installation-Preparation-Guide-Engineering-Archive-R07.md",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Remediation/AWX-Ubuntu-Installation-Preparation-Guide-Engineering-Archive-R07.md",
+      "OriginalGitBlob": "87cdcdcdf027bd70ce16c8f19be665c858836b0b",
+      "RelocatedGitBlob": "613ece624e73651275d6b298fd6d7f454624702a",
+      "Disposition": "Markdown link reconciliation only"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/CLIENT-017.12-Automatic-External-Software-Resolution-R01.md",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Requirements-and-Design/CLIENT-017.12-Automatic-External-Software-Resolution-R01.md",
+      "OriginalGitBlob": "fd0d0e512e33051943281ce722d989cf9b9abc27",
+      "RelocatedGitBlob": "fd0d0e512e33051943281ce722d989cf9b9abc27",
+      "Disposition": "byte-identical move"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/CLIENT-017.12-Conditional-Git-Acquisition-and-Installation-R01.md",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Requirements-and-Design/CLIENT-017.12-Conditional-Git-Acquisition-and-Installation-R01.md",
+      "OriginalGitBlob": "498a2733b66b4a194b0a476e049ec9a0c566766f",
+      "RelocatedGitBlob": "498a2733b66b4a194b0a476e049ec9a0c566766f",
+      "Disposition": "byte-identical move"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/CLIENT-017.12-Conditional-Git-Publication-Verification-R01.md",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Engineering-Verification/CLIENT-017.12-Conditional-Git-Publication-Verification-R01.md",
+      "OriginalGitBlob": "ace1c29d2fc1e7bdd61e74d653c7c02feef57de8",
+      "RelocatedGitBlob": "ace1c29d2fc1e7bdd61e74d653c7c02feef57de8",
+      "Disposition": "byte-identical move"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/CLIENT-017.12-Publication-Verification-R01.md",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Engineering-Verification/CLIENT-017.12-Publication-Verification-R01.md",
+      "OriginalGitBlob": "999033f6a177f00653ea53f265cfca0a7b528482",
+      "RelocatedGitBlob": "999033f6a177f00653ea53f265cfca0a7b528482",
+      "Disposition": "byte-identical move"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/CLIENT-017.13-Dynamic-Installation-Menu-R01.md",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Requirements-and-Design/CLIENT-017.13-Dynamic-Installation-Menu-R01.md",
+      "OriginalGitBlob": "7e8da2a92790edb1ed75fbd762e4b4c516904eca",
+      "RelocatedGitBlob": "7e8da2a92790edb1ed75fbd762e4b4c516904eca",
+      "Disposition": "byte-identical move"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/CLIENT-017.13-Dynamic-Menu-Independent-Verification-R01.md",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Engineering-Verification/CLIENT-017.13-Dynamic-Menu-Independent-Verification-R01.md",
+      "OriginalGitBlob": "58b5105e77dc9f38f0dc6be0daf1a6f3a99bd5d7",
+      "RelocatedGitBlob": "58b5105e77dc9f38f0dc6be0daf1a6f3a99bd5d7",
+      "Disposition": "byte-identical move"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/CLIENT-017.13-Explicit-Installation-Identity-Selection-R01.md",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Requirements-and-Design/CLIENT-017.13-Explicit-Installation-Identity-Selection-R01.md",
+      "OriginalGitBlob": "ea3c9e073058a6b42918630f5dbb29fe77747ded",
+      "RelocatedGitBlob": "ea3c9e073058a6b42918630f5dbb29fe77747ded",
+      "Disposition": "byte-identical move"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/CLIENT-017.13-Independent-Verification-R01.md",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Engineering-Verification/CLIENT-017.13-Independent-Verification-R01.md",
+      "OriginalGitBlob": "0d8825d083ce4aedd2e5cf94e3757ea90e185268",
+      "RelocatedGitBlob": "0d8825d083ce4aedd2e5cf94e3757ea90e185268",
+      "Disposition": "byte-identical move"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/CLIENT-018-Automated-Installation-Verification-Evidence-R01.md",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Requirements-and-Design/CLIENT-018-Automated-Installation-Verification-Evidence-R01.md",
+      "OriginalGitBlob": "87cf29a5ededeb09769e74542fd75f19054feeec",
+      "RelocatedGitBlob": "87cf29a5ededeb09769e74542fd75f19054feeec",
+      "Disposition": "byte-identical move"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/Stage-AWXLocalQualification-R01.ps1",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Previous-Qualification-Revisions/Stage-AWXLocalQualification-R01.ps1",
+      "OriginalGitBlob": "008785d2d653367c38edc91e3aabc41b71b9bd0f",
+      "RelocatedGitBlob": "008785d2d653367c38edc91e3aabc41b71b9bd0f",
+      "Disposition": "byte-identical move"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/tests/AWX-001.1.1-XML-Native.Tests.ps1",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Qualification/Engineering-Verification/AWX-001.1.1-XML-Native.Tests.ps1",
+      "OriginalGitBlob": "aba5d9e97dad02148ffaa1a4e0d1ffc6331fe732",
+      "RelocatedGitBlob": "aba5d9e97dad02148ffaa1a4e0d1ffc6331fe732",
+      "Disposition": "byte-identical move"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/tests/AWX-001.1.1-XML-Offline.py",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Engineering-Verification/tests/AWX-001.1.1-XML-Offline.py",
+      "OriginalGitBlob": "499e7db5b4b0e2fd384d39548499a99eb9fd11f8",
+      "RelocatedGitBlob": "499e7db5b4b0e2fd384d39548499a99eb9fd11f8",
+      "Disposition": "byte-identical move"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/tests/AWX-010-Functional-Native.Tests.ps1",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Qualification/Engineering-Verification/AWX-010-Functional-Native.Tests.ps1",
+      "OriginalGitBlob": "27174ba19edc4a8dc4ce7fb2ce2a7b540b413fb6",
+      "RelocatedGitBlob": "93ba08c511d44334dd85dace8048700b086ed91d",
+      "Disposition": "engineering fixture path adjustment only"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/tests/AWX-010-ImageResolution-Native.Tests.ps1",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Engineering-Verification/tests/AWX-010-ImageResolution-Native.Tests.ps1",
+      "OriginalGitBlob": "22eae8612c22cb1d26aba42ad89261dfbfec8040",
+      "RelocatedGitBlob": "22eae8612c22cb1d26aba42ad89261dfbfec8040",
+      "Disposition": "byte-identical move"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/tests/AWX-010-ImageResolution-Offline.py",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Qualification/Engineering-Verification/AWX-010-ImageResolution-Offline.py",
+      "OriginalGitBlob": "e72dba634df0fc1fd9bccf0d2b575dbddc698b0b",
+      "RelocatedGitBlob": "7f544a3807de91ee86548364007726e10c8026ed",
+      "Disposition": "engineering fixture path adjustment only"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/tests/AWX-010-PodIdentity-Native.Tests.ps1",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Engineering-Verification/tests/AWX-010-PodIdentity-Native.Tests.ps1",
+      "OriginalGitBlob": "a5ad010f4c68556c6f06bfd5eef9c6f874c205ba",
+      "RelocatedGitBlob": "a5ad010f4c68556c6f06bfd5eef9c6f874c205ba",
+      "Disposition": "byte-identical move"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/tests/AWX-010-PodIdentity-Offline.py",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Engineering-Verification/tests/AWX-010-PodIdentity-Offline.py",
+      "OriginalGitBlob": "86f5d5992848d115540e30bc03a16be29a340c4a",
+      "RelocatedGitBlob": "86f5d5992848d115540e30bc03a16be29a340c4a",
+      "Disposition": "byte-identical move"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/tests/AWX-AutomatedIntegrity-Offline.py",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Engineering-Verification/tests/AWX-AutomatedIntegrity-Offline.py",
+      "OriginalGitBlob": "a565ff1204170c1e6ad5e58edcacf0ca481570cf",
+      "RelocatedGitBlob": "a565ff1204170c1e6ad5e58edcacf0ca481570cf",
+      "Disposition": "byte-identical move"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/tests/AWX-AutomaticSourceAuth-Native.Tests.ps1",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Engineering-Verification/tests/AWX-AutomaticSourceAuth-Native.Tests.ps1",
+      "OriginalGitBlob": "9c1b3e05b7d6f872ad140e80602388eed36526ff",
+      "RelocatedGitBlob": "9c1b3e05b7d6f872ad140e80602388eed36526ff",
+      "Disposition": "byte-identical move"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/tests/AWX-AutomaticSourceAuth-Offline.py",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Engineering-Verification/tests/AWX-AutomaticSourceAuth-Offline.py",
+      "OriginalGitBlob": "82dee87398808eca0f198aa416c0468db43fad63",
+      "RelocatedGitBlob": "82dee87398808eca0f198aa416c0468db43fad63",
+      "Disposition": "byte-identical move"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/tests/AWX-CD-001A.9-Native.Tests.ps1",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Engineering-Verification/tests/AWX-CD-001A.9-Native.Tests.ps1",
+      "OriginalGitBlob": "f1ce107f0afe608b0fc1b1e77b029a68ef76d4a9",
+      "RelocatedGitBlob": "f1ce107f0afe608b0fc1b1e77b029a68ef76d4a9",
+      "Disposition": "byte-identical move"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/tests/AWX-CD-001A.9-Static.Tests.py",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Engineering-Verification/tests/AWX-CD-001A.9-Static.Tests.py",
+      "OriginalGitBlob": "bb378231b3573b9cd6a3e104e2f29304cb1b1537",
+      "RelocatedGitBlob": "bb378231b3573b9cd6a3e104e2f29304cb1b1537",
+      "Disposition": "byte-identical move"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/tests/AWX-DirectRepository-Native.Tests.ps1",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Engineering-Verification/tests/AWX-DirectRepository-Native.Tests.ps1",
+      "OriginalGitBlob": "57852fab4f89583877f21be40be90447f2d84da2",
+      "RelocatedGitBlob": "57852fab4f89583877f21be40be90447f2d84da2",
+      "Disposition": "byte-identical move"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/tests/AWX-DirectRepository-Offline.py",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Engineering-Verification/tests/AWX-DirectRepository-Offline.py",
+      "OriginalGitBlob": "cd8804a9059d610b241d7f43b7a2464f723680f6",
+      "RelocatedGitBlob": "cd8804a9059d610b241d7f43b7a2464f723680f6",
+      "Disposition": "byte-identical move"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/tests/AWX-LocalSmoke-Native.Tests.ps1",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Engineering-Verification/tests/AWX-LocalSmoke-Native.Tests.ps1",
+      "OriginalGitBlob": "d76b3c9941f7183cd5ff1fced9249fc23c04e1f4",
+      "RelocatedGitBlob": "d76b3c9941f7183cd5ff1fced9249fc23c04e1f4",
+      "Disposition": "byte-identical move"
+    },
+    {
+      "OriginalPath": "documentation/AWX-Client-Distribution/tests/AWX-LocalSmoke-Offline.py",
+      "RelocatedPath": "documentation/AWX-Client-Distribution/Archive/Engineering-Verification/tests/AWX-LocalSmoke-Offline.py",
+      "OriginalGitBlob": "7856631a2e2e7d578ed58a8e87d8db5cfc49c819",
+      "RelocatedGitBlob": "7856631a2e2e7d578ed58a8e87d8db5cfc49c819",
+      "Disposition": "byte-identical move"
+    }
+  ]
+}

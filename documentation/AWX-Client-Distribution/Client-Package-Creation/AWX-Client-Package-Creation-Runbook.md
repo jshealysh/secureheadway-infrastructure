@@ -133,9 +133,9 @@ Retain sanitized signing, trust, native test and package-authentication results,
 
 The following records explain design decisions and previous results; they are not additional execution steps:
 
-- [Native installation qualification results](../AWX-CD-001B-Native-Installation-Qualification-Results-R01.md)
-- [Qualification bundle construction record](../AWX-CD-002-Client-Qualification-Bundle-R01.md)
-- [Signing and authentication design](../AWX-CD-002.1-Client-Package-Signing-and-Authentication-R01.md)
+- [Native installation qualification results](../Qualification/AWX-CD-001B-Native-Installation-Qualification-Results-R01.md)
+- [Qualification bundle construction record](../Qualification/AWX-CD-002-Client-Qualification-Bundle-R01.md)
+- [Signing and authentication design](../Requirements-and-Design/AWX-CD-002.1-Client-Package-Signing-and-Authentication-R01.md)
 - [Approved build profile](AWX-Client-Qualification-Build-Profile-R01.json)
 
 Do not edit the build profile to select a different release. A new release requires its own reviewed identity and payload.

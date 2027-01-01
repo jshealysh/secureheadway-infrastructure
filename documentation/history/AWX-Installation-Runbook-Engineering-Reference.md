@@ -6,7 +6,7 @@
 
 - [Exact complete pre-cleanup runbook](https://github.com/jshealysh/secureheadway-infrastructure/blob/fc138f4cad3229d7d40d8aef90d39f4e9c48eabe/documentation/installation/AWX-Installation-Runbook.md) — commit `fc138f4cad3229d7d40d8aef90d39f4e9c48eabe`, blob `817783d2753bc36b042a98b66f1ab9686b6c7650`.
 - [Existing implementation history](AWX-Implementation-History.md) and [documentation migration register](AWX-Documentation-Migration-Register.md).
-- [Evidence lineage correction](../AWX-Client-Distribution/AWX-CD-001A.8.1-Evidence-Lineage-Correction-Implementation-R01.md) — corrected current revision baseline, exact 32 AWX-003V PASS IDs; native qualification pending.
+- [Evidence lineage correction](../AWX-Client-Distribution/Archive/Remediation/AWX-CD-001A.8.1-Evidence-Lineage-Correction-Implementation-R01.md) — corrected current revision baseline, exact 32 AWX-003V PASS IDs; native qualification pending.
 - [External dependency engineering reference](../architecture/AWX-External-Dependency-Engineering-Reference.md) — internal dependency analysis and decisions.
 - [Clean rebuild verification](../../verification/AWX-Clean-Rebuild-Verification.md) and [validation register](../../verification/Clean-Rebuild-Validation-Register.md) — retained verification and qualification records.
 - [Retired hardware verification](AWX-Hardware-Verification.md) — relocated from installation; active procedures are in the Host Preparation Guide.
@@ -22,15 +22,15 @@ These verbatim excerpts are preserved with original line numbers for traceabilit
 ### Original lines 3–12
 
 ````markdown
-> **AWX-CD-001A.8.1 — Corrected development source (native qualification pending):** [Evidence lineage correction R01](../AWX-Client-Distribution/AWX-CD-001A.8.1-Evidence-Lineage-Correction-Implementation-R01.md) resolves CD-A8-F01 using AWX-003V R08's exact 32 unique PASS IDs. Current sequence: AWX-002.4/.5 R02, AWX-002.6–12 R11, AWX-003 R09, AWX-003V R08, AWX-004 R05, AWX-005 R04, AWX-006 R06, AWX-007 R06, AWX-008 R08, AWX-009 R06, AWX-010 R01 and AWX-011/012 R02 (recovery R02 runbook / utility R01). Do not mix earlier evidence revisions. Offline source reconciliation passed; native Windows PowerShell and isolated installation/recovery qualification remain pending under separately authorized AWX-CD-001B. Never execute this candidate on existing reference or PKI VMs.
+> **AWX-CD-001A.8.1 — Corrected development source (native qualification pending):** [Evidence lineage correction R01](../AWX-Client-Distribution/Archive/Remediation/AWX-CD-001A.8.1-Evidence-Lineage-Correction-Implementation-R01.md) resolves CD-A8-F01 using AWX-003V R08's exact 32 unique PASS IDs. Current sequence: AWX-002.4/.5 R02, AWX-002.6–12 R11, AWX-003 R09, AWX-003V R08, AWX-004 R05, AWX-005 R04, AWX-006 R06, AWX-007 R06, AWX-008 R08, AWX-009 R06, AWX-010 R01 and AWX-011/012 R02 (recovery R02 runbook / utility R01). Do not mix earlier evidence revisions. Offline source reconciliation passed; native Windows PowerShell and isolated installation/recovery qualification remain pending under separately authorized AWX-CD-001B. Never execute this candidate on existing reference or PKI VMs.
 >
 > Prior A.4 partial-installation evidence requires its matching archived guides; never mix revision sets. Do not run candidate procedures on existing reference or PKI VMs. [Archived A.4/A.5 installation runbook](https://github.com/jshealysh/secureheadway-infrastructure/blob/03096c3686e37d97d9f6465f76b5f7048a11aeda/documentation/installation/AWX-Installation-Runbook.md).
 
-> **AWX-CD-001A.5:** [AWX-010 R01 manual smoke job verification](AWX-Smoke-Job-Verification-Guide.md) is approved for the authoritative installation; actual controller execution and clean qualification remain pending. No installer or playbook revision changed.
+> **AWX-CD-001A.5:** [AWX-010 R01 manual smoke job verification](../installation/AWX-Smoke-Job-Verification-Guide.md) is approved for the authoritative installation; actual controller execution and clean qualification remain pending. No installer or playbook revision changed.
 
 > **AWX-CD-001A.6:** [Recovery R02 candidate](../operations/AWX-Recovery-Runbook.md#candidate-execution-procedure) integrates native backup/export/import with an explicit receipt-bound application restore path. Static verification PASS; no actual backup, restore, native Windows parsing or isolated qualification performed. Ordinary restart verification is not disaster recovery.
 
-> **AWX-CD-001A.7:** [Final verification and closure R02](AWX-Final-Verification-and-Closure-Guide.md) supersedes the A.7 R01 controller with corrected A.8.1 evidence lineage. Native PowerShell and isolated runtime qualification pending.
+> **AWX-CD-001A.7:** [Final verification and closure R02](../installation/AWX-Final-Verification-and-Closure-Guide.md) supersedes the A.7 R01 controller with corrected A.8.1 evidence lineage. Native PowerShell and isolated runtime qualification pending.
 
 ````
 
@@ -215,7 +215,7 @@ The permanent reference installation selects **100 GiB** of dynamic VHDX capacit
 ### Original line 868
 
 ````markdown
-**Execute [AWX-010 R01](AWX-Smoke-Job-Verification-Guide.md)** through the verified native AWX web interface, supplemented only by the documented read-only verification where necessary. Reuse the unchanged approved playbook; do not launch a job against a managed infrastructure inventory. No new PowerShell installer or separate customer implementation.
+**Execute [AWX-010 R01](../installation/AWX-Smoke-Job-Verification-Guide.md)** through the verified native AWX web interface, supplemented only by the documented read-only verification where necessary. Reuse the unchanged approved playbook; do not launch a job against a managed infrastructure inventory. No new PowerShell installer or separate customer implementation.
 ````
 
 ### Original line 870
@@ -239,7 +239,7 @@ Stop on FAIL or REVIEW REQUIRED. AWX-011/012 and [independent recovery](../opera
 ### Original line 883
 
 ````markdown
-[AWX Smoke Job Verification Guide](AWX-Smoke-Job-Verification-Guide.md) — Native UI steps, immutable source, expected output, independent criteria and failure actions. Independent customer source delivery is resolved and qualified in AWX-CD-002, not by requiring the internal development repository.
+[AWX Smoke Job Verification Guide](../installation/AWX-Smoke-Job-Verification-Guide.md) — Native UI steps, immutable source, expected output, independent criteria and failure actions. Independent customer source delivery is resolved and qualified in AWX-CD-002, not by requiring the internal development repository.
 ````
 
 ### Original lines 885–886
@@ -252,7 +252,7 @@ Stop on FAIL or REVIEW REQUIRED. AWX-011/012 and [independent recovery](../opera
 ### Original line 898
 
 ````markdown
-Use the [immutable R01 launcher and complete local observation instructions](AWX-Final-Verification-and-Closure-Guide.md). Distinguish fresh installation from receipt-bound recovery and record actual protected-backup status. No internal customer signatures or claim of release qualification. Stop on unresolved required verification checks; explicit cleanup decline is DEFERRED. Candidate code published, native Windows and isolated qualification pending.
+Use the [immutable R01 launcher and complete local observation instructions](../installation/AWX-Final-Verification-and-Closure-Guide.md). Distinguish fresh installation from receipt-bound recovery and record actual protected-backup status. No internal customer signatures or claim of release qualification. Stop on unresolved required verification checks; explicit cleanup decline is DEFERRED. Candidate code published, native Windows and isolated qualification pending.
 ````
 
 ### Original line 918
